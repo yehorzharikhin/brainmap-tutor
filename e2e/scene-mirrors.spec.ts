@@ -176,9 +176,9 @@ test('the ray is traced against the land as it is now: a region dragged into the
   await page.mouse.down();
   for (let i = 1; i <= 4; i++) await page.mouse.move(plan!.label.x + (plan!.dx * i) / 4, plan!.label.y + (plan!.dy * i) / 4);
   await expect.poll(async () => signature(await hook(page, (s) => s.mirrors().ray)), { timeout: 30_000 }).not.toBe(signature(before));
-  // It now strikes a rim before the end of its first stretch: the dragged land, where it lies now.
-  const after = (await hook(page, (s) => s.mirrors().ray))!;
-  expect(after.hits[0]?.kind).toBe('rim');
+  // It now strikes a rim before the end of its first stretch: the dragged land, where it lies now. The land glides
+  // after the pointer, so a slow computer first traces it on its way there; the end is what counts.
+  await expect.poll(async () => (await hook(page, (s) => s.mirrors().ray))?.hits[0]?.kind, { timeout: 30_000 }).toBe('rim');
   await page.mouse.up();
   expect(errors).toEqual([]);
 });

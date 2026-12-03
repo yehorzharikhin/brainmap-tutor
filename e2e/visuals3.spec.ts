@@ -1,6 +1,24 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
+ * Sends a message and returns the reply to it, by its place. It waits for that reply to exist first: on a slow
+ * computer the Stop button may not have appeared yet when it is checked, and the last reply would be the old one.
+ */
+async function ask(page: Page, text: string) {
+  const tutor = page.locator('.msg-tutor');
+  const before = await tutor.count();
+  const message = page.getByLabel('Your message');
+  await message.fill(text);
+  await message.press('Enter');
+  await expect.poll(() => tutor.count(), { timeout: 20_000 }).toBeGreaterThan(before);
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 20_000 });
+  return tutor.nth(before);
+}
+
+/** A frame budget that only a pathological loop misses; the macOS runner draws without a GPU (50 ms there for 64 circles). */
+const FRAME_BUDGET = process.env.CI && process.platform === 'darwin' ? 70 : 50;
+
+/**
  * 8C (S-298): the Visuals III kinds draw in all twelve themes (six palettes,
  * still and animated), in Learn where the tutor puts them, with no page
  * errors, and their words read against what is really behind them (WCAG
@@ -127,11 +145,8 @@ for (const mode of ['light', 'dark'] as const) {
     await page.goto(`/learn?topic=${mode === 'light' ? 'linear-regression' : 'graph-traversal'}`);
     const message = page.getByLabel('Your message');
     await expect(message).toBeEnabled();
-    await message.fill('show me every visual');
-    await message.press('Enter');
-    await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 20_000 });
     // This reply, by its place: a later message must not move the locator.
-    const reply = page.locator('.msg-tutor').nth((await page.locator('.msg-tutor').count()) - 1);
+    const reply = await ask(page, 'show me every visual');
     const shot = async (name: string, el = reply) => shots && (await el.screenshot({ path: `${shots}/state-${name}-${mode}.png` }));
 
     // Contrast: a wrong answer says why; a right one too; after the last case, the score and the take-away.
@@ -210,10 +225,7 @@ for (const mode of ['light', 'dark'] as const) {
     await shot('distribution-clt', dl);
 
     // The other two modes: a tail with its chance, and the base rate as people.
-    await message.fill('show me the probability modes');
-    await message.press('Enter');
-    await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 20_000 });
-    const modes = page.locator('.msg-tutor').nth((await page.locator('.msg-tutor').count()) - 1);
+    const modes = await ask(page, 'show me the probability modes');
     const tail = modes.locator('figure.vz[data-kind="distribution-lab"]').first();
     await expect(tail.locator('.vz-dl-read')).toContainText('P: 3.6%');
     await expect(tail.locator('.vz-dl-p-big')).toHaveText('3.6%');
@@ -224,10 +236,7 @@ for (const mode of ['light', 'dark'] as const) {
     await shot('distribution-icons', icons);
 
     // The plane flipped and turned, and a circuit with a group.
-    await message.fill('show me the plane and the circuit cases');
-    await message.press('Enter');
-    await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 20_000 });
-    const cases = page.locator('.msg-tutor').nth((await page.locator('.msg-tutor').count()) - 1);
+    const cases = await ask(page, 'show me the plane and the circuit cases');
     const flip = cases.locator('figure.vz[data-kind="transform"]').first();
     await flip.locator('input[aria-label^="t:"]').fill('1');
     await expect(flip.locator('.vz-tf-read').first()).toContainText('the orientation is flipped');
@@ -388,7 +397,7 @@ test('8C: a phasor plays at 60 frames a second @writes', async ({ page }) => {
   const p95 = deltas[Math.floor(deltas.length * 0.95)]!;
   console.log(`phasor, 64 circles: ${deltas.length} frames in 2 s, median ${median.toFixed(2)} ms, p95 ${p95.toFixed(2)} ms`);
   // Only a pathological loop fails here (a loaded test machine is slower than the learner's); the numbers are logged.
-  expect(median).toBeLessThan(50);
+  expect(median).toBeLessThan(FRAME_BUDGET);
 });
 
 test('8C: the transform, the histogram and the graph move at 60 frames a second on an animated ground @writes', async ({ page }) => {
@@ -425,7 +434,7 @@ test('8C: the transform, the histogram and the graph move at 60 frames a second 
     const median = deltas[Math.floor(deltas.length / 2)]!;
     const p95 = deltas[Math.floor(deltas.length * 0.95)]!;
     console.log(`${name}: ${deltas.length} frames, median ${median.toFixed(2)} ms, p95 ${p95.toFixed(2)} ms`);
-    expect(median).toBeLessThan(50);
+    expect(median).toBeLessThan(FRAME_BUDGET);
   };
   const tf = reply.locator('figure.vz[data-kind="transform"]');
   await tf.scrollIntoViewIfNeeded();

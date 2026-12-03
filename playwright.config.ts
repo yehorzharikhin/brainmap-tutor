@@ -44,6 +44,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     viewport: { width: 1440, height: 900 },
+    // A failed test leaves what it saw (test-results/, uploaded by the release and nightly runs).
+    screenshot: 'only-on-failure',
     launchOptions: { args: [`--host-resolver-rules=${FORM_HOSTS.flatMap((h) => [`MAP ${h} ~NOTFOUND`, `MAP *.${h} ~NOTFOUND`]).join(', ')}`] },
   },
   webServer: {
