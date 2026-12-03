@@ -4,7 +4,7 @@ The newest changes come first. Brain shows the top entry once after an update.
 
 ## 2026-12 · First public release
 
-- Brain is open source (MIT). A new learner starts on a broad, neutral map: nine domains from mathematics to cooking; your own map, if you had one, stays exactly as it was.
+- Brain is open source (MIT). A new learner builds their own map first, from what they already know and what they are studying; See an example map shows a made-up student's map, if you want to look around before that. Your own map, if you had one, stays exactly as it was.
 - Twelve themes, six of them animated (Paper, Pencil space, Sea, Dark mirrors, Grass, Wood), each at 60 frames a second; Calm or Lively, and a still twin for reduced motion.
 - The tutor costs about 40% less of your plan per hour of study than in November, at the same or better quality; `node brain.mjs usage-report` shows your own use.
 - Eight new kinds of visual: concept maps, contrasts, derivations, computation graphs, transforms, distribution labs and more.
