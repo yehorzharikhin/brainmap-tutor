@@ -106,7 +106,7 @@ export async function postToForm(form: { url: string; body: URLSearchParams }, s
 }
 
 /**
- * S-214: feedback that reaches the author. `feedback.json` at the repository's root holds one link: a Google Form's
+ * S-214: feedback that reaches the author. `feedback.json` in the data folder (`BRAIN_PRIVATE_DIR`; S-316: the author's, never in the code) holds one link: a Google Form's
  * pre-filled link, made with the word FEEDBACK typed into the question for the message and, if the form has a second
  * question, DETAILS typed into that one (Forms: the three dots, "Get pre-filled link"). From it comes where to post and
  * which fields to fill. Returns null when no usable link is set.
@@ -189,7 +189,9 @@ export function registerHelpRoutes(app: FastifyInstance, { store, chat, config, 
     if (shut()) return '';
     if (feedback?.form !== undefined) return feedback.form;
     try {
-      return String((JSON.parse(readFileSync(join(config.repoRoot, 'feedback.json'), 'utf8')) as { form?: unknown }).form ?? '').trim();
+      // S-316: the author's own form link lives in their data folder, never in the public code.
+      if (!config.privateDir) return '';
+      return String((JSON.parse(readFileSync(join(config.privateDir, 'feedback.json'), 'utf8')) as { form?: unknown }).form ?? '').trim();
     } catch {
       return '';
     }

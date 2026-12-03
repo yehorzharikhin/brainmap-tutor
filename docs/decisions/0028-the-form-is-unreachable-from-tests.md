@@ -5,7 +5,7 @@
 
 ## Context
 Send feedback (S-214) posts the learner's words and diagnostics to the
-author's Google Form, whose link is the tracked `feedback.json`. When the link
+author's Google Form, whose link is `feedback.json` in the data folder (until S-316 a tracked file). When the link
 was set (f7445b9), the server read it in every process, tests included:
 `server/test/help.test.ts` posted "The map jumps when I zoom." (browser
 "TestBrowser 1.0") and "No diagnostics please" to the real form, from CI on
