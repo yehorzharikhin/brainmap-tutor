@@ -1,3 +1,5 @@
+https://github.com/user-attachments/assets/fd663918-3438-4364-ae6c-231b7504aebf
+
 # Brain
 
 **A map of everything you know, and a tutor that teaches you on it.**
