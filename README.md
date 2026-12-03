@@ -1,14 +1,9 @@
-https://github.com/user-attachments/assets/fd663918-3438-4364-ae6c-231b7504aebf
-
 # Brain
 
 **A map of everything you know, and a tutor that teaches you on it.**
 Local-first. Runs on your computer, with the AI you already have.
 
-<p align="center">
-  <a href="docs/images/demo.mp4"><img src="docs/images/demo-poster.jpg" alt="Brain's 70-second demo: one map, one question at a time" width="100%"></a>
-  <br><a href="docs/images/demo.mp4"><b>▶ Watch the 70-second demo</b></a>
-</p>
+https://github.com/user-attachments/assets/fd663918-3438-4364-ae6c-231b7504aebf
 
 <p align="center">
   <img src="docs/images/themes.jpg" alt="The Brain map in six of its twelve themes: Paper, Pencil space, Sea, Dark mirrors, Grass and Wood" width="100%">
