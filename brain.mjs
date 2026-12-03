@@ -223,7 +223,8 @@ const HOME = 'https://github.com/yehorzharikhin/brainmap-tutor.git';
 let movedFrom = null;
 
 function oldHome() {
-  const url = git(['remote', 'get-url', 'origin']);
+  // As written in the copy's config (get-url would apply a url.insteadOf rewrite).
+  const url = git(['config', '--get', 'remote.origin.url']);
   return url.ok && isOldHome(url.out) ? url.out : null;
 }
 
