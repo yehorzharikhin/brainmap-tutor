@@ -164,6 +164,7 @@ const UPDATE_EXIT = 75;
 
 function startBrain() {
   ensureDataFolder();
+  if (oldHome()) say('Brain has a new home: https://github.com/yehorzharikhin/brainmap-tutor. Run node brain.mjs update once to follow it; your data stays as it is.\n');
   const tsx = join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs');
   // A child that lives as long as this launcher: a stop sent to the launcher reaches Brain too.
   const child = spawn(process.execPath, [tsx, join(root, 'scripts', 'brain.ts'), ...args.filter((a) => a !== 'start')], {
@@ -210,9 +211,26 @@ function git(gitArgs) {
   return quiet('git', gitArgs);
 }
 
+/**
+ * S-316: Brain was first shared from a private repository; it now lives in a public one with a history of its own.
+ * A copy cloned from the old address moves to the new one on its next update (backed up, checked and put back like
+ * any update). The data in private/ is not part of either, so it stays as it is.
+ */
+const OLD_HOMES = ['github.com:yehorzharikhin/brain', 'github.com/yehorzharikhin/brain'];
+const isOldHome = (url) => OLD_HOMES.some((a) => url.trim().replace(/\/$/, '').replace(/\.git$/i, '').toLowerCase().endsWith(a));
+const HOME = 'https://github.com/yehorzharikhin/brainmap-tutor.git';
+/** The address this copy came from, while an update moves it to the new home (put back if the update fails). */
+let movedFrom = null;
+
+function oldHome() {
+  const url = git(['remote', 'get-url', 'origin']);
+  return url.ok && isOldHome(url.out) ? url.out : null;
+}
+
 function putBack(oldHead, backupDir, reason) {
   say('\nThe update did not work, so Brain is putting everything back as it was…');
   const reset = git(['reset', '--hard', '--quiet', oldHead]);
+  if (movedFrom) git(['remote', 'set-url', 'origin', movedFrom]);
   if (backupDir && existsSync(join(backupDir, 'backup.json'))) {
     const info = JSON.parse(readFileSync(join(backupDir, 'backup.json'), 'utf8'));
     for (const suffix of ['', '-wal', '-shm']) rmSync(`${info.dbPath}${suffix}`, { force: true });
@@ -260,9 +278,17 @@ async function update() {
         `${changed}\n\nYour data in private/ is not one of them. To throw these changes away: git checkout -- .  then update again.`,
     );
   }
+  movedFrom = oldHome();
+  if (movedFrom) {
+    say('Brain has a new home: https://github.com/yehorzharikhin/brainmap-tutor. This update moves your copy there; your data stays as it is.');
+    if (!git(['remote', 'set-url', 'origin', HOME]).ok) fail('Brain could not point this copy at its new home, so it did not update. Nothing was changed.');
+  }
   say('Checking for a new version…');
   const fetched = git(['fetch', '--quiet']);
-  if (!fetched.ok) fail(`Could not reach the place Brain updates from. Check the internet connection and try again.\n(${fetched.err})`);
+  if (!fetched.ok) {
+    if (movedFrom) git(['remote', 'set-url', 'origin', movedFrom]);
+    fail(`Could not reach the place Brain updates from. Check the internet connection and try again.\n(${fetched.err})`);
+  }
   const upstream = git(['rev-parse', '--verify', '--quiet', '@{u}']);
   if (!upstream.ok) fail('This copy of Brain does not follow a branch online, so there is nothing to update from.');
   const oldHead = git(['rev-parse', 'HEAD']).out;
@@ -271,11 +297,14 @@ async function update() {
     say('Brain is up to date.');
     return;
   }
-  if (!git(['merge-base', '--is-ancestor', oldHead, target]).ok) {
+  if (!movedFrom && !git(['merge-base', '--is-ancestor', oldHead, target]).ok) {
     fail('This copy of Brain has changes of its own that the new version does not include, so it will not update automatically.');
   }
-  const count = git(['rev-list', '--count', `${oldHead}..${target}`]).out;
-  say(`A new version is out (${count} change${count === '1' ? '' : 's'}).`);
+  if (movedFrom) say('Moving to the newest version from the new home.');
+  else {
+    const count = git(['rev-list', '--count', `${oldHead}..${target}`]).out;
+    say(`A new version is out (${count} change${count === '1' ? '' : 's'}).`);
+  }
 
   install();
   say('Backing up your data first…');
@@ -286,7 +315,8 @@ async function update() {
   if (backupDir) say(`Backup: ${backupDir}`);
 
   keepOwnSeed(oldHead, target);
-  const merged = git(['merge', '--ff-only', '--quiet', target]);
+  // The new home's history does not continue the old one: the copy is set to it (its own files were checked unchanged above).
+  const merged = movedFrom ? git(['reset', '--hard', '--quiet', target]) : git(['merge', '--ff-only', '--quiet', target]);
   if (!merged.ok) putBack(oldHead, backupDir, `Getting the new version failed: ${merged.err}`);
   if (!tryInstall()) putBack(oldHead, backupDir, 'Installing the new version failed.');
 

@@ -123,7 +123,10 @@ export function registerAppRoutes(app: FastifyInstance, { tutor, config, onSwitc
     update.checkedAt = new Date().toISOString();
     if ((await git(['fetch', '--quiet'])) === null) return;
     const behind = Number(await git(['rev-list', '--count', 'HEAD..@{u}']));
-    update.behind = Number.isFinite(behind) ? behind : 0;
+    // S-316: a copy from the old private address moves to the public one on its next update (brain.mjs), so one is due.
+    const origin = ((await git(['remote', 'get-url', 'origin'])) ?? '').trim().replace(/\/$/, '').replace(/\.git$/i, '').toLowerCase();
+    const moving = ['github.com:yehorzharikhin/brain', 'github.com/yehorzharikhin/brain'].some((a) => origin.endsWith(a));
+    update.behind = Math.max(moving ? 1 : 0, Number.isFinite(behind) ? behind : 0);
   };
   timers.push(setTimeout(() => void check(), 8000).unref());
   app.get('/api/update', async () => {
