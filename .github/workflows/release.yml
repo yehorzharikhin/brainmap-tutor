@@ -1,8 +1,10 @@
 name: Release check (macOS, Windows)
 
-# By hand before a release (Actions tab, or `gh workflow run release.yml`): every test on macOS and
-# Windows. Not on push and not nightly while the repo is private: macOS minutes count 10x, Windows 2x.
+# Every test on macOS and Windows: every night (with ci.yml's full Linux run) and by hand before a release
+# (Actions tab, or `gh workflow run release.yml`). Not on push.
 on:
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -11,6 +13,8 @@ permissions:
 jobs:
   test:
     name: Tests (${{ matrix.os }})
+    # Nightly only where minutes are free: a private copy of the repo runs this by hand and on push only.
+    if: github.event_name != 'schedule' || !github.event.repository.private
     strategy:
       fail-fast: false
       matrix:
@@ -30,6 +34,8 @@ jobs:
   first-run:
     # What a new learner does, on each OS (S-82): only Node and git, no pnpm.
     name: First run (${{ matrix.os }})
+    # Nightly only where minutes are free: a private copy of the repo runs this by hand and on push only.
+    if: github.event_name != 'schedule' || !github.event.repository.private
     strategy:
       fail-fast: false
       matrix:
@@ -51,6 +57,8 @@ jobs:
 
   e2e:
     name: All browser tests (${{ matrix.os }})
+    # Nightly only where minutes are free: a private copy of the repo runs this by hand and on push only.
+    if: github.event_name != 'schedule' || !github.event.repository.private
     strategy:
       fail-fast: false
       matrix:
@@ -76,3 +84,10 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm test:e2e
+      - name: What a failed test saw (error context, screenshots), for a diagnosis without a re-run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results-${{ matrix.os }}
+          path: test-results/
+          retention-days: 14

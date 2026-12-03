@@ -34,6 +34,9 @@ export default defineConfig({
         { name: 'serial-writes', testMatch: PARALLEL, grep: /@writes/ },
       ],
   timeout: 30_000,
+  // The macOS and Windows runners are slower than a learner's computer (a map can take over 5 s to appear beside
+  // parallel workers); they wait longer, never for something else.
+  expect: { timeout: process.env.CI && process.platform !== 'linux' ? 15_000 : 5_000 },
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],
