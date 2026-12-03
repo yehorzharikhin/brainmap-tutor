@@ -1,0 +1,11 @@
+id: engineering
+name: "Engineering"
+hue: 247
+order: 4
+description: "Circuits, signals, control and the machines built from them."
+clusters:
+  - robotics-fundamentals
+  - control-systems
+  - embedded-systems
+  - electronics
+  - signal-processing

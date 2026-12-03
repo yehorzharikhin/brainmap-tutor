@@ -1,0 +1,207 @@
+cluster: macroeconomics
+name: "Macroeconomics"
+domain: economics
+topics:
+  - id: gdp-inflation-unemployment
+    title: "GDP, inflation and unemployment"
+    kind: concept
+    summary: "How output, price levels and joblessness are measured, and what the numbers do and do not tell you."
+    tags: [gdp, inflation, unemployment]
+    prereqs: ["supply-demand@1"]
+    helpful: ["descriptive-stats-eda", "time-value-of-money"]
+    bridges: ["economic-history"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define GDP by expenditure (C+I+G+NX) and distinguish nominal from real"
+          - "Explain CPI inflation and the GDP deflator"
+          - "Define unemployment rate, participation rate and natural rate"
+        checkQuestions:
+          - "Why can the unemployment rate fall while employment does not rise?"
+          - "Nominal GDP grows 5% and the deflator rises 3%. What is real growth?"
+      - estHours: 5
+        objectives:
+          - "Compute real GDP growth, inflation and real wages from data"
+          - "Explain CPI biases such as substitution and quality change"
+          - "Interpret the Phillips curve and the role of expectations"
+        checkQuestions:
+          - "Wages rise 4% while CPI rises 5%. What happened to purchasing power, and over two years?"
+          - "Why did the short-run inflation-unemployment trade-off break down in the 1970s?"
+      - estHours: 8
+        objectives:
+          - "Decompose inflation into demand, supply and expectations drivers"
+          - "Compare headline, core, trimmed-mean and market-implied (breakeven) inflation"
+          - "Critique revisions, seasonal adjustment and the information content of data releases"
+        checkQuestions:
+          - "10-year breakeven inflation is 2.3% while survey expectations are 2.8%. What could explain the gap?"
+          - "A payroll number is revised by 100k two months later. How do you trade or interpret first prints?"
+
+  - id: monetary-policy-banking
+    title: "Money, banking and monetary policy"
+    kind: concept
+    summary: "How banks create money, how central banks steer short rates and balance sheets, and how policy transmits to the economy."
+    tags: [central-bank, interest-rates, banking]
+    prereqs: ["gdp-inflation-unemployment"]
+    helpful: ["markov-chains"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain fractional-reserve banking and how loans create deposits"
+          - "Describe the policy rate, open market operations and reserves"
+          - "Trace how a rate cut affects borrowing, spending and prices"
+        checkQuestions:
+          - "When a bank makes a loan, what happens to its balance sheet and the money supply?"
+          - "Why does a central bank target an overnight rate rather than the money quantity?"
+      - estHours: 6
+        objectives:
+          - "Apply the Taylor rule to compute an implied policy rate"
+          - "Explain quantitative easing, forward guidance and balance-sheet effects on yields"
+          - "Read a yield curve for expected policy path and term premium"
+        checkQuestions:
+          - "Neutral real rate 1%, target inflation 2%, inflation 4%, output gap 0. Taylor-rule rate with 0.5 weights?"
+          - "Two-year yield rises 50 bp after a policy meeting without a rate change. What changed?"
+      - estHours: 9
+        objectives:
+          - "Analyze transmission lags and why policy works with long and variable lags"
+          - "Explain bank runs, lender of last resort and capital regulation as stabilizers"
+          - "Compare inflation targeting with alternative frameworks and their failure modes"
+        checkQuestions:
+          - "Why can rate rises hurt banks holding long bonds, and how did that cause failures in some episodes?"
+          - "At the zero lower bound, how does a central bank still ease, and what are the limits?"
+
+  - id: fiscal-policy-debt
+    title: "Fiscal policy and government debt"
+    kind: concept
+    summary: "How taxes and spending affect demand, how deficits accumulate into debt, and what makes debt sustainable."
+    tags: [fiscal, debt, taxes]
+    prereqs: ["gdp-inflation-unemployment"]
+    helpful: ["time-value-of-money", "monetary-policy-banking"]
+    bridges: ["twentieth-century-history"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish deficit from debt and primary from total balance"
+          - "Describe automatic stabilizers and discretionary stimulus"
+          - "Explain the spending multiplier idea"
+        checkQuestions:
+          - "Why does a deficit grow in a recession even without policy change?"
+          - "What does a multiplier of 1.5 mean for a 100 spending increase?"
+      - estHours: 5
+        objectives:
+          - "Compute the multiplier from marginal propensity to consume"
+          - "Apply the debt dynamics equation d' = d*(1+r)/(1+g) - primary surplus"
+          - "Assess debt sustainability scenarios"
+        checkQuestions:
+          - "Debt is 100% of GDP, r=4%, g=2%. What primary surplus stabilizes the debt ratio?"
+          - "MPC is 0.8; what is the simple multiplier and why is the real one usually lower?"
+      - estHours: 8
+        objectives:
+          - "Analyze crowding out, Ricardian equivalence and monetary-fiscal interaction"
+          - "Explain why r minus g matters more than the debt level"
+          - "Assess default, inflation and financial repression as ways debt is resolved"
+        checkQuestions:
+          - "If r falls below g permanently, what happens to the sustainability constraint?"
+          - "Why is a debt in domestic currency different from a debt in foreign currency?"
+
+  - id: business-cycles-crises
+    title: "Business cycles and financial crises"
+    kind: concept
+    summary: "The fluctuations of output around trend and the credit, leverage and confidence mechanisms that turn downturns into crises."
+    tags: [cycles, crises, credit]
+    prereqs: ["monetary-policy-banking"]
+    helpful: ["fiscal-policy-debt"]
+    bridges: ["history-of-finance", "systems-thinking"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe expansion, peak, recession and recovery and how recessions are dated"
+          - "Explain leading, coincident and lagging indicators"
+          - "Outline the typical build-up and bust of a credit boom"
+        checkQuestions:
+          - "Why does an inverted yield curve often precede recessions?"
+          - "How does a fall in asset prices feed into bank lending?"
+      - estHours: 6
+        objectives:
+          - "Explain aggregate demand and supply shocks and their different policy responses"
+          - "Describe debt-deflation, fire sales and balance-sheet recessions"
+          - "Compare the main crises' triggers, amplifiers and policy responses"
+        checkQuestions:
+          - "A supply shock raises prices and lowers output. Why is it harder for a central bank than a demand shock?"
+          - "How do margin calls create a feedback loop in asset prices?"
+      - estHours: 9
+        objectives:
+          - "Use leverage and liquidity-spiral arguments to explain contagion"
+          - "Evaluate early-warning indicators such as credit-to-GDP gaps"
+          - "Assess implications for portfolios, from correlation jumps to funding stress"
+        checkQuestions:
+          - "Why do correlations across risky assets jump in a crisis, and how does that hit a levered fund?"
+          - "A credit-to-GDP gap hits 10 points above trend. What do historical episodes suggest, with what error rate?"
+
+  - id: international-trade-fx
+    title: "International trade and exchange rates"
+    tier: advanced
+    kind: concept
+    summary: "Why countries trade, how exchange rates are set and linked to interest rates and prices, and what the balance of payments records."
+    tags: [trade, fx, balance-of-payments]
+    prereqs: ["gdp-inflation-unemployment"]
+    helpful: ["monetary-policy-banking"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain comparative advantage with a numeric example"
+          - "Define nominal and real exchange rates and the current account"
+          - "Describe fixed, floating and managed regimes"
+        checkQuestions:
+          - "Country A makes both goods more cheaply. Why do both countries still gain from trade?"
+          - "What does it mean when a currency appreciates in real terms?"
+      - estHours: 7
+        objectives:
+          - "Apply purchasing power parity and covered interest parity to compute forward rates"
+          - "Explain uncovered interest parity and why carry trades violate it on average"
+          - "Interpret a balance of payments and its link to capital flows"
+        checkQuestions:
+          - "Spot 1.10, domestic rate 4%, foreign rate 1%, one year. Covered-parity forward rate?"
+          - "Why does a high-yield currency tend not to depreciate by the full interest differential?"
+      - estHours: 11
+        objectives:
+          - "Analyze the impossible trinity and currency-crisis models"
+          - "Assess the effects of tariffs, sanctions and capital controls"
+          - "Hedge currency exposure with forwards and understand the cost of hedging"
+        checkQuestions:
+          - "Why can a country not have free capital flows, a fixed rate and independent policy?"
+          - "A firm hedges euro revenue 12 months forward. Where does the hedge cost or gain come from?"
+
+  - id: growth-productivity
+    title: "Long-run growth and productivity"
+    tier: advanced
+    kind: concept
+    summary: "What drives rising living standards over decades: capital, labor, technology and institutions, and how growth models formalize them."
+    tags: [growth, productivity, solow]
+    prereqs: ["gdp-inflation-unemployment"]
+    helpful: ["first-order-odes", "industrial-revolutions"]
+    bridges: ["industrial-revolutions", "first-order-odes"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain why small differences in growth rates compound into large gaps"
+          - "Describe the roles of capital, labor and total factor productivity"
+          - "Name key drivers: education, technology, institutions, openness"
+        checkQuestions:
+          - "How long does GDP take to double at 2% versus 4% growth?"
+          - "Why is productivity growth, not hours worked, the source of lasting income growth?"
+      - estHours: 7
+        objectives:
+          - "Do growth accounting to split growth into capital, labor and TFP"
+          - "Solve the Solow model steady state and the effect of a savings change"
+          - "Explain convergence and why poor countries may not catch up"
+        checkQuestions:
+          - "GDP grows 3%, capital 4% with share 0.3, labor 1% with share 0.7. What is TFP growth?"
+          - "In Solow, why does a higher savings rate raise the level but not the long-run growth rate?"
+      - estHours: 11
+        objectives:
+          - "Contrast endogenous growth with Solow and what ideas-based models change"
+          - "Assess evidence on institutions, demographics and technology diffusion"
+          - "Reason about how AI or other general-purpose technologies could alter measured productivity"
+        checkQuestions:
+          - "Why do increasing returns to ideas lead to different policy conclusions than Solow?"
+          - "Productivity statistics barely moved after a major technology arrived. Give two explanations."

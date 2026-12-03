@@ -1,0 +1,208 @@
+cluster: learning-science
+name: "Learning Science"
+domain: human
+topics:
+  - id: memory-forgetting
+    title: "How memory works: encoding and forgetting"
+    kind: concept
+    summary: "How information is encoded, consolidated and lost, and what that means for choosing study methods that stick."
+    tags: [memory, forgetting, encoding]
+    prereqs: []
+    root: true
+    helpful: ["sleep-science"]
+    bridges: ["synapses-plasticity", "sleep-science"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe working memory limits, encoding, consolidation and retrieval"
+          - "Explain the forgetting curve and what slows it"
+          - "Identify weak study habits, such as rereading, in a described routine"
+        checkQuestions:
+          - "A student rereads notes three times and feels fluent but fails the test. What explains it?"
+          - "Why does sleeping after studying matter for what you retain?"
+      - estHours: 6
+        objectives:
+          - "Test your own recall of a topic after 1 day and 1 week and plot the loss"
+          - "Restructure notes to encode meaning, with examples, links and own-words explanations"
+          - "Use chunking and elaboration on a technical topic and compare recall with a control topic"
+        checkQuestions:
+          - "You learned a framework last month and cannot use it. Which stage failed, and how do you diagnose it?"
+          - "How does connecting a new idea to an existing one change its retention?"
+      - estHours: 12
+        objectives:
+          - "Design a learning plan that matches methods to memory stages and time available"
+          - "Distinguish storage strength from retrieval strength and explain why fluency misleads"
+          - "Advise a learner on why their method fails and propose a measurable change"
+        checkQuestions:
+          - "A learner crams before every exam and forgets by the next term. What do you change and what do you measure?"
+          - "Why do interleaved sessions feel worse but often lead to better retention?"
+
+  - id: retrieval-spacing
+    title: "Retrieval practice and spaced repetition"
+    kind: skill
+    summary: "Using self-testing and expanding intervals to build durable recall, including writing good cards and sustaining a review habit."
+    tags: [retrieval, spacing, flashcards]
+    prereqs: ["memory-forgetting"]
+    helpful: ["knowledge-management", "habits-systems"]
+    bridges: ["training-debugging"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain the testing effect and why recall beats review"
+          - "Describe how spacing intervals expand as memory strengthens"
+          - "Spot a poor flashcard in a sample deck and say why"
+        checkQuestions:
+          - "Why does trying to recall an answer improve memory even when you fail?"
+          - "What is wrong with a card that asks 'Explain transformers'?"
+      - estHours: 8
+        objectives:
+          - "Write 30 atomic cards from material you are learning, each testing one retrievable fact or idea"
+          - "Run a daily spaced-repetition review for four weeks and track retention rate"
+          - "Convert a chapter into retrieval prompts and closed-book summaries"
+        checkQuestions:
+          - "Your reviews pile up to 200 cards per day. What do you change in the deck and the schedule?"
+          - "A card keeps failing. What does that tell you and what do you do with it?"
+      - estHours: 14
+        objectives:
+          - "Tune intervals and retention targets based on how costly forgetting is for each topic"
+          - "Build cards for conceptual and procedural skills, not only facts, such as worked problems and why-questions"
+          - "Coach another person to restructure their deck and sustain a practice"
+        checkQuestions:
+          - "You need to retain a concept deeply, not just a definition. How do you write cards for it?"
+          - "You have two weeks before an exam. How do you allocate retrieval versus new material?"
+
+  - id: deliberate-practice
+    title: "Deliberate practice"
+    kind: skill
+    summary: "Structuring practice around specific weaknesses, with immediate feedback and graded difficulty, to build skill faster than repetition."
+    tags: [practice, skill-building, feedback]
+    prereqs: ["memory-forgetting"]
+    helpful: ["metacognition", "habits-systems"]
+    bridges: ["instrument-fundamentals"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish deliberate practice from experience, play and drill"
+          - "Name its elements: specific goal, focus, feedback, stretch and repetition"
+          - "Identify missing elements in a described practice routine"
+        checkQuestions:
+          - "A developer has ten years of experience but writes code the same way as in year two. Which elements were absent?"
+          - "Why is playing a full match often worse for improving one weakness than a targeted drill?"
+      - estHours: 10
+        objectives:
+          - "Decompose a skill into sub-skills and identify the weakest by observation or measurement"
+          - "Design a 45-minute session with a specific target, feedback source and difficulty just beyond current ability"
+          - "Track performance on the target sub-skill across ten sessions and adjust"
+        checkQuestions:
+          - "You want to speak more clearly in meetings. Which sub-skills and which feedback would you use?"
+          - "Performance plateaued after six weeks. What do you change in the practice?"
+      - estHours: 18
+        objectives:
+          - "Find or construct feedback when no coach exists, such as recordings, benchmarks or reference solutions"
+          - "Balance practice intensity with recovery and attention limits"
+          - "Design a practice plan for another person and revise it from their results"
+        checkQuestions:
+          - "A skill has no clear external feedback, such as strategy or writing. How do you build a feedback loop?"
+          - "A teammate practises 3 hours daily with little gain. What do you look at first?"
+
+  - id: desirable-difficulties
+    title: "Interleaving and desirable difficulties"
+    kind: skill
+    summary: "Adding productive struggle through interleaving, variation and delay, and judging when difficulty helps versus overwhelms."
+    tags: [interleaving, difficulty, learning]
+    prereqs: ["retrieval-spacing"]
+    helpful: ["deliberate-practice", "metacognition"]
+    bridges: ["training-debugging", "optimizers-schedules"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define interleaving, variation, generation and delayed feedback"
+          - "Explain why these feel harder but improve long-term performance"
+          - "Identify blocked practice in a described study schedule"
+        checkQuestions:
+          - "A student practises ten problems of one type, then ten of another. What would you change?"
+          - "Why do learners often prefer blocked practice, even when it performs worse?"
+      - estHours: 8
+        objectives:
+          - "Convert a blocked study plan into an interleaved one across problem types"
+          - "Use attempt-before-instruction on a new topic and compare retention with reading first"
+          - "Vary context and examples when practising to support transfer"
+        checkQuestions:
+          - "You are learning four algorithm patterns. How do you schedule a week of practice?"
+          - "A novice is overwhelmed by interleaving. How do you adjust the difficulty without removing it?"
+      - estHours: 14
+        objectives:
+          - "Calibrate difficulty by success rate, aiming at about 70-85% while you remain engaged"
+          - "Distinguish desirable from undesirable difficulty such as unclear instructions"
+          - "Design a course module or training plan using these techniques and justify each choice"
+        checkQuestions:
+          - "Test scores in a course fall after introducing interleaving, but the final exam improves. How do you explain it to students?"
+          - "How do you decide whether a struggling learner needs more support or more struggle?"
+
+  - id: metacognition
+    title: "Metacognition and calibration"
+    kind: skill
+    summary: "Monitoring what you actually know, judging your confidence accurately and adjusting how you learn based on evidence."
+    tags: [metacognition, calibration, self-monitoring]
+    prereqs: ["retrieval-spacing"]
+    helpful: ["forecasting-calibration", "cognitive-biases"]
+    bridges: ["model-evaluation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the illusion of knowing and the Dunning-Kruger pattern in learners"
+          - "Explain judgments of learning and why they are often inflated"
+          - "Identify overconfidence signs in a described learner's behaviour"
+        checkQuestions:
+          - "A learner says 'I get it' after watching a lecture. What test would you give?"
+          - "Why does familiarity feel like understanding?"
+      - estHours: 8
+        objectives:
+          - "Rate confidence before checking answers on 30 questions and compare it with accuracy"
+          - "Use self-explanation and closed-book retrieval to check understanding before moving on"
+          - "Keep a learning log with what worked, what failed and the change for the next session"
+        checkQuestions:
+          - "Your confidence was 80% on questions you got right 55% of the time. What do you do differently?"
+          - "How do you detect a gap in understanding when everything feels clear?"
+      - estHours: 14
+        objectives:
+          - "Plan a study strategy from diagnostic results, allocating time to weak and high-value areas"
+          - "Switch strategies when evidence shows the current one is failing"
+          - "Coach someone to monitor their own learning with prompts rather than giving answers"
+        checkQuestions:
+          - "A learner rereads again after failing a quiz. How do you help them change approach?"
+          - "You are two weeks into learning a topic with no visible progress. How do you check if the method or the pace is the problem?"
+
+  - id: transfer-expertise
+    title: "Transfer and the structure of expertise"
+    kind: concept
+    summary: "How experts organise knowledge as patterns and principles, and what conditions allow skills to carry over to new problems."
+    tags: [expertise, transfer, chunking]
+    prereqs: ["deliberate-practice"]
+    helpful: ["desirable-difficulties", "metacognition"]
+    bridges: ["supervised-learning", "dynamic-programming"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Contrast novice and expert problem representation with an example"
+          - "Distinguish near from far transfer and say why far transfer is rare"
+          - "Identify the principles versus surface features in a worked problem"
+        checkQuestions:
+          - "Why do experts see a chess position in chunks while novices see pieces?"
+          - "A student solves a problem in class but fails an isomorphic one in a new context. Why?"
+      - estHours: 10
+        objectives:
+          - "Learn a topic through several varied examples and write the abstract principle they share"
+          - "Sort problems by deep structure instead of surface features, then check against an answer key"
+          - "Apply a learned approach to an unfamiliar domain and note what transferred and what did not"
+        checkQuestions:
+          - "You know recursion in one language and must apply it to a tree problem. What helps transfer and what blocks it?"
+          - "How would you design practice so learners abstract a principle, not a procedure?"
+      - estHours: 18
+        objectives:
+          - "Build a map of a domain with core concepts, patterns and common failures to speed expertise growth"
+          - "Design a curriculum that sequences variation, abstraction and application for far transfer"
+          - "Critique claims that general skills, such as critical thinking, transfer broadly and cite what the evidence supports"
+        checkQuestions:
+          - "A company wants one training to improve 'problem-solving' across roles. What do you say about transfer?"
+          - "How would you design the first six months for a career changer to become competent in a new field?"

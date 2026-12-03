@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Brain's mark (Phase 9, /jury option 8a): land drawn as contours, as on the map, and one known point on it. -->
+  <style>
+    .ground { fill: #14181d; }
+    .line { fill: none; stroke: #e9e3d6; stroke-width: 2.3; }
+    @media (prefers-color-scheme: light) { .ground { fill: #f5f2ea; } .line { stroke: #2a2622; } }
+  </style>
+  <rect class="ground" width="32" height="32" rx="7" />
+  <path class="line" d="M5 18.6c-.3-5.2 3.4-10 9.3-10.6 4.4-.5 6.8 1.5 9.3 1.4 2.8-.1 4 2.6 3.2 6.1-1 4.8-4.8 8.3-11.3 8.6C9.4 24.4 5.3 22.6 5 18.6Z" />
+  <path class="line" transform="translate(16.4 16.4) scale(0.85) translate(-16.4 -16.4)" d="M10.2 17.4c.1-2.9 2.3-5 5.4-5.1 2.4-.1 3.8 1 5.3 1.2 1.6.2 2.1 1.5 1.6 3.1-.6 2.2-2.8 3.6-6.2 3.6-3.6 0-6.2-.7-6.1-2.8Z" />
+  <circle cx="16.4" cy="16.4" r="3" fill="#f47b36" />
+</svg>

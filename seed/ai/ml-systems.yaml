@@ -1,0 +1,373 @@
+cluster: ml-systems
+name: "ML Systems"
+domain: ai
+topics:
+  - id: training-step-anatomy
+    title: "Anatomy of a training step: memory, compute, bottlenecks"
+    kind: concept
+    summary: "Where time and memory go in one forward-backward-update step, and how to tell which resource bounds throughput."
+    tags: [ml-systems, training, performance, memory]
+    prereqs: ["tensors-autograd"]
+    helpful: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Break a training step into data, forward, backward, optimizer and logging phases"
+          - "List what occupies GPU memory: weights, gradients, optimizer state and activations"
+          - "Distinguish compute-bound, memory-bound, input-bound and communication-bound steps"
+        checkQuestions:
+          - "Why do stored activations, not weights, usually dominate training memory?"
+          - "GPU utilisation reads 100% yet throughput is poor. Why is that metric misleading?"
+      - estHours: 6
+        objectives:
+          - "Estimate weight, gradient, optimizer-state and activation memory for a model and batch size"
+          - "Profile a step with correct device synchronisation and attribute time to each phase"
+          - "Compute FLOPs per step and compare achieved throughput with hardware peak"
+        checkQuestions:
+          - "A 1-billion-parameter model trains in fp32 with Adam. How much memory before any activations?"
+          - "You time a forward pass without synchronising the device. What did you actually measure?"
+      - estHours: 10
+        objectives:
+          - "Derive a roofline-style bound for a layer and explain the gap to measured speed"
+          - "Predict how batch size, sequence length and precision shift the bottleneck"
+          - "Diagnose a throughput regression across framework, kernel and input layers"
+        checkQuestions:
+          - "Doubling batch size raises throughput only 20%. Which bottlenecks are plausible, and how do you separate them?"
+          - "How does transformer activation memory scale with batch size, sequence length, width and depth?"
+
+  - id: input-pipelines
+    title: "Input pipelines and data-loading performance"
+    kind: skill
+    summary: "Getting data from storage to the accelerator fast enough: file formats, decoding, parallel workers, prefetching and shuffling."
+    tags: [ml-systems, data-loading, io, performance]
+    prereqs: ["training-step-anatomy", "io-models@1"]
+    helpful: ["io-storage-performance", "feature-pipelines"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Trace a sample from storage through decode, augment, collate and host-to-device copy"
+          - "Explain worker processes, prefetch queues and pinned memory"
+          - "Recognise an input-bound training job from utilisation traces"
+        checkQuestions:
+          - "Why does pinned host memory speed up transfers to the GPU?"
+          - "Which symptom separates an input bottleneck from a slow model?"
+      - estHours: 5
+        objectives:
+          - "Measure loader throughput in isolation and compare it with the model's consumption rate"
+          - "Tune worker count, prefetch depth and collation for a given CPU budget"
+          - "Convert many small files into sharded sequential records and measure the gain"
+        checkQuestions:
+          - "The model consumes 2,000 images/s and one core decodes 150/s. How many workers, and what else limits?"
+          - "Throughput dips at the start of every epoch. What is the loader doing?"
+      - estHours: 8
+        objectives:
+          - "Design shuffling for sharded streaming data and quantify the randomness lost"
+          - "Evaluate GPU-side decoding and augmentation against CPU pipelines"
+          - "Plan caching and storage tiers for a dataset larger than local disk"
+        checkQuestions:
+          - "A 10,000-sample shuffle buffer over class-sorted shards biases batches. Explain and fix it."
+          - "When does moving image decoding onto the GPU hurt end-to-end throughput?"
+
+  - id: mixed-precision-training
+    title: "Mixed-precision training"
+    kind: concept
+    summary: "Training with 16-bit activations and 32-bit master weights: the speed and memory gains, loss scaling and numerical failure modes."
+    tags: [ml-systems, mixed-precision, numerics, training]
+    prereqs: ["training-step-anatomy", "floating-point"]
+    helpful: ["optimizers-schedules"]
+    bridges: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain automatic-casting regions and which operations stay in fp32"
+          - "Describe why fp16 gradients underflow and how loss scaling prevents it"
+          - "Compare the range and precision of fp16 and bf16"
+        checkQuestions:
+          - "Why does bf16 usually need no loss scaling while fp16 does?"
+          - "Why are master weights kept in fp32?"
+      - estHours: 5
+        objectives:
+          - "Implement mixed precision in a training loop with dynamic loss scaling"
+          - "Compute the smallest and largest fp16 magnitudes and spot likely overflow sites"
+          - "Debug NaNs by locating the first non-finite tensor and its producing operation"
+        checkQuestions:
+          - "An fp16 weight of 1.0 receives an update of 1e-4. What is stored afterwards, and why?"
+          - "The gradient scaler shrinks its scale every few steps. What does that indicate?"
+      - estHours: 8
+        objectives:
+          - "Identify precision-sensitive operations: softmax, normalisation statistics, long reductions and small epsilons"
+          - "Evaluate 8-bit floating-point training paths and where accuracy breaks"
+          - "Choose a per-layer precision policy from measured error and speed"
+        checkQuestions:
+          - "An optimizer epsilon of 1e-8 misbehaves when computed in fp16. Explain the failure."
+          - "Mixed precision gave 1.1x instead of the expected 2x. Where did the speedup go?"
+
+  - id: data-parallel-training
+    title: "Data parallelism and distributed SGD"
+    kind: concept
+    summary: "Replicating a model across devices and averaging gradients each step: scaling laws, synchronisation cost and large-batch effects."
+    tags: [ml-systems, distributed-training, data-parallel]
+    prereqs: ["training-step-anatomy", "stochastic-gradient-methods@1"]
+    helpful: ["optimizers-schedules", "parallel-algorithm-design"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe synchronous data-parallel SGD: shard the batch, compute gradients, all-reduce, update"
+          - "Distinguish strong scaling from weak scaling for training"
+          - "Explain why a larger global batch usually needs a different learning rate"
+        checkQuestions:
+          - "What exactly is exchanged between workers each step, and how large is it?"
+          - "Why does one slow worker slow the whole synchronous job?"
+      - estHours: 6
+        objectives:
+          - "Implement multi-GPU data-parallel training with correct seeding, sharding and metric aggregation"
+          - "Measure scaling efficiency and split step time into compute and gradient synchronisation"
+          - "Apply linear learning-rate scaling with warmup and verify convergence"
+        checkQuestions:
+          - "Eight GPUs give 6.2x throughput. What is the scaling efficiency, and how do you find the lost time?"
+          - "Batch normalisation behaves differently across eight replicas. Why, and what are the fixes?"
+      - estHours: 10
+        objectives:
+          - "Analyse when communication dominates, from model size, link bandwidth and step time"
+          - "Evaluate asynchronous, local-SGD and gradient-compression alternatives"
+          - "Explain large-batch generalisation effects and their mitigations"
+        checkQuestions:
+          - "A 10 GB gradient crosses 100 Gbit/s links; compute takes 0.5 s per step. What bounds the step?"
+          - "Beyond what batch size do more workers stop reducing time to accuracy, and why?"
+
+  - id: tensor-pipeline-parallelism
+    title: "Tensor and pipeline parallelism"
+    kind: concept
+    summary: "Splitting one model across devices within layers (tensor) or across depth (pipeline) when it no longer fits or scales."
+    tags: [ml-systems, model-parallelism, distributed-training]
+    prereqs: ["data-parallel-training", "transformer-architecture"]
+    helpful: ["collective-communication"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain column and row splitting of MLP and attention weights across devices"
+          - "Describe pipeline stages, micro-batches and the pipeline bubble"
+          - "Contrast sharding parameters and optimizer state with tensor parallelism"
+        checkQuestions:
+          - "Why does tensor parallelism need a faster interconnect than pipeline parallelism?"
+          - "What is the pipeline bubble, and what produces it?"
+      - estHours: 8
+        objectives:
+          - "Compute the bubble fraction for given stage and micro-batch counts"
+          - "Count communication operations per transformer layer under tensor parallelism"
+          - "Configure a combined data, tensor and pipeline layout for a model and cluster"
+        checkQuestions:
+          - "With 4 pipeline stages and 16 micro-batches, what fraction of time is idle?"
+          - "How many all-reduces does one tensor-parallel transformer layer need in the forward pass, and where?"
+      - estHours: 12
+        objectives:
+          - "Choose parallelism degrees from per-device memory, interconnect topology and batch constraints"
+          - "Analyse activation memory under interleaved pipeline schedules"
+          - "Evaluate sequence and expert parallelism for long contexts and mixture-of-experts models"
+        checkQuestions:
+          - "GPUs within a node have fast links; nodes connect slowly. Where do tensor, pipeline and data dimensions go?"
+          - "Raising the micro-batch count shrinks the bubble. What gets worse?"
+
+  - id: training-memory-optimization
+    title: "Training memory optimization: checkpointing, accumulation, offloading"
+    kind: skill
+    summary: "Trading compute for memory in training: activation recomputation, gradient accumulation, smaller optimizer state and offloading."
+    tags: [ml-systems, memory, training, optimization]
+    prereqs: ["training-step-anatomy@2"]
+    helpful: ["mixed-precision-training"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain activation checkpointing as recomputation during the backward pass"
+          - "Explain gradient accumulation and what it does and does not emulate"
+          - "List the memory levers: precision, optimizer state, sharding, offload, sequence length, batch size"
+        checkQuestions:
+          - "Why does gradient accumulation cut memory but not time per sample?"
+          - "With activation checkpointing, what is recomputed, and when?"
+      - estHours: 6
+        objectives:
+          - "Apply activation checkpointing to a deep network and measure memory and time changes"
+          - "Separate allocated, reserved and fragmented memory using allocator statistics"
+          - "Reach a target effective batch with accumulation and verify gradient equivalence"
+        checkQuestions:
+          - "Every block of a 48-layer model is checkpointed. Roughly how do memory and compute change?"
+          - "An out-of-memory error occurs with 4 GB reported free. What explains it, and what helps?"
+      - estHours: 10
+        objectives:
+          - "Derive the square-root checkpointing schedule and its memory-compute trade-off"
+          - "Evaluate CPU or disk offload and 8-bit optimizer state against throughput loss"
+          - "Plan a memory budget that fits a model on fixed hardware with minimal slowdown"
+        checkQuestions:
+          - "With n layers and about sqrt(n) checkpoints, what are peak memory and extra compute?"
+          - "Batch-dependent layers break accumulation equivalence. Which layers, and what do you do?"
+
+  - id: checkpointing-fault-tolerance
+    title: "Checkpointing and fault tolerance in training"
+    kind: skill
+    summary: "Saving and restoring full training state so long multi-node jobs survive preemption, hardware faults and silent corruption."
+    tags: [ml-systems, checkpointing, fault-tolerance, reliability]
+    prereqs: ["data-parallel-training"]
+    helpful: ["file-systems", "distributed-models-failures"]
+    bridges: ["wal-recovery"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "List the state needed for exact resume: weights, optimizer, schedule, random state, data position"
+          - "Explain atomic checkpoint writes using a temporary file and rename"
+          - "Describe how job failure rate grows with node count"
+        checkQuestions:
+          - "Why is saving only model weights insufficient for exact resumption?"
+          - "What makes a half-written checkpoint dangerous, and how is it avoided?"
+      - estHours: 5
+        objectives:
+          - "Implement resumable training and verify that a restart reproduces the loss curve"
+          - "Compute the optimal checkpoint interval from save cost and mean time between failures"
+          - "Handle preemption signals with a bounded-time emergency save"
+        checkQuestions:
+          - "A checkpoint takes 2 minutes and MTBF is 24 hours. Which interval minimises lost work?"
+          - "After a resume the loss jumps briefly. Name three pieces of state that were probably not restored."
+      - estHours: 8
+        objectives:
+          - "Design asynchronous, sharded checkpointing that does not stall thousands of GPUs"
+          - "Detect silent data corruption and decide a rollback policy"
+          - "Evaluate elastic resume onto a different device count or topology"
+        checkQuestions:
+          - "Per-node MTBF is 5 years. What is the job MTBF on 1,000 nodes, and what follows?"
+          - "A NaN appears three hours after a hardware bit flip. How would you have caught it sooner?"
+
+  - id: experiment-tracking
+    title: "Experiment tracking and reproducibility"
+    kind: skill
+    summary: "Recording code, configuration, data, seeds and environment so results can be compared, reproduced and trusted."
+    tags: [ml-systems, reproducibility, experiments]
+    prereqs: ["training-step-anatomy"]
+    helpful: ["benchmarking-methodology", "confidence-intervals"]
+    levels:
+      - estHours: 1
+        objectives:
+          - "List what must be captured to reproduce a run: commit, config, data version, seed, environment"
+          - "Identify sources of nondeterminism in GPU training"
+          - "Explain why single-seed comparisons mislead"
+        checkQuestions:
+          - "Two runs with the same seed diverge. Name three possible sources."
+          - "Why record the fully resolved configuration rather than the command line?"
+      - estHours: 4
+        objectives:
+          - "Implement tracked runs with config hashing, artefact lineage and metric logging"
+          - "Make a training run deterministic and measure the performance cost"
+          - "Compare variants across several seeds with confidence intervals"
+        checkQuestions:
+          - "Variant B beats A by 0.3% on one seed. What do you run before believing it?"
+          - "Which GPU operations are nondeterministic by default, and why?"
+      - estHours: 8
+        objectives:
+          - "Design a sweep and ablation plan under a fixed compute budget"
+          - "Audit a results table for leakage, unequal tuning budgets and test-set selection"
+          - "Build regression tracking that catches silent quality or throughput drift"
+        checkQuestions:
+          - "The baseline got 5 tuning trials and the new method 200. How does that bias the comparison?"
+          - "A result will not reproduce six months later. In what order do you check causes?"
+
+  - id: collective-communication
+    title: "Collectives: all-reduce and interconnects"
+    tier: advanced
+    kind: concept
+    summary: "All-reduce, all-gather and related collectives: their algorithms, cost models and dependence on interconnect topology."
+    tags: [ml-systems, collectives, interconnect, distributed-training]
+    prereqs: ["data-parallel-training", "datacenter-networks@1"]
+    helpful: ["parallel-algorithm-design"]
+    bridges: ["kernel-bypass-networking"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define all-reduce, all-gather, reduce-scatter and broadcast"
+          - "Explain ring and tree all-reduce and their latency and bandwidth terms"
+          - "Describe how intra-node GPU links, InfiniBand and Ethernet differ for collectives"
+        checkQuestions:
+          - "Why is all-reduce equivalent to reduce-scatter followed by all-gather?"
+          - "Why does ring all-reduce send about twice the data size per worker regardless of worker count?"
+      - estHours: 8
+        objectives:
+          - "Compute ring all-reduce time from data size, worker count, bandwidth and per-hop latency"
+          - "Benchmark collectives across message sizes and find the latency-dominated regime"
+          - "Overlap communication with computation and verify it on a timeline trace"
+        checkQuestions:
+          - "Ring all-reduce of 4 GB across 8 GPUs at 50 GB/s per link: how long, ignoring latency?"
+          - "For 1 KB messages on 64 workers, why does a tree beat a ring?"
+      - estHours: 12
+        objectives:
+          - "Design hierarchical collectives for fast intra-node and slower inter-node links"
+          - "Analyse congestion, hash collisions and stragglers in large collectives"
+          - "Evaluate gradient compression and bucketing against synchronisation cost"
+        checkQuestions:
+          - "Intra-node links are 10x faster than inter-node links. How should a two-level all-reduce be structured?"
+          - "All-reduce time doubles at random on a shared fabric. Which network mechanisms do you suspect?"
+
+  - id: graph-capture-compilation
+    title: "Graph capture and ML compilation"
+    tier: advanced
+    kind: concept
+    summary: "Turning eager tensor programs into graphs by tracing or bytecode capture, then optimising and lowering them to kernels."
+    tags: [ml-systems, compilers, graph-capture, optimization]
+    prereqs: ["tensors-autograd@2", "compiler-optimizations@1"]
+    helpful: ["jit-interpreters"]
+    bridges: ["ml-compilers-dsls"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Contrast tracing, scripting and bytecode-level capture of eager programs"
+          - "Explain guards, specialisation and recompilation"
+          - "List graph optimisations: constant folding, fusion, layout changes and dead-code elimination"
+        checkQuestions:
+          - "What does tracing silently do with data-dependent Python control flow?"
+          - "What is a guard, and what happens when one fails?"
+      - estHours: 8
+        objectives:
+          - "Capture a model, inspect its graph representation and locate graph breaks"
+          - "Diagnose recompilation storms caused by dynamic shapes and fix them"
+          - "Measure compiled against eager performance, including compile-time amortisation"
+        checkQuestions:
+          - "Compilation takes 60 s and saves 2 ms per step. After how many steps does it pay off?"
+          - "A compiled model recompiles on every batch. Which guard is probably failing?"
+      - estHours: 12
+        objectives:
+          - "Explain ahead-of-time capture of the backward graph and joint forward-backward optimisation"
+          - "Evaluate symbolic-shape support against the speed of shape specialisation"
+          - "Design a lowering path from framework graph to fused device kernels"
+        checkQuestions:
+          - "Why does fusing operators across the forward and backward graphs reduce memory traffic?"
+          - "When does a graph compiler lose to hand-written kernels, and how do you combine them?"
+
+  - id: gpu-cluster-orchestration
+    title: "GPU cluster orchestration and scheduling"
+    tier: advanced
+    kind: concept
+    summary: "Scheduling scarce accelerators across teams and jobs: gang scheduling, topology-aware placement, sharing, preemption and utilisation."
+    tags: [ml-systems, scheduling, cluster, gpu]
+    prereqs: ["data-parallel-training", "cluster-scheduling@1"]
+    helpful: ["checkpointing-fault-tolerance", "virtualization-containers"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why GPUs are not fungible: model, memory, topology and interconnect"
+          - "Describe gang scheduling, quotas, priorities and preemption for training jobs"
+          - "Compare GPU sharing modes: time-slicing, process-level sharing and hardware partitioning"
+        checkQuestions:
+          - "Why is partial placement of a distributed training job worthless?"
+          - "Why does the allocated-GPU percentage overstate real utilisation?"
+      - estHours: 6
+        objectives:
+          - "Write job specifications with GPU, CPU, memory and topology constraints"
+          - "Diagnose fragmentation that strands GPUs and apply bin packing or defragmentation"
+          - "Measure cluster utilisation as allocated, active and effective GPU-hours"
+        checkQuestions:
+          - "Ten nodes each have 2 free GPUs; a job needs 8 on one node. What are the options?"
+          - "A job gets 8 GPUs but only 16 CPU cores and crawls. What was mis-specified?"
+      - estHours: 10
+        objectives:
+          - "Design fair sharing with borrowing and preemption across teams"
+          - "Evaluate backfilling, reservations and elastic jobs for mixed training and inference"
+          - "Plan for failures: node draining, health checks and automatic requeue from checkpoints"
+        checkQuestions:
+          - "How do you run preemptible batch jobs on idle inference capacity without hurting latency SLOs?"
+          - "Large jobs starve behind a stream of small ones. Which policies fix this, and at what cost?"

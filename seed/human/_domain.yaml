@@ -1,0 +1,14 @@
+id: human
+name: "Human Skills"
+hue: 343
+order: 8
+description: "Communicating, learning, deciding and working with people."
+clusters:
+  - public-speaking
+  - technical-writing
+  - storytelling-persuasion
+  - teaching
+  - learning-science
+  - decision-making
+  - relationships
+  - productivity

@@ -1,0 +1,36 @@
+# Fictional learner: a second-year computer science student.
+clusters:
+  calculus: 2
+  linear-algebra: [1, 2]
+  discrete-math: 2
+  combinatorics: 1
+  number-theory: 1
+  graph-theory: 1
+  probability: [1, 2]
+  statistics: 1
+  algorithms-ds: 2
+  operating-systems: 1
+  computer-architecture: 1
+  networking: 1
+  databases: 1
+  ml-fundamentals: 1
+  classical-mechanics: 1
+  general-chemistry: 1
+  technical-writing: 1
+  productivity: 1
+  cooking: 1
+  spanish: 1
+  music: [0, 1]
+  history: 1
+
+interest:
+  default: 0.5
+  domains:
+    cs: 0.75
+    ai: 0.8
+    math: 0.6
+  clusters:
+    deep-learning: 0.9
+    transformers-llms: 0.85
+    operating-systems: 0.7
+    cooking: 0.6

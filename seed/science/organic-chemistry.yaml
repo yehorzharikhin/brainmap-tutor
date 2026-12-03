@@ -1,0 +1,139 @@
+cluster: organic-chemistry
+name: "Organic Chemistry"
+domain: science
+topics:
+  - id: functional-groups
+    title: "Organic structure and functional groups"
+    kind: concept
+    summary: "Carbon skeletons and the functional groups that determine physical properties and reactivity; the vocabulary of all organic and biochemistry."
+    tags: [organic, functional-groups, structure]
+    prereqs: ["chemical-bonding"]
+    helpful: ["equilibrium-acids-bases"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Read skeletal structures and count hydrogens implied at each carbon"
+          - "Recognise alkane, alkene, alcohol, amine, carbonyl, carboxylic acid, ester and amide groups"
+          - "Name simple compounds using IUPAC rules"
+        checkQuestions:
+          - "How many hydrogens are on each carbon of a skeletal drawing of 2-butanol?"
+          - "Which functional groups are in aspirin?"
+      - estHours: 6
+        objectives:
+          - "Rank boiling points and solubility from hydrogen bonding and polarity"
+          - "Draw resonance forms and explain how they stabilise amides and carboxylates"
+          - "Estimate relative acidity of alcohols, phenols and carboxylic acids"
+        checkQuestions:
+          - "Why is ethanol miscible with water while hexane is not, and why does octanol fall between?"
+          - "Why is acetic acid roughly 10^11 times more acidic than ethanol?"
+      - estHours: 8
+        objectives:
+          - "Analyse conformations of alkanes and cyclohexane and estimate strain energies"
+          - "Explain aromaticity and Huckel's 4n+2 rule"
+          - "Interpret IR, NMR and mass-spectrum features to identify groups"
+        checkQuestions:
+          - "Why does a bulky substituent prefer the equatorial position in cyclohexane and by about how much?"
+          - "What IR band distinguishes a ketone from an alcohol and why?"
+
+  - id: reaction-mechanisms
+    title: "Reaction mechanisms: nucleophiles and electrophiles"
+    kind: skill
+    summary: "Electron-pushing arrows as a predictive model: how nucleophiles attack electrophiles in substitution, elimination and addition reactions."
+    tags: [organic, mechanisms, reactivity]
+    prereqs: ["functional-groups"]
+    helpful: ["chemical-kinetics", "chemical-thermodynamics"]
+    bridges: []
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define nucleophile, electrophile, leaving group and curved-arrow notation"
+          - "Describe SN1 versus SN2 pathways"
+          - "Explain why electrons flow from electron-rich to electron-poor sites"
+        checkQuestions:
+          - "Why is the carbon of a carbonyl electrophilic?"
+          - "Why does SN2 invert configuration while SN1 does not?"
+      - estHours: 9
+        objectives:
+          - "Predict SN1, SN2, E1 and E2 outcomes from substrate, nucleophile, solvent and temperature"
+          - "Draw full mechanisms for nucleophilic addition to carbonyls and acyl substitution"
+          - "Draw electrophilic addition to alkenes and apply Markovnikov regioselectivity"
+        checkQuestions:
+          - "Tertiary alkyl bromide in warm ethanol: what products form and by which mechanism?"
+          - "Show the mechanism of ester hydrolysis in base and why it is irreversible."
+      - estHours: 12
+        objectives:
+          - "Use energy diagrams to relate transition-state energy to rate and carbocation stability"
+          - "Distinguish kinetic from thermodynamic control with examples"
+          - "Propose a multi-step synthesis route using known reactions"
+        checkQuestions:
+          - "Why does low-temperature HBr addition to butadiene favour 1,2 while higher temperature favours 1,4?"
+          - "Design a two-step route from 1-butene to 2-butanone and justify each step."
+
+  - id: stereochemistry
+    title: "Stereochemistry"
+    kind: concept
+    summary: "Three-dimensional arrangement of atoms: chirality, enantiomers and diastereomers, and why handedness determines drug and enzyme behaviour."
+    tags: [organic, chirality, 3d-structure]
+    prereqs: ["functional-groups"]
+    helpful: ["reaction-mechanisms"]
+    bridges: ["lie-groups-rotations"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Identify stereocentres and chiral molecules"
+          - "Define enantiomers and diastereomers and relate them to optical activity"
+          - "Assign R/S configuration with Cahn-Ingold-Prelog priorities"
+        checkQuestions:
+          - "Why is a molecule with a mirror plane never chiral?"
+          - "How do enantiomers differ in physical properties and how in biological behaviour?"
+      - estHours: 6
+        objectives:
+          - "Count stereoisomers of a molecule with n stereocentres and recognise meso compounds"
+          - "Convert between Fischer, wedge-dash and Newman projections"
+          - "Predict stereochemical outcomes of SN2, E2 and addition to alkenes"
+        checkQuestions:
+          - "Tartaric acid has two stereocentres but only three stereoisomers: explain."
+          - "What stereoisomer results from anti addition of Br2 to cis-2-butene?"
+      - estHours: 9
+        objectives:
+          - "Explain racemisation, resolution and enantioselective synthesis"
+          - "Relate stereochemistry to enzyme specificity and the three-point binding model"
+          - "Analyse diastereoselectivity with Felkin-Anh or related models"
+        checkQuestions:
+          - "Why can a racemic mixture be separated with an enantiopure acid, and what physical property enables it?"
+          - "Why can an enzyme distinguish two enantiomers but an achiral catalyst cannot?"
+
+  - id: polymers-materials
+    title: "Polymers and materials chemistry"
+    kind: concept
+    summary: "How monomers link into chains and how structure sets mechanical, thermal and electrical properties of plastics, fibres and composites."
+    tags: [polymers, materials, structure-property]
+    prereqs: ["functional-groups"]
+    helpful: ["chemical-kinetics"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Distinguish addition from condensation polymerisation with examples"
+          - "Explain thermoplastics versus thermosets and elastomers"
+          - "Describe how chain length and branching affect properties"
+        checkQuestions:
+          - "Why can a thermoplastic be re-melted while an epoxy cannot?"
+          - "Why is high-density polyethylene stiffer than low-density?"
+      - estHours: 7
+        objectives:
+          - "Compute number- and weight-average molar mass and dispersity"
+          - "Relate glass transition and melting temperatures to crystallinity and chain stiffness"
+          - "Describe nylon and polyester condensation reactions with stoichiometry"
+        checkQuestions:
+          - "A sample has chains of 1000 g/mol (half by number) and 9000 g/mol (half): find Mn, Mw and dispersity."
+          - "Why does PET above Tg soften but not flow, while below Tg it is rigid?"
+      - estHours: 11
+        objectives:
+          - "Explain free-radical chain growth with initiation, propagation, termination and its kinetics"
+          - "Choose polymer or composite for a mechanical, thermal or chemical-resistance requirement"
+          - "Describe 3D-printing polymer behaviour, including warping and layer adhesion"
+        checkQuestions:
+          - "Why does a higher initiator concentration lower the molar mass in free-radical polymerisation?"
+          - "Why do FDM prints warp, and which material properties and process settings control it?"

@@ -1,0 +1,78 @@
+# --- Private data: lives in its own private repo, never in this one ---
+private/
+vault/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+.env*
+!.env.example
+*.local.*
+# Learner state exports (they go to private/exports/ by default)
+brain-state-*.json
+
+# --- Dependencies & build output ---
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+coverage/
+
+# --- Python (Manim venv) ---
+.venv/
+__pycache__/
+*.pyc
+media/
+
+# --- Playwright & verification screenshots (may show personal state) ---
+test-results/
+playwright-report/
+.playwright/
+screenshots/
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Demo database
+.demo-data/
+
+# Throwaway scripts and scratch files
+*.tmp.*
+
+# Tutor eval transcripts (S-281); the numbers are kept in server/eval/tutor/results
+server/eval/tutor/runs/
+
+# Measuring tools (S-290): the Codex and Cursor CLIs installed inside the repo
+.tools/
+
+# CLI measurement details (S-290): what the Cursor proxy saw may hold account details
+server/eval/cli/runs/
+
+# Design tools (ADR 0033): Impeccable's reports, captures and engine home; /jury's evidence; Animate's frames and renders
+.impeccable/*
+!.impeccable/config.json
+.jury/
+.shots*/
+pieces/*/frames*/
+pieces/*/renders/
+pieces/*/review*/
+pieces/*/index.html
+references/
+
+# Third-party Claude Code mods, installed per machine from pinned, reviewed commits (docs/TOOLS.md)
+.claude/skills/human-gate/
+.claude/skills/prompt-cache-control/
+.claude/skills/plan-progress/
+.claude/skills/flightdeck/
+.claude/skills/secret-box/
+
+# Scratch work (fresh-install tests, publish dry-runs); never committed
+.tmp/

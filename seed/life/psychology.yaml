@@ -1,0 +1,211 @@
+cluster: psychology
+name: "Psychology"
+domain: life
+topics:
+  - id: motivation-behavior
+    title: "Motivation and behavior change"
+    root: true
+    kind: concept
+    summary: "What drives action and how habits, goals, incentives and environment design change behaviour, using evidence-backed models rather than willpower folklore."
+    tags: [motivation, behavior-change, habits]
+    prereqs: []
+    helpful: ["habits-systems"]
+    bridges: ["habits-systems", "td-q-learning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast intrinsic and extrinsic motivation and self-determination theory's three needs"
+          - "Explain the habit loop: cue, routine, reward"
+          - "Describe implementation intentions and why they help"
+        checkQuestions:
+          - "Why can paying for an activity sometimes reduce someone's interest in doing it?"
+          - "Give an 'if-then' plan for exercising after work and explain why it beats 'I will exercise more'."
+      - estHours: 8
+        objectives:
+          - "Apply a model such as the transtheoretical stages or COM-B to diagnose why a change is stalling"
+          - "Redesign an environment to reduce friction for a target behaviour and increase it for a distraction"
+          - "Set a goal with measurable criteria and a review cycle"
+        checkQuestions:
+          - "You keep skipping morning workouts. Diagnose in COM-B terms and propose two changes."
+          - "How does reducing friction differ from boosting motivation, and which is usually cheaper?"
+      - estHours: 12
+        objectives:
+          - "Evaluate behaviour-change claims for evidence, such as 21-day habits and ego depletion"
+          - "Design an intervention for a group, such as a team habit, with a plan to measure it"
+          - "Coach a person on behaviour change using questions rather than advice"
+        checkQuestions:
+          - "A study reports ego depletion effects. What replication concerns apply, and what would you still use?"
+          - "Design a simple experiment to test whether a nudge improves a team's meeting punctuality."
+
+  - id: emotional-regulation
+    title: "Emotions and emotional regulation"
+    kind: skill
+    summary: "How emotions arise and what strategies, such as reappraisal, labelling and exposure, regulate them effectively or backfire."
+    tags: [emotions, regulation, coping]
+    prereqs: ["motivation-behavior"]
+    helpful: ["stress-mental-health", "brain-systems"]
+    bridges: ["brain-systems", "difficult-conversations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the appraisal model of emotion: event, interpretation, response"
+          - "Name regulation strategies: reappraisal, suppression, distraction, acceptance"
+          - "Distinguish emotion from mood and from a trait"
+        checkQuestions:
+          - "Why does the same email make one person angry and another amused?"
+          - "Why does suppressing an emotion often raise physiological arousal?"
+      - estHours: 7
+        objectives:
+          - "Label emotions with precision and the situation that triggered them in a daily log"
+          - "Use reappraisal on a stressful event and note its effect"
+          - "Use a short physiological technique, such as slow exhalation breathing, to lower arousal"
+        checkQuestions:
+          - "You get harsh feedback and feel hot with anger. What do you do in the first minute and the next hour?"
+          - "How does labelling an emotion reduce its intensity, according to the evidence?"
+      - estHours: 10
+        objectives:
+          - "Choose strategies by context, since reappraisal works poorly at very high intensity"
+          - "Respond to other people's strong emotion without escalating or dismissing it"
+          - "Explain evidence for and limits of common techniques such as journaling and mindfulness"
+        checkQuestions:
+          - "When is distraction better than reappraisal and when does it become avoidance?"
+          - "A colleague is crying after a critique. What do you do and say, and what do you avoid?"
+
+  - id: social-psychology
+    title: "Social psychology and influence"
+    kind: concept
+    summary: "How other people, groups and situations shape judgement and behaviour, covering conformity, obedience, persuasion, attribution and what replicates."
+    tags: [social-psychology, influence, conformity]
+    prereqs: ["motivation-behavior"]
+    helpful: ["cognitive-biases", "persuasion-rhetoric"]
+    bridges: ["persuasion-rhetoric", "negotiation-psychology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the fundamental attribution error and the actor-observer difference"
+          - "Describe conformity, obedience and bystander effects with their classic studies"
+          - "Name Cialdini's influence principles: reciprocity, commitment, social proof, authority, liking, scarcity"
+        checkQuestions:
+          - "Why do people explain others' mistakes by character but their own by circumstance?"
+          - "Why might more bystanders mean less chance a victim gets help?"
+      - estHours: 8
+        objectives:
+          - "Spot influence techniques in a sales pitch or a web interface and name the principle used"
+          - "Assess a classic experiment for ethics, method and replication status"
+          - "Use situational thinking to explain a behaviour that seems out of character"
+        checkQuestions:
+          - "A site shows '12 people are looking at this room'. Which principle is that and how would you resist it?"
+          - "Which classic social psychology findings hold up under replication, and which are shakier?"
+      - estHours: 12
+        objectives:
+          - "Design an ethical intervention that uses norms or commitment to change behaviour"
+          - "Analyse a group decision failure, such as groupthink, and propose structural fixes"
+          - "Explain to others how to evaluate a social-psychology headline"
+        checkQuestions:
+          - "A team keeps agreeing with its leader in meetings. What structural changes reduce conformity?"
+          - "How would you design a message to increase vaccination or saving that avoids manipulation?"
+
+  - id: personality-differences
+    title: "Personality and individual differences"
+    tier: advanced
+    kind: concept
+    summary: "How traits, especially the Big Five, are measured, how stable and heritable they are, and what they do and do not predict."
+    tags: [personality, traits, measurement]
+    prereqs: ["motivation-behavior"]
+    helpful: ["descriptive-stats-eda", "mendelian-genetics"]
+    bridges: ["population-genetics", "descriptive-stats-eda"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Name the Big Five traits and what each captures"
+          - "Distinguish trait from state and type from dimension"
+          - "Explain test reliability and validity at an intuitive level"
+        checkQuestions:
+          - "Why do psychologists prefer continuous trait dimensions to personality 'types'?"
+          - "Why does a test that gives different results each week fail as a measure?"
+      - estHours: 8
+        objectives:
+          - "Interpret a personality profile as percentiles with an error band, not a label"
+          - "Explain how heritability is estimated and what it does not imply"
+          - "Assess the predictive value of traits for outcomes such as job performance"
+        checkQuestions:
+          - "A trait has a heritability of 0.4. What does that say and not say about an individual?"
+          - "A company uses a type test for hiring. What evidence would you require?"
+      - estHours: 12
+        objectives:
+          - "Evaluate popular personality instruments by reliability, validity and incremental prediction"
+          - "Discuss trait stability, change across the lifespan and person-situation interaction"
+          - "Explain individual differences in cognition and motivation to a non-specialist without stereotyping"
+        checkQuestions:
+          - "How stable is personality across adulthood and what changes it most?"
+          - "Why do situations explain a lot of behaviour even when traits predict averages?"
+
+  - id: developmental-psychology
+    title: "Developmental and learning psychology"
+    tier: advanced
+    kind: concept
+    summary: "How cognition, language, attachment and learning develop from infancy through adulthood, and what that implies for teaching and parenting."
+    tags: [development, learning, cognition]
+    prereqs: ["motivation-behavior", "memory-forgetting@1"]
+    helpful: ["scaffolding-sequencing", "synapses-plasticity"]
+    bridges: ["scaffolding-sequencing", "synapses-plasticity"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Outline major developmental stages and the evidence for continuous versus stage-like change"
+          - "Explain attachment theory and its evidence at a basic level"
+          - "Describe classical and operant conditioning and observational learning"
+        checkQuestions:
+          - "Why have researchers criticised strict stage models of cognitive development?"
+          - "How does reinforcement schedule shape how persistent a learned behaviour is?"
+      - estHours: 9
+        objectives:
+          - "Apply the zone of proximal development to a learner and design a scaffolded task"
+          - "Evaluate a claim about critical periods, such as for language, against evidence"
+          - "Explain how parenting, schooling and peers contribute to development, with behavioural genetics caveats"
+        checkQuestions:
+          - "A child can solve a puzzle with a hint but not alone. What does this say about instruction?"
+          - "Does a critical period exist for second-language learning? Weigh the evidence."
+      - estHours: 14
+        objectives:
+          - "Analyse how development in adolescence and later adulthood affects decisions and learning"
+          - "Design an education intervention using findings on development and test it"
+          - "Critique popular claims, such as learning styles, with research evidence"
+        checkQuestions:
+          - "Why is the 'learning styles' idea popular and what do controlled studies find?"
+          - "Design a study to test whether a new reading intervention works for 7-year-olds."
+
+  - id: organizational-psychology
+    title: "Group dynamics and organizational psychology"
+    tier: advanced
+    kind: concept
+    summary: "How groups form norms, make decisions and perform, and how structure, incentives and leadership affect motivation and collaboration in organisations."
+    tags: [groups, organizations, teams]
+    prereqs: ["social-psychology"]
+    helpful: ["systems-thinking"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe Tuckman's stages and how group norms form"
+          - "Explain social loafing, groupthink and psychological safety"
+          - "Distinguish task, process and relationship conflict"
+        checkQuestions:
+          - "Why does adding people to a group sometimes reduce each member's effort?"
+          - "What features make a team feel safe to disagree?"
+      - estHours: 9
+        objectives:
+          - "Diagnose a dysfunctional meeting using group process concepts and propose changes"
+          - "Compare incentive designs and their unintended effects on motivation"
+          - "Use structured techniques, such as pre-mortems and independent estimation, to improve group decisions"
+        checkQuestions:
+          - "A meeting is dominated by two senior voices. Which process changes reduce the effect?"
+          - "A sales team's bonus is individual. What effect might that have on collaboration?"
+      - estHours: 14
+        objectives:
+          - "Evaluate evidence on team performance, such as team size, diversity and remote work"
+          - "Design an organisational intervention, such as feedback rhythm or role clarity, with a way to measure it"
+          - "Explain organisational psychology findings to managers with caveats about evidence quality"
+        checkQuestions:
+          - "How would you measure whether a new team ritual improves collaboration after three months?"
+          - "Why do many management fads fade? Which research findings stand up better?"

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Brain's launcher, not upstream's: every Impeccable command goes through scripts/impeccable.mjs, which runs only
+# the verbs this repository allows, with telemetry off and the engine's home inside the repo (ADR 0033).
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec node "$dir/../../../../scripts/impeccable.mjs" "$@"

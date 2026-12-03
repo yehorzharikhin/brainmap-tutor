@@ -1,0 +1,6 @@
+# Same line endings on every OS (S-82): scripts and YAML stay LF on Windows checkouts too.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary

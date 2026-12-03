@@ -1,0 +1,92 @@
+[
+ {
+  "kind": "concept-map",
+  "topicId": "conditional-probability-bayes",
+  "ask": "Before we go on, can you show me the big picture of this whole topic as a map?",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "concept-map"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"concept-map\",\"title\":\"Conditional probability and Bayes' rule\",\"root\":{\"label\":\"Updating beliefs with evidence\",\"note\":\"Condition on what you learned, then renormalise\"},\"nodes\":[{\"id\":\"core\",\"parent\":\"root\",\"label\":\"Core tools\",\"rel\":\"built on\"},{\"id\":\"cp\",\"parent\":\"core\",\"label\":\"Restrict the sample space\"},{\"id\":\"bayes\",\"parent\":\"core\",\"label\":\"Bayes' rule\"},{\"id\":\"total\",\"parent\":\"core\",\"label\":\"Total probability\"},{\"id\":\"gen\",\"parent\":\"root\",\"label\":\"General case\",\"rel\":\"extended to\"},{\"id\":\"multi\",\"parent\":\"gen\",\"label\":\"Several hypotheses\"},{\"id\":\"seq\",\"parent\":\"gen\",\"label\":\"Sequential evidence\"},{\"id\":\"odds\",\"parent\":\"gen\",\"label\":\"Odds and likelihood ratios\"},{\"id\":\"ci\",\"parent\":\"gen\",\"label\":\"Conditional independence\"},{\"id\":\"traps\",\"parent\":\"root\",\"label\":\"Traps\",\"rel\":\"where it goes wrong\"},{\"id\":\"base\",\"parent\":\"traps\",\"label\":\"Base-rate neglect\"},{\"id\":\"wrong\",\"parent\":\"traps\",\"label\":\"P(A|B) vs P(B|A)\"},{\"id\":\"sel\",\"parent\":\"traps\",\"label\":\"Selection effects\"},{\"id\":\"apps\",\"parent\":\"root\",\"label\":\"Where it is used\",\"rel\":\"seen in\"},{\"id\":\"test\",\"parent\":\"apps\",\"label\":\"A medical test\",\"example\":true},{\"id\":\"spam\",\"parent\":\"apps\",\"label\":\"A spam filter\",\"example\":true},{\"id\":\"tue\",\"parent\":\"apps\",\"label\":\"Boy born on a Tuesday\",\"example\":true}],\"links\":[{\"from\":\"tue\",\"to\":\"sel\",\"label\":\"is a case of\"},{\"from\":\"spam\",\"to\":\"bayes\",\"label\":\"uses\"}],\"here\":\"sel\",\"done\":[\"cp\",\"bayes\",\"total\",\"multi\",\"seq\",\"base\",\"wrong\"]}"
+  ]
+ },
+ {
+  "kind": "concept-map",
+  "topicId": "virtual-memory",
+  "ask": "I am lost in the details. Show me how all of this fits together, as one map.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "concept-map"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"concept-map\",\"title\":\"Virtual memory, in one picture\",\"root\":{\"label\":\"Virtual memory\",\"note\":\"Each process sees its own addresses; the kernel backs them with physical pages only when needed\"},\"nodes\":[{\"id\":\"idea\",\"parent\":\"root\",\"label\":\"The general idea\",\"rel\":\"rests on\"},{\"id\":\"va\",\"parent\":\"idea\",\"label\":\"Virtual vs physical address\"},{\"id\":\"pages\",\"parent\":\"idea\",\"label\":\"Pages (4 KiB units)\"},{\"id\":\"lazy\",\"parent\":\"idea\",\"label\":\"Lazy backing\"},{\"id\":\"mech\",\"parent\":\"root\",\"label\":\"The mechanism\",\"rel\":\"works through\"},{\"id\":\"fault\",\"parent\":\"mech\",\"label\":\"Page fault\"},{\"id\":\"minor\",\"parent\":\"fault\",\"label\":\"Minor: no disk\"},{\"id\":\"major\",\"parent\":\"fault\",\"label\":\"Major: disk read\"},{\"id\":\"cow\",\"parent\":\"mech\",\"label\":\"Copy-on-write after fork\"},{\"id\":\"regions\",\"parent\":\"root\",\"label\":\"What a process map holds\",\"rel\":\"is divided into\"},{\"id\":\"text\",\"parent\":\"regions\",\"label\":\"Text, heap, stacks\"},{\"id\":\"anon\",\"parent\":\"regions\",\"label\":\"Anonymous mappings\"},{\"id\":\"file\",\"parent\":\"regions\",\"label\":\"File mappings\"},{\"id\":\"tools\",\"parent\":\"root\",\"label\":\"How you observe and steer it\",\"rel\":\"seen and controlled by\"},{\"id\":\"smaps\",\"parent\":\"tools\",\"label\":\"maps / smaps: RSS, PSS, swap\"},{\"id\":\"perf\",\"parent\":\"tools\",\"label\":\"perf stat, getrusage: faults\"},{\"id\":\"calls\",\"parent\":\"tools\",\"label\":\"mmap, madvise, mlock, MAP_POPULATE\"},{\"id\":\"ex\",\"parent\":\"smaps\",\"label\":\"malloc 1 GiB, RSS barely moves\",\"example\":true}],\"links\":[{\"from\":\"lazy\",\"to\":\"fault\",\"label\":\"is resolved by\"},{\"from\":\"cow\",\"to\":\"smaps\",\"label\":\"shows up as PSS\"}],\"here\":\"smaps\"}"
+  ]
+ },
+ {
+  "kind": "contrast",
+  "topicId": "conditional-probability-bayes",
+  "ask": "I keep mixing up P(A|B) and P(B|A). Can you show them side by side?",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "contrast"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"contrast\",\"title\":\"Same two events, two different questions\",\"a\":{\"label\":\"Likelihood\",\"tex\":\"P(X\\\\mid \\\\text{spam})\"},\"b\":{\"label\":\"Posterior\",\"tex\":\"P(\\\\text{spam}\\\\mid X)\"},\"rows\":[{\"aspect\":\"Question\",\"a\":\"Of all spam, how much contains X?\",\"b\":\"Of all mail containing X, how much is spam?\"},{\"aspect\":\"Group you restrict to\",\"a\":\"spam mails\",\"b\":\"mails containing X\",\"key\":true},{\"aspect\":\"Denominator\",\"a\":\"number of spam mails\",\"b\":\"number of mails with X\",\"key\":true},{\"aspect\":\"Depends on the base rate of spam\",\"a\":\"no\",\"b\":\"yes\",\"key\":true}],\"trap\":\"Reading 'X appears in 40% of spam' as 'a mail with X is 40% likely to be spam'.\",\"takeaway\":\"The word after the bar is the group you restrict to. Change the group and the denominator changes.\",\"check\":[{\"case\":\"Share of ill patients who test positive\",\"answer\":\"a\",\"why\":\"Restricts to the ill; this is the likelihood (sensitivity).\"},{\"case\":\"Share of positive tests that are really ill\",\"answer\":\"b\",\"why\":\"Restricts to positives; this is the posterior, and it needs the base rate.\"},{\"case\":\"Share of mails that are spam and contain X, out of all mail\",\"answer\":\"both\",\"why\":\"That is the joint P(spam and X), which both conditionals are built from.\"}]}"
+  ]
+ },
+ {
+  "kind": "contrast",
+  "topicId": "udp-tcp-basics",
+  "ask": "What exactly is the difference between TCP and UDP? Put them side by side for me.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "contrast"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"contrast\",\"title\":\"UDP vs TCP\",\"a\":{\"label\":\"UDP\",\"tex\":\"\\\\text{datagrams}\"},\"b\":{\"label\":\"TCP\",\"tex\":\"\\\\text{byte stream}\"},\"rows\":[{\"aspect\":\"Unit of data\",\"a\":\"Independent datagrams; boundaries kept\",\"b\":\"Continuous stream of bytes; no message boundaries\",\"key\":true},{\"aspect\":\"Connection\",\"a\":\"None: just send\",\"b\":\"Three-way handshake first, four-segment close\"},{\"aspect\":\"Delivery\",\"a\":\"Best effort: may be lost, duplicated, reordered\",\"b\":\"Reliable and in order: sequence numbers, ACKs, retransmission\",\"key\":true},{\"aspect\":\"Flow control\",\"a\":\"None\",\"b\":\"Receive window\"},{\"aspect\":\"Header\",\"a\":\"8 bytes (ports, length, checksum)\",\"b\":\"20+ bytes (adds seq, ACK, window, flags)\"},{\"aspect\":\"Latency cost\",\"a\":\"Minimal; no waiting on lost data\",\"b\":\"Handshake, plus waiting for retransmits behind a loss\"},{\"aspect\":\"Typical use\",\"a\":\"DNS, market data, games, QUIC underneath\",\"b\":\"HTTP, SSH, databases, file transfer\"}],\"trap\":\"Assuming one TCP send() arrives as one recv(). TCP keeps bytes in order, not message boundaries; UDP keeps boundaries but not delivery.\",\"takeaway\":\"UDP hands you the network's raw behaviour; TCP builds a reliable ordered pipe on top, and charges you in latency and state.\",\"check\":[{\"case\":\"A receiver gets 3 messages, but the second is missing\",\"answer\":\"a\",\"why\":\"UDP does not retransmit; the other two still arrive intact.\"},{\"case\":\"One write of 100 bytes is read as 60 bytes, then 40\",\"answer\":\"b\",\"why\":\"TCP is a byte stream, so boundaries are not preserved.\"},{\"case\":\"Uses ports to deliver to the right process\",\"answer\":\"both\",\"why\":\"Both multiplex with port numbers.\"}]}"
+  ]
+ },
+ {
+  "kind": "derivation",
+  "topicId": "gradient-descent",
+  "ask": "Can you derive the gradient descent update for least squares, step by step?",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "derivation"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"derivation\",\"title\":\"Gradient descent for least squares\",\"keys\":{\"a\":\"the residual Xw - y\",\"b\":\"the gradient\"},\"steps\":[{\"tex\":\"f(w)=\\\\tfrac12\\\\,\\\\lVert \\\\hl{a}{Xw-y}\\\\rVert^2=\\\\tfrac12\\\\,\\\\hl{a}{(Xw-y)}^{\\\\top}\\\\hl{a}{(Xw-y)}\"},{\"tex\":\"f(w)=\\\\tfrac12\\\\left(w^{\\\\top}X^{\\\\top}Xw-2\\\\,y^{\\\\top}Xw+y^{\\\\top}y\\\\right)\",\"why\":\"expand the product; the two cross terms are equal scalars\"},{\"tex\":\"\\\\hl{b}{\\\\nabla f(w)}=\\\\tfrac12\\\\left(2X^{\\\\top}Xw-2X^{\\\\top}y\\\\right)\",\"why\":\"use $\\\\nabla(w^{\\\\top}Aw)=2Aw$ for symmetric $A$, $\\\\nabla(c^{\\\\top}w)=c$, and $\\\\nabla(\\\\text{const})=0$\"},{\"tex\":\"\\\\hl{b}{\\\\nabla f(w)}=X^{\\\\top}\\\\hl{a}{(Xw-y)}\",\"why\":\"simplify: the factor 2 cancels the $\\\\tfrac12$\"},{\"tex\":\"w_{k+1}=w_k-\\\\alpha\\\\,X^{\\\\top}\\\\hl{a}{(Xw_k-y)}\",\"why\":\"plug the gradient into the update rule\"}]}"
+  ]
+ },
+ {
+  "kind": "derivation",
+  "topicId": "conditional-probability-bayes",
+  "ask": "Derive Bayes' rule from the definition of conditional probability, one line at a time.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "derivation"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"derivation\",\"title\":\"From conditional probability to Bayes' rule\",\"keys\":{\"a\":\"the joint probability\",\"b\":\"the conditional we want\",\"c\":\"the evidence\"},\"steps\":[{\"tex\":\"\\\\hl{b}{P(A\\\\mid B)} = \\\\frac{\\\\hl{a}{P(A\\\\cap B)}}{\\\\hl{c}{P(B)}}\",\"why\":\"definition: restrict the sample space to B, then take the share of B that is also in A\"},{\"tex\":\"\\\\hl{a}{P(A\\\\cap B)} = \\\\hl{b}{P(A\\\\mid B)}\\\\,\\\\hl{c}{P(B)}\",\"why\":\"multiply both sides by P(B)\",\"ask\":{\"q\":\"What do we do to the definition to isolate the joint?\",\"choices\":[\"Multiply by P(B)\",\"Divide by P(B)\"],\"answer\":0}},{\"tex\":\"\\\\hl{a}{P(A\\\\cap B)} = P(B\\\\mid A)\\\\,P(A)\",\"why\":\"the same definition with the roles of A and B swapped; A∩B = B∩A, so it is the same joint\",\"ask\":{\"q\":\"Why can we reuse the same joint?\",\"choices\":[\"A∩B and B∩A are the same event\",\"P(A)=P(B)\"],\"answer\":0}},{\"tex\":\"\\\\hl{b}{P(A\\\\mid B)}\\\\,\\\\hl{c}{P(B)} = P(B\\\\mid A)\\\\,P(A)\",\"why\":\"set the two expressions for the joint equal\"},{\"tex\":\"\\\\hl{b}{P(A\\\\mid B)} = \\\\frac{P(B\\\\mid A)\\\\,P(A)}{\\\\hl{c}{P(B)}}\",\"why\":\"divide both sides by P(B), which must be positive\"},{\"tex\":\"\\\\hl{c}{P(B)} = P(B\\\\mid A)P(A) + P(B\\\\mid A^c)P(A^c)\",\"why\":\"law of total probability: B happens either with A or without it. This is the denominator you compute in practice.\"}],\"caption\":\"Bayes' rule is just the joint probability counted in two orders.\"}"
+  ]
+ }
+]

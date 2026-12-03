@@ -1,0 +1,170 @@
+cluster: topology
+name: "Topology"
+domain: math
+topics:
+  - id: topological-spaces
+    title: "Topological spaces and continuity"
+    kind: concept
+    summary: "Open sets as the minimal structure needed for continuity, generalising metric ideas such as neighbourhoods, limits and closure."
+    tags: [topology, open-sets, continuity]
+    prereqs: ["metric-spaces"]
+    helpful: ["sets-functions-relations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a topology by its open sets and check the axioms"
+          - "Distinguish open, closed, interior, closure and boundary of a set"
+          - "Define continuity through preimages of open sets"
+        checkQuestions:
+          - "Is the set of rationals in the reals open, closed, or neither? Justify."
+          - "Why does the preimage definition of continuity agree with epsilon-delta on the reals?"
+      - estHours: 6
+        objectives:
+          - "Build topologies from bases, subspaces and products"
+          - "Show two spaces are homeomorphic or are not"
+          - "Use the Hausdorff property and separation to control limits"
+        checkQuestions:
+          - "Show that an open interval is homeomorphic to the whole real line."
+          - "In the trivial topology, what do convergent sequences look like and why is this pathological?"
+      - estHours: 8
+        objectives:
+          - "Work with quotient topologies, gluing and identifications"
+          - "Compare coarse and fine topologies and the effect on continuity"
+          - "Identify when topological properties transfer to or from metric ones"
+        checkQuestions:
+          - "Gluing the ends of an interval gives a circle. Describe the quotient topology and why it is the circle."
+          - "A topology cannot come from any metric. Give an example and the property that fails."
+  - id: compactness-connectedness
+    title: "Compactness and connectedness"
+    kind: concept
+    summary: "The two core global properties of spaces: finite subcover behaviour and not being splittable, with the theorems they give."
+    tags: [topology, compactness, connectedness]
+    prereqs: ["topological-spaces"]
+    helpful: ["continuity-compactness"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define compactness by open covers and connectedness by separations"
+          - "Recognise compact subsets of R^n as closed and bounded"
+          - "Explain the intermediate value theorem as connectedness"
+        checkQuestions:
+          - "Why is (0,1] not compact, with an explicit open cover without finite subcover?"
+          - "Why must a continuous function from [0,1] to R hit every value between its endpoints?"
+      - estHours: 6
+        objectives:
+          - "Prove continuous images of compact (connected) sets are compact (connected)"
+          - "Derive the extreme value theorem from compactness"
+          - "Distinguish connected from path-connected with an example"
+        checkQuestions:
+          - "Use compactness to show a continuous function on a closed disc attains its maximum."
+          - "The topologist's sine curve is connected but not path-connected. What does that show?"
+      - estHours: 8
+        objectives:
+          - "Use sequential versus open-cover compactness in metric versus general spaces"
+          - "Apply Tychonoff's theorem and its role in existence arguments"
+          - "Use compactness to prove existence of optimisers and fixed points"
+        checkQuestions:
+          - "In infinite-dimensional spaces the closed unit ball is not compact. Why does that complicate optimisation?"
+          - "Why does coercivity plus continuity give a minimiser on R^n?"
+  - id: homotopy-fundamental-group
+    title: "Homotopy and the fundamental group"
+    kind: concept
+    summary: "Classifying loops up to continuous deformation to detect holes, linking topology to group theory."
+    tags: [topology, homotopy, fundamental-group]
+    tier: advanced
+    prereqs: ["compactness-connectedness", "groups-basics"]
+    helpful: ["group-actions"]
+    bridges: ["rotation-representations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define homotopic maps and loops informally as continuous deformation"
+          - "Explain why the circle has a loop that cannot shrink and the sphere does not"
+          - "Describe the fundamental group as classes of loops under composition"
+        checkQuestions:
+          - "Why can every loop on a sphere be shrunk to a point but not every loop on a torus?"
+          - "How does composing loops give a group structure?"
+      - estHours: 7
+        objectives:
+          - "State that the circle's fundamental group is the integers and interpret winding number"
+          - "Compute fundamental groups of simple spaces (plane, torus, punctured plane)"
+          - "Use homotopy invariance to separate spaces"
+        checkQuestions:
+          - "What is the fundamental group of the plane minus two points, and how is it different from minus one?"
+          - "Why does the winding number prove there is no continuous retraction of the disc onto its boundary?"
+      - estHours: 9
+        objectives:
+          - "Apply covering spaces to compute and lift paths"
+          - "Prove the Brouwer fixed-point theorem in 2D using the fundamental group"
+          - "State van Kampen's theorem and use it on a wedge of circles"
+        checkQuestions:
+          - "How does the fundamental group of SO(3) being Z/2 appear in practice, for example in cable or belt tricks?"
+          - "Why can no continuous nonvanishing tangent field exist on the sphere (hairy ball theorem), in outline?"
+  - id: manifolds-intro
+    title: "Manifolds, informally"
+    kind: concept
+    summary: "Spaces that look locally like Euclidean space, with charts, tangent spaces and smooth maps, the setting for geometry and optimisation on curved sets."
+    tags: [topology, manifolds, geometry]
+    tier: advanced
+    prereqs: ["topological-spaces", "multivariable-derivatives"]
+    helpful: ["vector-calculus"]
+    bridges: ["rotation-representations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe a manifold as locally Euclidean using charts"
+          - "Give examples: circle, sphere, torus and rotation groups"
+          - "Explain tangent spaces as the local linear approximation"
+        checkQuestions:
+          - "Why does the sphere need more than one chart, and how many suffice?"
+          - "Is a figure-eight a manifold? What fails at the crossing?"
+      - estHours: 7
+        objectives:
+          - "Compute a tangent space of a level set using the gradient"
+          - "Define smooth maps and differentials between manifolds"
+          - "Use the implicit function theorem to show a constraint set is a manifold"
+        checkQuestions:
+          - "Find the tangent space of the unit sphere at (0,0,1) as the kernel of a Jacobian."
+          - "Why is the set of orthogonal matrices a manifold, and what is its dimension for n = 3?"
+      - estHours: 9
+        objectives:
+          - "Explain Riemannian metrics, geodesics and exponential maps at an intuitive level"
+          - "Perform gradient steps with retractions on a manifold"
+          - "Connect manifold structure to data (manifold hypothesis) and to state spaces in robotics"
+        checkQuestions:
+          - "Why can't you simply add a gradient step to a rotation matrix, and what do you do instead?"
+          - "What does the manifold hypothesis claim about image data, and what would a violation look like?"
+  - id: lie-groups-rotations
+    title: "Lie groups and Lie algebras for rotations"
+    kind: concept
+    summary: "Rotation groups SO(3) and SE(3) as smooth manifolds with algebras of infinitesimal generators, linked by the exponential map."
+    tags: [topology, lie-groups, rotations]
+    tier: advanced
+    prereqs: ["manifolds-intro", "groups-basics", "rotation-representations"]
+    helpful: ["matrix-calculus"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe SO(3) as both a group and a smooth manifold"
+          - "Describe the Lie algebra as skew-symmetric matrices of angular velocity"
+          - "Explain the exponential map from an axis-angle vector to a rotation"
+        checkQuestions:
+          - "Why do small rotations about different axes almost commute but large ones do not?"
+          - "What does a skew-symmetric matrix represent geometrically?"
+      - estHours: 7
+        objectives:
+          - "Apply Rodrigues' formula for the exponential map and compute the log map"
+          - "Use the commutator to see non-commutativity of rotations"
+          - "Compose and interpolate rotations and rigid transforms correctly"
+        checkQuestions:
+          - "Rotate 90 degrees about x then 90 degrees about y, and the reverse. Show the results differ and quantify it."
+          - "Compute the rotation vector for a rotation matrix with trace 0."
+      - estHours: 9
+        objectives:
+          - "Define the adjoint action and left and right perturbations"
+          - "Integrate gyroscope readings on SO(3) without drift from the representation"
+          - "Write pose updates on SE(3) for estimation and optimisation"
+        checkQuestions:
+          - "Why do pose-graph optimisers update with a small increment in the Lie algebra rather than adding to matrix entries?"
+          - "Integrating a gyro with Euler angles fails near gimbal lock. How does the Lie-group integration avoid it?"

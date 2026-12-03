@@ -1,0 +1,399 @@
+cluster: probability
+name: "Probability"
+domain: math
+topics:
+  - id: probability-spaces
+    title: "Sample spaces, events and axioms"
+    kind: concept
+    summary: "The formal setup of outcomes, events and probability measures, and how to compute by counting and complements."
+    tags: [probability, foundations, counting]
+    prereqs: ["counting-principles"]
+    helpful: ["inclusion-exclusion"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Define sample space, event and probability measure for a simple experiment"
+          - "State the axioms and derive the complement and union rules"
+          - "Recognise when outcomes are equally likely and when they are not"
+        checkQuestions:
+          - "Two dice are rolled. What is the sample space, and why are the 36 outcomes equally likely?"
+          - "Why can P(at least one) be easier to compute through the complement?"
+      - estHours: 4
+        objectives:
+          - "Compute probabilities of compound events by counting and inclusion-exclusion"
+          - "Solve birthday-style problems and approximate them with exponentials"
+          - "Use continuity of probability for increasing and decreasing event sequences"
+        checkQuestions:
+          - "How many people make a shared birthday more likely than not, and how do you estimate it quickly?"
+          - "A random permutation of 10 items: probability of no fixed point, and its limit as n grows?"
+      - estHours: 6
+        objectives:
+          - "Model an unfamiliar random process by choosing a sample space that makes it uniform"
+          - "Apply the union bound and judge when it is tight"
+          - "Explain why countable additivity is needed and what breaks without it"
+        checkQuestions:
+          - "Pick a random chord of a circle: three natural methods give different probabilities for the chord being longer than the side. Why?"
+          - "A hash table has n buckets and n keys. Bound the probability that some bucket gets more than k keys."
+  - id: conditional-probability-bayes
+    title: "Conditional probability and Bayes' rule"
+    kind: concept
+    summary: "Updating probabilities given evidence, the law of total probability, and the base-rate traps that follow."
+    tags: [probability, bayes, inference]
+    prereqs: ["probability-spaces"]
+    helpful: ["expectation-variance"]
+    bridges: ["bayesian-updating-practice"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Define conditional probability and read it as restricting the sample space"
+          - "State Bayes' rule and the law of total probability"
+          - "Distinguish P(A|B) from P(B|A) in a worded problem"
+        checkQuestions:
+          - "A test is 99% accurate and a disease affects 1 in 1000. Roughly how worried should a positive result make you?"
+          - "Why does P(A|B) differ from P(B|A), with a small example?"
+      - estHours: 4
+        objectives:
+          - "Compute posteriors with a tree or table across several hypotheses"
+          - "Test independence and conditional independence from given probabilities"
+          - "Handle sequential updates with multiple pieces of evidence"
+        checkQuestions:
+          - "Monty Hall with 100 doors, host opens 98 goats: what is the switching probability, and why?"
+          - "A spam filter sees word X in 40% of spam and 2% of ham, spam prior 30%. Posterior of spam?"
+      - estHours: 6
+        objectives:
+          - "Spot selection effects and conditioning on the wrong variable in a puzzle"
+          - "Work in odds form with likelihood ratios for repeated evidence"
+          - "Show that conditional independence does not imply independence, with a counterexample"
+        checkQuestions:
+          - "Two children, at least one is a boy born on a Tuesday: probability both are boys? Explain the shift."
+          - "A detector fires with likelihood ratio 20 per independent reading. How many readings take 1:1000 prior odds past 50%?"
+  - id: random-variables
+    title: "Random variables and distributions"
+    kind: concept
+    summary: "Mapping outcomes to numbers and describing them with PMFs, densities and CDFs, including quantile and simulation tricks."
+    tags: [probability, distributions, cdf]
+    prereqs: ["probability-spaces", "integration-techniques"]
+    helpful: ["conditional-probability-bayes"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe a random variable as a function on the sample space"
+          - "Distinguish PMF, PDF and CDF and say what each gives"
+          - "Read probabilities of intervals from a density plot"
+        checkQuestions:
+          - "A density can exceed 1 at a point. Why is that not a contradiction?"
+          - "How do you get P(a < X <= b) from the CDF?"
+      - estHours: 4
+        objectives:
+          - "Compute CDFs, densities and normalising constants by integration"
+          - "Derive the distribution of a monotone function of a variable"
+          - "Sample from a distribution using inverse-CDF"
+        checkQuestions:
+          - "X has density c x^2 on [0,2]. Find c, the CDF and P(X > 1)."
+          - "How do you generate an Exponential(lambda) sample from a uniform random number?"
+      - estHours: 6
+        objectives:
+          - "Handle mixed discrete-continuous variables and their CDF jumps"
+          - "Prove that F(X) is uniform for continuous X and use it"
+          - "Explain right-continuity and quantile functions precisely"
+        checkQuestions:
+          - "Z = min(X, 1) with X exponential: describe the distribution of Z and where its CDF jumps."
+          - "Why does applying the CDF of X to X give a uniform, and what fails if X has atoms?"
+  - id: expectation-variance
+    title: "Expectation, variance and linearity"
+    kind: skill
+    summary: "Computing means and spreads, with linearity of expectation as the workhorse that avoids dependence entirely."
+    tags: [probability, expectation, variance]
+    prereqs: ["random-variables"]
+    helpful: ["asymptotics-estimation"]
+    bridges: ["expected-value-thinking", "approximation-randomized"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Compute the expectation and variance of a discrete or continuous variable"
+          - "State linearity of expectation and that it needs no independence"
+          - "Interpret expectation as long-run average and variance as spread"
+        checkQuestions:
+          - "Expected value of a fair die roll and its variance?"
+          - "Why does E[X+Y] = E[X]+E[Y] even when X and Y are dependent?"
+      - estHours: 4
+        objectives:
+          - "Use indicator variables to compute expectations of counts"
+          - "Compute variance of sums using covariance terms"
+          - "Apply the tail-sum formula E[X] = sum of P(X>k)"
+        checkQuestions:
+          - "Expected number of fixed points of a random permutation of n items, and its variance?"
+          - "Coupon collector with n=50: expected draws, and how do you derive it?"
+      - estHours: 6
+        objectives:
+          - "Solve expected-time problems for randomized algorithms by indicators"
+          - "Distinguish E[f(X)] from f(E[X]) using Jensen"
+          - "Reason about heavy tails where the mean or variance is infinite"
+        checkQuestions:
+          - "Expected comparisons in randomized quicksort on n elements: derive the 2n ln n leading term."
+          - "A game pays 2^k with probability 2^-k. What is the expectation, and why would nobody pay it?"
+  - id: common-distributions
+    title: "Common distributions and how they relate"
+    kind: concept
+    summary: "The standard families (Bernoulli, binomial, geometric, Poisson, exponential, normal, gamma, beta) and the limits linking them."
+    tags: [probability, distributions, families]
+    prereqs: ["random-variables"]
+    helpful: ["expectation-variance"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Name each standard family with its parameters, mean and variance"
+          - "Match a story (waiting time, count of rare events, trials) to a family"
+          - "Recognise the memoryless property of geometric and exponential"
+        checkQuestions:
+          - "Time until the next server failure with a constant failure rate: which distribution and why?"
+          - "What does memorylessness say about waiting 10 more minutes after already waiting 20?"
+      - estHours: 5
+        objectives:
+          - "Derive the Poisson as a limit of binomials and say when the approximation is good"
+          - "Relate exponential, gamma and Poisson through arrival counts"
+          - "Compute with the normal CDF and standardisation"
+        checkQuestions:
+          - "A packet is corrupted with probability 0.002; 1500 packets sent. Poisson estimate of P(at least 3 corrupted)?"
+          - "Sum of 5 independent Exponential(2) waiting times: which distribution, with what mean?"
+      - estHours: 7
+        objectives:
+          - "Use beta as a distribution over probabilities and explain its conjugacy with the binomial"
+          - "Connect chi-square, t and F to sums of squared normals"
+          - "Choose a model for latency, counts or proportions and justify it with its tail behaviour"
+        checkQuestions:
+          - "Why do request latencies often fit log-normal better than normal, and what does it do to the mean versus median?"
+          - "Show that the minimum of independent exponentials is exponential and give its rate."
+  - id: joint-distributions
+    title: "Joint distributions, covariance and independence"
+    kind: concept
+    summary: "Describing several random variables together: marginals, conditionals, covariance, correlation and what independence really means."
+    tags: [probability, joint, covariance]
+    prereqs: ["expectation-variance", "multiple-integrals"]
+    helpful: ["vectors-matrices"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Read marginals and conditionals off a joint table or density"
+          - "Define independence in terms of factorising the joint"
+          - "Compute covariance and correlation for a small joint distribution"
+        checkQuestions:
+          - "Given a 2x2 joint table, how do you decide whether X and Y are independent?"
+          - "What does a correlation of 0.8 tell you, and what does it not tell you?"
+      - estHours: 5
+        objectives:
+          - "Integrate a joint density to get marginals and conditional densities"
+          - "Compute Var(aX+bY) and the correlation of sums"
+          - "Find the distribution of a sum via convolution"
+        checkQuestions:
+          - "(X,Y) uniform on the triangle x+y<1, x,y>0: find the marginal of X and Cov(X,Y)."
+          - "Two independent Uniform(0,1): density of their sum, and why is it triangular?"
+      - estHours: 7
+        objectives:
+          - "Build uncorrelated but dependent examples and explain why they exist"
+          - "Reason about dependence beyond correlation (copulas, tail dependence) at a conceptual level"
+          - "Diagnose Simpson-style reversals from conditional versus marginal relations"
+        checkQuestions:
+          - "Give X and Y with Cov = 0 where Y is a deterministic function of X."
+          - "Two assets have correlation 0.3 normally but crash together. What does a single correlation number miss?"
+  - id: conditional-expectation
+    title: "Conditional expectation and the tower rule"
+    kind: skill
+    summary: "E[X|Y] as the best guess of X given Y, with the tower rule and variance decomposition as problem-solving tools."
+    tags: [probability, conditioning, tower-rule]
+    prereqs: ["joint-distributions", "conditional-probability-bayes"]
+    helpful: ["common-distributions"]
+    bridges: ["mdps-bellman"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute E[X|Y=y] from a joint table or density"
+          - "Explain E[X|Y] as a random variable that is a function of Y"
+          - "State the tower rule E[E[X|Y]] = E[X]"
+        checkQuestions:
+          - "You roll a die, then flip that many coins. How do you get the expected heads by conditioning?"
+          - "Why is E[X|Y] itself random?"
+      - estHours: 5
+        objectives:
+          - "Solve first-step analysis problems by conditioning on the first move"
+          - "Apply the law of total variance to a two-stage model"
+          - "Use conditional expectation as the least-squares predictor"
+        checkQuestions:
+          - "Expected flips to see two heads in a row: set up and solve the recursion."
+          - "N is Poisson, then sum N iid terms: compute mean and variance of the sum."
+      - estHours: 7
+        objectives:
+          - "Show E[X|Y] minimises mean squared error among functions of Y"
+          - "Use conditioning to simplify a hard expectation in an unfamiliar setting"
+          - "Handle random sums and Wald's identity, noting when it applies"
+        checkQuestions:
+          - "Break a stick at a uniform point, then break the longer piece uniformly. Expected length of the smallest of the three pieces, how would you condition?"
+          - "Why can you not apply Wald's identity when the stopping time depends on future values?"
+  - id: law-of-large-numbers-clt
+    title: "Law of large numbers and the central limit theorem"
+    kind: concept
+    summary: "Why sample averages converge and why their fluctuations are Gaussian at scale 1/sqrt(n), with practical limits of the approximation."
+    tags: [probability, limit-theorems, normal-approximation]
+    prereqs: ["expectation-variance", "common-distributions"]
+    helpful: ["asymptotics-estimation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the law of large numbers and what it does and does not promise"
+          - "State the CLT and the 1/sqrt(n) scaling of the error"
+          - "Explain why averages of many independent terms look bell-shaped"
+        checkQuestions:
+          - "Why does averaging 100 measurements cut the noise by a factor of 10 and not 100?"
+          - "Does the law of large numbers mean a streak of heads must be balanced out by tails?"
+      - estHours: 5
+        objectives:
+          - "Use the normal approximation for sums and binomials with continuity correction"
+          - "Compute how many samples are needed for a target error"
+          - "Check the conditions for the CLT (finite variance, independence) in a case"
+        checkQuestions:
+          - "A fair coin is flipped 10,000 times. Approximate P(more than 5,100 heads)."
+          - "To estimate a proportion within +-1% at 95% confidence, roughly how many samples?"
+      - estHours: 7
+        objectives:
+          - "Identify when the CLT fails or is slow (heavy tails, skew, dependence)"
+          - "Apply the delta method to a smooth function of a sample mean"
+          - "Judge approximation quality using Berry-Esseen intuition"
+        checkQuestions:
+          - "The mean of Cauchy samples does not converge. What goes wrong with the usual argument?"
+          - "Latency data is heavy-tailed with infinite variance. What happens to confidence intervals for the mean?"
+  - id: concentration-inequalities
+    title: "Tail bounds: Markov, Chebyshev, Chernoff, Hoeffding"
+    kind: skill
+    summary: "Explicit bounds on how far a random variable strays from its mean, used to analyse randomized algorithms and samples."
+    tags: [probability, tail-bounds, randomized-algorithms]
+    tier: advanced
+    prereqs: ["expectation-variance"]
+    helpful: ["moment-generating-functions"]
+    bridges: ["approximation-randomized", "probabilistic-data-structures"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State Markov's and Chebyshev's inequalities and their hypotheses"
+          - "Explain why bounds using more information are tighter"
+          - "Apply Markov to bound a nonnegative quantity"
+        checkQuestions:
+          - "Average response time is 50 ms. What can you say about the fraction above 500 ms, using only that?"
+          - "Why is Chebyshev's bound usually loose for a normal variable?"
+      - estHours: 6
+        objectives:
+          - "Derive the Chernoff bound by applying Markov to e^(tX)"
+          - "Use Hoeffding for bounded independent sums to size a sample"
+          - "Compare Chebyshev, Chernoff and the CLT on the same binomial tail"
+        checkQuestions:
+          - "n fair coin flips: bound P(heads >= 0.6n) with Chebyshev and with Hoeffding, for n = 1000."
+          - "How many Bernoulli samples guarantee error under 0.01 with failure probability 1e-6 via Hoeffding?"
+      - estHours: 8
+        objectives:
+          - "Apply Chernoff with a union bound to analyse load balancing or hashing"
+          - "Choose between Bernstein, Hoeffding and sub-Gaussian bounds for a given problem"
+          - "Explain sub-Gaussian and sub-exponential tails in terms of MGF behaviour"
+        checkQuestions:
+          - "n balls go into n bins uniformly. Argue the max load is O(log n / log log n) with high probability."
+          - "Why does Hoeffding fail to give a good bound for rare-event counts, and which bound fixes it?"
+  - id: multivariate-gaussian
+    title: "The multivariate Gaussian"
+    kind: concept
+    summary: "The joint normal distribution defined by a mean vector and covariance matrix, closed under linear maps, marginals and conditioning."
+    tags: [probability, gaussian, covariance]
+    tier: advanced
+    prereqs: ["joint-distributions", "positive-definite-quadratic-forms"]
+    helpful: ["svd"]
+    bridges: ["dimensionality-reduction"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the density through its mean and covariance matrix"
+          - "Interpret covariance ellipses and the role of eigenvectors"
+          - "State that uncorrelated jointly Gaussian variables are independent"
+        checkQuestions:
+          - "What do the axes of a 2D Gaussian's contour ellipse represent?"
+          - "Why is 'uncorrelated implies independent' true for Gaussians but not generally?"
+      - estHours: 6
+        objectives:
+          - "Transform Gaussians linearly and compute the resulting mean and covariance"
+          - "Compute conditional mean and covariance via the Schur complement"
+          - "Sample from N(mu, Sigma) using a Cholesky factor"
+        checkQuestions:
+          - "X ~ N(0, Sigma) and Y = AX. What is the distribution of Y, and when is it degenerate?"
+          - "Given a 2D Gaussian with correlation 0.6, find E[Y|X=x] and the conditional variance."
+      - estHours: 8
+        objectives:
+          - "Whiten data with Sigma^(-1/2) and relate Mahalanobis distance to chi-square"
+          - "Derive the Gaussian conditioning formulas that underlie Kalman updates"
+          - "Explain why the Gaussian maximises entropy for a fixed covariance"
+        checkQuestions:
+          - "A point is at Mahalanobis distance 3 in 4 dimensions. How surprising is it, in tail probability terms?"
+          - "Sampling at high dimension: where does most of a standard Gaussian's mass sit, and why not near the mean?"
+  - id: moment-generating-functions
+    title: "Moment generating and characteristic functions"
+    kind: concept
+    summary: "Encoding a distribution in a transform whose products correspond to sums of independent variables, used for limits and tail bounds."
+    tags: [probability, transforms, moments]
+    tier: advanced
+    prereqs: ["expectation-variance", "taylor-series"]
+    helpful: ["complex-numbers-exponentials"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define the MGF and read off moments by differentiation at zero"
+          - "State that the MGF of an independent sum is the product of MGFs"
+          - "Compute MGFs of Bernoulli, Poisson and normal variables"
+        checkQuestions:
+          - "How does the MGF give E[X] and Var(X)?"
+          - "Why is the MGF of a sum of independent variables a product?"
+      - estHours: 6
+        objectives:
+          - "Identify a distribution from its MGF and use uniqueness"
+          - "Prove the sum of independent Poissons is Poisson via MGFs"
+          - "Use the characteristic function when the MGF does not exist"
+        checkQuestions:
+          - "X ~ Poisson(a), Y ~ Poisson(b) independent. Show X+Y is Poisson using MGFs."
+          - "The lognormal has no MGF near zero on the positive side. What do you use instead?"
+      - estHours: 8
+        objectives:
+          - "Sketch a CLT proof via characteristic functions and Taylor expansion"
+          - "Link the cumulant generating function to Chernoff bounds"
+          - "Explain Levy's continuity theorem and its use for convergence in distribution"
+        checkQuestions:
+          - "Outline how a second-order Taylor expansion of the characteristic function yields the Gaussian limit."
+          - "How does the Legendre transform of the cumulant function give the exponent in a Chernoff bound?"
+  - id: transformations-order-statistics
+    title: "Transformations of random variables and order statistics"
+    kind: skill
+    summary: "Deriving distributions of functions of random variables with the Jacobian, and of minima, maxima and ranks of samples."
+    tags: [probability, transformations, order-statistics]
+    tier: advanced
+    prereqs: ["joint-distributions"]
+    helpful: ["multiple-integrals"]
+    bridges: ["sorting-selection", "latency-tails"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Find the distribution of a monotone function of one variable"
+          - "Describe the CDFs of the minimum and maximum of independent samples"
+          - "Explain what an order statistic is"
+        checkQuestions:
+          - "X is uniform on (0,1). What is the density of X^2?"
+          - "For n independent samples, what is the CDF of the maximum in terms of the single-sample CDF?"
+      - estHours: 6
+        objectives:
+          - "Apply the Jacobian formula to two-variable transformations"
+          - "Derive the density of the k-th order statistic"
+          - "Compute expected extremes of uniform and exponential samples"
+        checkQuestions:
+          - "n iid Uniform(0,1): expected maximum and expected minimum?"
+          - "X,Y iid standard normal: derive the distribution of X/Y and of the radius sqrt(X^2+Y^2)."
+      - estHours: 8
+        objectives:
+          - "Use Renyi's representation of exponential order statistics for quick results"
+          - "Reason about the tail of a maximum of many heavy-tailed variables"
+          - "Apply order statistics to tail latency or median-of-samples estimation"
+        checkQuestions:
+          - "You query 5 replicas and take the fastest reply, latencies iid exponential mean 10 ms. Expected response?"
+          - "How does the expected maximum of n Gaussians grow, and why does it matter for p99.9 estimation?"

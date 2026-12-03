@@ -1,0 +1,262 @@
+cluster: real-analysis
+name: "Real Analysis"
+domain: math
+topics:
+  - id: real-numbers-completeness
+    title: "The real numbers and completeness"
+    kind: concept
+    summary: "The least-upper-bound property that distinguishes the reals from the rationals and underpins every limit theorem."
+    tags: [analysis, reals, completeness]
+    prereqs: ["logic-proofs", "limits-continuity"]
+    helpful: ["countability"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State the ordered-field axioms and the least-upper-bound property"
+          - "Compute supremum and infimum of simple sets"
+          - "Explain why the rationals are not complete"
+        checkQuestions:
+          - "What is the supremum of {x in Q : x^2 < 2} and why is it not in Q?"
+          - "Does every bounded set have a maximum? A supremum?"
+      - estHours: 6
+        objectives:
+          - "Prove the Archimedean property and density of the rationals"
+          - "Use supremum arguments to prove existence statements"
+          - "Prove the nested interval property from completeness"
+        checkQuestions:
+          - "Prove that between any two reals there is a rational."
+          - "Why does the nested interval property fail for the rationals?"
+      - estHours: 8
+        objectives:
+          - "Compare equivalent forms of completeness (Cauchy, monotone convergence, Bolzano-Weierstrass)"
+          - "Construct the reals from the rationals via Cauchy sequences or Dedekind cuts at an outline level"
+          - "Prove uncountability of the reals using the nested interval or a decimal-expansion argument"
+        checkQuestions:
+          - "Show that completeness via sup implies every bounded monotone sequence converges."
+          - "Give an ordered field that is Archimedean-failing and say which completeness form it violates."
+  - id: rigorous-convergence
+    title: "Rigorous convergence of sequences and series"
+    kind: skill
+    summary: "Epsilon-N proofs of convergence, Cauchy sequences, subsequences and the formal tests for series."
+    tags: [analysis, convergence, sequences]
+    prereqs: ["real-numbers-completeness", "sequences-series"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the epsilon-N definition of convergence and prove simple limits"
+          - "Prove uniqueness of limits and boundedness of convergent sequences"
+          - "Use the algebra of limits"
+        checkQuestions:
+          - "Prove from the definition that 1/n converges to 0 and find N for epsilon = 0.001."
+          - "Why must a convergent sequence be bounded, and is the converse true?"
+      - estHours: 7
+        objectives:
+          - "Prove the monotone convergence theorem and Bolzano-Weierstrass"
+          - "Use Cauchy sequences to prove convergence without knowing the limit"
+          - "Compute lim sup and lim inf and apply them to the root test"
+        checkQuestions:
+          - "Show that the sequence a_{n+1} = sqrt(2 + a_n), a_1 = 1 converges and find its limit."
+          - "Give a bounded sequence with no limit and exhibit convergent subsequences with different limits."
+      - estHours: 10
+        objectives:
+          - "Prove the comparison and ratio tests rigorously"
+          - "Analyse conditional convergence and the Riemann rearrangement theorem"
+          - "Prove Cauchy condensation and apply it"
+        checkQuestions:
+          - "Use Cauchy condensation to decide convergence of the sum of 1/(n (ln n)^2)."
+          - "Why does the Cauchy criterion for series avoid needing the sum?"
+  - id: continuity-compactness
+    title: "Continuity, compactness and uniform continuity"
+    kind: concept
+    summary: "Continuous functions on closed bounded intervals attain extremes and are uniformly continuous; compactness is the reason."
+    tags: [analysis, continuity, compactness]
+    prereqs: ["rigorous-convergence"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the epsilon-delta and sequential definitions of continuity and show their equivalence"
+          - "Prove continuity of sums, products and compositions"
+          - "State the extreme value and intermediate value theorems"
+        checkQuestions:
+          - "Prove that x^2 is continuous at a point with an explicit delta."
+          - "Why does a continuous function on a closed interval attain its maximum, and what fails on an open one?"
+      - estHours: 7
+        objectives:
+          - "Prove IVT from completeness and EVT from Bolzano-Weierstrass"
+          - "Distinguish uniform from pointwise continuity with examples"
+          - "Characterise compact subsets of the real line (closed and bounded, Heine-Borel)"
+        checkQuestions:
+          - "Show that 1/x is continuous but not uniformly continuous on (0,1)."
+          - "Prove that a continuous function on [a,b] is uniformly continuous."
+      - estHours: 10
+        objectives:
+          - "Use open-cover compactness arguments in proofs"
+          - "Analyse discontinuity sets and monotone functions' regularity"
+          - "Apply fixed-point arguments from IVT to existence problems"
+        checkQuestions:
+          - "Give an open cover of (0,1) with no finite subcover and use it to show non-compactness."
+          - "Show that every continuous f: [0,1] to [0,1] has a fixed point."
+  - id: rigorous-differentiation
+    title: "Differentiation and the mean value theorem"
+    kind: concept
+    summary: "Rigorous derivatives, Rolle and the mean value theorem, and the consequences for monotonicity, error bounds and L'Hopital."
+    tags: [analysis, differentiation, mvt]
+    prereqs: ["continuity-compactness"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the formal definition of differentiability and its link to continuity"
+          - "State Rolle's theorem and the mean value theorem"
+          - "Use the mean value theorem for simple inequalities"
+        checkQuestions:
+          - "Use the mean value theorem to show |sin a - sin b| <= |a - b|."
+          - "Give a continuous function that is not differentiable at a point and one differentiable but with discontinuous derivative."
+      - estHours: 7
+        objectives:
+          - "Prove monotonicity criteria from the sign of the derivative"
+          - "Prove Taylor's theorem with Lagrange remainder"
+          - "Prove L'Hopital's rule and its hypotheses"
+        checkQuestions:
+          - "If f' = 0 on an interval, prove f is constant. Where is MVT used?"
+          - "Show that e^x >= 1 + x with equality only at 0."
+      - estHours: 9
+        objectives:
+          - "Prove that derivatives have the intermediate value property (Darboux)"
+          - "Explain why differentiable does not imply continuously differentiable"
+          - "Use convexity and Jensen via derivatives"
+        checkQuestions:
+          - "Why can a derivative have no jump discontinuity even if it is not continuous?"
+          - "Prove a convex differentiable function lies above its tangent lines."
+  - id: riemann-integration
+    title: "The Riemann integral"
+    kind: concept
+    summary: "Integrability via upper and lower sums, the fundamental theorem of calculus and which functions are Riemann integrable."
+    tags: [analysis, integration, riemann]
+    prereqs: ["rigorous-differentiation"]
+    helpful: ["sigma-algebras-measures"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define upper and lower Darboux sums and the Riemann integral"
+          - "State that continuous functions and monotone functions are integrable"
+          - "State the fundamental theorem of calculus in both parts"
+        checkQuestions:
+          - "Why is the indicator of the rationals on [0,1] not Riemann integrable?"
+          - "What do the two parts of the fundamental theorem say?"
+      - estHours: 7
+        objectives:
+          - "Prove integrability of continuous functions using uniform continuity"
+          - "Prove linearity, monotonicity and the mean value theorem for integrals"
+          - "Prove the fundamental theorem of calculus"
+        checkQuestions:
+          - "Prove that a continuous function on [a,b] is Riemann integrable."
+          - "Show that if f is continuous, F(x) = integral of f from a to x is differentiable with F' = f."
+      - estHours: 10
+        objectives:
+          - "State Lebesgue's criterion: bounded and continuous almost everywhere"
+          - "Analyse improper integrals and their relation to series"
+          - "Explain limits of the Riemann integral and why Lebesgue integration improves on it"
+        checkQuestions:
+          - "Is Thomae's function integrable on [0,1]? Why?"
+          - "Give a sequence of Riemann-integrable functions converging pointwise to a non-integrable one."
+  - id: uniform-convergence
+    title: "Sequences of functions and uniform convergence"
+    tier: advanced
+    kind: concept
+    summary: "When limits of functions preserve continuity, integrals and derivatives, with the Weierstrass M-test and power series applications."
+    tags: [analysis, uniform-convergence, series]
+    prereqs: ["riemann-integration"]
+    helpful: ["taylor-series"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Distinguish pointwise from uniform convergence with the standard examples"
+          - "State that uniform limits of continuous functions are continuous"
+          - "Use the sup norm to test uniform convergence"
+        checkQuestions:
+          - "Does f_n(x) = x^n converge uniformly on [0,1]? On [0,1/2]?"
+          - "Why is a pointwise limit of continuous functions not necessarily continuous?"
+      - estHours: 8
+        objectives:
+          - "Apply the Weierstrass M-test to series of functions"
+          - "Swap limits with integrals and, under extra conditions, with derivatives"
+          - "Prove that power series are differentiable termwise within the radius of convergence"
+        checkQuestions:
+          - "Show that sum of sin(n x)/n^2 converges uniformly and is continuous."
+          - "Give an example where the limit of derivatives is not the derivative of the limit."
+      - estHours: 12
+        objectives:
+          - "Use the Weierstrass approximation theorem and understand Stone-Weierstrass"
+          - "Apply Arzela-Ascoli to extract uniformly convergent subsequences"
+          - "Explain why uniform convergence is not enough for Fourier series convergence of arbitrary continuous functions"
+        checkQuestions:
+          - "Sketch why polynomials can uniformly approximate any continuous function on [0,1] (Bernstein polynomials)."
+          - "Why does equicontinuity plus boundedness give compactness in C[0,1]?"
+  - id: metric-spaces
+    title: "Metric spaces"
+    tier: advanced
+    kind: concept
+    summary: "Abstracting distance: open and closed sets, completeness and compactness in general spaces, the setting for functional analysis."
+    tags: [analysis, metric-spaces, topology]
+    prereqs: ["continuity-compactness"]
+    helpful: ["topological-spaces"]
+    bridges: ["embeddings", "approximation-randomized"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the metric axioms and give examples (Euclidean, discrete, Hamming, edit distance)"
+          - "Describe open balls, open sets and closed sets"
+          - "Define convergence and continuity in a metric space"
+        checkQuestions:
+          - "Is the squared Euclidean distance a metric? Check each axiom."
+          - "Why is Hamming distance on binary strings a metric?"
+      - estHours: 8
+        objectives:
+          - "Prove that continuity is equivalent to preimages of open sets being open"
+          - "Define Cauchy sequences, completeness and completions"
+          - "Characterise compactness via sequences and total boundedness"
+        checkQuestions:
+          - "Show that closed bounded does not imply compact in an infinite-dimensional space such as l2."
+          - "Is the open unit interval complete in the usual metric? In a different equivalent metric?"
+      - estHours: 12
+        objectives:
+          - "Work with function spaces and the sup metric, proving that C[0,1] is complete"
+          - "Compare equivalent metrics and norms and use equivalence in finite dimensions"
+          - "Apply metric ideas to data: nearest-neighbour search, embeddings and distortion"
+        checkQuestions:
+          - "Prove that all norms on R^n are equivalent, or at least say where compactness enters."
+          - "Why is exact nearest-neighbour search in high-dimensional metric spaces hard, and what does a covering number say?"
+  - id: fixed-point-theorems
+    title: "Contraction mappings and fixed-point theorems"
+    tier: advanced
+    kind: concept
+    summary: "Banach's contraction theorem guarantees a unique fixed point reachable by iteration, justifying Newton-style methods and dynamic programming."
+    tags: [analysis, fixed-point, contraction]
+    prereqs: ["metric-spaces"]
+    helpful: ["root-finding"]
+    bridges: ["mdps-bellman"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the Banach fixed-point theorem"
+          - "Check the contraction property for a simple map"
+          - "Explain why iteration x_{n+1} = f(x_n) converges and how fast"
+        checkQuestions:
+          - "Show that f(x) = cos x is a contraction on [0,1] and estimate its Lipschitz constant."
+          - "What is the error after n iterations in terms of the contraction constant q?"
+      - estHours: 8
+        objectives:
+          - "Prove the Banach theorem with the a priori error bound"
+          - "Apply it to show existence and uniqueness for ODE solutions (Picard-Lindelof)"
+          - "Show that value iteration contracts in sup norm with factor gamma"
+        checkQuestions:
+          - "Prove the Bellman operator is a gamma-contraction and say what it means for the number of iterations needed."
+          - "How many iterations of a q=0.5 contraction guarantee error under 1e-9 from an initial gap of 1?"
+      - estHours: 12
+        objectives:
+          - "State Brouwer's theorem and its role in the existence of Nash equilibria"
+          - "Compare contraction with Newton's superlinear convergence"
+          - "Analyse when iterative maps fail: non-contractions, cycles and chaos"
+        checkQuestions:
+          - "Why does Brouwer give existence but no algorithm, unlike Banach?"
+          - "Why does Newton's method locally behave like a contraction with constant tending to zero?"

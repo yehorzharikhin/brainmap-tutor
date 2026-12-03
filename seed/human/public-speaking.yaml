@@ -1,0 +1,174 @@
+cluster: public-speaking
+name: "Public Speaking"
+domain: human
+topics:
+  - id: talk-structure
+    title: "Structuring a talk"
+    kind: skill
+    summary: "Shaping a talk around one message for a specific audience, with an opening, a clear path and a close that prompts action."
+    tags: [talks, structure, audience]
+    prereqs: []
+    root: true
+    helpful: ["clear-writing", "narrative-structure"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "State a talk's single takeaway, audience and desired action in one sentence each"
+          - "Outline opening, three or fewer main points and a close for a given topic"
+          - "Identify structural problems, such as burying the point, in a sample outline"
+        checkQuestions:
+          - "A talk covers six topics in 20 minutes. What do you cut and how do you choose?"
+          - "Why does stating the point early help the audience, even in a story-driven talk?"
+      - estHours: 8
+        objectives:
+          - "Write a 10-minute talk with a hook, signposts, a worked example and a close"
+          - "Tailor the same material for two audiences with different knowledge and goals"
+          - "Rehearse aloud twice against a timer and cut to fit the time without rushing"
+        checkQuestions:
+          - "Your audience is half experts, half beginners. How do you structure the middle?"
+          - "Rehearsal runs 14 minutes for a 10-minute slot. What goes first?"
+      - estHours: 14
+        objectives:
+          - "Restructure a failing talk after feedback, changing order and emphasis rather than polishing"
+          - "Plan contingency cuts so a talk can shrink on the day if time is lost"
+          - "Coach another speaker to find their core message in a draft"
+        checkQuestions:
+          - "A speaker's outline is a list of everything they know. What questions do you ask to reshape it?"
+          - "Your slot is halved ten minutes before you go on. What do you do?"
+
+  - id: delivery-presence
+    title: "Delivery: voice, pace and presence"
+    kind: skill
+    summary: "Using voice, pacing, pauses, gaze and posture to hold attention and manage nerves while delivering a prepared talk."
+    tags: [delivery, voice, presence]
+    prereqs: ["talk-structure"]
+    helpful: ["emotional-regulation", "deliberate-practice"]
+    bridges: ["emotional-regulation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the effects of pace, volume, pauses and filler words on comprehension"
+          - "Explain how nerves show up physically and how reframing and breathing manage them"
+          - "Identify delivery problems in a recorded talk"
+        checkQuestions:
+          - "A speaker talks quickly through key points. What does the audience miss and what is the fix?"
+          - "Why can a pause feel long to the speaker and normal to the listener?"
+      - estHours: 9
+        objectives:
+          - "Record a 5-minute talk and review pace, fillers, gaze and gestures against a checklist"
+          - "Deliver a talk using planned pauses before key points and a deliberate pace change"
+          - "Run a pre-talk routine to manage nerves, such as breathing, a warm-up and a memorised opening"
+        checkQuestions:
+          - "Your filler words go up when you lose your place. What do you do instead?"
+          - "A projector fails mid-talk. How do you hold the room?"
+      - estHours: 16
+        objectives:
+          - "Adapt delivery to room size, remote video and audience energy in real time"
+          - "Practise a targeted weakness over several sessions with recorded feedback"
+          - "Give a speaker feedback on delivery that is specific, observable and actionable"
+        checkQuestions:
+          - "You present on video to 40 people with cameras off. How do you adjust?"
+          - "A speaker reads from notes and does not look up. What drills do you give them?"
+
+  - id: slides-visual-communication
+    title: "Slides and visual communication"
+    kind: skill
+    summary: "Designing slides that carry one idea each, using visuals and minimal text so the audience listens instead of reading."
+    tags: [slides, visuals, design]
+    prereqs: ["talk-structure"]
+    helpful: ["visual-design-principles", "information-design"]
+    bridges: ["visual-design-principles", "information-design"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the one-idea-per-slide rule and why dense slides compete with the speaker"
+          - "Describe how hierarchy, contrast and whitespace guide attention"
+          - "Critique a cluttered slide and list three fixes"
+        checkQuestions:
+          - "A slide has 80 words and a chart. What happens to the audience's attention?"
+          - "Why does an action title beat a topic title?"
+      - estHours: 8
+        objectives:
+          - "Convert a text-heavy deck into slides with action titles and one visual each"
+          - "Design a chart with the message highlighted and extra ink removed"
+          - "Make slides legible from the back of a room by testing font size and contrast"
+        checkQuestions:
+          - "You must show a table of 40 numbers. What do you put on the slide and what in the appendix?"
+          - "How do you know a slide can be understood in five seconds?"
+      - estHours: 14
+        objectives:
+          - "Build a deck from a storyline outline before opening slide software"
+          - "Create reusable layouts and a style so a team's decks are consistent and fast"
+          - "Review a colleague's deck with specific cuts and a better visual for each weak slide"
+        checkQuestions:
+          - "A deck must work as a read-ahead and a live talk. How do you reconcile the two?"
+          - "An executive wants more content on every slide. How do you respond?"
+
+  - id: technical-talks-demos
+    title: "Technical talks and live demos"
+    kind: skill
+    summary: "Explaining technical material at the right depth for the audience and running demos that do not fail on stage."
+    tags: [technical-talks, demos, explanation]
+    prereqs: ["slides-visual-communication", "delivery-presence"]
+    helpful: ["explaining-mental-models", "design-docs"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe how to pitch technical depth to the audience's knowledge and goals"
+          - "Explain why demos fail and the standard mitigations: recordings, scripts, fallbacks"
+          - "Spot jargon and assumed knowledge in a sample technical talk"
+        checkQuestions:
+          - "Half the audience does not know the term you use in slide two. What do you do?"
+          - "Why is a recorded fallback for a demo not a sign of weakness?"
+      - estHours: 10
+        objectives:
+          - "Build a talk around one problem, one idea and one example, with one running example throughout"
+          - "Script and rehearse a demo with a fixed environment, backup video and a timer"
+          - "Present code or architecture on slides with focus on the lines or boxes that matter"
+        checkQuestions:
+          - "A live demo needs three minutes of build time. How do you handle it on stage?"
+          - "You have 20 minutes to explain a system with 12 components. What do you show?"
+      - estHours: 16
+        objectives:
+          - "Recover from a demo failure calmly, switching to the fallback and continuing the story"
+          - "Handle mixed audiences by layering the talk, with a simple path and optional depth"
+          - "Review another engineer's talk and give feedback on depth, flow and demo risk"
+        checkQuestions:
+          - "Your demo crashes. What do you say and do in the next 30 seconds?"
+          - "An expert in the audience challenges a claim mid-talk. How do you respond?"
+
+  - id: impromptu-qa
+    title: "Impromptu speaking and handling questions"
+    kind: skill
+    summary: "Answering unplanned questions and speaking without preparation with a simple structure, honesty about limits and control of the room."
+    tags: [impromptu, q-and-a, composure]
+    prereqs: ["delivery-presence"]
+    helpful: ["active-listening", "difficult-conversations"]
+    bridges: ["negotiation-psychology", "emotional-regulation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe simple impromptu structures, such as point-reason-example and past-present-future"
+          - "Explain how to buy thinking time without sounding evasive"
+          - "Classify question types: clarifying, challenging, off-topic, hostile"
+        checkQuestions:
+          - "You are asked for an update with no warning. What structure do you use to answer in 60 seconds?"
+          - "A question is unclear. What do you do before answering?"
+      - estHours: 8
+        objectives:
+          - "Answer ten unseen questions on your field in under 90 seconds each using a structure"
+          - "Restate and answer a question, check it was answered and bridge to your point"
+          - "Say 'I do not know' and commit to a follow-up without losing credibility"
+        checkQuestions:
+          - "You are asked about a number you do not remember. What do you say?"
+          - "A questioner makes a long speech instead of asking. How do you handle it?"
+      - estHours: 14
+        objectives:
+          - "Handle hostile or loaded questions by reframing, acknowledging the concern and answering the substance"
+          - "Run a Q&A as host, managing time, redirecting dominant questioners and seeding a first question"
+          - "Rehearse likely hard questions in advance and coach a speaker to prepare theirs"
+        checkQuestions:
+          - "A questioner says your product failed their company last year. What do you say?"
+          - "Nobody asks questions after your talk. What do you do to start discussion?"

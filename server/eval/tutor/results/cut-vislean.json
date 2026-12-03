@@ -1,0 +1,850 @@
+{
+ "label": "cut-vislean",
+ "at": "2026-12-01T02:44:46.675Z",
+ "kind": "forced",
+ "reference": "ref-p8",
+ "set": "tune",
+ "provider": "claude-code",
+ "models": {
+  "tutor": "sonnet",
+  "learner": "haiku",
+  "judge": "claude-opus-5-5"
+ },
+ "scenarios": [
+  "gd-learn",
+  "gd-review",
+  "dp-learn-skip",
+  "bayes-review",
+  "bs-quiz",
+  "eig-practice",
+  "tcp-beginner",
+  "cache-strong",
+  "hash-offtopic",
+  "attention-voice",
+  "vm-relearn",
+  "isolation-quiz-voice",
+  "osc-practice-beginner",
+  "ht-visual"
+ ],
+ "summaries": [
+  {
+   "mode": "efficient",
+   "sessions": 14,
+   "minutes": 116,
+   "turns": 101,
+   "tokens": {
+    "input": 202,
+    "cacheRead": 644382,
+    "cacheWrite": 133357,
+    "output": 47160,
+    "total": 825101,
+    "uncached": 180719
+   },
+   "costUsd": 0.934,
+   "perHour": {
+    "tokens": 425952,
+    "uncached": 93295,
+    "withoutCacheReads": 93295,
+    "budget": 126561,
+    "costUsd": 0.482
+   },
+   "perTurn": {
+    "p50": 7788,
+    "p95": 11209,
+    "uncachedP95": 5937,
+    "outputP95": 1125
+   },
+   "latency": {
+    "ttftP50": 2754,
+    "ttftP95": 5442,
+    "replyP50": 5620,
+    "replyP95": 11121
+   },
+   "objectives": {
+    "reached": 17.18,
+    "tokensPer": 48027,
+    "uncachedPer": 10519
+   },
+   "quality": {
+    "mean": null,
+    "sd": null,
+    "criteria": {
+     "correct": 0,
+     "diagnosis": 0,
+     "method": 0,
+     "continuity": 0,
+     "clarity": 0,
+     "record": 0
+    }
+   },
+   "profile": {
+    "groups": {
+     "instructions": 4307,
+     "topic context": 1342,
+     "history": 1157,
+     "notes": 526,
+     "visuals": 151,
+     "message": 150,
+     "profile": 69,
+     "overhead": 0
+    },
+    "sections": {
+     "instructions.rules-that-hold-in-every-session": 873,
+     "history.tutor": 753,
+     "instructions.a-learning-session-learn": 633,
+     "context.levels": 478,
+     "instructions.steps": 477,
+     "history.notes": 460,
+     "instructions.writing-back": 452,
+     "history.learner": 404,
+     "instructions.pages": 342,
+     "instructions.before-anything-else": 302,
+     "context.cluster": 300,
+     "instructions.what-the-learner-sees": 290,
+     "instructions.reviews-review": 285,
+     "instructions.topics-that-are-not-on-the-map": 223,
+     "instructions.formulas": 213,
+     "context.steps": 201,
+     "message.text": 150,
+     "instructions.quizzes-quiz-and-i-know-this-know": 128,
+     "context.opens": 127,
+     "instructions.ending-a-session": 90,
+     "context.topic": 87,
+     "context.related": 78,
+     "message.visualFormat": 75,
+     "instructions.visuals": 74,
+     "message.notes": 67,
+     "context.profile": 49,
+     "context.prereqs": 44,
+     "context.level": 20,
+     "context.header": 13,
+     "context.sessions": 6,
+     "context.goals": 5,
+     "history.visualRefs": 2,
+     "context.misconceptions": 2
+    },
+    "promptPerTurn": 7702,
+    "overhead": 0,
+    "charsPerToken": 2.52
+   },
+   "output": {
+    "prose": 207,
+    "blocks": 119,
+    "thinking": 113,
+    "visuals": 12
+   },
+   "byType": {
+    "plan": {
+     "turns": 14,
+     "tokens": 6404,
+     "uncached": 4188,
+     "output": 218,
+     "words": 56
+    },
+    "grade": {
+     "turns": 60,
+     "tokens": 7992,
+     "uncached": 1196,
+     "output": 396,
+     "words": 104
+    },
+    "explain": {
+     "turns": 4,
+     "tokens": 7825,
+     "uncached": 1184,
+     "output": 395,
+     "words": 129
+    },
+    "hint": {
+     "turns": 3,
+     "tokens": 7428,
+     "uncached": 917,
+     "output": 164,
+     "words": 74
+    },
+    "chat": {
+     "turns": 3,
+     "tokens": 7443,
+     "uncached": 1144,
+     "output": 379,
+     "words": 109
+    },
+    "visual": {
+     "turns": 3,
+     "tokens": 10754,
+     "uncached": 3575,
+     "output": 994,
+     "words": 91
+    },
+    "end": {
+     "turns": 14,
+     "tokens": 10556,
+     "uncached": 2047,
+     "output": 1011,
+     "words": 61
+    }
+   },
+   "visuals": {
+    "total": 4,
+    "replies": 4,
+    "perReply": 0.04,
+    "maxInReply": 1,
+    "overLimit": 0,
+    "invalid": 0,
+    "kinds": {
+     "timeline": 1,
+     "explorable": 3
+    }
+   },
+   "cache": {
+    "expiredShare": 0.046,
+    "costPerHour5m": 0.512,
+    "costPerHour1h": 0.586
+   },
+   "checks": {
+    "recorded": "14/14",
+    "skipRecorded": "1/1",
+    "multiQuestionRate": 0.11,
+    "wordsPerReply": 92,
+    "errors": 0
+   }
+  },
+  {
+   "mode": "balanced",
+   "sessions": 14,
+   "minutes": 155,
+   "turns": 101,
+   "tokens": {
+    "input": 204,
+    "cacheRead": 844922,
+    "cacheWrite": 146427,
+    "output": 74366,
+    "total": 1065919,
+    "uncached": 220997
+   },
+   "costUsd": 1.279,
+   "perHour": {
+    "tokens": 411541,
+    "uncached": 85325,
+    "withoutCacheReads": 85325,
+    "budget": 117946,
+    "costUsd": 0.494
+   },
+   "perTurn": {
+    "p50": 10178,
+    "p95": 14210,
+    "uncachedP95": 3522,
+    "outputP95": 1606
+   },
+   "latency": {
+    "ttftP50": 3420,
+    "ttftP95": 7981,
+    "replyP50": 7498,
+    "replyP95": 14600
+   },
+   "objectives": {
+    "reached": 9.05,
+    "tokensPer": 117781,
+    "uncachedPer": 24420
+   },
+   "quality": {
+    "mean": null,
+    "sd": null,
+    "criteria": {
+     "correct": 0,
+     "diagnosis": 0,
+     "method": 0,
+     "continuity": 0,
+     "clarity": 0,
+     "record": 0
+    }
+   },
+   "profile": {
+    "groups": {
+     "instructions": 4316,
+     "visuals": 2093,
+     "history": 1598,
+     "topic context": 1351,
+     "notes": 217,
+     "message": 156,
+     "profile": 70,
+     "overhead": 0
+    },
+    "sections": {
+     "instructions.visuals": 1516,
+     "history.tutor": 1178,
+     "instructions.rules-that-hold-in-every-session": 875,
+     "instructions.a-learning-session-learn": 634,
+     "context.visualShapes": 564,
+     "context.levels": 479,
+     "instructions.steps": 478,
+     "instructions.writing-back": 453,
+     "history.learner": 420,
+     "instructions.pages": 343,
+     "instructions.before-anything-else": 302,
+     "context.cluster": 301,
+     "instructions.what-the-learner-sees": 290,
+     "instructions.reviews-review": 285,
+     "instructions.topics-that-are-not-on-the-map": 224,
+     "instructions.formulas": 214,
+     "context.steps": 205,
+     "history.notes": 175,
+     "message.text": 156,
+     "instructions.quizzes-quiz-and-i-know-this-know": 128,
+     "context.opens": 127,
+     "instructions.ending-a-session": 90,
+     "context.topic": 87,
+     "context.related": 78,
+     "context.profile": 50,
+     "context.prereqs": 44,
+     "message.notes": 41,
+     "context.level": 20,
+     "context.header": 13,
+     "history.visualRefs": 13,
+     "context.sessions": 6,
+     "context.goals": 5,
+     "context.misconceptions": 5,
+     "context.other": 1
+    },
+    "promptPerTurn": 9801,
+    "overhead": 0,
+    "charsPerToken": 2.37
+   },
+   "output": {
+    "prose": 327,
+    "thinking": 224,
+    "blocks": 153,
+    "visuals": 36
+   },
+   "byType": {
+    "plan": {
+     "turns": 14,
+     "tokens": 8553,
+     "uncached": 4893,
+     "output": 281,
+     "words": 66
+    },
+    "grade": {
+     "turns": 60,
+     "tokens": 10428,
+     "uncached": 1577,
+     "output": 704,
+     "words": 163
+    },
+    "explain": {
+     "turns": 4,
+     "tokens": 10474,
+     "uncached": 1576,
+     "output": 653,
+     "words": 189
+    },
+    "hint": {
+     "turns": 3,
+     "tokens": 10341,
+     "uncached": 1549,
+     "output": 636,
+     "words": 184
+    },
+    "chat": {
+     "turns": 3,
+     "tokens": 9687,
+     "uncached": 1363,
+     "output": 524,
+     "words": 150
+    },
+    "visual": {
+     "turns": 3,
+     "tokens": 11335,
+     "uncached": 2445,
+     "output": 1513,
+     "words": 198
+    },
+    "end": {
+     "turns": 14,
+     "tokens": 13012,
+     "uncached": 2369,
+     "output": 1206,
+     "words": 67
+    }
+   },
+   "visuals": {
+    "total": 12,
+    "replies": 11,
+    "perReply": 0.12,
+    "maxInReply": 2,
+    "overLimit": 0,
+    "invalid": 0,
+    "kinds": {
+     "explorable": 8,
+     "graph": 1,
+     "array": 3
+    }
+   },
+   "cache": {
+    "expiredShare": 0.115,
+    "costPerHour5m": 0.57,
+    "costPerHour1h": 0.578
+   },
+   "checks": {
+    "recorded": "14/14",
+    "skipRecorded": "1/1",
+    "multiQuestionRate": 0.14,
+    "wordsPerReply": 138,
+    "errors": 0
+   }
+  },
+  {
+   "mode": "max",
+   "sessions": 14,
+   "minutes": 168,
+   "turns": 101,
+   "tokens": {
+    "input": 206,
+    "cacheRead": 955804,
+    "cacheWrite": 154309,
+    "output": 101973,
+    "total": 1212292,
+    "uncached": 256488
+   },
+   "costUsd": 1.597,
+   "perHour": {
+    "tokens": 433808,
+    "uncached": 91782,
+    "withoutCacheReads": 91782,
+    "budget": 125985,
+    "costUsd": 0.571
+   },
+   "perTurn": {
+    "p50": 11501,
+    "p95": 16299,
+    "uncachedP95": 4178,
+    "outputP95": 2129
+   },
+   "latency": {
+    "ttftP50": 4361,
+    "ttftP95": 10283,
+    "replyP50": 8804,
+    "replyP95": 18204
+   },
+   "objectives": {
+    "reached": 8.4,
+    "tokensPer": 144320,
+    "uncachedPer": 30534
+   },
+   "quality": {
+    "mean": null,
+    "sd": null,
+    "criteria": {
+     "correct": 0,
+     "diagnosis": 0,
+     "method": 0,
+     "continuity": 0,
+     "clarity": 0,
+     "record": 0
+    }
+   },
+   "profile": {
+    "groups": {
+     "instructions": 4292,
+     "visuals": 2616,
+     "history": 1768,
+     "topic context": 1343,
+     "notes": 715,
+     "message": 154,
+     "profile": 70,
+     "overhead": 0
+    },
+    "sections": {
+     "instructions.visuals": 1565,
+     "history.tutor": 1349,
+     "context.visualShapes": 1022,
+     "instructions.rules-that-hold-in-every-session": 870,
+     "instructions.a-learning-session-learn": 631,
+     "history.notes": 566,
+     "context.levels": 477,
+     "instructions.steps": 475,
+     "instructions.writing-back": 450,
+     "history.learner": 418,
+     "instructions.pages": 341,
+     "instructions.before-anything-else": 301,
+     "context.cluster": 299,
+     "instructions.what-the-learner-sees": 288,
+     "instructions.reviews-review": 284,
+     "instructions.topics-that-are-not-on-the-map": 223,
+     "instructions.formulas": 212,
+     "context.steps": 204,
+     "message.text": 154,
+     "message.notes": 149,
+     "instructions.quizzes-quiz-and-i-know-this-know": 128,
+     "context.opens": 126,
+     "instructions.ending-a-session": 89,
+     "context.topic": 86,
+     "context.related": 78,
+     "context.profile": 50,
+     "context.prereqs": 44,
+     "history.visualRefs": 29,
+     "context.level": 20,
+     "context.header": 13,
+     "context.sessions": 6,
+     "context.goals": 5,
+     "context.misconceptions": 4,
+     "context.other": 1
+    },
+    "promptPerTurn": 10956,
+    "overhead": 0,
+    "charsPerToken": 2.49
+   },
+   "output": {
+    "prose": 363,
+    "thinking": 323,
+    "blocks": 156,
+    "visuals": 116
+   },
+   "byType": {
+    "plan": {
+     "turns": 14,
+     "tokens": 9408,
+     "uncached": 4608,
+     "output": 368,
+     "words": 71
+    },
+    "grade": {
+     "turns": 60,
+     "tokens": 11921,
+     "uncached": 2028,
+     "output": 1037,
+     "words": 197
+    },
+    "explain": {
+     "turns": 4,
+     "tokens": 12715,
+     "uncached": 2523,
+     "output": 1460,
+     "words": 267
+    },
+    "hint": {
+     "turns": 3,
+     "tokens": 11025,
+     "uncached": 1511,
+     "output": 573,
+     "words": 130
+    },
+    "chat": {
+     "turns": 3,
+     "tokens": 10836,
+     "uncached": 1755,
+     "output": 695,
+     "words": 144
+    },
+    "visual": {
+     "turns": 3,
+     "tokens": 12996,
+     "uncached": 3046,
+     "output": 1982,
+     "words": 231
+    },
+    "end": {
+     "turns": 14,
+     "tokens": 14577,
+     "uncached": 2532,
+     "output": 1209,
+     "words": 71
+    }
+   },
+   "visuals": {
+    "total": 33,
+    "replies": 33,
+    "perReply": 0.33,
+    "maxInReply": 1,
+    "overLimit": 0,
+    "invalid": 0,
+    "kinds": {
+     "explorable": 24,
+     "stepper": 4,
+     "array": 2,
+     "composite": 1,
+     "sim-sandbox": 1,
+     "explorer": 1
+    }
+   },
+   "cache": {
+    "expiredShare": 0.103,
+    "costPerHour5m": 0.651,
+    "costPerHour1h": 0.652
+   },
+   "checks": {
+    "recorded": "14/14",
+    "skipRecorded": "1/1",
+    "multiQuestionRate": 0.21,
+    "wordsPerReply": 162,
+    "errors": 0
+   }
+  }
+ ],
+ "helpers": {
+  "learner": {
+   "calls": 0,
+   "tokens": 0,
+   "costUsd": 0
+  },
+  "judge": {
+   "calls": 0,
+   "tokens": 0,
+   "costUsd": 0
+  }
+ },
+ "sessions": [
+  {
+   "scenario": "gd-learn",
+   "mode": "efficient",
+   "objectives": 3,
+   "tokens": 79821
+  },
+  {
+   "scenario": "gd-review",
+   "mode": "efficient",
+   "objectives": 0,
+   "tokens": 54908
+  },
+  {
+   "scenario": "dp-learn-skip",
+   "mode": "efficient",
+   "objectives": 0.6,
+   "tokens": 57796
+  },
+  {
+   "scenario": "bayes-review",
+   "mode": "efficient",
+   "objectives": 0,
+   "tokens": 42339
+  },
+  {
+   "scenario": "bs-quiz",
+   "mode": "efficient",
+   "objectives": 3,
+   "tokens": 48084
+  },
+  {
+   "scenario": "eig-practice",
+   "mode": "efficient",
+   "objectives": 0,
+   "tokens": 46670
+  },
+  {
+   "scenario": "tcp-beginner",
+   "mode": "efficient",
+   "objectives": 0.75,
+   "tokens": 62511
+  },
+  {
+   "scenario": "cache-strong",
+   "mode": "efficient",
+   "objectives": 2,
+   "tokens": 71153
+  },
+  {
+   "scenario": "hash-offtopic",
+   "mode": "efficient",
+   "objectives": 0.43,
+   "tokens": 74999
+  },
+  {
+   "scenario": "attention-voice",
+   "mode": "efficient",
+   "objectives": 2,
+   "tokens": 62257
+  },
+  {
+   "scenario": "vm-relearn",
+   "mode": "efficient",
+   "objectives": 2.4,
+   "tokens": 55132
+  },
+  {
+   "scenario": "isolation-quiz-voice",
+   "mode": "efficient",
+   "objectives": 3,
+   "tokens": 43754
+  },
+  {
+   "scenario": "osc-practice-beginner",
+   "mode": "efficient",
+   "objectives": 0,
+   "tokens": 48770
+  },
+  {
+   "scenario": "ht-visual",
+   "mode": "efficient",
+   "objectives": 0,
+   "tokens": 76907
+  },
+  {
+   "scenario": "gd-learn",
+   "mode": "balanced",
+   "objectives": 3,
+   "tokens": 105860
+  },
+  {
+   "scenario": "gd-review",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 72057
+  },
+  {
+   "scenario": "dp-learn-skip",
+   "mode": "balanced",
+   "objectives": 0.3,
+   "tokens": 69069
+  },
+  {
+   "scenario": "bayes-review",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 56864
+  },
+  {
+   "scenario": "bs-quiz",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 57642
+  },
+  {
+   "scenario": "eig-practice",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 61675
+  },
+  {
+   "scenario": "tcp-beginner",
+   "mode": "balanced",
+   "objectives": 0.75,
+   "tokens": 88216
+  },
+  {
+   "scenario": "cache-strong",
+   "mode": "balanced",
+   "objectives": 1,
+   "tokens": 89818
+  },
+  {
+   "scenario": "hash-offtopic",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 99966
+  },
+  {
+   "scenario": "attention-voice",
+   "mode": "balanced",
+   "objectives": 2,
+   "tokens": 85476
+  },
+  {
+   "scenario": "vm-relearn",
+   "mode": "balanced",
+   "objectives": 1.5,
+   "tokens": 73926
+  },
+  {
+   "scenario": "isolation-quiz-voice",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 56934
+  },
+  {
+   "scenario": "osc-practice-beginner",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 63522
+  },
+  {
+   "scenario": "ht-visual",
+   "mode": "balanced",
+   "objectives": 0.5,
+   "tokens": 82567
+  },
+  {
+   "scenario": "gd-learn",
+   "mode": "max",
+   "objectives": 3,
+   "tokens": 126245
+  },
+  {
+   "scenario": "gd-review",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 84907
+  },
+  {
+   "scenario": "dp-learn-skip",
+   "mode": "max",
+   "objectives": 0.3,
+   "tokens": 78742
+  },
+  {
+   "scenario": "bayes-review",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 63760
+  },
+  {
+   "scenario": "bs-quiz",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 61261
+  },
+  {
+   "scenario": "eig-practice",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 67912
+  },
+  {
+   "scenario": "tcp-beginner",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 91435
+  },
+  {
+   "scenario": "cache-strong",
+   "mode": "max",
+   "objectives": 2,
+   "tokens": 102245
+  },
+  {
+   "scenario": "hash-offtopic",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 109538
+  },
+  {
+   "scenario": "attention-voice",
+   "mode": "max",
+   "objectives": 1,
+   "tokens": 98552
+  },
+  {
+   "scenario": "vm-relearn",
+   "mode": "max",
+   "objectives": 1.5,
+   "tokens": 85926
+  },
+  {
+   "scenario": "isolation-quiz-voice",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 62841
+  },
+  {
+   "scenario": "osc-practice-beginner",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 78120
+  },
+  {
+   "scenario": "ht-visual",
+   "mode": "max",
+   "objectives": 0.6,
+   "tokens": 94982
+  }
+ ]
+}

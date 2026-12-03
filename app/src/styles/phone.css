@@ -1,0 +1,231 @@
+/* 6C-7 (S-216), loaded last: on a narrow screen every control of the top bar is in reach and nothing runs off the side. */
+
+@media (max-width: 640px) {
+  .bar {
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  /* Today is home; the word "Brain" makes room for the tools. */
+  .bar .bar-mark {
+    display: none;
+  }
+
+  .bar .bar-nav {
+    gap: 14px;
+  }
+
+  .bar .bar-tools,
+  .bar-session + .bar-tools {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .bar .bar-ai-name,
+  .bar .bar-learner,
+  .bar .bar-session-label,
+  .bar .bar-session-title {
+    display: none;
+  }
+
+  .bar-tools .bar-ai,
+  .bar-tools .bar-ai:not([data-off]) {
+    display: inline-flex;
+    margin-right: 0;
+  }
+
+  .bar .bar-session {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* Wide rows fold instead of pushing the page sideways. */
+  .tdy,
+  .settings,
+  .learn-column,
+  .first {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  .tdy-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tdy-row .tdy-row-where,
+  .tdy-row .tdy-row-step {
+    display: none;
+  }
+
+  .tdy-row:hover .tdy-row-acts,
+  .tdy-row:focus-within .tdy-row-acts {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .tdy-facts {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  /* The route's drawing shrinks with the screen, and its labels would be under 5 px: they are text below it. */
+  .route-label {
+    display: none;
+  }
+
+  .route-cap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--s-2);
+    margin-top: -2px;
+    font-family: var(--font-mono);
+    font-size: var(--t-micro);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .route-cap span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .exam-bar .exam-bar-acts {
+    margin-left: 0;
+  }
+
+  /* The title starts where the button and the field below it start. */
+  .learn-head {
+    padding-inline: var(--s-6) 40px;
+  }
+
+  /* The field takes the whole line and its tools the next: beside them it was 112 px wide and its hint four lines. */
+  .learn .composer textarea {
+    flex: 1 0 100%;
+  }
+
+  .learn .composer .composer-actions {
+    margin-left: auto;
+  }
+
+  .learn .composer textarea::placeholder {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .learn-edge-left {
+    left: 4px;
+  }
+
+  .learn-edge-right {
+    right: 4px;
+  }
+
+  /* The threads lie over the conversation, as the notes already do on a screen this narrow (beside it they left it
+     70 px): the app's ground, a hairline at the edge, under the top bar and under the notes. Their own switch closes
+     them. The conversation takes every column, whichever panels are open. */
+  .learn[data-left] .learn-main {
+    grid-column: 1 / -1;
+  }
+
+  .learn-threads {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    width: min(320px, calc(100vw - var(--s-7)));
+    border-right: 1px solid var(--rule);
+    background: var(--bg);
+  }
+
+  /* My courses hangs from the row of views, not from its own word: from the word it ran 90 px past the right edge
+     and the page scrolled sideways. */
+  .map-top .courses {
+    position: static;
+  }
+
+  .map-top .courses-body {
+    left: 0;
+    width: min(320px, calc(100vw - 36px));
+  }
+
+  /* A topic's card keeps to the screen (404 px from the right edge started 38 px off the left one). */
+  .app .panel[data-entry='card'] {
+    inset: 78px var(--s-2) auto var(--s-2);
+    width: auto;
+  }
+
+  .map-composer,
+  .sheet-dialog,
+  .dialog {
+    max-width: calc(100vw - 16px);
+  }
+
+  .sheet-page {
+    columns: 1;
+  }
+
+  .connect-choices.models-wide {
+    grid-template-columns: 1fr;
+  }
+
+  .connect-choices .connect-later {
+    grid-column: 1;
+  }
+
+  .tutor-models {
+    grid-template-columns: 1fr;
+  }
+
+  /* Six choices stand on one line: at the desktop's 24 px between them the sixth ("Other") went to a line of its own. */
+  .word-choices,
+  .settings-body:has(> .other-value),
+  .settings-body:has(> .other-choice) {
+    column-gap: var(--s-3);
+  }
+
+  /* Small print that says something is 12 px on a phone (10 to 11.5 px on a desk, where it stays): Today's readouts,
+     streak calendar, walk, courses, exams and reviews. */
+  .tdy-goal-big small,
+  .tdy-goal-word .mono,
+  .tdy-cal b,
+  .tdy-walk .mono,
+  .reviews-due .mono,
+  .tdy-course .mono,
+  .tdy-exam .mono,
+  .exam-date,
+  .exam-result,
+  .review-recall {
+    font-size: var(--t-micro);
+  }
+
+  /* The same in Learn: the threads' times, who speaks and when, what the tutor read, where you are, the steps to the
+     next level, a walk's count, the notes' files and the verdicts on a source (two classes each where a later sheet
+     sets the size). */
+  .thread-row .thread-meta,
+  .msg-who,
+  .msg-event,
+  .msg-tools,
+  .mm-label,
+  .mm-more,
+  .learn-sub-next .mono,
+  .walk-count,
+  .learn-start-busy,
+  .mic-progress,
+  .note-file .note-file-note,
+  .material-verdicts .material-verdict {
+    font-size: var(--t-micro);
+  }
+
+  /* And in a course's card, the tour and the feedback dialog. */
+  .exam-when,
+  .material-for,
+  .material-tools .mono,
+  .tour-count,
+  .feedback-diagnostics {
+    font-size: var(--t-micro);
+  }
+}

@@ -1,0 +1,174 @@
+cluster: teaching
+name: "Teaching & Explaining"
+domain: human
+topics:
+  - id: explaining-mental-models
+    title: "Explaining: building mental models"
+    kind: skill
+    summary: "Explaining a concept so the listener builds a correct working model, using the right starting point, analogies, examples and checks."
+    tags: [explaining, mental-models, analogies]
+    prereqs: []
+    root: true
+    helpful: ["clear-writing", "memory-forgetting"]
+    bridges: ["history-of-science", "philosophy-of-science"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the curse of knowledge and how it distorts explanations by experts"
+          - "Describe the elements of a good explanation: starting point, concrete example, mechanism, boundary"
+          - "Identify the gap in a sample explanation that assumes unstated knowledge"
+        checkQuestions:
+          - "An expert explains a concept using three undefined terms. What went wrong and how would you repair it?"
+          - "Why start from what the learner already knows?"
+      - estHours: 9
+        objectives:
+          - "Explain a technical concept to a non-expert in five minutes with one analogy and one concrete example"
+          - "Ask the listener to explain it back and fix the misunderstandings that appear"
+          - "State where your analogy breaks so the listener does not over-extend it"
+        checkQuestions:
+          - "A learner repeats your explanation but cannot solve a variant. What do you do?"
+          - "You use an analogy and the learner draws a wrong conclusion from it. How do you correct it?"
+      - estHours: 16
+        objectives:
+          - "Diagnose a learner's existing model by questions and pick an explanation that corrects it"
+          - "Explain the same idea at three levels of depth and choose the one for a given listener"
+          - "Review a peer's explanation and identify the missing step with a specific fix"
+        checkQuestions:
+          - "A learner holds a persistent misconception. How do you find it and replace it, not just add to it?"
+          - "How would you explain a recursive idea to someone with no programming background?"
+
+  - id: socratic-questioning
+    title: "Socratic questioning"
+    kind: skill
+    summary: "Using sequences of questions to lead a learner to find gaps and reach understanding themselves, and knowing when to tell instead."
+    tags: [questioning, dialogue, teaching]
+    prereqs: ["explaining-mental-models"]
+    helpful: ["active-listening", "metacognition"]
+    bridges: ["logic-argumentation", "epistemology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe types of Socratic questions: clarify, probe assumptions, ask for evidence, consider alternatives, explore consequences"
+          - "Distinguish a leading question from a genuine one"
+          - "Identify question types in a sample tutoring dialogue"
+        checkQuestions:
+          - "A student says 'the algorithm is O(n)'. Give two questions that probe it without stating the answer."
+          - "Why does 'Don't you think X?' not count as Socratic?"
+      - estHours: 8
+        objectives:
+          - "Plan a question sequence of five steps toward a target insight in advance"
+          - "Wait at least five seconds after a question and follow up on the actual answer"
+          - "Switch to direct explanation when a learner lacks the prerequisite knowledge to answer"
+        checkQuestions:
+          - "The learner answers 'I don't know' to every question. What do you change?"
+          - "A learner's answer is wrong in an interesting way. What do you ask next?"
+      - estHours: 14
+        objectives:
+          - "Use questions to surface a hidden assumption in a colleague's design or argument without confrontation"
+          - "Calibrate question difficulty so the learner succeeds with effort"
+          - "Coach another teacher to replace telling with asking in a recorded session"
+        checkQuestions:
+          - "A junior engineer proposes a flawed design. How do you lead them to see the flaw with questions?"
+          - "When is Socratic questioning a poor choice, and what do you do instead?"
+
+  - id: scaffolding-sequencing
+    title: "Scaffolding and sequencing material"
+    kind: skill
+    summary: "Ordering concepts by dependency and difficulty, adding support early and removing it as skill grows, with spaced practice built in."
+    tags: [scaffolding, curriculum, sequencing]
+    prereqs: ["explaining-mental-models", "retrieval-spacing@1"]
+    helpful: ["deliberate-practice", "transfer-expertise"]
+    bridges: ["dag-orders", "supervised-learning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe scaffolding, worked examples, faded guidance and cognitive load"
+          - "Explain why dependency order matters and how skipped prerequisites show up"
+          - "Identify a sequencing problem in a sample syllabus"
+        checkQuestions:
+          - "Students struggle in week four of a course. What do you check about weeks one to three?"
+          - "Why do worked examples help novices more than open problems?"
+      - estHours: 10
+        objectives:
+          - "Break a topic into a dependency graph of concepts and order it into a lesson plan"
+          - "Write a sequence moving from worked example to partial to full problem"
+          - "Build spaced and interleaved review of earlier material into a plan"
+        checkQuestions:
+          - "You teach pointers to people who have only used Python. Which prerequisites do you check and in what order?"
+          - "How do you fade support in a six-week course?"
+      - estHours: 16
+        objectives:
+          - "Adapt a sequence for learners of different prior knowledge without splitting the class"
+          - "Revise a curriculum from assessment data, finding where learners fail first"
+          - "Design a self-study path for a topic and justify each step's position"
+        checkQuestions:
+          - "Half the group already knows the first module. How do you keep both halves engaged?"
+          - "A topic seems too big to fit your time. How do you decide what to cut?"
+
+  - id: assessing-understanding
+    title: "Giving feedback and assessing understanding"
+    kind: skill
+    summary: "Checking what learners actually understand with diagnostic tasks, and giving feedback that points to the next step."
+    tags: [assessment, feedback, diagnosis]
+    prereqs: ["explaining-mental-models"]
+    helpful: ["one-on-ones-feedback", "metacognition"]
+    bridges: ["model-evaluation", "hypothesis-testing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Differentiate formative from summative assessment and the purpose of each"
+          - "Explain why 'any questions?' does not check understanding"
+          - "Describe characteristics of effective feedback: specific, timely, actionable"
+        checkQuestions:
+          - "After a lecture you ask 'does that make sense?' and everyone nods. What is the problem?"
+          - "Why is 'good job' weak feedback for learning?"
+      - estHours: 8
+        objectives:
+          - "Write three diagnostic questions that reveal a specific misconception"
+          - "Give written feedback on a piece of work naming one strength, one main gap and the next action"
+          - "Use a quick check, such as a one-minute problem, and adapt the next ten minutes from the results"
+        checkQuestions:
+          - "A learner's answer is correct but their reasoning is wrong. How do you respond?"
+          - "You review 20 submissions and see the same mistake in 12. What do you do?"
+      - estHours: 14
+        objectives:
+          - "Design an assessment that tests transfer to a new case rather than recall of the examples"
+          - "Deliver difficult feedback to a learner who is discouraged without lowering the standard"
+          - "Train a peer reviewer to give feedback that learners can act on"
+        checkQuestions:
+          - "A learner scores high on practice but fails an unfamiliar problem. What does that tell you?"
+          - "A learner resists feedback and keeps defending their work. What do you try?"
+
+  - id: mentoring
+    title: "Mentoring"
+    kind: skill
+    summary: "Guiding someone's longer-term development through regular conversations, honest assessment, introductions and gradually reduced direction."
+    tags: [mentoring, development, guidance]
+    prereqs: ["assessing-understanding", "one-on-ones-feedback@1"]
+    helpful: ["active-listening", "socratic-questioning"]
+    bridges: ["motivation-behavior"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish mentoring, coaching, teaching and sponsoring by what the mentor does"
+          - "Describe how a mentoring relationship starts: goals, cadence, expectations"
+          - "Identify common mentoring failures, such as over-advising or no agenda"
+        checkQuestions:
+          - "A mentee asks 'what should I do about my job?'. What do you ask before advising?"
+          - "Why is giving your own career path as the answer often poor advice?"
+      - estHours: 9
+        objectives:
+          - "Open a mentoring relationship with a conversation about goals, strengths and a 3-month focus"
+          - "Run monthly sessions with the mentee driving the agenda, and record agreed actions"
+          - "Share your experience as options with trade-offs and let the mentee decide"
+        checkQuestions:
+          - "The mentee has not done the agreed actions twice. What do you ask?"
+          - "A mentee wants to take a path you think is a mistake. What do you do?"
+      - estHours: 16
+        objectives:
+          - "Adapt mentoring from directive to supportive as the mentee gains competence"
+          - "Use your network by making a specific introduction or recommendation when it helps"
+          - "End or hand off a mentoring relationship well, and coach another mentor on theirs"
+        checkQuestions:
+          - "A mentee depends on you for every decision. How do you shift the relationship?"
+          - "You realise you cannot help a mentee with their main challenge. What do you do?"

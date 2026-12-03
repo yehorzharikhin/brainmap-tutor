@@ -1,0 +1,28 @@
+goals:
+  - id: first-ml-project
+    title: "Ship a first ML project"
+    priority: 0.9
+    targets:
+      neural-networks-backprop: 2
+      tensors-autograd: 2
+      optimizers-schedules: 2
+      training-debugging: 2
+      model-evaluation: 2
+      cnns: 1
+
+  - id: systems-fundamentals
+    title: "Solid systems fundamentals"
+    priority: 0.7
+    targets:
+      virtual-memory: 2
+      cpu-caches: 2
+      threads-locks: 2
+      udp-tcp-basics: 2
+      indexes-btrees: 2
+
+  - id: everyday-spanish
+    title: "Everyday Spanish"
+    priority: 0.3
+    targets:
+      spanish-core-grammar: 2
+      spanish-conversation: 2

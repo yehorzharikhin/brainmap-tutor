@@ -1,0 +1,167 @@
+cluster: measure-probability
+name: "Measure-theoretic Probability"
+domain: math
+topics:
+  - id: sigma-algebras-measures
+    title: "Sigma-algebras and measures"
+    kind: concept
+    summary: "Which sets can be assigned size consistently: sigma-algebras, measures, and why not every subset is measurable."
+    tags: [measure, sigma-algebra, foundations]
+    prereqs: ["countability", "real-numbers-completeness"]
+    helpful: ["sets-functions-relations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a sigma-algebra and verify the axioms on a small example"
+          - "Define a measure and a probability measure"
+          - "Explain why length cannot be defined on all subsets of the reals"
+        checkQuestions:
+          - "Is the collection of all finite subsets of the naturals a sigma-algebra? Why or why not?"
+          - "What does the Borel sigma-algebra contain and how is it generated?"
+      - estHours: 6
+        objectives:
+          - "Derive continuity of measure from countable additivity"
+          - "Use the pi-lambda theorem or Caratheodory extension as a tool, not a proof"
+          - "Construct Lebesgue measure and describe null sets"
+        checkQuestions:
+          - "Show that the rationals have Lebesgue measure zero."
+          - "Why do you only need to specify a measure on intervals to determine it on all Borel sets?"
+      - estHours: 8
+        objectives:
+          - "Build product measures and explain independence as a product structure"
+          - "Distinguish absolutely continuous and singular measures with examples"
+          - "State the Radon-Nikodym theorem and interpret a density"
+        checkQuestions:
+          - "Give a probability measure on [0,1] with no density with respect to Lebesgue measure."
+          - "Why does a density exist exactly when the measure vanishes on null sets?"
+  - id: lebesgue-integral
+    title: "The Lebesgue integral and convergence theorems"
+    kind: concept
+    summary: "Integrating by slicing the range, and the monotone, dominated and Fatou theorems that justify swapping limits and integrals."
+    tags: [measure, integration, convergence-theorems]
+    prereqs: ["sigma-algebras-measures", "riemann-integration"]
+    helpful: ["uniform-convergence"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the Lebesgue integral as integrating simple functions and taking limits"
+          - "Explain the advantage over Riemann integration for limits of functions"
+          - "Recognise that sums and expectations are Lebesgue integrals"
+        checkQuestions:
+          - "Why is the indicator of the rationals Lebesgue integrable but not Riemann integrable?"
+          - "How does summing a series fit into the same integral framework?"
+      - estHours: 6
+        objectives:
+          - "State monotone and dominated convergence and check their hypotheses"
+          - "Use Fatou's lemma to bound limits of integrals"
+          - "Swap a limit and an integral correctly in a worked problem"
+        checkQuestions:
+          - "f_n = n times the indicator of (0, 1/n). Compute the limit of the integrals and the integral of the limit; what failed?"
+          - "Justify differentiating under the integral sign using dominated convergence."
+      - estHours: 8
+        objectives:
+          - "Apply Fubini and Tonelli and know when product order matters"
+          - "Compare L^p spaces and relate inclusions on finite measure spaces"
+          - "Use change of variables for pushforward measures"
+        checkQuestions:
+          - "Give an example where iterated integrals differ and say which Fubini hypothesis is violated."
+          - "On a probability space, why is L^2 contained in L^1, and why does that fail on the real line?"
+  - id: measure-theoretic-random-variables
+    title: "Random variables and expectation, measure-theoretically"
+    kind: concept
+    summary: "Random variables as measurable functions, laws as pushforward measures, and expectation as a Lebesgue integral."
+    tags: [measure, probability, expectation]
+    prereqs: ["lebesgue-integral", "expectation-variance"]
+    helpful: ["joint-distributions"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a random variable as a measurable map and its law"
+          - "Write expectation as an integral over the probability space"
+          - "Explain why discrete and continuous cases are one theory"
+        checkQuestions:
+          - "Why must a random variable be measurable, and what would break otherwise?"
+          - "How does one definition of E[X] cover both PMFs and densities?"
+      - estHours: 6
+        objectives:
+          - "Use the change-of-variables formula E[g(X)] = integral of g dP_X"
+          - "Prove independence via sigma-algebras and product laws"
+          - "Apply Borel-Cantelli lemmas to events occurring infinitely often"
+        checkQuestions:
+          - "Events A_n with probabilities 1/n^2: what does Borel-Cantelli say about how many occur?"
+          - "Same events but independent with probability 1/n: how does the conclusion change?"
+      - estHours: 8
+        objectives:
+          - "Prove the strong law of large numbers by truncation or Kolmogorov arguments (outline)"
+          - "Handle random variables without a density and mixed laws"
+          - "Explain the role of uniform integrability"
+        checkQuestions:
+          - "A random variable has a point mass at 0 and a continuous part. How do you compute E[X^2]?"
+          - "Give a sequence with E[X_n] not converging to E[X] although X_n tends to X almost surely."
+  - id: modes-of-convergence
+    title: "Modes of convergence"
+    kind: concept
+    summary: "Almost sure, in probability, in L^p and in distribution: how they relate, which implications fail, and which one a theorem needs."
+    tags: [measure, convergence, limit-theorems]
+    tier: advanced
+    prereqs: ["measure-theoretic-random-variables", "law-of-large-numbers-clt"]
+    helpful: ["moment-generating-functions"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the four main modes of convergence for random variables"
+          - "Draw the implication diagram between them"
+          - "Give the intuition for each, such as paths, probabilities and averages"
+        checkQuestions:
+          - "Which mode is strongest, and which is the weakest one that the CLT uses?"
+          - "What is the practical difference between the weak and strong law?"
+      - estHours: 7
+        objectives:
+          - "Construct counterexamples: in probability but not almost surely, almost surely but not in L1"
+          - "Use Slutsky's theorem and the continuous mapping theorem"
+          - "Apply Skorokhod representation as a proof device"
+        checkQuestions:
+          - "The typewriter sequence of moving indicators converges in probability to 0 but not almost surely. Why?"
+          - "X_n converges in distribution to X and Y_n converges in probability to a constant c. What can you say about X_n + Y_n?"
+      - estHours: 9
+        objectives:
+          - "Characterise L1 convergence via uniform integrability"
+          - "Prove convergence in distribution from characteristic functions (Levy)"
+          - "Choose the right mode for a statistical or algorithmic guarantee"
+        checkQuestions:
+          - "Why is convergence in distribution alone not enough to conclude that expectations converge?"
+          - "An estimator is consistent and asymptotically normal. Which modes are involved and which guarantee do they give for a finite-sample interval?"
+  - id: filtrations-conditional-expectation
+    title: "Filtrations and conditional expectation as projection"
+    kind: concept
+    summary: "Information growing over time as nested sigma-algebras, and conditional expectation as the best predictor given that information."
+    tags: [measure, filtrations, conditioning]
+    tier: advanced
+    prereqs: ["measure-theoretic-random-variables", "conditional-expectation"]
+    helpful: ["inner-products-orthogonality"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe a filtration as the information available by time t"
+          - "Explain conditioning on a sigma-algebra instead of on an event"
+          - "Define adapted and predictable processes informally"
+        checkQuestions:
+          - "Why can a betting strategy only depend on information in the filtration?"
+          - "How does conditioning on a coarser sigma-algebra change E[X|G]?"
+      - estHours: 7
+        objectives:
+          - "Define E[X|G] by its defining integral property and show it is unique a.s."
+          - "Prove tower, taking-out-what-is-known and Jensen properties"
+          - "Define martingales formally with respect to a filtration"
+        checkQuestions:
+          - "State the property that characterises E[X|G] and why only almost sure uniqueness holds."
+          - "Show that E[X|F_n] is a martingale for integrable X."
+      - estHours: 9
+        objectives:
+          - "View E[X|G] as the L^2 orthogonal projection onto G-measurable variables"
+          - "Apply Doob's martingale convergence and optional stopping in general form"
+          - "Use the filtration viewpoint to formalise no-arbitrage and filtering problems"
+        checkQuestions:
+          - "Why does the projection picture immediately give the minimum-mean-square-error property?"
+          - "How does a Bayes filter update correspond to moving along a filtration?"

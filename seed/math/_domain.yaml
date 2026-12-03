@@ -1,0 +1,25 @@
+id: math
+name: "Mathematics"
+hue: 278
+order: 1
+description: "The language of quantity, structure, chance and change."
+clusters:
+  - calculus
+  - linear-algebra
+  - numerical-methods
+  - discrete-math
+  - combinatorics
+  - number-theory
+  - graph-theory
+  - probability
+  - statistics
+  - real-analysis
+  - abstract-algebra
+  - optimization
+  - stochastic-processes
+  - information-theory
+  - measure-probability
+  - differential-equations
+  - fourier-signals
+  - game-theory
+  - topology

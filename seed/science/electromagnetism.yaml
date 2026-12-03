@@ -1,0 +1,173 @@
+cluster: electromagnetism
+name: "Electricity & Magnetism"
+domain: science
+topics:
+  - id: electrostatics
+    title: "Electric charge, fields and potential"
+    kind: concept
+    summary: "Coulomb's law, fields, Gauss's law and potential: the static foundation for circuits, capacitors and later electrodynamics."
+    tags: [electricity, fields, potential]
+    prereqs: ["newtonian-mechanics", "vector-calculus@1"]
+    helpful: ["multiple-integrals"]
+    bridges: ["dc-circuits", "diodes-transistors"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State Coulomb's law and compare its scale and form with gravity"
+          - "Explain the electric field as force per unit charge and sketch field lines"
+          - "Distinguish electric potential from potential energy and field"
+        checkQuestions:
+          - "Why is the electric force between a proton and electron so much stronger than their gravity?"
+          - "What does it mean that field lines never cross and start on positive charge?"
+      - estHours: 6
+        objectives:
+          - "Compute fields of point charges, rings and lines by superposition and integration"
+          - "Apply Gauss's law to spherical, cylindrical and planar symmetries"
+          - "Compute capacitance and stored energy of parallel-plate and coaxial capacitors"
+        checkQuestions:
+          - "Use Gauss's law to find the field inside and outside a uniformly charged solid sphere."
+          - "A 10 nF parallel-plate capacitor is charged to 5 V: find stored energy and charge."
+      - estHours: 9
+        objectives:
+          - "Solve boundary problems with the method of images"
+          - "Relate potential to the Laplace and Poisson equations and uniqueness"
+          - "Explain dielectrics via bound charge and polarization"
+        checkQuestions:
+          - "A point charge sits near a grounded conducting plane: find the force using an image charge."
+          - "Why can a conductor's interior field be zero yet the surface field be nonzero?"
+
+  - id: magnetism-induction
+    title: "Magnetic fields and induction"
+    kind: concept
+    summary: "How moving charges create magnetic fields, how fields exert forces, and how changing flux induces voltage in generators and transformers."
+    tags: [magnetism, induction, fields]
+    prereqs: ["electrostatics"]
+    helpful: ["ac-circuits-impedance"]
+    bridges: ["power-electronics-motor-drivers"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the Lorentz force on a moving charge and a current-carrying wire"
+          - "State the Biot-Savart / Ampere picture of fields from currents"
+          - "Explain Faraday's law and Lenz's law qualitatively"
+        checkQuestions:
+          - "Why does a charged particle in a uniform magnetic field move in a circle and gain no energy?"
+          - "A magnet drops through a copper tube slowly. Why?"
+      - estHours: 6
+        objectives:
+          - "Compute cyclotron radius and frequency for a given charge, speed and field"
+          - "Apply Ampere's law to wires, solenoids and toroids"
+          - "Compute induced EMF from a changing flux and the inductance of a coil"
+        checkQuestions:
+          - "A 1 keV electron moves perpendicular to a 0.01 T field: find its orbit radius."
+          - "A 500-turn, 4 cm^2 coil sees B fall from 0.5 T to 0 in 10 ms: find the EMF."
+      - estHours: 9
+        objectives:
+          - "Analyse transformers, generators and motors with flux linkage and mutual inductance"
+          - "Compute magnetic energy density and relate stored energy to inductance"
+          - "Explain magnetic materials, hysteresis and core saturation"
+        checkQuestions:
+          - "Why does a transformer core use laminated steel and why does it saturate?"
+          - "A rotating loop generator produces EMF = NBA w sin(wt): what sets peak voltage and how does load affect torque?"
+
+  - id: optics
+    title: "Optics: reflection, refraction and lenses"
+    kind: concept
+    summary: "Geometric and wave optics for imaging systems: ray tracing, lenses, interference and diffraction limits on resolution."
+    tags: [optics, light, imaging]
+    prereqs: ["oscillations-waves"]
+    helpful: ["fourier-transform"]
+    bridges: ["image-formation-cameras", "camera-calibration"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the laws of reflection and refraction (Snell's law)"
+          - "Trace rays through a thin lens and locate the image"
+          - "Explain total internal reflection and where it is used"
+        checkQuestions:
+          - "Why does a straw look bent in a glass of water?"
+          - "Where does the image form for an object beyond twice the focal length of a convex lens?"
+      - estHours: 6
+        objectives:
+          - "Apply the thin-lens equation and magnification to compound systems"
+          - "Compute the double-slit fringe spacing and thin-film interference conditions"
+          - "Estimate single-slit diffraction width and the Rayleigh resolution limit"
+        checkQuestions:
+          - "A 50 mm lens images an object at 2 m: find image distance and magnification."
+          - "What aperture is needed to resolve two points 1 mrad apart at 550 nm?"
+      - estHours: 9
+        objectives:
+          - "Explain aberrations, depth of field and f-number trade-offs in real lenses"
+          - "Describe polarization and Fresnel reflection, including Brewster's angle"
+          - "Relate Fraunhofer diffraction patterns to the Fourier transform of the aperture"
+        checkQuestions:
+          - "Why does stopping a lens down improve sharpness until diffraction takes over?"
+          - "Why is the far-field diffraction pattern of an aperture its Fourier transform?"
+
+  - id: maxwell-equations
+    title: "Maxwell's equations and electromagnetic waves"
+    kind: concept
+    summary: "The four field equations that unify electricity, magnetism and light, and predict waves travelling at c."
+    tags: [electrodynamics, waves, field-theory]
+    prereqs: ["magnetism-induction", "vector-calculus"]
+    helpful: ["special-relativity", "fourier-transform"]
+    bridges: ["pdes-intro", "ac-circuits-impedance"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State the four Maxwell equations in words and name the physical law behind each"
+          - "Explain displacement current and why it was needed"
+          - "Describe an electromagnetic wave and its relation to c = 1/sqrt(mu0 eps0)"
+        checkQuestions:
+          - "Which equation implies there are no magnetic monopoles, and what would change if they existed?"
+          - "Why does a capacitor with no conduction current still produce a magnetic field?"
+      - estHours: 8
+        objectives:
+          - "Derive the wave equation in vacuum from the curl equations"
+          - "Compute Poynting vector, intensity and radiation pressure for a plane wave"
+          - "Apply boundary conditions to find reflection and transmission at an interface"
+        checkQuestions:
+          - "A laser delivers 1 mW over 1 mm^2: find peak electric field amplitude."
+          - "Derive wave speed in a medium of permittivity eps and permeability mu."
+      - estHours: 12
+        objectives:
+          - "Work in differential and integral forms and move between them using Stokes and divergence"
+          - "Analyse waves in conductors, skin depth and plasma frequency"
+          - "Explain gauge freedom with scalar and vector potentials and the covariant form of the equations"
+        checkQuestions:
+          - "Why does skin depth shrink at high frequency and what does it imply for wire design?"
+          - "How do E and B mix under a Lorentz boost, and what does that say about magnetism?"
+
+  - id: applied-electromagnetics
+    title: "Electromagnetics in engineering: transmission lines, antennas, interference"
+    kind: skill
+    summary: "Where wavelength meets wire length: reflections on lines, antenna radiation and the EMI problems that decide board and cable design."
+    tags: [rf, transmission-lines, emi]
+    prereqs: ["maxwell-equations@1", "ac-circuits-impedance"]
+    helpful: ["fourier-transform"]
+    bridges: ["pcb-design", "serial-buses"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain when a wire must be treated as a transmission line rather than a node"
+          - "Describe characteristic impedance and why mismatch causes reflections"
+          - "Describe how an antenna converts guided waves to radiation"
+        checkQuestions:
+          - "Roughly how long must a trace be before reflections matter for a 1 ns edge?"
+          - "Why do coaxial cables use 50 or 75 ohms rather than any value?"
+      - estHours: 8
+        objectives:
+          - "Compute reflection coefficient, VSWR and return loss for a mismatched load"
+          - "Terminate a line (series, parallel) and predict the ringing without it"
+          - "Compute the Friis path loss between two antennas"
+        checkQuestions:
+          - "A 50 ohm line drives a 100 ohm load: find reflection coefficient and reflected power fraction."
+          - "Find received power at 2.4 GHz over 100 m with 2 dBi antennas and 20 dBm transmit."
+      - estHours: 12
+        objectives:
+          - "Use the Smith chart or equivalent maths for stub and quarter-wave matching"
+          - "Diagnose crosstalk and common-mode EMI and choose shielding, grounding or filtering"
+          - "Estimate antenna gain, bandwidth and pattern trade-offs for a given size"
+        checkQuestions:
+          - "Design a quarter-wave transformer to match 50 ohm to 200 ohm and state its bandwidth limit."
+          - "A cable radiates emissions failing a test: why is common-mode current the usual culprit, and what do you try first?"

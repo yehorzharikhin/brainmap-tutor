@@ -1,0 +1,118 @@
+/* 6C-2 (S-208), loaded after first.css: Today's facts line, the region bars and the streak calendar. */
+
+/* The lead's facts: one even line, every part on the same baseline and in the same size. */
+.tdy-facts {
+  align-items: baseline;
+  gap: 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.tdy-facts > span + span::before {
+  content: '·';
+  margin: 0 var(--s-2);
+  color: var(--ink-4);
+}
+
+.tdy-facts .tdy-facts-time {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Known by region: a bar each, no numbers. */
+.tdy-regions li {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 10px 0 0;
+}
+
+.tdy-regions .tdy-bar {
+  height: 4px;
+}
+
+.tdy-regions .tdy-bar i[data-step='2'] {
+  background: var(--ink);
+}
+
+.tdy-regions .tdy-bar i[data-step='1'] {
+  background: var(--ink-3);
+}
+
+/* The streak calendar lies over the page, so opening it moves nothing. */
+.tdy-streak {
+  position: relative;
+}
+
+.tdy-cal-card {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + var(--s-2));
+  right: 0;
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) var(--s-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tdy-cal-card .tdy-cal {
+  grid-template-columns: repeat(7, 14px);
+  gap: 6px;
+  justify-content: start;
+  align-items: center;
+}
+
+/* A day done: a bigger, green square. */
+.tdy-cal > span {
+  transition:
+    width 200ms var(--ease),
+    height 200ms var(--ease),
+    background 200ms var(--ease);
+}
+
+.tdy-cal > span[data-met] {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.tdy-cal-key {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.tdy-cal-key .tdy-cal {
+  display: inline-grid;
+  grid-template-columns: 14px;
+  margin-left: var(--s-2);
+}
+
+.tdy-cal-key .tdy-cal:first-child {
+  margin-left: 0;
+}
+
+/* "What do you want to learn?" takes voice: the mic sits at the end of the line. */
+.learn-start form {
+  align-items: center;
+}
+
+/* S-249: the walk's line is its own way back in. */
+.tdy-walk-go {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tdy-walk-go:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

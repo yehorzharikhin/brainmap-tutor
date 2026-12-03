@@ -1,0 +1,300 @@
+cluster: number-theory
+name: "Number Theory"
+domain: math
+topics:
+  - id: divisibility-gcd
+    title: "Divisibility, GCD and the Euclidean algorithm"
+    kind: skill
+    summary: "Divisibility, greatest common divisors and the Euclidean algorithm with Bezout coefficients, the engine behind modular inverses."
+    tags: [number-theory, gcd, euclid]
+    prereqs: ["logic-proofs"]
+    helpful: ["induction-recursion"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define divisibility and compute gcd and lcm by factoring and by Euclid"
+          - "State Bezout's identity"
+          - "Use gcd(a,b)*lcm(a,b)=a*b"
+        checkQuestions:
+          - "Compute gcd(252,198) with the Euclidean algorithm, showing each step."
+          - "Why does gcd(a,b)=gcd(b, a mod b)?"
+      - estHours: 5
+        objectives:
+          - "Run the extended Euclidean algorithm to find x, y with ax+by=gcd"
+          - "Solve linear Diophantine equations and describe all solutions"
+          - "Bound the Euclid step count by Fibonacci numbers"
+        checkQuestions:
+          - "Find all integer solutions to 39x+15y=12."
+          - "Why is the worst case of Euclid on consecutive Fibonacci numbers, and what is the step bound for 64-bit inputs?"
+      - estHours: 7
+        objectives:
+          - "Prove that gcd of Fibonacci numbers is Fibonacci of the gcd of indices"
+          - "Apply gcd properties in contest tasks such as gcd of ranges and gcd sums"
+          - "Implement binary GCD and compare with the division-based algorithm"
+        checkQuestions:
+          - "Why can a segment tree store gcds of ranges and update in O(log n * log V)?"
+          - "How does binary GCD avoid division and why can it be faster on hardware?"
+  - id: modular-arithmetic
+    title: "Modular arithmetic and inverses"
+    kind: skill
+    summary: "Arithmetic on residues, modular inverses and fast exponentiation, the substrate for hashing, cryptography and counting mod a prime."
+    tags: [number-theory, modular, inverses]
+    prereqs: ["divisibility-gcd"]
+    bridges: ["public-key-crypto", "arrays-hashing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute sums, products and powers modulo n by hand"
+          - "Decide when a modular inverse exists"
+          - "Solve a linear congruence ax = b (mod n)"
+        checkQuestions:
+          - "Does 6 have an inverse mod 15? Mod 17? Find it where it exists."
+          - "Why must you avoid applying division to a residue directly?"
+      - estHours: 5
+        objectives:
+          - "Implement fast exponentiation in O(log e) and avoid overflow with 128-bit intermediates"
+          - "Compute inverses by extended Euclid and, for prime modulus, by Fermat"
+          - "Compute inverses of 1..n in O(n) and use factorial tables"
+        checkQuestions:
+          - "Compute 3^100 mod 7 without a calculator."
+          - "Inverses of all 1..n mod prime p in linear time: what is the recurrence inv[i] = -(p/i)*inv[p mod i]?"
+      - estHours: 8
+        objectives:
+          - "Use Montgomery or Barrett reduction to speed up modular multiplication"
+          - "Compute (a*b) mod m for 63-bit m without 128-bit support"
+          - "Reason about structure of Z/nZ units and zero divisors"
+        checkQuestions:
+          - "Why is x*y mod m with m near 2^62 unsafe in 64-bit arithmetic, and how do you fix it?"
+          - "How many zero divisors does Z/12Z have and what is the unit group?"
+  - id: primes-sieves
+    title: "Primes, sieves and factorization"
+    kind: skill
+    summary: "Prime numbers, unique factorisation and the sieves that enumerate primes and factor many numbers in near-linear time."
+    tags: [number-theory, primes, sieve]
+    prereqs: ["divisibility-gcd"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the fundamental theorem of arithmetic"
+          - "Factor small numbers by trial division up to sqrt(n)"
+          - "Run the sieve of Eratosthenes by hand"
+        checkQuestions:
+          - "Why is it enough to trial-divide up to sqrt(n)?"
+          - "How many primes are there below 100 and how does the sieve find them?"
+      - estHours: 5
+        objectives:
+          - "Implement the sieve in O(n log log n) and a linear sieve in O(n)"
+          - "Store smallest prime factors and factor numbers in O(log n)"
+          - "Compute divisor counts and sums from the factorisation"
+        checkQuestions:
+          - "How many divisors does 720720 have and what are their sum?"
+          - "Why is the linear sieve O(n), and what invariant ensures each composite is crossed out once?"
+      - estHours: 8
+        objectives:
+          - "Use segmented sieves for ranges up to 10^12 within cache"
+          - "Estimate prime density with the prime number theorem"
+          - "Apply Legendre's formula and prime counting tricks (Meissel-Lehmer idea)"
+        checkQuestions:
+          - "Find all primes in [10^12, 10^12+10^6] and say how much memory and time you need."
+          - "What is the exponent of 7 in 1000! and how does Legendre's formula compute it?"
+  - id: crt
+    title: "Chinese remainder theorem"
+    kind: skill
+    summary: "Combining congruences with coprime moduli into one, so that a big modulus can be split into small independent ones."
+    tags: [number-theory, crt, congruences]
+    prereqs: ["modular-arithmetic"]
+    bridges: ["public-key-crypto"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State CRT for pairwise coprime moduli"
+          - "Solve a two-congruence system by hand"
+          - "Explain Z/mnZ as a product of Z/mZ and Z/nZ"
+        checkQuestions:
+          - "Solve x = 2 (mod 3), x = 3 (mod 5), x = 2 (mod 7)."
+          - "Why does uniqueness fail when moduli share a factor?"
+      - estHours: 5
+        objectives:
+          - "Implement CRT using extended Euclid and Garner's algorithm"
+          - "Merge congruences with non-coprime moduli and detect inconsistency"
+          - "Compute a result mod a composite by working modulo each prime-power factor"
+        checkQuestions:
+          - "Merge x = 3 (mod 12) and x = 7 (mod 18); is there a solution and what modulus results?"
+          - "How do you compute C(n,k) modulo a composite such as 142857, unlike a prime modulus?"
+      - estHours: 7
+        objectives:
+          - "Reconstruct big integers from residues modulo several word-sized primes"
+          - "Use CRT inside NTT-based big multiplication for arbitrary moduli"
+          - "Apply CRT to RSA decryption speedup and secret sharing"
+        checkQuestions:
+          - "How do you multiply polynomials mod 10^9+7 using three NTT primes and CRT?"
+          - "Why is RSA decryption about 4x faster with CRT?"
+  - id: fermat-euler
+    title: "Fermat, Euler and multiplicative order"
+    kind: concept
+    summary: "Fermat's little theorem, Euler's totient and the order of an element, which control exponent reduction and the structure of residue groups."
+    tags: [number-theory, euler, totient]
+    prereqs: ["modular-arithmetic", "primes-sieves"]
+    helpful: ["groups-basics"]
+    bridges: ["public-key-crypto"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State Fermat's little theorem and Euler's theorem"
+          - "Compute Euler's phi from the factorisation"
+          - "Reduce huge exponents mod n using the totient"
+        checkQuestions:
+          - "Compute 7^222 mod 10."
+          - "Compute phi(360) and explain the formula behind it."
+      - estHours: 6
+        objectives:
+          - "Compute the multiplicative order of an element and show it divides phi(n)"
+          - "Use the generalised Euler for a^b mod n with huge b"
+          - "Prove Fermat's theorem by the multiply-all-residues argument"
+        checkQuestions:
+          - "Find the order of 3 modulo 17 and of 2 modulo 21."
+          - "Compute a^(b^c) mod m for huge b and c, handling non-coprime a."
+      - estHours: 8
+        objectives:
+          - "Use the group structure of units to derive Carmichael's lambda"
+          - "Prove the sum of phi(d) over d dividing n equals n"
+          - "Apply order arguments to periodicity of sequences such as Fibonacci mod m (Pisano period)"
+        checkQuestions:
+          - "Why does lambda(n) divide phi(n) and when is it strictly smaller?"
+          - "Why does the Fibonacci sequence mod m always become purely periodic?"
+  - id: multiplicative-functions
+    title: "Multiplicative functions and Dirichlet convolution"
+    kind: skill
+    summary: "Number-theoretic functions that factor over coprime arguments, with Dirichlet convolution and Mobius inversion used for sublinear divisor sums."
+    tags: [number-theory, dirichlet, mobius]
+    prereqs: ["primes-sieves", "inclusion-exclusion"]
+    helpful: ["generating-functions"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define multiplicative functions and list phi, mu, sigma, tau"
+          - "Compute their values from the prime factorisation"
+          - "State Mobius inversion on divisor sums"
+        checkQuestions:
+          - "Compute tau(360), sigma(360) and phi(360) and explain why each is multiplicative."
+          - "What identity relates the sum of phi(d) over d dividing n to n, and why?"
+      - estHours: 7
+        objectives:
+          - "Compute multiplicative functions for all n <= N with the linear sieve"
+          - "Use Dirichlet convolution and its identity and inverses"
+          - "Count coprime pairs and gcd sums using Mobius"
+        checkQuestions:
+          - "Compute the sum over 1<=i,j<=N of gcd(i,j) and give an O(N log N) or better method."
+          - "Prove that convolution of two multiplicative functions is multiplicative."
+      - estHours: 10
+        objectives:
+          - "Use divisor-block (floor division) decomposition to sum in O(sqrt n)"
+          - "Apply Dirichlet hyperbola, Du Jiao sieve or min_25 style techniques for prefix sums of multiplicative functions up to 10^10"
+          - "Interpret Dirichlet series and the link to the Riemann zeta function"
+        checkQuestions:
+          - "Compute the sum of floor(N/i) for i up to N in O(sqrt N) and explain why only 2*sqrt(N) distinct values exist."
+          - "How do you get the prefix sum of phi up to 10^10 in about N^(2/3) time?"
+  - id: primality-factoring-algorithms
+    title: "Primality testing and integer factoring algorithms"
+    kind: skill
+    summary: "Miller-Rabin for fast primality and Pollard rho for factoring 64-bit integers, plus what makes factoring hard at cryptographic sizes."
+    tags: [number-theory, primality, factoring]
+    prereqs: ["fermat-euler"]
+    helpful: ["probability-spaces"]
+    bridges: ["public-key-crypto"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why Fermat's test is fooled by Carmichael numbers"
+          - "State the Miller-Rabin idea using nontrivial square roots of 1"
+          - "Describe Pollard's rho as cycle detection in a pseudorandom walk"
+        checkQuestions:
+          - "Why is 561 a problem for the Fermat test?"
+          - "Why does a nontrivial square root of 1 mod n prove n composite?"
+      - estHours: 6
+        objectives:
+          - "Implement Miller-Rabin with deterministic bases for 64-bit inputs"
+          - "Implement Pollard rho with Brent cycle detection and gcd batching"
+          - "Fully factor a 64-bit number by combining trial division, primality and rho"
+        checkQuestions:
+          - "Which fixed set of bases makes Miller-Rabin deterministic below 2^64 and how many modular exponentiations does it cost?"
+          - "Why does Pollard rho find a factor p after roughly sqrt(p) steps?"
+      - estHours: 9
+        objectives:
+          - "Bound Miller-Rabin's error (at most 1/4 per random base)"
+          - "Describe AKS, the quadratic sieve and the number field sieve at the idea level"
+          - "Explain the asymmetry between primality testing and factoring for cryptography"
+        checkQuestions:
+          - "With k random bases the error is at most 4^-k. Why can it be far smaller for a random input?"
+          - "Why is a 2048-bit RSA modulus safe from rho but not from the number field sieve in principle?"
+  - id: quadratic-residues
+    title: "Quadratic residues and modular square roots"
+    tier: advanced
+    kind: skill
+    summary: "Which numbers are squares modulo a prime, how to test it with Legendre and quadratic reciprocity, and how to extract roots."
+    tags: [number-theory, quadratic-residues, sqrt-mod]
+    prereqs: ["fermat-euler"]
+    helpful: ["crt"]
+    bridges: ["public-key-crypto"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define quadratic residues and the Legendre symbol"
+          - "Apply Euler's criterion a^((p-1)/2)"
+          - "List the squares mod a small prime"
+        checkQuestions:
+          - "How many nonzero quadratic residues does a prime p have?"
+          - "Is 10 a square mod 13? Show how you decide."
+      - estHours: 8
+        objectives:
+          - "Use quadratic reciprocity and the supplementary laws to evaluate symbols quickly"
+          - "Implement Tonelli-Shanks for square roots modulo a prime"
+          - "Handle prime powers and composite moduli with Hensel lifting and CRT"
+        checkQuestions:
+          - "Evaluate (17/101) using reciprocity."
+          - "For p = 3 (mod 4), give the one-line formula for sqrt(a) and justify it."
+      - estHours: 12
+        objectives:
+          - "Prove Euler's criterion and Gauss's lemma"
+          - "Count solutions of conic-type congruences x^2+y^2 = n (mod p)"
+          - "Use residue properties in Cipolla's algorithm and cryptographic constructions"
+        checkQuestions:
+          - "Which primes are sums of two squares and how is this connected to -1 being a residue?"
+          - "How many solutions does x^2 = a (mod 2^k) have for odd a, and why does k matter?"
+  - id: primitive-roots-discrete-log
+    title: "Primitive roots and discrete logarithms"
+    tier: advanced
+    kind: skill
+    summary: "Generators of the unit group modulo n and the hard problem of inverting exponentiation, solved by baby-step giant-step in square-root time."
+    tags: [number-theory, primitive-roots, discrete-log]
+    prereqs: ["fermat-euler"]
+    helpful: ["groups-basics", "crt"]
+    bridges: ["public-key-crypto"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define a primitive root and state which moduli have one"
+          - "Find a primitive root of a small prime by testing orders"
+          - "Define the discrete logarithm and why it is hard"
+        checkQuestions:
+          - "Is 2 a primitive root mod 11? Show how to test it efficiently."
+          - "Why does the discrete log let you turn multiplication into addition mod p-1?"
+      - estHours: 8
+        objectives:
+          - "Find a primitive root by testing g^((p-1)/q) for each prime factor q"
+          - "Implement baby-step giant-step in O(sqrt p) time and memory"
+          - "Use primitive roots and logs to solve x^k = a (mod p) and to pick NTT roots"
+        checkQuestions:
+          - "Solve 3^x = 13 (mod 17) with BSGS, giving the table size."
+          - "Why does a prime like 998244353 = 119*2^23+1 suit NTT, and which element serves as the root of unity?"
+      - estHours: 12
+        objectives:
+          - "Apply Pohlig-Hellman when p-1 is smooth and explain why safe primes resist it"
+          - "Describe Pollard rho for logs and index calculus at the idea level"
+          - "Reason about Diffie-Hellman and its group choice trade-offs"
+        checkQuestions:
+          - "Given p-1 = 2^10 * 3^5 * 7, how much work does Pohlig-Hellman need versus BSGS?"
+          - "Why do elliptic curve groups give shorter keys than Z_p* at equal security?"

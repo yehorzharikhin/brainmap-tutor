@@ -1,0 +1,141 @@
+cluster: relationships
+name: "Networking & Relationships"
+domain: human
+topics:
+  - id: professional-network
+    title: "Building a professional network"
+    kind: skill
+    summary: "Meeting and staying visible to the people in your field through useful contributions, small repeated contact and strong ties built over time."
+    tags: [networking, community, visibility]
+    prereqs: []
+    root: true
+    helpful: ["active-listening", "deliberate-practice"]
+    bridges: ["social-psychology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain weak ties, strong ties and why opportunities often come through the former"
+          - "Describe ways to meet people through contribution: writing, projects, events, open source"
+          - "Evaluate a described networking attempt for what it offered the other person"
+        checkQuestions:
+          - "A new graduate attends ten events and collects cards, with no follow-up. What is missing?"
+          - "Why do most job leads come from acquaintances rather than close friends?"
+      - estHours: 8
+        objectives:
+          - "List 30 people relevant to your goals and sort them by relationship strength and next step"
+          - "Make a useful contribution, such as a post, an introduction or a small project, and share it to a target group"
+          - "Follow up after a meeting within 48 hours with a specific reference to the conversation"
+        checkQuestions:
+          - "You are new in a field and know no one. What are your first three moves in 30 days?"
+          - "After a good conversation at an event, what do you send and when?"
+      - estHours: 14
+        objectives:
+          - "Build a presence in a community by contributing regularly over six months"
+          - "Choose a few communities that match your goals instead of spreading thin"
+          - "Teach a peer to build a network starting from their current skills"
+        checkQuestions:
+          - "You dislike large events. How do you build a network through smaller routes?"
+          - "How do you tell whether a networking activity is producing value?"
+
+  - id: active-listening
+    title: "Conversation and active listening"
+    kind: skill
+    summary: "Listening to understand, asking open follow-up questions and reflecting back what was said so people feel heard and tell you more."
+    tags: [listening, conversation, questions]
+    prereqs: []
+    root: true
+    helpful: ["emotional-regulation"]
+    bridges: ["customer-discovery", "one-on-ones-feedback"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe active listening: attention, paraphrase, open questions and silence"
+          - "Distinguish listening to reply from listening to understand"
+          - "Identify blockers, such as interrupting or advising too early, in a transcript"
+        checkQuestions:
+          - "A colleague describes a problem and you immediately suggest a fix. What may be lost?"
+          - "What is the difference between an open and a closed follow-up question?"
+      - estHours: 7
+        objectives:
+          - "Hold a 15-minute conversation where you speak for less than a third of the time and ask only follow-ups"
+          - "Paraphrase and label emotion or content and ask whether you got it right"
+          - "Record a conversation with consent and review your interruptions and questions"
+        checkQuestions:
+          - "Someone says 'this project is a mess'. What do you say next and why?"
+          - "A person answers in short sentences. How do you draw out more without interrogating?"
+      - estHours: 12
+        objectives:
+          - "Listen for what is not said, such as hesitations and changes in topic, and ask about them"
+          - "Keep composure and listening during disagreement or when criticised"
+          - "Coach a colleague to improve their listening using examples from their own conversations"
+        checkQuestions:
+          - "An interviewee gives positive answers but hesitates when asked about the budget. What do you do?"
+          - "How do you keep listening when you strongly disagree with what is being said?"
+
+  - id: maintaining-relationships
+    title: "Maintaining relationships and giving value"
+    kind: skill
+    summary: "Keeping professional relationships alive through regular, low-cost contact, useful introductions and reciprocity without bookkeeping."
+    tags: [relationships, reciprocity, follow-up]
+    prereqs: ["professional-network", "active-listening"]
+    helpful: ["knowledge-management", "habits-systems"]
+    bridges: ["repeated-games", "organizational-psychology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why relationships decay without contact and how small, regular touches counter it"
+          - "Describe ways to give value cheaply: introductions, information, feedback, credit"
+          - "Distinguish transactional contact from relationship-building in examples"
+        checkQuestions:
+          - "You only contact a mentor when you need something. How does it look from their side?"
+          - "What is a low-cost way to give value to a busy senior person?"
+      - estHours: 8
+        objectives:
+          - "Create a simple contact system with the person, last contact and a note on their current interests"
+          - "Send ten messages in a month that share a relevant article, congratulation or introduction with no ask"
+          - "Make a double-opt-in introduction with context on why each person should meet"
+        checkQuestions:
+          - "A contact changes jobs. What do you send and what do you avoid?"
+          - "You want to introduce two people. What do you write to each before connecting them?"
+      - estHours: 14
+        objectives:
+          - "Repair a lapsed relationship with a specific, honest message"
+          - "Sustain a larger network by tiering contacts and matching contact frequency to tier"
+          - "Handle a relationship where the exchange is lopsided without resentment or keeping score"
+        checkQuestions:
+          - "You have not spoken to a valuable contact for three years. What do you write?"
+          - "Someone repeatedly asks for favours and gives nothing back. What do you do?"
+
+  - id: cold-outreach
+    title: "Cold outreach and asking for help"
+    kind: skill
+    summary: "Writing short, specific messages to strangers that make a small ask easy to grant, and following up without being a nuisance."
+    tags: [outreach, email, asking]
+    prereqs: ["professional-network", "clear-writing@1"]
+    helpful: ["persuasion-rhetoric"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe what makes a cold message work: relevance, brevity, specific ask, low effort to answer"
+          - "Explain why vague asks, such as picking someone's brain, are usually ignored"
+          - "Rewrite a sample message into a sharper version"
+        checkQuestions:
+          - "A message asks a stranger for a call to talk about their career. Why does it fail and how would you change it?"
+          - "What does it signal if the sender shows they read the recipient's work?"
+      - estHours: 8
+        objectives:
+          - "Write a message under 100 words with context, a specific question and an easy next step"
+          - "Send 20 targeted messages, track replies and refine by response rate"
+          - "Follow up twice at sensible intervals with new value or a shorter ask"
+        checkQuestions:
+          - "You get a reply of 'busy, sorry'. What do you send, if anything?"
+          - "Your reply rate is 3%. Which parts of the message and the list do you test first?"
+      - estHours: 14
+        objectives:
+          - "Tailor outreach to different recipients, such as researchers, founders and hiring managers, using their own work"
+          - "Ask for help in public channels and communities in a form that is easy for others to answer"
+          - "Coach someone to improve outreach using their sent messages and reply data"
+        checkQuestions:
+          - "You need an introduction to a specific investor through a weak connection. How do you ask?"
+          - "How do you ask a senior person for feedback on work without burdening them?"

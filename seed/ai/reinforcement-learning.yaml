@@ -1,0 +1,278 @@
+cluster: reinforcement-learning
+name: "Reinforcement Learning"
+domain: ai
+topics:
+  - id: mdps-bellman
+    title: "Markov decision processes and Bellman equations"
+    kind: concept
+    summary: "The formal model of sequential decisions with states, actions, rewards and discounting, and the recursive equations that define optimal value."
+    tags: [rl, mdp, bellman]
+    prereqs: ["markov-chains", "dynamic-programming@1"]
+    helpful: ["expected-value-thinking"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define states, actions, transition probabilities, rewards, discount and policy"
+          - "Distinguish state-value and action-value functions"
+          - "Explain why discounting makes infinite-horizon returns finite"
+        checkQuestions:
+          - "How does an MDP differ from a Markov chain?"
+          - "With gamma=0.99, roughly how many steps ahead does the agent effectively look?"
+      - estHours: 6
+        objectives:
+          - "Write the Bellman expectation and optimality equations and solve small ones by linear algebra"
+          - "Implement value iteration and policy iteration on a gridworld"
+          - "Compute the return of a trajectory and the value of a policy by hand"
+        checkQuestions:
+          - "Policy evaluation on S states is a linear system. What is its cost, and when do you iterate instead?"
+          - "Why does value iteration converge? State the contraction factor."
+      - estHours: 10
+        objectives:
+          - "Prove the Bellman optimality operator is a gamma-contraction in max norm"
+          - "Handle average-reward and partially observable settings and say what changes"
+          - "Formulate a real decision problem as an MDP, including reward shaping risks"
+        checkQuestions:
+          - "Error after k iterations of value iteration is bounded by what, given gamma and initial error?"
+          - "An agent sees only a noisy sensor. Why is the Markov property violated and what is the standard fix?"
+
+  - id: td-q-learning
+    title: "Value iteration, temporal-difference learning and Q-learning"
+    kind: concept
+    summary: "Learning value functions from sampled experience by bootstrapping from the next estimate, without a model of the environment."
+    tags: [rl, td-learning, q-learning]
+    prereqs: ["mdps-bellman"]
+    helpful: ["bandits-exploration"]
+    bridges: ["monte-carlo-methods"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain TD learning as updating toward reward plus discounted next value"
+          - "Contrast Monte Carlo returns with TD bootstrapping"
+          - "Explain on-policy SARSA versus off-policy Q-learning"
+        checkQuestions:
+          - "What is the TD error and what does a positive one mean?"
+          - "Why is Q-learning called off-policy?"
+      - estHours: 6
+        objectives:
+          - "Implement tabular Q-learning with epsilon-greedy and a decaying step size"
+          - "Implement TD(lambda) with eligibility traces"
+          - "Measure bias and variance of TD versus Monte Carlo estimates on a small task"
+        checkQuestions:
+          - "Write the Q-learning update. Where does max appear, and what does it do to the estimate under noise?"
+          - "Cliff-walking: why do SARSA and Q-learning learn different paths?"
+      - estHours: 10
+        objectives:
+          - "Explain maximization bias and the double Q-learning fix"
+          - "State convergence conditions for tabular TD and what breaks with function approximation"
+          - "Explain the deadly triad of bootstrapping, off-policy and function approximation"
+        checkQuestions:
+          - "Why does Q-learning overestimate values and how does using two estimators fix it?"
+          - "Give a mechanism by which off-policy TD with linear features can diverge."
+
+  - id: bandits-exploration
+    title: "Bandits and exploration"
+    kind: concept
+    summary: "The exploration-exploitation trade-off in its simplest form, with regret bounds for algorithms like UCB and Thompson sampling."
+    tags: [rl, bandits, exploration, regret]
+    prereqs: ["expectation-variance", "concentration-inequalities@1"]
+    helpful: ["bayesian-inference"]
+    bridges: ["experimental-design-ab"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Define the multi-armed bandit and regret"
+          - "Explain epsilon-greedy, UCB and Thompson sampling intuitively"
+          - "Explain why pure greedy fails"
+        checkQuestions:
+          - "Why can a greedy policy lock onto a suboptimal arm forever?"
+          - "How does UCB's bonus change as an arm is pulled more often?"
+      - estHours: 5
+        objectives:
+          - "Implement epsilon-greedy, UCB1 and Beta-Bernoulli Thompson sampling and plot regret"
+          - "Derive the UCB1 confidence bonus from Hoeffding's inequality"
+          - "Apply a bandit to an online selection problem with delayed feedback"
+        checkQuestions:
+          - "UCB1 on K arms over T rounds: what regret growth do you expect, and in what quantity?"
+          - "Reward feedback arrives in batches once per hour. How does that affect Thompson sampling and UCB?"
+      - estHours: 9
+        objectives:
+          - "State the logarithmic lower bound on regret and what it implies"
+          - "Extend to contextual bandits with linear models (LinUCB)"
+          - "Compare bandits with fixed-horizon A/B tests on regret and inferential validity"
+        checkQuestions:
+          - "Why is adaptive allocation harmful for post-hoc inference on the arms' means, and how is that mitigated?"
+          - "Non-stationary rewards: how do you change UCB or Thompson sampling to keep tracking?"
+
+  - id: policy-gradients
+    title: "Policy gradients and actor-critic"
+    kind: concept
+    summary: "Directly optimizing a parameterized policy by gradient ascent on expected return, with baselines and critics to tame variance."
+    tags: [rl, policy-gradient, actor-critic, ppo]
+    prereqs: ["td-q-learning", "neural-networks-backprop"]
+    helpful: ["stochastic-gradient-methods"]
+    bridges: ["trajectory-optimization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the policy gradient as increasing the probability of high-return actions"
+          - "Explain the role of a baseline in reducing variance"
+          - "Describe actor-critic: a policy plus a learned value function"
+        checkQuestions:
+          - "Why can you take a gradient through expected return even if the environment is not differentiable?"
+          - "What does subtracting a baseline change, and what does it leave unchanged?"
+      - estHours: 8
+        objectives:
+          - "Derive the score-function (REINFORCE) estimator and implement it"
+          - "Implement advantage estimation with GAE and an actor-critic update"
+          - "Implement the clipped PPO objective and verify the clip behaviour"
+        checkQuestions:
+          - "Write grad J = E[ sum grad log pi(a_t|s_t) * A_t ]. Which factor is the credit assignment?"
+          - "In PPO with clip 0.2, what happens when the ratio is 1.5 and advantage is positive? Negative?"
+      - estHours: 14
+        objectives:
+          - "Analyse variance of REINFORCE versus actor-critic and the bias introduced by a critic"
+          - "Explain trust-region reasoning behind TRPO and PPO"
+          - "Diagnose training: entropy collapse, advantage scale, value-loss dominance"
+        checkQuestions:
+          - "Entropy of the policy collapses early and returns plateau. What do you adjust?"
+          - "What does GAE's lambda trade off, concretely, at 0 and at 1?"
+
+  - id: deep-q-learning
+    title: "Deep Q-learning"
+    kind: concept
+    summary: "Q-learning with neural networks stabilized by replay buffers and target networks, and its principal extensions."
+    tags: [rl, dqn, deep-learning]
+    tier: advanced
+    prereqs: ["td-q-learning", "neural-networks-backprop"]
+    helpful: ["bandits-exploration"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why naive Q-learning with a neural network is unstable"
+          - "Describe experience replay and target networks"
+          - "Describe how Atari DQN consumes stacked frames"
+        checkQuestions:
+          - "Why does replay break correlation in the training stream?"
+          - "What goes wrong if the target uses the same weights as the network being updated?"
+      - estHours: 8
+        objectives:
+          - "Implement DQN with replay, a target network and Huber loss on a small environment"
+          - "Implement double DQN and compare Q-value estimates"
+          - "Size a replay buffer in memory for a given observation shape"
+        checkQuestions:
+          - "Replay of 1M frames of 84x84x4 uint8 observations: memory, and how do you store it to cut that 4x?"
+          - "Why use Huber loss instead of squared error here?"
+      - estHours: 12
+        objectives:
+          - "Compare dueling, prioritized replay, distributional and noisy-net extensions"
+          - "Diagnose divergence: Q-value explosion, reward scale, update-to-data ratio"
+          - "Decide between value-based and policy-gradient methods for discrete versus continuous actions"
+        checkQuestions:
+          - "Q-values grow without bound. List three things to check, in order."
+          - "Why does Q-learning not extend naturally to continuous actions, and what do DDPG or SAC do instead?"
+
+  - id: model-based-rl
+    title: "Model-based RL and planning"
+    kind: concept
+    summary: "Learning or using a dynamics model to plan or generate synthetic experience, trading sample efficiency against model error."
+    tags: [rl, model-based, planning]
+    tier: advanced
+    prereqs: ["mdps-bellman"]
+    helpful: ["policy-gradients"]
+    bridges: ["mpc", "motion-planning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast model-free and model-based learning in sample cost"
+          - "Explain planning with a model, such as lookahead search"
+          - "Explain compounding model error"
+        checkQuestions:
+          - "Why can a model-based method need far fewer real interactions?"
+          - "What happens to a learned model's predictions over a 50-step rollout?"
+      - estHours: 8
+        objectives:
+          - "Implement Dyna: learn a tabular model and perform planning updates"
+          - "Implement random-shooting or cross-entropy-method planning over a learned model"
+          - "Use model ensembles to estimate epistemic uncertainty"
+        checkQuestions:
+          - "Dyna does n planning updates per real step. What do you gain, and when does a wrong model hurt?"
+          - "CEM planning: horizon 20, 500 samples, 5 iterations. How many model evaluations per decision?"
+      - estHours: 14
+        objectives:
+          - "Explain Monte Carlo tree search and its combination with learned values"
+          - "Compare latent-space world models with pixel-space models"
+          - "Analyse when model bias outweighs sample-efficiency gains and how to limit rollout length"
+        checkQuestions:
+          - "How does MCTS use UCB at tree nodes, and what role do learned policy and value play?"
+          - "Why truncate model rollouts to short horizons when mixing with real data?"
+
+  - id: imitation-offline-rl
+    title: "Imitation learning and offline RL"
+    kind: concept
+    summary: "Learning policies from fixed datasets of demonstrations or logged behaviour without further environment interaction, and its distribution-shift hazards."
+    tags: [rl, imitation, offline-rl, distribution-shift]
+    tier: advanced
+    prereqs: ["policy-gradients"]
+    helpful: ["supervised-learning"]
+    bridges: ["manipulation-grasping", "autonomy-stack"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain behaviour cloning as supervised learning on expert state-action pairs"
+          - "Explain compounding error from covariate shift"
+          - "Explain why offline RL cannot learn actions the data never tried"
+        checkQuestions:
+          - "Why does a cloned policy drift into states the expert never visited?"
+          - "What is an out-of-distribution action in offline Q-learning?"
+      - estHours: 8
+        objectives:
+          - "Implement behaviour cloning and DAgger and compare on a small task"
+          - "Implement a conservative offline method such as CQL or an implicit Q-learning variant"
+          - "Evaluate offline policies with importance sampling or fitted evaluation"
+        checkQuestions:
+          - "DAgger collects what data that behaviour cloning does not, and why does error scale better?"
+          - "Why does standard Q-learning overestimate on a fixed dataset, and how does a conservative penalty help?"
+      - estHours: 14
+        objectives:
+          - "Analyse multimodal demonstrations and choose expressive policy classes (diffusion, mixtures)"
+          - "Explain off-policy evaluation variance and doubly robust estimators"
+          - "Design a data collection and safety plan for learning from logged robot or system data"
+        checkQuestions:
+          - "Demonstrations go left or right around an obstacle. Why does an MSE policy fail, and what fixes it?"
+          - "Importance-sampling weights over 100-step trajectories explode. What is the cause and the remedy?"
+
+  - id: sim-to-real
+    title: "Sim-to-real transfer for robots"
+    kind: concept
+    summary: "Training policies in simulation and deploying them on hardware by randomizing dynamics and perception to close the reality gap."
+    tags: [rl, robotics, simulation, transfer]
+    tier: advanced
+    prereqs: ["policy-gradients", "robot-dynamics@1"]
+    helpful: ["model-based-rl"]
+    bridges: ["trajectory-optimization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the reality gap and why simulated training is attractive"
+          - "Describe domain randomization"
+          - "Name sources of mismatch: dynamics, latency, sensing, contact"
+        checkQuestions:
+          - "Why train in simulation at all rather than on the robot?"
+          - "What does randomizing friction and mass during training teach the policy?"
+      - estHours: 8
+        objectives:
+          - "Set randomization ranges for physical parameters and justify them from measurements"
+          - "Model actuator latency and sensor noise inside the simulator"
+          - "Use system identification to calibrate simulator parameters from real data"
+        checkQuestions:
+          - "Policy works in sim, jitters on hardware at 50 Hz control. List three likely causes and tests."
+          - "How wide should randomization be, and what happens if too wide?"
+      - estHours: 14
+        objectives:
+          - "Compare domain randomization, adaptation (RMA-style) and real-world fine-tuning"
+          - "Analyse contact-model and solver fidelity limits in rigid-body simulators"
+          - "Design a staged hardware deployment with safety limits and rollback"
+        checkQuestions:
+          - "A policy must adapt to unknown payload online. Describe a teacher-student scheme that achieves it."
+          - "Design a deployment ramp with safety limits for the first hardware run of a learned controller."

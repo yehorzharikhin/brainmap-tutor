@@ -1,0 +1,583 @@
+{
+ "label": "after-8b",
+ "at": "2026-12-01T03:20:34.297Z",
+ "codex": "codex-cli 0.172.0",
+ "real": false,
+ "extraOverrides": [],
+ "session": {
+  "topicId": "gradient-descent",
+  "mode": "learn",
+  "messages": [
+   "A step goes against the gradient because the gradient points to where the loss grows, so minus it is downhill. The step size is the learning rate.",
+   "So I would just pick the biggest learning rate I can, it gets to the minimum fastest.",
+   "Ok, it overshoots. Why exactly the negative gradient and not just any downhill direction?",
+   "Then with f(x) = x^2 and a rate of 1.5 the step from x = 1 lands on x = -2, further away each time."
+  ]
+ },
+ "results": {
+  "efficient": [
+   {
+    "turn": 1,
+    "kind": "kickoff",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 3195,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 58,
+     "other": 0
+    },
+    "total": 5748,
+    "prefix": 0,
+    "cached": 0,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 5776,
+     "cacheRead": 0,
+     "output": 73
+    }
+   },
+   {
+    "turn": 2,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 3195,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 230,
+     "other": 0
+    },
+    "total": 5920,
+    "prefix": 5775,
+    "cached": 5760,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 188,
+     "cacheRead": 5760,
+     "output": 73
+    }
+   },
+   {
+    "turn": 3,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 3195,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 391,
+     "other": 0
+    },
+    "total": 6081,
+    "prefix": 5947,
+    "cached": 5888,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 221,
+     "cacheRead": 5888,
+     "output": 73
+    }
+   },
+   {
+    "turn": 4,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 3195,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 552,
+     "other": 0
+    },
+    "total": 6242,
+    "prefix": 6108,
+    "cached": 6016,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 254,
+     "cacheRead": 6016,
+     "output": 73
+    }
+   },
+   {
+    "turn": 5,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 3195,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 730,
+     "other": 0
+    },
+    "total": 6420,
+    "prefix": 6269,
+    "cached": 6144,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 304,
+     "cacheRead": 6144,
+     "output": 73
+    }
+   },
+   {
+    "turn": 6,
+    "kind": "end",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 3195,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 1126,
+     "other": 0
+    },
+    "total": 6816,
+    "prefix": 6447,
+    "cached": 6400,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 444,
+     "cacheRead": 6400,
+     "output": 73
+    }
+   }
+  ],
+  "balanced": [
+   {
+    "turn": 1,
+    "kind": "kickoff",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 4899,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 65,
+     "other": 0
+    },
+    "total": 7459,
+    "prefix": 0,
+    "cached": 0,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 7487,
+     "cacheRead": 0,
+     "output": 73
+    }
+   },
+   {
+    "turn": 2,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 4899,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 217,
+     "other": 0
+    },
+    "total": 7611,
+    "prefix": 7486,
+    "cached": 7424,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 215,
+     "cacheRead": 7424,
+     "output": 73
+    }
+   },
+   {
+    "turn": 3,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 4899,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 358,
+     "other": 0
+    },
+    "total": 7752,
+    "prefix": 7638,
+    "cached": 7552,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 228,
+     "cacheRead": 7552,
+     "output": 73
+    }
+   },
+   {
+    "turn": 4,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 4899,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 499,
+     "other": 0
+    },
+    "total": 7893,
+    "prefix": 7779,
+    "cached": 7680,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 241,
+     "cacheRead": 7680,
+     "output": 73
+    }
+   },
+   {
+    "turn": 5,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 4899,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 657,
+     "other": 0
+    },
+    "total": 8051,
+    "prefix": 7920,
+    "cached": 7808,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 271,
+     "cacheRead": 7808,
+     "output": 73
+    }
+   },
+   {
+    "turn": 6,
+    "kind": "end",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 4899,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 1033,
+     "other": 0
+    },
+    "total": 8427,
+    "prefix": 8078,
+    "cached": 8064,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 391,
+     "cacheRead": 8064,
+     "output": 73
+    }
+   }
+  ],
+  "max": [
+   {
+    "turn": 1,
+    "kind": "kickoff",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 5221,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 124,
+     "other": 0
+    },
+    "total": 7840,
+    "prefix": 0,
+    "cached": 0,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 7868,
+     "cacheRead": 0,
+     "output": 73
+    }
+   },
+   {
+    "turn": 2,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 5221,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 334,
+     "other": 0
+    },
+    "total": 8050,
+    "prefix": 7867,
+    "cached": 7808,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 270,
+     "cacheRead": 7808,
+     "output": 73
+    }
+   },
+   {
+    "turn": 3,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 5221,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 533,
+     "other": 0
+    },
+    "total": 8249,
+    "prefix": 8077,
+    "cached": 8064,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 213,
+     "cacheRead": 8064,
+     "output": 73
+    }
+   },
+   {
+    "turn": 4,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 5221,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 732,
+     "other": 0
+    },
+    "total": 8448,
+    "prefix": 8276,
+    "cached": 8192,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 284,
+     "cacheRead": 8192,
+     "output": 73
+    }
+   },
+   {
+    "turn": 5,
+    "kind": "message",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 5221,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 948,
+     "other": 0
+    },
+    "total": 8664,
+    "prefix": 8475,
+    "cached": 8448,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 244,
+     "cacheRead": 8448,
+     "output": 73
+    }
+   },
+   {
+    "turn": 6,
+    "kind": "end",
+    "requests": 1,
+    "warmups": 1,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 5221,
+     "tools": 2495,
+     "environment": 0,
+     "conversation": 1382,
+     "other": 0
+    },
+    "total": 9098,
+    "prefix": 8691,
+    "cached": 8576,
+    "effort": "low",
+    "model": "gpt-6.2-sol",
+    "cacheKeyChanged": true,
+    "otherLabels": {},
+    "tools": [
+     "functions.exec",
+     "functions.wait",
+     "functions.send_message_to_user_async"
+    ],
+    "ledger": {
+     "input": 550,
+     "cacheRead": 8576,
+     "output": 73
+    }
+   }
+  ]
+ }
+}

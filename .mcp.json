@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "brain": {
+      "command": "node",
+      "args": ["--import", "tsx", "mcp/src/main.ts"]
+    }
+  }
+}

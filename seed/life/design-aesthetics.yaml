@@ -1,0 +1,211 @@
+cluster: design-aesthetics
+name: "Design & Aesthetics"
+domain: life
+topics:
+  - id: visual-design-principles
+    title: "Visual design principles: hierarchy, contrast, alignment"
+    root: true
+    kind: skill
+    summary: "The core principles, hierarchy, contrast, alignment, proximity and whitespace, that make a layout readable and direct attention."
+    tags: [layout, hierarchy, composition]
+    prereqs: []
+    helpful: ["slides-visual-communication"]
+    bridges: ["slides-visual-communication", "ux-fundamentals"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Identify the visual hierarchy of a page and where the eye goes first"
+          - "Explain contrast, alignment, proximity and repetition with an example each"
+          - "Use whitespace deliberately to group and separate elements"
+        checkQuestions:
+          - "Why does a page with five bold headings of equal size feel confusing?"
+          - "How does proximity signal that two items belong together?"
+      - estHours: 8
+        objectives:
+          - "Redesign a cluttered slide or flyer to a clear hierarchy using only size, weight and spacing"
+          - "Build a layout on a grid and align elements to it"
+          - "Critique a design in terms of principles instead of taste"
+        checkQuestions:
+          - "Here is a flyer with six competing elements. What do you change first and why?"
+          - "Why do designers use a grid, and what do you do when content does not fit it?"
+      - estHours: 14
+        objectives:
+          - "Design for a specific audience and goal and defend choices with principles"
+          - "Break a rule deliberately and judge whether it works"
+          - "Give a structured critique that a colleague can act on"
+        checkQuestions:
+          - "A client wants everything on the page to stand out. How do you respond and what do you show?"
+          - "When can asymmetry or tension improve a layout and how do you judge it?"
+
+  - id: typography
+    title: "Typography"
+    kind: skill
+    summary: "How type choice, size, spacing, line length and pairing govern legibility and tone, from anatomy of letters to the setting of long text."
+    tags: [typography, legibility, type]
+    prereqs: ["visual-design-principles"]
+    helpful: ["clear-writing"]
+    bridges: ["documentation-tutorials"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Name type anatomy and the main classes: serif, sans, mono, display"
+          - "Explain leading, tracking, kerning and measure"
+          - "Choose a readable size and line length for body text"
+        checkQuestions:
+          - "Why is a line of 120 characters tiring to read, and what range works better?"
+          - "What difference does leading make to a paragraph's readability?"
+      - estHours: 8
+        objectives:
+          - "Set a page of text with a scale of heading sizes and consistent spacing"
+          - "Pair two typefaces with contrast and shared proportions"
+          - "Avoid common errors: faux bold, all-caps body, poor numerals, widows and orphans"
+        checkQuestions:
+          - "Pick a type scale for a report and justify the ratios between levels."
+          - "Why does pairing two similar but not identical typefaces tend to look wrong?"
+      - estHours: 12
+        objectives:
+          - "Design a typographic system for a product or document with tokens for size, weight and spacing"
+          - "Adapt type for screens, print and accessibility, including contrast and dyslexia-friendly choices"
+          - "Explain a typeface's choice by its history and use to a non-designer"
+        checkQuestions:
+          - "Your table of numbers misaligns. What typographic features do you check, such as tabular figures?"
+          - "How would you adapt a print design's type for a small mobile screen?"
+
+  - id: color-theory
+    title: "Color theory"
+    kind: concept
+    summary: "How colour is perceived and described, how palettes are built, and how contrast, meaning and accessibility constrain colour choices."
+    tags: [color, palettes, accessibility]
+    prereqs: ["visual-design-principles"]
+    helpful: ["image-formation-cameras"]
+    bridges: ["image-formation-cameras", "optics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe hue, saturation and value and the difference between additive and subtractive mixing"
+          - "Explain harmony schemes: complementary, analogous, triadic"
+          - "State what colour contrast ratio is and why it matters for legibility"
+        checkQuestions:
+          - "Why do red text on a blue background vibrate and read poorly?"
+          - "What makes a colour feel warm or cool, and how does it affect depth?"
+      - estHours: 8
+        objectives:
+          - "Build a palette of neutrals, a primary and an accent for a design with a clear role for each"
+          - "Check contrast ratios against accessibility thresholds and fix failures"
+          - "Design for the most common forms of colour vision deficiency"
+        checkQuestions:
+          - "Your brand blue fails contrast on white at body size. How do you fix it without losing the brand?"
+          - "A chart uses red and green to mark good and bad. What problem arises and what do you do?"
+      - estHours: 12
+        objectives:
+          - "Work in a perceptual colour space to build consistent scales and dark-mode variants"
+          - "Use colour to encode data or state without ambiguity"
+          - "Explain cultural and contextual variation in colour meaning with examples"
+        checkQuestions:
+          - "Why do equal steps in RGB not look like equal steps in lightness, and what do you use instead?"
+          - "Design a dark theme from a light one. Which decisions are not just inversion?"
+
+  - id: interaction-design
+    title: "Interaction design"
+    tier: advanced
+    kind: skill
+    summary: "How to design behaviour of interfaces, such as affordances, feedback, flows and error handling, so users form accurate models and complete tasks."
+    tags: [interaction, usability, interfaces]
+    prereqs: ["visual-design-principles", "ux-fundamentals@1"]
+    helpful: ["cognitive-biases"]
+    bridges: ["ux-fundamentals", "product-discovery"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain affordances, signifiers, feedback and mapping with interface examples"
+          - "Describe common interaction patterns: forms, navigation, modals, empty states"
+          - "Name the heuristics for usability, such as visibility of system status and error prevention"
+        checkQuestions:
+          - "A button looks flat and users do not click it. Which concept explains this and what do you change?"
+          - "Why is a good error message different from a good validation rule?"
+      - estHours: 12
+        objectives:
+          - "Prototype a three-screen flow and test it with five users"
+          - "Run a heuristic evaluation and list prioritised problems"
+          - "Design error, loading and empty states as carefully as the happy path"
+        checkQuestions:
+          - "Five users fail to find a settings screen. What do you change and how do you verify?"
+          - "How do you decide what to do about a long form that has high drop-off?"
+      - estHours: 18
+        objectives:
+          - "Design for accessibility and input diversity: keyboard, screen readers, touch and latency"
+          - "Apply motion and microinteraction with purpose and measure their effect"
+          - "Resolve conflicts between consistency, speed and discoverability in a complex tool"
+        checkQuestions:
+          - "How does an expert-user shortcut system coexist with beginner discoverability?"
+          - "A designer proposes an animated transition on every step. How do you evaluate the proposal?"
+
+  - id: information-design
+    title: "Information design and data visualization"
+    tier: advanced
+    kind: skill
+    summary: "How to choose encodings, scales and layouts so charts and diagrams communicate quantities and relationships accurately and quickly."
+    tags: [dataviz, charts, communication]
+    prereqs: ["visual-design-principles", "descriptive-stats-eda@1"]
+    helpful: ["data-storytelling", "color-theory"]
+    bridges: ["data-storytelling", "descriptive-stats-eda"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Rank visual encodings by accuracy: position, length, angle, area, colour"
+          - "Match chart types to questions: comparison, trend, distribution, relationship, composition"
+          - "Identify common distortions: truncated axes, dual axes, 3D, pie overload"
+        checkQuestions:
+          - "Why are bar charts easier to compare than pie charts?"
+          - "When does a truncated y-axis mislead and when is it fine?"
+      - estHours: 10
+        objectives:
+          - "Redesign a poor chart by removing clutter, adding direct labels and choosing the right form"
+          - "Build a small dashboard that answers three stated questions without extra elements"
+          - "Use colour and annotation to direct attention to the point of the chart"
+        checkQuestions:
+          - "Here is a chart with 12 lines in a legend. How do you redesign it?"
+          - "How do you show uncertainty on a chart without overwhelming the message?"
+      - estHours: 18
+        objectives:
+          - "Design visualisations for large or multivariate data using small multiples, faceting and interaction"
+          - "Evaluate a visualisation by whether viewers can correctly answer questions from it"
+          - "Explain design choices to a non-technical audience and defend them"
+        checkQuestions:
+          - "A dataset has 8 variables. Describe three views that reveal different structure and what each hides."
+          - "How would you test whether a chart is read correctly, with five people and ten minutes?"
+
+  - id: industrial-design
+    title: "Industrial design basics"
+    tier: advanced
+    kind: concept
+    summary: "How form, function, ergonomics, materials and manufacturing constraints combine in physical product design, and how designers iterate from sketch to prototype."
+    tags: [product-design, ergonomics, prototyping]
+    prereqs: ["visual-design-principles"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain form follows function and where it breaks down"
+          - "Describe ergonomics: anthropometrics, grip, reach and affordance in physical objects"
+          - "Name the stages of a design process: research, ideation, sketching, mock-up, prototype"
+        checkQuestions:
+          - "Why does a handle of the wrong diameter make a tool tiring to use?"
+          - "How does a physical affordance differ from a screen affordance?"
+      - estHours: 12
+        objectives:
+          - "Produce thumbnail sketches, a foam or cardboard mock-up and a CAD model of a simple product"
+          - "Choose a material and process for a part and justify it against cost, strength and finish"
+          - "Test a prototype with users and revise it"
+        checkQuestions:
+          - "You design a handheld device. How do you test grip and button placement before CAD?"
+          - "Why can a beautiful form be expensive to mould and how do you simplify it?"
+      - estHours: 18
+        objectives:
+          - "Balance aesthetics, cost, manufacturability and repairability in a design brief"
+          - "Analyse an existing product's design decisions and trade-offs"
+          - "Present a design concept to engineers and non-designers with trade-offs made explicit"
+        checkQuestions:
+          - "A product must be both slim and serviceable. What trade-offs arise and how would you settle them?"
+          - "Critique a familiar product's design: which choices serve the user and which serve manufacturing?"

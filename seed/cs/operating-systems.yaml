@@ -1,0 +1,436 @@
+cluster: operating-systems
+name: "Operating Systems"
+domain: cs
+topics:
+  - id: processes-threads
+    title: "Processes, threads and context switches"
+    root: true
+    kind: concept
+    summary: "What processes and threads are, what state each owns, and what a context switch costs directly and through cold caches."
+    tags: [os, kernel, scheduling]
+    prereqs: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish a process from a thread by the address space and kernel state each owns"
+          - "List what a context switch saves and restores: registers, stack pointer, page-table root"
+          - "Describe the process lifecycle from fork and exec through exit and wait"
+        checkQuestions:
+          - "Two threads and two processes run the same code. What is shared and what is private?"
+          - "Why is switching between threads of one process cheaper than switching between processes?"
+      - estHours: 5
+        objectives:
+          - "Measure direct context-switch cost with a pipe ping-pong between two pinned threads"
+          - "Trace fork, exec, clone and wait with strace and map clone flags to thread semantics"
+          - "Diagnose zombies, orphans and file-descriptor leaks across fork and exec"
+        checkQuestions:
+          - "A pipe ping-pong shows about 2 microseconds per switch. Which parts are direct cost and which indirect?"
+          - "After fork in a multithreaded process only one thread exists in the child. What can break?"
+      - estHours: 8
+        objectives:
+          - "Quantify indirect switch cost: cache and TLB refill, PCID effects, lost branch history"
+          - "Weigh thread-per-connection, event loops and user-level threads for a given load and latency target"
+          - "Explain how clone flags make processes and threads the same kernel task abstraction"
+        checkQuestions:
+          - "A pinned thread runs 20 microseconds slow after each involuntary switch. Where does time beyond the switch go?"
+          - "When do user-level threads beat kernel threads, and what do they lose on a blocking syscall?"
+
+  - id: syscalls-kernel-boundary
+    title: "System calls and the user/kernel boundary"
+    kind: concept
+    summary: "How user code enters the kernel, what the transition costs, and how vDSO, batching and bypass avoid paying it."
+    tags: [os, kernel, syscalls]
+    prereqs: ["processes-threads"]
+    helpful: ["assembly-reading"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain privilege levels and why user code cannot touch devices or page tables directly"
+          - "Trace a syscall: the syscall instruction, kernel entry, dispatch table, return to user mode"
+          - "Explain how the vDSO answers calls such as clock_gettime without entering the kernel"
+        checkQuestions:
+          - "What happens, step by step, between calling write() in libc and the kernel running its handler?"
+          - "Why can the current time be read without a mode switch?"
+      - estHours: 4
+        objectives:
+          - "Count and time the syscalls of a hot path with strace -c and perf trace"
+          - "Measure bare syscall cost (roughly 50 to 300 ns depending on mitigations) against a function call"
+          - "Cut syscall counts with batching: writev, recvmmsg, sendmmsg, io_uring submission queues"
+        checkQuestions:
+          - "A service makes 400,000 syscalls per second per core. Estimate the CPU share lost to transitions alone."
+          - "A read() keeps returning EINTR. What causes it and how must the calling code handle it?"
+      - estHours: 8
+        objectives:
+          - "Explain how page-table isolation and other speculation mitigations raised syscall cost"
+          - "Compare syscall batching, shared-memory rings and full kernel bypass for a packet path"
+          - "Evaluate seccomp filtering and its per-call overhead for a sandboxed service"
+        checkQuestions:
+          - "Why did kernel page-table isolation slow syscalls, and how does PCID limit the damage?"
+          - "A loop calls clock_gettime 10 million times per second. When does it become a real syscall?"
+
+  - id: cpu-scheduling
+    title: "CPU scheduling"
+    kind: concept
+    summary: "How the kernel picks which runnable thread gets a core, and how policies trade throughput, fairness and wake-up latency."
+    tags: [os, scheduling, latency]
+    prereqs: ["processes-threads"]
+    bridges: ["queueing-theory"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe run queues, time slices, preemption and the running, runnable and blocked states"
+          - "Compare FIFO, round-robin and fair-share scheduling on response time and throughput"
+          - "Name the Linux scheduling classes: deadline, real-time FIFO and RR, fair, idle"
+        checkQuestions:
+          - "Why does a fair scheduler favour a thread that sleeps often over a CPU hog?"
+          - "What distinguishes voluntary from involuntary context switches, and what causes each?"
+      - estHours: 5
+        objectives:
+          - "Compute CPU shares for threads with different nice weights under a fair scheduler"
+          - "Quantify run-queue wait and migrations from /proc/<pid>/sched and schedstat"
+          - "Set policy and affinity with chrt, taskset and sched_setaffinity and verify the effect"
+        checkQuestions:
+          - "Three CPU-bound threads at nice 0, 0 and 5 share one core. Roughly what share does each get?"
+          - "perf sched shows 4 ms wake-up latency for a thread on a busy core. What do you change?"
+      - estHours: 8
+        objectives:
+          - "Analyse priority inversion, SCHED_FIFO starvation and the real-time throttling safeguard"
+          - "Reason about load balancing and wake-up placement and their cache-migration cost"
+          - "Choose scheduling class, priority and placement for a mixed latency-critical and batch workload"
+        checkQuestions:
+          - "A SCHED_FIFO priority-99 spinner makes the machine unresponsive. Explain the mechanism and a safe configuration."
+          - "How can wake-up placement hurt a cache-hot thread, and how do you constrain it?"
+
+  - id: virtual-memory
+    title: "Virtual memory and paging"
+    kind: concept
+    summary: "How per-process address spaces are built from pages, how faults populate them lazily, and what that laziness costs."
+    tags: [os, memory, paging]
+    prereqs: ["processes-threads"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain virtual versus physical addresses and why each process gets its own address space"
+          - "Describe demand paging, page faults and copy-on-write after fork"
+          - "Identify the regions of a process map: text, heap, stacks, file and anonymous mappings"
+        checkQuestions:
+          - "A process mallocs 1 GiB but its resident size barely moves. Why?"
+          - "What does the kernel do, step by step, on the first touch of an anonymous page?"
+      - estHours: 5
+        objectives:
+          - "Attribute RSS, PSS and swap to mappings using /proc/<pid>/maps and smaps"
+          - "Distinguish minor from major faults and count them with perf stat or getrusage"
+          - "Use mmap, madvise, mlock and MAP_POPULATE correctly for file-backed and anonymous memory"
+        checkQuestions:
+          - "First touch of a 4 GiB buffer takes 1.2 s. Estimate per-fault cost and give two fixes."
+          - "After forking a 30 GiB process the parent's writes slow down. Explain the mechanism."
+      - estHours: 8
+        objectives:
+          - "Explain overcommit, the OOM killer and reclaim (background versus direct) under memory pressure"
+          - "Predict the latency effect of faults, reclaim, compaction and swap on a low-jitter process"
+          - "Design memory setup for a latency-critical process: prefault, lock, keep reclaim away"
+        checkQuestions:
+          - "A pinned, mlocked process still stalls 50 microseconds on memory. Name three kernel mechanisms to check."
+          - "When is mmap of a file slower than read() into a buffer, and why?"
+
+  - id: page-tables-tlb
+    title: "Page tables, TLBs and huge pages"
+    kind: concept
+    summary: "How multi-level page tables translate addresses, why TLB reach limits large-memory workloads, and how huge pages extend it."
+    tags: [os, memory, tlb, huge-pages]
+    prereqs: ["virtual-memory", "cpu-caches"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Walk a 48-bit virtual address through four page-table levels of 9 bits each"
+          - "Explain what the TLB caches and what a miss costs in memory references"
+          - "State the x86-64 page sizes (4 KiB, 2 MiB, 1 GiB) and the level each maps at"
+        checkQuestions:
+          - "How many memory references does a full x86-64 page walk take on a cold TLB miss?"
+          - "Why does a 2 MiB page need one fewer walk level than a 4 KiB page?"
+      - estHours: 5
+        objectives:
+          - "Compute TLB reach from entry counts and page sizes"
+          - "Measure dTLB misses and page-walk cycles with perf and relate them to working-set size"
+          - "Back a region with hugetlbfs or transparent huge pages and verify it in smaps"
+        checkQuestions:
+          - "A second-level TLB has 1536 entries. What is its reach with 4 KiB and with 2 MiB pages?"
+          - "Random lookups in a 16 GiB hash table spend 30% of cycles page-walking. What do you change?"
+      - estHours: 8
+        objectives:
+          - "Weigh transparent huge pages against hugetlbfs: compaction stalls, fragmentation, memory bloat"
+          - "Explain TLB shootdowns and PCID/ASID tagging and their cost on many-core machines"
+          - "Explain nested paging under virtualization and how huge pages shorten the two-dimensional walk"
+        checkQuestions:
+          - "Why do latency-sensitive systems often disable transparent huge pages yet use 1 GiB hugetlbfs pages?"
+          - "One thread of a 64-thread process calls munmap frequently. What happens on the other 63 cores?"
+          - "A guest TLB miss under nested paging can cost up to 24 memory references. Derive that number."
+
+  - id: memory-allocators
+    title: "malloc internals and kernel allocators"
+    kind: concept
+    summary: "How user-space malloc and the kernel's buddy and slab allocators manage memory, and where fragmentation and contention arise."
+    tags: [os, memory, allocators]
+    prereqs: ["virtual-memory"]
+    helpful: ["threads-locks"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain how malloc obtains memory through brk and mmap and reuses freed blocks"
+          - "Describe size classes, free lists and thread-local caches in modern allocators"
+          - "Distinguish internal from external fragmentation with an example of each"
+        checkQuestions:
+          - "Why does freeing memory often not reduce a process's resident set size?"
+          - "What problem do per-thread caches solve, and what new cost do they introduce?"
+      - estHours: 5
+        objectives:
+          - "Compare glibc arenas, tcmalloc and jemalloc on contention, fragmentation and tail latency"
+          - "Profile allocation hot spots and record the malloc latency distribution, not just its mean"
+          - "Read buddy orders and slab caches from /proc/buddyinfo and /proc/slabinfo"
+        checkQuestions:
+          - "A long-running server's RSS reaches 3x its live heap with no leak. Give two mechanisms."
+          - "Small mallocs cost about 20 ns but occasionally 50 microseconds. Which paths produce the slow case?"
+      - estHours: 8
+        objectives:
+          - "Design a hot-path allocation strategy: arenas, pools, preallocation, no free on the fast path"
+          - "Analyse cross-thread free patterns and their effect on thread caches and cache-line sharing"
+          - "Tune arena count, decay and purge, huge-page backing and mmap thresholds for a workload"
+        checkQuestions:
+          - "Thread A allocates every object and thread B frees it. What goes wrong in a thread-caching allocator?"
+          - "When does a size-class allocator waste more memory than best-fit? Describe the workload."
+
+  - id: file-systems
+    title: "File systems and the page cache"
+    kind: concept
+    summary: "How file systems map names to blocks, how the page cache hides the device, and what durability really requires."
+    tags: [os, storage, page-cache]
+    prereqs: ["syscalls-kernel-boundary", "virtual-memory"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain inodes, directories and extents and the path from a filename to device blocks"
+          - "Describe how buffered reads and writes go through the page cache"
+          - "Explain what a journal protects and what it does not"
+        checkQuestions:
+          - "write() returned success, then power failed. What state can the file be in, and why?"
+          - "Why is the second read of a large file far faster than the first?"
+      - estHours: 5
+        objectives:
+          - "Use fsync, fdatasync and O_DIRECT correctly and measure their latency"
+          - "Observe dirty-page writeback and its thresholds via /proc/meminfo and the vm.dirty settings"
+          - "Implement crash-safe file replacement with write, fsync, rename and directory fsync"
+        checkQuestions:
+          - "You replace a config file atomically with rename(). Which fsync calls are needed, in what order?"
+          - "A logging thread using buffered write() occasionally blocks for 200 ms. Which kernel mechanism causes it?"
+      - estHours: 8
+        objectives:
+          - "Compare ext4, XFS and copy-on-write file systems for a write-heavy database workload"
+          - "Reason about fsync failure semantics and why retrying after an error can lose data silently"
+          - "Decide between buffered I/O, mmap and O_DIRECT for a given storage engine"
+        checkQuestions:
+          - "Why do many database engines bypass the page cache, and what must they then implement themselves?"
+          - "fsync returns EIO once, then succeeds on retry. Why is the data still not safe?"
+
+  - id: io-models
+    title: "I/O models: blocking, epoll, io_uring"
+    kind: concept
+    summary: "The ways a program waits for I/O (blocking, readiness, completion) and what each costs per operation at scale."
+    tags: [os, io, epoll, io-uring]
+    prereqs: ["syscalls-kernel-boundary", "file-systems@1"]
+    helpful: ["sockets-kernel-stack"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast blocking, non-blocking, readiness-based (epoll) and completion-based (io_uring) I/O"
+          - "Explain why select and poll scale poorly with descriptor count"
+          - "Describe the epoll interest list, ready list and the epoll_wait loop"
+        checkQuestions:
+          - "Why does thread-per-connection struggle at 100,000 mostly idle connections?"
+          - "How does being told a socket is readable differ from being told a read has completed?"
+      - estHours: 6
+        objectives:
+          - "Implement an epoll echo server that handles EAGAIN, partial writes and peer close correctly"
+          - "Apply level-triggered versus edge-triggered semantics and the drain-until-EAGAIN rule"
+          - "Submit and reap io_uring operations through the shared submission and completion rings"
+        checkQuestions:
+          - "With edge-triggered epoll a connection hangs forever after one large request. What is the bug?"
+          - "Why can epoll not give asynchronous I/O for regular files, and what does io_uring do instead?"
+      - estHours: 10
+        objectives:
+          - "Compare syscalls per operation for epoll, batched io_uring and submission-queue polling"
+          - "Handle multi-threaded accept: thundering herd, EPOLLEXCLUSIVE, SO_REUSEPORT and load imbalance"
+          - "Choose an I/O model for a given mix of sockets, files and latency targets"
+        checkQuestions:
+          - "Several threads wait on one epoll fd for a listening socket. What goes wrong? Give two fixes."
+          - "When does io_uring fail to beat epoll for a network server, and why?"
+
+  - id: interrupts-drivers
+    title: "Interrupts, device drivers and DMA"
+    kind: concept
+    summary: "How devices signal the CPU, how the kernel splits interrupt work, and how DMA moves data without CPU copies."
+    tags: [os, interrupts, drivers, hardware]
+    prereqs: ["syscalls-kernel-boundary"]
+    bridges: ["interrupts-timers-pwm"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain hardware interrupts, vectors and what the CPU does on interrupt entry"
+          - "Distinguish hard-IRQ handlers from deferred work: softirqs, tasklets, threaded IRQs"
+          - "Describe DMA: devices read and write descriptor rings in memory without CPU copies"
+        checkQuestions:
+          - "Why must a hard interrupt handler be short, and where does the remaining work run?"
+          - "How does a network card deliver a packet into memory without the CPU copying it?"
+      - estHours: 5
+        objectives:
+          - "Find which cores service which devices from /proc/interrupts and /proc/softirqs"
+          - "Explain NAPI: switching from per-packet interrupts to polling under load"
+          - "Tune interrupt coalescing and measure its latency versus CPU trade-off"
+        checkQuestions:
+          - "A NIC coalesces interrupts for 50 microseconds. What does that do to latency and to throughput?"
+          - "One core is pegged in ksoftirqd while others idle. What is happening and how do you spread it?"
+      - estHours: 8
+        objectives:
+          - "Explain MSI-X, per-queue vectors and receive-side scaling on multi-queue devices"
+          - "Explain the IOMMU's role in DMA isolation and its translation overhead"
+          - "Compare interrupt-driven, NAPI and pure busy-poll drivers on latency and CPU cost"
+        checkQuestions:
+          - "Why do kernel-bypass drivers disable interrupts entirely, and what do they pay for it?"
+          - "A buggy driver makes a device write to a stale DMA address. What changes with an IOMMU?"
+
+  - id: linux-internals
+    title: "Linux in practice: procfs, cgroups, namespaces"
+    kind: skill
+    summary: "The working Linux toolkit: reading kernel state through procfs and sysfs, and controlling resources with cgroups and namespaces."
+    tags: [linux, cgroups, namespaces, observability]
+    prereqs: ["cpu-scheduling", "virtual-memory"]
+    helpful: ["file-systems"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Navigate /proc and /sys to find per-process and system-wide kernel state"
+          - "Explain what cgroups limit and what namespaces isolate"
+          - "Interpret load average and CPU, memory and I/O pressure figures"
+        checkQuestions:
+          - "How does a cgroup differ from a namespace? Give one example of each."
+          - "Load average is 16 on a 16-core box. What can and cannot you conclude about CPU saturation?"
+      - estHours: 5
+        objectives:
+          - "Diagnose a process from /proc/<pid>/status, stat, sched, maps and fd"
+          - "Create cgroup v2 groups with CPU and memory limits and observe throttling and OOM events"
+          - "Build a minimal container by hand with unshare, pivot_root and a cgroup"
+        checkQuestions:
+          - "A cgroup with cpu.max 200000 100000 runs 8 busy threads. What do the throttling counters show, and why?"
+          - "A process is killed while the host has free memory. Where do you confirm a cgroup OOM?"
+      - estHours: 8
+        objectives:
+          - "Explain CPU bandwidth throttling and its effect on tail latency of multithreaded services"
+          - "Use pressure stall information to detect contention before failures"
+          - "Design cgroup and cpuset layout for latency-critical and batch workloads on one host"
+        checkQuestions:
+          - "A service with ample average CPU quota shows 100 ms p99 spikes. Explain the mechanism and two remedies."
+          - "How does memory.high behave differently from memory.max when a group exceeds it?"
+
+  - id: kernel-synchronization
+    title: "Kernel synchronization: futexes, spinlocks, RCU"
+    tier: advanced
+    kind: concept
+    summary: "How locks are really built: futex fast paths, spinlocks under preemption rules, and read-copy-update for read-mostly data."
+    tags: [kernel, locks, futex, rcu]
+    prereqs: ["threads-locks", "syscalls-kernel-boundary"]
+    helpful: ["cache-coherence-false-sharing"]
+    bridges: ["rtos"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain how a futex keeps the uncontended lock path entirely in user space"
+          - "Explain when kernel code must use spinlocks rather than sleeping locks"
+          - "Describe RCU: readers take no lock, writers copy, publish and defer freeing"
+        checkQuestions:
+          - "How many syscalls does an uncontended pthread mutex lock and unlock take, and why?"
+          - "Why may code holding a kernel spinlock never sleep?"
+      - estHours: 6
+        objectives:
+          - "Implement a mutex from one atomic word plus futex wait and wake"
+          - "Explain cache-line bouncing in test-and-set locks and how queued spinlocks avoid it"
+          - "Apply the RCU read, update and grace-period pattern to a read-mostly list"
+        checkQuestions:
+          - "Your futex mutex sometimes sleeps forever. Describe the lost wake-up race and the check that prevents it."
+          - "Why do test-and-set spinlocks collapse at 32 contending cores, and what do queued locks change?"
+      - estHours: 10
+        objectives:
+          - "Compare pure spinning, adaptive spinning and sleeping locks across critical-section lengths"
+          - "Explain RCU grace periods, quiescent states and callback offloading from isolated cores"
+          - "Analyse lock-holder preemption and priority inheritance with PI futexes"
+        checkQuestions:
+          - "A user-space spinlock performs terribly once threads outnumber cores. Explain the mechanism."
+          - "Why does an isolated tickless core still matter to RCU, and how is its work moved elsewhere?"
+
+  - id: virtualization-containers
+    title: "Virtualization and containers"
+    tier: advanced
+    kind: concept
+    summary: "How hypervisors and containers isolate workloads, what each costs in CPU, memory and I/O, and where the isolation leaks."
+    tags: [virtualization, containers, isolation]
+    prereqs: ["linux-internals"]
+    helpful: ["page-tables-tlb"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast virtual machines (own kernel) with containers (shared kernel, namespaces, cgroups)"
+          - "Explain hardware virtualization support: guest mode, VM exits, nested page tables"
+          - "Describe how guests get devices: emulation, paravirtual virtio, passthrough"
+        checkQuestions:
+          - "Why does a container start in milliseconds while a virtual machine takes seconds?"
+          - "What is a VM exit, and why does its frequency determine virtualization overhead?"
+      - estHours: 6
+        objectives:
+          - "Measure guest overhead for CPU-bound, syscall-heavy and I/O-heavy workloads"
+          - "Configure vCPU pinning, huge-page backing and virtio or SR-IOV devices for a guest"
+          - "Inspect a container's namespaces, cgroups and overlay file system from the host"
+        checkQuestions:
+          - "Guest network latency is 3x bare metal. Name the virtual I/O path costs and two remedies."
+          - "Steal time is 15% inside a guest. What does it measure and what does it do to latency?"
+      - estHours: 10
+        objectives:
+          - "Rank isolation strength: containers, user-space-kernel sandboxes, microVMs, full virtual machines"
+          - "Explain GPU sharing: passthrough, mediated devices, time-slicing and their isolation limits"
+          - "Decide where latency-critical or multi-tenant workloads should run and justify the overhead"
+        checkQuestions:
+          - "Why is a shared kernel a larger attack surface than a hypervisor boundary?"
+          - "Twenty containers need four GPUs. Which sharing methods exist and what isolation does each give up?"
+
+  - id: os-latency-tuning
+    title: "Real-time tuning: core isolation, IRQ affinity, NUMA pinning"
+    tier: advanced
+    kind: skill
+    summary: "Configuring a Linux host so chosen cores run one thread with almost no interference from scheduler, interrupts or power management."
+    tags: [linux, latency, tuning, numa]
+    prereqs: ["cpu-scheduling@2", "numa-topology", "interrupts-drivers@1"]
+    helpful: ["page-tables-tlb"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "List OS jitter sources: timer ticks, IRQs, kernel threads, SMIs, frequency and C-state transitions"
+          - "Explain what isolcpus, nohz_full and rcu_nocbs each remove from a core"
+          - "Explain why thread, memory and device should share one NUMA node"
+        checkQuestions:
+          - "A thread pinned to an isolated core still gets interrupted. Name four possible sources."
+          - "What does waking from a deep C-state cost, and why does that matter for bursty traffic?"
+      - estHours: 8
+        objectives:
+          - "Isolate cores with boot parameters, IRQ affinity and cpusets and verify in /proc/interrupts"
+          - "Measure residual jitter with a TSC gap detector, cyclictest or the osnoise tracer"
+          - "Bind threads and memory with numactl and confirm placement in numa_maps"
+        checkQuestions:
+          - "A pinned SCHED_FIFO spinner loses the CPU for 50 ms every second. Which kernel safeguard does that?"
+          - "An isolated core still shows one short interruption per second. Name two likely kernel sources."
+      - estHours: 12
+        objectives:
+          - "Trade power and turbo against determinism: C-states, P-states, SMT, wide-vector frequency licences"
+          - "Diagnose non-OS jitter: SMIs, firmware, thermal throttling, shared-cache interference from neighbours"
+          - "Write and justify a tuning checklist for a given latency budget, with a verification step per item"
+        checkQuestions:
+          - "Argue for and against disabling hyperthreading on a latency-sensitive server."
+          - "After full isolation, 30 microsecond outliers recur every few seconds. How do you tell SMIs from kernel noise?"

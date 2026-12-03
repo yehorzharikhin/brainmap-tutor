@@ -1,0 +1,596 @@
+/* ---------- Visuals III, second batch (8C, S-298): computation graph, transform, distribution lab ----------
+   Ink on the page, tokens only; the accent marks the one thing to watch (the gradient flowing back, î, the
+   shaded tail, those who have it). Loaded after visuals-concept.css. */
+
+/* ===== Computation graph ===== */
+
+.vz-cg {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.vz-cg-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-ui);
+}
+
+.vz-cg-edge path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.vz-cg-edge[data-active] path {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.vz-cg-edge[data-back] path {
+  stroke: var(--accent);
+}
+
+.vz-cg-dot {
+  fill: var(--ink);
+}
+
+.vz-cg-edge[data-back] .vz-cg-dot {
+  fill: var(--accent);
+}
+
+.vz-cg-node rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+
+.vz-cg-node[data-op='input'] rect,
+.vz-cg-node[data-op='const'] rect {
+  fill: color-mix(in srgb, var(--ink) 6%, var(--surface));
+}
+
+.vz-cg-node[data-output] rect {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.vz-cg-node[data-current] rect {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.vz-cg-op rect {
+  fill: var(--bg);
+  stroke: var(--line-strong);
+}
+
+.vz-cg-op text {
+  font-size: 12px;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.vz-cg-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.vz-cg-value,
+.vz-cg-grad,
+.vz-cg-factor {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  /* A halo of the ground, so a wire passing behind never runs through a number. */
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.vz-cg-factor {
+  fill: var(--accent);
+}
+
+.vz-cg-value {
+  fill: var(--ink);
+}
+
+/* Gradients: below the node, after a ∂ (position and sign, not colour alone); the ones this step wrote in the accent. */
+.vz-cg-grad {
+  fill: var(--ink-2);
+}
+
+.vz-cg-grad[data-fresh] {
+  fill: var(--accent);
+}
+
+.vz-cg-group rect {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 3;
+}
+
+.vz-cg-group text {
+  font-size: var(--t-micro);
+  fill: var(--ink-3);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.vz-cg-factor {
+  text-anchor: start;
+}
+
+/* A narrow column: the circuit's words stay readable (they scale with the drawing). */
+@container (max-width: 520px) {
+  .vz-cg-value,
+  .vz-cg-grad,
+  .vz-cg-factor {
+    font-size: 16px;
+  }
+  .vz-cg-label {
+    font-size: 17px;
+  }
+  .vz-cg-op text {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-cg-dot {
+    display: none;
+  }
+}
+
+.vz-cg-rule {
+  min-height: 2.9em;
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.vz-cg-note {
+  color: var(--ink);
+}
+
+/* ===== Transform ===== */
+
+.vz-tf {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.vz-tf-in {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(160px, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.vz-tf-head-accent {
+  fill: var(--accent);
+}
+
+.vz-tf-head-ink {
+  fill: var(--ink);
+}
+
+/* The matrix's first column wears î's accent. */
+.vz-tf-matrix .tf-i {
+  color: var(--accent);
+}
+
+.vz-tf-plane {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: var(--font-ui);
+}
+
+.vz-tf-ghost {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 9%, transparent);
+  stroke-width: 1;
+}
+
+.vz-tf-grid {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 26%, transparent);
+  stroke-width: 1;
+}
+
+.vz-tf-axis {
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+  stroke-width: 1;
+}
+
+.vz-tf-square {
+  fill: color-mix(in srgb, var(--accent) 15%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-width: 1;
+}
+
+.vz-tf-square[data-flipped] {
+  fill: url(#vz-tf-hatch);
+}
+
+.vz-tf-hatch {
+  stroke: color-mix(in srgb, var(--accent) 60%, transparent);
+  stroke-width: 1.5;
+}
+
+.vz-tf-eigen line {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.vz-tf-eigen text,
+.vz-tf-vlabel {
+  font-size: 12px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+
+.vz-tf-basis path {
+  stroke-width: 2;
+  fill: none;
+}
+
+.vz-tf-basis [data-axis='i'] {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.vz-tf-basis path[data-axis='j'] {
+  stroke: var(--ink);
+  stroke-dasharray: 4 3;
+}
+
+.vz-tf-basis text {
+  /* The book's face for the unit vectors, light and without a halo: î and ĵ read as letters, not as a 1 or an arrow. */
+  font-family: var(--font-read);
+  font-size: 18px;
+  font-weight: 400;
+  stroke: none;
+}
+
+.vz-tf-basis text[data-axis='i'] {
+  fill: var(--accent);
+}
+
+.vz-tf-basis text[data-axis='j'] {
+  fill: var(--ink);
+}
+
+.vz-tf-vector path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  fill: none;
+}
+
+.vz-tf-vector .vz-tf-before {
+  stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.vz-tf-orbit path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.vz-tf-orbit circle {
+  fill: var(--ink);
+}
+
+.vz-tf-side {
+  display: grid;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.vz-tf-matrix {
+  font-size: 1.15em;
+  color: var(--ink);
+}
+
+.vz-tf-read {
+  margin: 0;
+}
+
+.vz-tf-read b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.vz-tf-map {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 560px) {
+  .vz-tf-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== Distribution lab ===== */
+
+.vz-dl {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* The chance at its marker, and the curves' names on the curves. */
+.vz-dl-p text,
+.vz-dl-name {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.vz-dl-p-big {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.vz-dl-p-small {
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.vz-dl-name {
+  font-size: var(--t-micro);
+  fill: var(--ink-3);
+}
+
+.vz-dl-name-strong {
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.vz-dl-mirror {
+  opacity: 0.4;
+}
+
+.vz-dl-big {
+  font-size: var(--t-lead);
+  color: var(--ink);
+}
+
+@container (max-width: 520px) {
+  .vz-dl-tick text,
+  .vz-dl-name,
+  .vz-dl-p-small {
+    font-size: 17px;
+  }
+  .vz-dl-p-big {
+    font-size: 20px;
+  }
+  .vz-dl-p-small {
+    transform: translateY(8px);
+  }
+}
+
+.vz-dl-chart {
+  width: 100%;
+  height: auto;
+  font-family: var(--font-ui);
+}
+
+.vz-dl-base,
+.vz-dl-tick line {
+  stroke: var(--line-strong);
+}
+
+.vz-dl-tick text {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  fill: var(--ink-3);
+}
+
+.vz-dl-bar {
+  fill: color-mix(in srgb, var(--ink) 22%, var(--surface));
+  transition: y var(--dur) var(--ease), height var(--dur) var(--ease);
+}
+
+.vz-dl-bar[data-tail] {
+  fill: color-mix(in srgb, var(--accent) 55%, var(--surface));
+}
+
+.vz-dl-curve {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.vz-dl-parent {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.vz-dl-alt {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.vz-dl-pmf {
+  fill: var(--ink);
+}
+
+.vz-dl-tail {
+  fill: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.vz-dl-at {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+/* One draw falls into its place. */
+.vz-dl-drop {
+  fill: var(--accent);
+  animation: vz-dl-fall var(--dur-slow) cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes vz-dl-fall {
+  from {
+    transform: translateY(-150px);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.vz-dl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+
+.vz-dl-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.vz-dl-add {
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.vz-dl-add:hover {
+  border-color: var(--ink);
+}
+
+.vz-dl-add[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--ink);
+  border-color: var(--ink);
+}
+
+.vz-dl-count {
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+.vz-dl-read {
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+}
+
+.vz-dl-read b {
+  color: var(--ink);
+}
+
+/* The icon array: those who have it in the accent, a positive test as an ink ring; stepped by what to look at. */
+.vz-dl-people {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+}
+
+.vz-dl-person {
+  fill: color-mix(in srgb, var(--ink) 26%, var(--surface));
+  stroke: none;
+  transition: fill var(--dur) var(--ease), opacity var(--dur) var(--ease), stroke var(--dur) var(--ease);
+}
+
+.vz-dl-icons:not([data-stage='0']) .vz-dl-person:is([data-kind='tp'], [data-kind='fn']) {
+  fill: var(--accent);
+}
+
+.vz-dl-icons:is([data-stage='2'], [data-stage='3']) .vz-dl-person:is([data-kind='tp'], [data-kind='fp']) {
+  stroke: var(--ink);
+  stroke-width: 1.8px;
+}
+
+.vz-dl-icons[data-stage='3'] .vz-dl-person:is([data-kind='fn'], [data-kind='tn']) {
+  opacity: 0.18;
+}
+
+.vz-dl-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 50%;
+  vertical-align: -1px;
+  background: color-mix(in srgb, var(--ink) 26%, var(--surface));
+}
+
+.vz-dl-read .vz-dl-key {
+  vertical-align: 0;
+}
+
+.vz-dl-key[data-kind='tp'],
+.vz-dl-key[data-kind='fn'] {
+  background: var(--accent);
+}
+
+.vz-dl-key[data-kind='tp'],
+.vz-dl-key[data-kind='fp'] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-dl-drop {
+    animation: none;
+    display: none;
+  }
+  .vz-dl-bar,
+  .vz-dl-person {
+    transition: none;
+  }
+}
+
+/* The transform's player sits under its plane (the shared player style lifts players to the top of a caption block). */
+.vz-tf-player {
+  order: 0;
+}
+
+/* The draw buttons are transport, like every other player's words; boxes stay for the icon array's choices. */
+.vz-dl-draw {
+  min-width: 2.6em;
+  font-variant-numeric: tabular-nums;
+}

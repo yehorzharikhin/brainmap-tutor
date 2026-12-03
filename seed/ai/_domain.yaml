@@ -1,0 +1,12 @@
+id: ai
+name: "AI & Machine Learning"
+hue: 308
+order: 3
+description: "Learning from data, and the systems that train and serve models."
+clusters:
+  - ml-fundamentals
+  - deep-learning
+  - transformers-llms
+  - ml-systems
+  - reinforcement-learning
+  - computer-vision

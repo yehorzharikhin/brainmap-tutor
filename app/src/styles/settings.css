@@ -1,0 +1,136 @@
+/* Settings → Usage (S-195) and the session result from any AI (S-196). Loaded last. */
+
+/* ---------- usage: three figures on one line, details on click ---------- */
+
+.usage-none {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.usage-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  padding: 2px 0;
+  font-size: var(--t-body);
+  color: var(--ink);
+  text-align: left;
+}
+
+.usage-line .mono {
+  font-size: 13px;
+}
+
+.usage-dot,
+.usage-dollars {
+  color: var(--ink-2);
+}
+
+.usage-dollars {
+  margin-left: 8px;
+}
+
+.usage-line > .icon {
+  align-self: center;
+  margin-left: 6px;
+  color: var(--ink-2);
+  transition: transform var(--dur) var(--ease);
+}
+
+.usage-line:hover > .icon,
+.usage-line:focus-visible > .icon {
+  color: var(--ink);
+}
+
+.usage-line[aria-expanded='true'] > .icon {
+  transform: rotate(90deg);
+}
+
+.usage-more {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  max-width: 520px;
+}
+
+.usage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+}
+
+.usage-table th,
+.usage-table td {
+  padding: 4px var(--s-3) 4px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-weight: 400;
+}
+
+.usage-table th:first-child,
+.usage-table thead th {
+  text-align: left;
+  color: var(--ink-2);
+}
+
+.usage-table thead th:not(:first-child) {
+  text-align: right;
+}
+
+.usage-models {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+}
+
+.usage-models li {
+  display: grid;
+  grid-template-columns: 1fr 72px 80px;
+  gap: var(--s-3);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.usage-models li > span:not(:first-child) {
+  text-align: right;
+}
+
+.usage-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- a session result from any AI ---------- */
+
+.paste-dialog .sourcebox textarea {
+  min-height: 120px;
+}
+
+/* The review of S-196: the preview is a section under a hairline, not a box in the dialog. */
+.paste-dialog .paste-preview {
+  padding: var(--s-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+}
+
+.paste-change {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.paste-change span:last-child {
+  margin-left: 4px;
+}
+
+.paste-dialog textarea {
+  resize: none;
+}

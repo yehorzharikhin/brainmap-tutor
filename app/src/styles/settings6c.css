@@ -1,0 +1,218 @@
+/* 6C-6 (S-214), loaded last: Settings after the owner's review, and a top bar that hides when asked to. */
+
+/* The top bar, auto-hidden: it lies over the page, slides away when the pointer has left the top, and returns at the top edge. */
+.bar[data-autohide],
+.bar[data-autohide][data-floating='true'] {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    transform var(--dur-slow) var(--ease),
+    opacity var(--dur-slow) var(--ease);
+}
+
+.bar[data-autohide][data-floating='true'] {
+  background: none;
+}
+
+.bar[data-autohide][data-away],
+.bar[data-autohide][data-floating='true'][data-away] {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar[data-autohide] {
+    transition: none;
+  }
+}
+
+/* A tick box: on or off at a glance (it replaces the small slider in lists). */
+.tick {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ink-3);
+  border-radius: 3px;
+  color: transparent;
+  transition:
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+/* The place to tap is 24 px, the box stays 16 (5 px out from inside its 1 px line). */
+.tick::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+.tick[aria-checked='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tick:hover {
+  border-color: var(--ink);
+}
+
+.pref .pref-remove {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  color: var(--ink-3);
+}
+
+/* The place to tap is 24 px, the mark stays 22. */
+.pref .pref-remove::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+}
+
+.pref .pref-remove:hover {
+  color: var(--missing);
+}
+
+.pref-add .mic-wrap {
+  align-self: center;
+}
+
+.tune-auto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-body);
+  color: var(--ink);
+}
+
+/* A value of one's own beside the choices. */
+.settings-body:has(> .other-value),
+.settings-body:has(> .other-choice) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+}
+
+.other-choice {
+  color: var(--ink-3);
+}
+
+.other-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--t-small);
+  max-width: 90ch;
+  color: var(--ink-2);
+}
+
+.other-value input {
+  width: 84px;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-body);
+}
+
+.other-value input.mono {
+  width: 180px;
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+}
+
+.other-value input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+/* Which export to bring, in three plain lines. */
+.import-steps {
+  flex-basis: 100%;
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+  margin-top: 6px;
+  font-size: var(--t-small);
+}
+
+.import-steps dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 18px;
+  margin: 0;
+}
+
+.import-steps dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.import-steps dd {
+  margin: 0;
+  max-width: 90ch;
+  color: var(--ink-2);
+}
+
+.import-steps p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.backups-more {
+  margin-top: 8px;
+  max-width: 90ch;
+  color: var(--ink-2);
+}
+
+/* Models: label and choices on one line each, the last block no different from the others. */
+.tutor-models {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 8px 0;
+}
+
+.tutor-models + .tutor-models {
+  border-top: 1px solid var(--line);
+}
+
+.tutor-models .tutor-models-label {
+  margin: 0;
+  font-size: var(--t-small);
+  max-width: 90ch;
+  color: var(--ink-2);
+}
+
+.tutor-models .word-choices {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.feedback-tools .mic-wrap {
+  align-self: center;
+}
+
+/* S-284: what an hour of the chosen learning mode takes from the plan; a caption under the choices, readable in every theme. */
+.settings-note.mode-share {
+  margin-top: var(--s-1);
+  max-width: 90ch;
+  color: var(--ink-2);
+}

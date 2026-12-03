@@ -1,0 +1,244 @@
+cluster: personal-finance
+name: "Personal Finance"
+domain: life
+topics:
+  - id: budgeting-saving
+    title: "Budgeting, saving and emergency funds"
+    root: true
+    kind: skill
+    summary: "How to track cash flow, set a savings rate and size a buffer so surprises do not become debt."
+    tags: [budgeting, savings, cash-flow]
+    prereqs: []
+    helpful: ["time-value-of-money"]
+    bridges: ["habits-systems"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Distinguish fixed, variable and irregular expenses in a month of spending"
+          - "Explain what an emergency fund covers and how its size depends on income stability"
+          - "Compute a savings rate as a share of net income"
+        checkQuestions:
+          - "Why do irregular annual costs, such as insurance or repairs, break a month-by-month budget?"
+          - "Two people earn the same; one has a salary and one has freelance income. How should their buffers differ, and why?"
+      - estHours: 6
+        objectives:
+          - "Build a budget from three months of real transactions, including a sinking fund for irregular costs"
+          - "Set a target emergency fund in months of essential expenses and a plan to reach it"
+          - "Automate transfers so saving happens before discretionary spending"
+        checkQuestions:
+          - "Your income is 3,000 a month net and essentials are 2,100. What savings rate is possible and what do you cut first?"
+          - "Spending was 15% over budget three months running. How do you diagnose whether the budget or the behaviour is wrong?"
+      - estHours: 10
+        objectives:
+          - "Adapt a budgeting method to variable income, a household with shared costs, or a large life change"
+          - "Weigh paying down debt, building a buffer and investing when cash is limited, and justify the order"
+          - "Teach a beginner to set up a workable system in one session"
+        checkQuestions:
+          - "You get a windfall equal to two months of pay while holding a 7% loan and a one-month buffer. How do you split it?"
+          - "Design a budget for a couple with one irregular income. What rules keep it stable in a bad month?"
+
+  - id: income-taxes
+    title: "Income taxes for individuals"
+    kind: concept
+    summary: "How taxable income, deductions, credits and marginal versus average rates determine what you actually keep from earnings."
+    tags: [taxes, income, marginal-rates]
+    prereqs: ["budgeting-saving"]
+    helpful: ["gdp-inflation-unemployment"]
+    bridges: ["fiscal-policy-debt"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Distinguish gross income, taxable income, deductions and credits"
+          - "Explain marginal versus average tax rate using a bracket example"
+          - "Identify which income types are typically taxed differently (wages, capital gains, interest)"
+        checkQuestions:
+          - "A raise pushes you into a higher bracket. Why does your take-home pay still rise?"
+          - "What is the difference between a 1,000 deduction and a 1,000 credit for someone in a 30% bracket?"
+      - estHours: 5
+        objectives:
+          - "Walk through a simplified return from gross income to tax owed or refunded"
+          - "Compute the after-tax value of an extra 1,000 of income given a marginal rate"
+          - "Explain withholding and why a large refund is an interest-free loan to the government"
+        checkQuestions:
+          - "Given a salary, a deduction and a credit in a simple bracket schedule, compute tax owed and the average rate."
+          - "You sell shares held 8 months at a gain. What facts do you need to know how it is taxed?"
+      - estHours: 8
+        objectives:
+          - "Compare the after-tax outcome of two choices, such as salary versus a deductible contribution"
+          - "Recognise interactions such as phase-outs that create effective marginal rates above the bracket rate"
+          - "Explain to a newcomer how to read their own tax rules, which vary by jurisdiction, and when to ask a professional"
+        checkQuestions:
+          - "A benefit phases out as income rises. How can your effective marginal rate exceed the stated bracket rate?"
+          - "Two jobs offer equal gross pay, one with partly tax-free benefits. How do you compare them?"
+
+  - id: retirement-accounts
+    title: "Retirement accounts and tax-advantaged saving"
+    kind: concept
+    summary: "How tax-deferred and tax-free account structures, employer matches and contribution limits change long-run compounding of savings."
+    tags: [retirement, tax-advantaged, compounding]
+    prereqs: ["income-taxes", "time-value-of-money@1"]
+    helpful: ["index-investing", "asset-allocation"]
+    bridges: ["time-value-of-money"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the difference between tax-deferred and tax-free-growth account designs"
+          - "Describe how an employer match changes the return on a contribution"
+          - "Name the typical restrictions: contribution limits and penalties for early withdrawal"
+        checkQuestions:
+          - "Why can an employer match be described as an immediate return before any investment growth?"
+          - "Why might withdrawals in retirement be taxed differently depending on the account type?"
+      - estHours: 6
+        objectives:
+          - "Compare, with numbers, contributing pre-tax versus after-tax under a flat current and future rate"
+          - "Project a balance at retirement from contributions, return and fees, then adjust for inflation"
+          - "Explain the effect of a 1% annual fee on a 30-year balance"
+        checkQuestions:
+          - "If your tax rate is the same now and in retirement, how do the two account types compare, and why?"
+          - "Contribute 500 a month for 30 years at 5% real return. Roughly what balance, and how does 1% of fees change it?"
+      - estHours: 10
+        objectives:
+          - "Reason about withdrawal sequencing and rate sensitivity across several account types"
+          - "Assess how uncertainty in returns, longevity and tax law affects a withdrawal plan"
+          - "Explain the trade-offs of liquidity versus tax advantage to a non-expert"
+        checkQuestions:
+          - "You expect a lower tax rate in retirement but need money at 50. How do account choices trade off?"
+          - "Why can a fixed withdrawal rate fail in a bad early-return sequence even if average returns are fine?"
+
+  - id: credit-debt
+    title: "Credit, debt and credit scores"
+    kind: concept
+    summary: "How interest, compounding and lender risk assessment determine the real cost of borrowing and your access to it."
+    tags: [debt, credit, interest]
+    prereqs: ["budgeting-saving"]
+    helpful: ["time-value-of-money"]
+    bridges: ["monetary-policy-banking"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain APR, compounding and minimum payments on a revolving balance"
+          - "Name the main factors that typically feed a credit score"
+          - "Distinguish secured from unsecured debt"
+        checkQuestions:
+          - "Why does paying only the minimum on a card balance take so long to clear it?"
+          - "Why might closing an old card lower a score even though it removes a liability?"
+      - estHours: 5
+        objectives:
+          - "Compute the total interest on an amortizing loan and on a card balance paid at a fixed amount"
+          - "Compare two loans with different rates and fees using total cost"
+          - "Compare payoff strategies (highest rate first versus smallest balance first) and their trade-offs"
+        checkQuestions:
+          - "A 6,000 balance at 22% APR, paid 200 a month: roughly how long and how much interest?"
+          - "Loan A is 6% with a 2% fee; loan B is 6.5% with none. Over 3 years which is cheaper?"
+      - estHours: 8
+        objectives:
+          - "Judge when debt is productive (low rate, asset-backed) versus destructive, with criteria"
+          - "Explain how lenders price risk and what a score does and does not capture"
+          - "Plan a refinance or consolidation and identify hidden costs"
+        checkQuestions:
+          - "You hold 4% debt and could invest at an uncertain 6%. What matters in the decision beyond expected return?"
+          - "A consolidation loan lowers the monthly payment. How can it still cost more overall?"
+
+  - id: insurance-risk
+    title: "Insurance and personal risk management"
+    kind: concept
+    summary: "How insurance transfers rare, large losses, why deductibles and coverage limits matter, and how to separate real risks from small ones."
+    tags: [insurance, risk, expected-value]
+    prereqs: ["budgeting-saving"]
+    helpful: ["expected-value-thinking"]
+    bridges: ["expected-value-thinking"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain pooling and why insurers must charge more than expected losses"
+          - "Define premium, deductible, coverage limit and exclusion"
+          - "List the common personal risks: health, disability, liability, property, death of an earner"
+        checkQuestions:
+          - "Why is insuring against a loss you could easily absorb usually a poor use of money?"
+          - "What does an exclusion do to the value of a policy that looks cheap?"
+      - estHours: 5
+        objectives:
+          - "Rank personal risks by probability times severity and by whether they could be ruinous"
+          - "Compare two policies with different premiums and deductibles using a worst-case and expected-cost view"
+          - "Read a policy summary and identify the limits, exclusions and waiting periods"
+        checkQuestions:
+          - "Policy A costs 100 more per year but has a 1,000 lower deductible. When is it worth it?"
+          - "Which risks would you insure first for a household with one income and dependents, and why?"
+      - estHours: 8
+        objectives:
+          - "Combine self-insurance via savings with purchased cover to build a coherent risk plan"
+          - "Spot moral hazard, adverse selection and bundled add-ons in an offer"
+          - "Explain trade-offs to someone else without recommending a specific product"
+        checkQuestions:
+          - "Your emergency fund is large. How does that change which deductible you would choose?"
+          - "An extended warranty costs 15% of the item price. Argue for and against buying it."
+
+  - id: equity-compensation-taxes
+    title: "Equity compensation: stock units, options and their taxes"
+    tier: advanced
+    kind: concept
+    summary: "How RSUs, options and employee stock plans vest, when they are taxed, and how concentration risk builds up."
+    tags: [equity, options, taxes]
+    prereqs: ["income-taxes"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain vesting, cliff, grant and exercise in an equity grant"
+          - "Distinguish RSUs from stock options in what you hold and when value appears"
+          - "Describe the typical taxable events: vest, exercise, sale"
+        checkQuestions:
+          - "Why can RSUs create a tax bill on shares you have not sold?"
+          - "What happens to unvested equity when you leave a company, and why does it matter for planning?"
+      - estHours: 6
+        objectives:
+          - "Compute the spread, taxable amount and net proceeds of an option exercise under a simple rule set"
+          - "Model after-tax value of a grant under several share-price outcomes"
+          - "Estimate how much of net worth is tied to one employer through salary plus equity"
+        checkQuestions:
+          - "You hold 1,000 options at a 10 strike; shares are worth 25. What is the spread and what tax-related cash is needed?"
+          - "Why might selling vested shares promptly lower risk even if you believe in the company?"
+      - estHours: 10
+        objectives:
+          - "Compare exercising early, holding or selling under different tax and liquidity assumptions"
+          - "Identify rules that vary by jurisdiction and prepare precise questions for a tax adviser"
+          - "Explain the concentration and liquidity risks of private-company options to a new employee"
+        checkQuestions:
+          - "Private-company options expire 90 days after leaving. What does the decision to exercise depend on?"
+          - "How would you decide how much employer stock to hold relative to a diversified portfolio?"
+
+  - id: housing-decisions
+    title: "Housing: renting versus buying, mortgages"
+    tier: advanced
+    kind: concept
+    summary: "How to compare renting and owning on total cost, including mortgage interest, opportunity cost, transaction costs and risk."
+    tags: [housing, mortgages, opportunity-cost]
+    prereqs: ["credit-debt", "time-value-of-money@1"]
+    helpful: ["asset-allocation"]
+    bridges: ["business-cycles-crises"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain principal, interest, amortization and why early payments are mostly interest"
+          - "List the costs of ownership beyond the mortgage payment"
+          - "Describe fixed versus variable rate trade-offs"
+        checkQuestions:
+          - "Why does the monthly payment barely reduce the balance in the first years of a long mortgage?"
+          - "Name five ongoing costs of owning that rent does not include."
+      - estHours: 7
+        objectives:
+          - "Compute a mortgage payment and the total interest over the term"
+          - "Build a rent-versus-buy comparison including the opportunity cost of the down payment"
+          - "Include buying and selling costs when estimating the break-even holding period"
+        checkQuestions:
+          - "A 300,000 loan at 5% over 25 years: roughly the monthly payment and total interest paid?"
+          - "Rent is 1,500; ownership costs 2,100 all-in. What else determines which is cheaper over 7 years?"
+      - estHours: 10
+        objectives:
+          - "Assess leverage, concentration and liquidity risk of owning relative to a diversified portfolio"
+          - "Stress-test a purchase against a rate rise, job loss and a price fall"
+          - "Explain to a first-time buyer how local rules and price-to-rent ratios shift the answer"
+        checkQuestions:
+          - "Your home is most of your net worth and you lose your job. What does the stress test show?"
+          - "When is a higher down payment better than investing the difference, and what is the break-even logic?"

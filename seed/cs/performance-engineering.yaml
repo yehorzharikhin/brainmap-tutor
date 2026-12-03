@@ -1,0 +1,368 @@
+cluster: performance-engineering
+name: "Performance Engineering & Profiling"
+domain: cs
+topics:
+  - id: benchmarking-methodology
+    title: "Benchmarking methodology and measurement pitfalls"
+    kind: skill
+    summary: "Designing measurements that are repeatable and mean what you think, by controlling noise, warm-up, and compiler and hardware effects."
+    tags: [performance, benchmarking, measurement]
+    prereqs: ["complexity-analysis"]
+    bridges: ["hypothesis-testing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "List the main noise sources: frequency scaling, cache state, scheduler, background load, address layout"
+          - "Explain warm-up and steady state and why early iterations differ"
+          - "Explain how dead-code elimination and constant folding invalidate naive microbenchmarks"
+        checkQuestions:
+          - "A microbenchmark reports 0.3 ns for a function that hashes a string. What probably happened?"
+          - "Why is one timed run of a program not a measurement?"
+      - estHours: 5
+        objectives:
+          - "Write microbenchmarks in a harness that defeats optimising-away and reports distributions"
+          - "Control the environment: pin cores, fix frequency, disable turbo, randomise run order"
+          - "Report results with variance and confidence intervals rather than single numbers"
+        checkQuestions:
+          - "B looks 2% faster over 5 runs with 3% run-to-run noise. What do you conclude and do next?"
+          - "Why interleave A and B runs instead of running all of A, then all of B?"
+      - estHours: 8
+        objectives:
+          - "Detect layout and alignment bias (link order, environment size) that mimics real speedups"
+          - "Judge when a microbenchmark predicts production, given differing cache and predictor state"
+          - "Design a regression-detection pipeline with change-point analysis and a noise budget"
+        checkQuestions:
+          - "A change touching no hot code shows a stable 4% speedup. Which hidden variables could explain it?"
+          - "Why can a function that wins a microbenchmark lose inside the real application? Give two mechanisms."
+
+  - id: profiling-tools
+    title: "Profiling tools: perf, flame graphs, VTune"
+    kind: skill
+    summary: "Finding where time goes with sampling profilers, flame graphs and vendor tools, and knowing what each view hides."
+    tags: [performance, profiling, perf, flame-graphs]
+    prereqs: ["benchmarking-methodology", "processes-threads"]
+    helpful: ["assembly-reading"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish sampling from instrumentation profilers by overhead and bias"
+          - "Read a flame graph: width is sample count, height is stack depth, x-order is not time"
+          - "Distinguish on-CPU time from off-CPU (blocked) time"
+        checkQuestions:
+          - "A function is wide in the flame graph. Slow, called often, or both? How can you tell?"
+          - "Why can a CPU profile look healthy while requests are slow?"
+      - estHours: 6
+        objectives:
+          - "Record and analyse profiles with perf record, report and annotate down to instructions"
+          - "Obtain correct stacks using frame pointers, DWARF unwinding or last-branch records"
+          - "Generate on-CPU, off-CPU and differential flame graphs"
+        checkQuestions:
+          - "perf report shows mostly [unknown] frames and truncated stacks. What are the causes and fixes?"
+          - "Sampling one thread at 99 Hz for 10 s: how many samples, and what can you resolve?"
+      - estHours: 10
+        objectives:
+          - "Choose among perf, VTune, eBPF tools and manual instrumentation for a given question"
+          - "Capture rare tail events that sampling misses, using triggers or tracing"
+          - "Recognise profiler artefacts: skid, inlining attribution, observer effect"
+        checkQuestions:
+          - "p50 is fine but p99.9 is 100x worse. Why does sampling miss the cause, and what finds it?"
+          - "Why sample at 99 Hz rather than 100 Hz?"
+
+  - id: latency-tails
+    title: "Latency distributions, percentiles and tail analysis"
+    kind: concept
+    summary: "Why latency must be described by its distribution, how to measure high percentiles honestly, and what creates tails."
+    tags: [performance, latency, percentiles]
+    prereqs: ["benchmarking-methodology", "random-variables"]
+    bridges: ["transformations-order-statistics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why the mean hides tail behaviour and how to read p50, p99 and p99.9"
+          - "Identify common tail sources: queueing, allocator or collector pauses, page faults, preemption"
+          - "Explain why percentiles cannot be averaged across machines or time windows"
+        checkQuestions:
+          - "Each backend is slow 1% of the time. A page calls 100 backends. How often is it slow?"
+          - "Why is averaging the p99 values of ten servers wrong?"
+      - estHours: 5
+        objectives:
+          - "Record latencies in log-bucketed histograms and merge them without losing percentiles"
+          - "Detect and correct coordinated omission in a load generator"
+          - "Compute how many samples a given percentile needs for a stable estimate"
+        checkQuestions:
+          - "A closed-loop load test reports p99.9 of 2 ms while users see 500 ms stalls. What hides them?"
+          - "How many samples before a p99.99 estimate means anything, and why?"
+      - estHours: 8
+        objectives:
+          - "Attribute tail latency to causes by correlating outliers with system events"
+          - "Evaluate hedged and tied requests against the load they add"
+          - "Reason about tail amplification through fan-out and high utilisation"
+        checkQuestions:
+          - "You hedge requests after the p95 delay. What load does that add, and what tail can it remove?"
+          - "Latency is bimodal at 40 and 900 microseconds. How do you find what separates the two populations?"
+
+  - id: data-oriented-design
+    title: "Data-oriented design and cache optimization"
+    kind: skill
+    summary: "Organising data by how it is accessed (hot/cold splitting, structure-of-arrays, contiguous storage) so the cache works for you."
+    tags: [performance, cache, data-layout]
+    prereqs: ["cpu-caches@2"]
+    helpful: ["profiling-tools"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain array-of-structures versus structure-of-arrays and which access patterns each favours"
+          - "Explain hot/cold field splitting and how object size sets elements per cache line"
+          - "Recognise pointer-chasing designs and their one-miss-per-node cost"
+        checkQuestions:
+          - "A loop reads one 4-byte field from each 128-byte object. How much fetched data is useful?"
+          - "Why is iterating a vector of values faster than a vector of pointers to heap objects?"
+      - estHours: 6
+        objectives:
+          - "Convert a hot loop to structure-of-arrays or split hot and cold fields; measure misses and time"
+          - "Replace node-based containers with flat, open-addressing or sorted-array alternatives"
+          - "Reorder and pack struct fields to remove padding and fit hot data in one line"
+        checkQuestions:
+          - "A struct of bool, double, bool, int32 occupies 24 bytes. Reorder it and state the new size."
+          - "std::map lookups dominate a profile at 1 million keys. Give two replacements and their cache behaviour."
+      - estHours: 10
+        objectives:
+          - "Design layouts for mixed workloads whose loops want different field groupings"
+          - "Weigh indices against pointers, handle stability and prefetch-friendly traversal orders"
+          - "Recognise when layout work is pointless because the code is compute- or branch-bound"
+        checkQuestions:
+          - "Updates touch every field of one entity; analytics scan one field of all. Which layout do you choose?"
+          - "Why can replacing 64-bit pointers with 32-bit indices speed up a tree, and what does it cost?"
+
+  - id: branch-optimization
+    title: "Branch elimination and predictable code"
+    kind: skill
+    summary: "Removing or taming unpredictable branches with conditional moves, arithmetic, tables and code layout so hot paths stay predictable."
+    tags: [performance, branches, micro-optimization]
+    prereqs: ["branch-prediction", "profiling-tools"]
+    helpful: ["out-of-order-execution"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Distinguish cheap predictable branches from expensive data-dependent ones"
+          - "Explain branchless selection with conditional moves or arithmetic masks"
+          - "Explain what likely/unlikely hints and profile-guided optimisation change in code layout"
+        checkQuestions:
+          - "Why is a branch taken 99.9% of the time nearly free while a 50/50 one is costly?"
+          - "What does a conditional move give up in exchange for removing the branch?"
+      - estHours: 5
+        objectives:
+          - "Rewrite an unpredictable branch as cmov, mask arithmetic or a table lookup and verify in assembly"
+          - "Measure branch-miss rate before and after and confirm the time change"
+          - "Implement a branchless binary search or partition step"
+        checkQuestions:
+          - "Your branchless rewrite is slower than the branchy version. Give two reasons this happens."
+          - "How do you count array elements below a threshold with no branch in the loop body?"
+      - estHours: 8
+        objectives:
+          - "Choose branchy or branchless code from predictability, dependency chains and memory latency"
+          - "Reduce indirect-branch cost: devirtualisation, sorting by type, switch-to-table transformations"
+          - "Shape the fast path with profile-guided optimisation and hot/cold code splitting"
+        checkQuestions:
+          - "Branchy binary search beats branchless on arrays far larger than cache. How does speculation help?"
+          - "A dispatch loop over mixed message types mispredicts its indirect call. Which restructurings reduce that?"
+
+  - id: vectorization-practice
+    title: "Getting code to vectorize"
+    kind: skill
+    summary: "Making compilers auto-vectorize real loops: diagnosing refusals, removing the obstacles and knowing when to write intrinsics."
+    tags: [performance, simd, compilers]
+    prereqs: ["simd-vectorization", "compiler-optimizations@1"]
+    helpful: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "List what blocks auto-vectorization: aliasing, loop-carried dependencies, calls, early exits, strict float semantics"
+          - "Read compiler vectorization reports to see which loops vectorized and why others did not"
+          - "Explain why floating-point reductions need relaxed associativity to vectorize"
+        checkQuestions:
+          - "Why will a compiler not vectorize a float sum at -O3 without extra flags?"
+          - "Two pointer arguments might overlap. What does the vectorizer do about that?"
+      - estHours: 6
+        objectives:
+          - "Get a loop vectorized using restrict, pragmas and the compiler's missed-optimisation reports"
+          - "Restructure loops: hoist conditions, split loops, switch to structure-of-arrays, remove early exits"
+          - "Verify the result in assembly and measure speedup against scalar code"
+        checkQuestions:
+          - "A loop over structs of four floats vectorizes with gathers and runs no faster. What do you change?"
+          - "The report says vectorized, yet the loop is no faster. Name three things to check."
+      - estHours: 8
+        objectives:
+          - "Choose among auto-vectorization, OpenMP simd, intrinsics and portable SIMD libraries"
+          - "Implement runtime dispatch across instruction sets with function multiversioning"
+          - "Weigh fast-math style flags against reproducibility and NaN handling"
+        checkQuestions:
+          - "What can -ffast-math change in your results, and when is that unacceptable?"
+          - "How do you ship one binary that uses AVX-512 where available without crashing older CPUs?"
+
+  - id: allocation-performance
+    title: "Allocation patterns and memory performance"
+    kind: skill
+    summary: "Keeping allocation off hot paths with pools, arenas and reuse, and knowing the latency and locality cost when you cannot."
+    tags: [performance, memory, allocators]
+    prereqs: ["memory-allocators", "data-oriented-design"]
+    helpful: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why allocation hurts hot paths: variable latency, contention, scattered memory"
+          - "Describe arena (bump), pool and free-list allocation and where each fits"
+          - "Recognise hidden allocations: strings, std::function, container growth, exceptions"
+        checkQuestions:
+          - "Why is arena allocation just a pointer increment, and what does it give up?"
+          - "Name three standard-library operations that may allocate without a visible new."
+      - estHours: 6
+        objectives:
+          - "Find allocation hot spots with heap profilers or malloc hooks and count allocations per request"
+          - "Implement a fixed-size object pool and a monotonic arena and compare latency distributions"
+          - "Remove steady-state allocation with reserve, object reuse and small-buffer optimisation"
+        checkQuestions:
+          - "A handler allocates 12 times per message. How do you find the sites, and which go first?"
+          - "A pool improved the mean but p99.9 is unchanged. Which page-level effects remain?"
+      - estHours: 8
+        objectives:
+          - "Design memory management for a zero-allocation steady state, including start-up prefaulting"
+          - "Reason about allocator-induced locality: allocation order, fragmentation and cache behaviour over time"
+          - "Weigh pools against general allocators on footprint, safety and debugging cost"
+        checkQuestions:
+          - "A system slows 20% after an hour with unchanged load. How could heap layout explain it?"
+          - "When is a custom allocator the wrong answer? State the costs it adds."
+
+  - id: io-storage-performance
+    title: "Storage and I/O performance"
+    kind: concept
+    summary: "What storage devices really deliver in latency, IOPS and throughput, and how the software stack above them spends it."
+    tags: [performance, storage, io, nvme]
+    prereqs: ["io-models"]
+    helpful: ["latency-tails"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State orders of magnitude: disk seek 10 ms, SATA SSD 100 microseconds, NVMe 10 to 100 microseconds"
+          - "Distinguish IOPS, throughput and latency and how queue depth relates them"
+          - "Explain sequential versus random access and why the gap differs for disks and SSDs"
+        checkQuestions:
+          - "A device does 200 random IOPS. What is it, and how long do 1 million random reads take?"
+          - "Why does raising queue depth raise throughput but also latency?"
+      - estHours: 6
+        objectives:
+          - "Benchmark a device with fio across block sizes, queue depths and sync modes"
+          - "Separate device time from queue time using iostat and blktrace"
+          - "Measure fsync cost and apply group commit to amortise it"
+        checkQuestions:
+          - "Every transaction calls a 1 ms fsync. What caps throughput, and how does group commit raise it?"
+          - "iostat shows 20 ms await on an NVMe drive with 100 microsecond service time. Where is the time?"
+      - estHours: 8
+        objectives:
+          - "Explain SSD tail-latency sources: garbage collection, write amplification, write-cache exhaustion"
+          - "Compare per-I/O cost of buffered I/O, O_DIRECT with io_uring and user-space NVMe drivers"
+          - "Design the storage path for a write-heavy log with durability and latency targets"
+        checkQuestions:
+          - "An SSD benchmark is fast for two minutes, then drops 5x. What happened inside the drive?"
+          - "At 1 million IOPS per device, where does the kernel block layer bottleneck, and what replaces it?"
+
+  - id: capacity-planning
+    title: "Capacity planning and back-of-envelope estimation"
+    kind: skill
+    summary: "Estimating load, resource needs and headroom from first principles before building, then validating the estimate with measurements."
+    tags: [performance, estimation, capacity]
+    prereqs: ["latency-tails", "queueing-theory@1"]
+    helpful: ["io-storage-performance"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Recall key latencies: L1 1 ns, DRAM 100 ns, NVMe 100 microseconds, in-region round trip 0.5 ms"
+          - "Estimate request rate, storage and bandwidth from stated usage assumptions"
+          - "Explain why queueing delay explodes as utilisation approaches 100%"
+        checkQuestions:
+          - "Estimate daily storage for 50,000 messages per second at 200 bytes each."
+          - "Why plan for 60 to 70% peak utilisation rather than 95%?"
+      - estHours: 5
+        objectives:
+          - "Apply M/M/1 and M/M/c results to relate utilisation to waiting time"
+          - "Find the limiting resource with the utilisation, saturation and errors checklist"
+          - "Derive host counts from measured per-core throughput plus headroom and redundancy"
+        checkQuestions:
+          - "One server, 1 ms service time, 800 arrivals per second. What is the mean response time?"
+          - "One core serves 20,000 requests per second. How many 32-core hosts for 2 million at 60% utilisation, N+1?"
+      - estHours: 8
+        objectives:
+          - "Model scaling limits with the Universal Scalability Law's contention and coherency terms"
+          - "Plan for bursts, correlated load and loss of a failure domain using percentiles"
+          - "Build an end-to-end latency budget and allocate it across components"
+        checkQuestions:
+          - "Throughput peaks at 24 threads and then declines. Which term of the scalability model explains the decline?"
+          - "The budget is 100 microseconds across NIC, parse, logic and send. How do you allocate and verify it?"
+
+  - id: system-tracing-ebpf
+    title: "Tracing with eBPF and ftrace"
+    tier: advanced
+    kind: skill
+    summary: "Answering precise questions about kernel and application behaviour in production with eBPF programs and ftrace."
+    tags: [tracing, ebpf, linux, observability]
+    prereqs: ["profiling-tools", "syscalls-kernel-boundary"]
+    helpful: ["linux-internals", "cpu-scheduling"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Distinguish tracing from sampling and name the probe types: tracepoints, kprobes, uprobes, USDT"
+          - "Explain the eBPF model: verified bytecode in the kernel, maps for state, a user-space reader"
+          - "Pick the right front end (bpftrace, BCC tools, ftrace) for a given question"
+        checkQuestions:
+          - "Why can eBPF programs run safely inside the kernel? What does the verifier reject?"
+          - "When would you trace every event instead of sampling?"
+      - estHours: 8
+        objectives:
+          - "Write bpftrace one-liners for syscall latency histograms and per-process counts"
+          - "Measure run-queue latency and off-CPU time from scheduler tracepoints"
+          - "Follow a kernel code path and time its functions with ftrace function_graph"
+        checkQuestions:
+          - "Describe the probes and map a bpftrace script needs to histogram read() latency per process."
+          - "How would you prove a 5 ms stall was run-queue wait rather than blocking I/O?"
+      - estHours: 12
+        objectives:
+          - "Estimate probe overhead and decide what is safe to attach on a hot production path"
+          - "Follow one request across threads and the kernel by combining user and kernel probes"
+          - "Aggregate in the kernel with maps and ring buffers to bound event volume"
+        checkQuestions:
+          - "A 100 ns probe sits on a function called 5 million times per second. What does it cost?"
+          - "Why does a uprobe cost far more per hit than a kernel tracepoint? How does that constrain you?"
+
+  - id: top-down-analysis
+    title: "Top-down microarchitecture analysis"
+    tier: advanced
+    kind: skill
+    summary: "A systematic method that splits pipeline slots into retiring, bad speculation, front-end bound and back-end bound to locate the bottleneck."
+    tags: [performance, microarchitecture, pmu, methodology]
+    prereqs: ["performance-counters", "profiling-tools"]
+    helpful: ["branch-optimization", "data-oriented-design"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain pipeline slots and the four top-level categories of the method"
+          - "Explain why raw miss counts can mislead while slot accounting does not"
+          - "Map each category to its typical causes and remedies"
+        checkQuestions:
+          - "What does back-end bound mean, and what are its two subcategories?"
+          - "A workload is 70% retiring. Which kinds of optimisation remain, and which are ruled out?"
+      - estHours: 6
+        objectives:
+          - "Run perf stat --topdown or toplev and drill down level by level"
+          - "Compute the level-1 breakdown from slots, retired micro-ops and recovery counters"
+          - "Locate the responsible code with the precise event recommended for each leaf"
+        checkQuestions:
+          - "On a 4-wide core, 1.2e9 micro-ops retire in 1e9 cycles. What is the retiring fraction?"
+          - "Breakdown: 10% retiring, 5% bad speculation, 15% front-end, 70% back-end, mostly DRAM bound. What next?"
+      - estHours: 10
+        objectives:
+          - "Interpret deeper nodes: L1, L2, L3 and DRAM bound, store bound, port utilisation, micro-op cache misses"
+          - "Recognise where the method misleads: SMT, short runs, multiplexing, kernel time"
+          - "Prioritise optimisations by expected slot recovery and verify the shift after each change"
+        checkQuestions:
+          - "A large binary with a flat profile is 35% front-end bound. What causes that, and what fixes exist?"
+          - "After fixing DRAM-bound stalls the bottleneck becomes core bound. What does that tell you?"

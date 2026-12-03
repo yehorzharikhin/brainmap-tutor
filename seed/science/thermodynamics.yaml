@@ -1,0 +1,173 @@
+cluster: thermodynamics
+name: "Thermodynamics"
+domain: science
+topics:
+  - id: first-law-thermodynamics
+    title: "Temperature, heat and the first law"
+    kind: concept
+    summary: "Energy bookkeeping for systems exchanging heat and work, with the ideal gas as the workhorse model."
+    tags: [thermodynamics, heat, energy]
+    prereqs: ["work-energy-momentum"]
+    helpful: ["multiple-integrals"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define temperature, heat, work and internal energy and distinguish them"
+          - "State the first law dU = Q - W and the sign convention you use"
+          - "Use the ideal gas law PV = nRT for state changes"
+        checkQuestions:
+          - "Why does a bicycle pump warm up when you compress air quickly?"
+          - "Is heat a property stored in an object? Explain."
+      - estHours: 5
+        objectives:
+          - "Compute work for isothermal, isobaric, isochoric and adiabatic processes of an ideal gas"
+          - "Use Cp, Cv and gamma for heat input calculations"
+          - "Compute temperature change from heat capacity and phase changes"
+        checkQuestions:
+          - "One mole of ideal gas expands isothermally at 300 K from 1 L to 3 L: find work done."
+          - "Air at 300 K is compressed adiabatically by a factor of 8 in volume: find the final temperature (gamma 1.4)."
+      - estHours: 8
+        objectives:
+          - "Derive Cp - Cv = R and the adiabatic relation PV^gamma = const"
+          - "Explain equipartition and why molar heat capacities depend on degrees of freedom"
+          - "Analyse free expansion and Joule-Thomson processes using the first law"
+        checkQuestions:
+          - "Why does an ideal gas not change temperature in free expansion while a real gas may?"
+          - "Predict Cv for a diatomic gas at low, room and high temperature and explain the steps."
+
+  - id: entropy-second-law
+    title: "Entropy and the second law"
+    kind: concept
+    summary: "Why processes have a direction: entropy as heat over temperature and as a count of microstates, and its limits on useful work."
+    tags: [thermodynamics, entropy, irreversibility]
+    prereqs: ["first-law-thermodynamics"]
+    helpful: ["counting-principles", "entropy"]
+    bridges: ["entropy", "kl-divergence-mutual-information"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the Clausius and Kelvin-Planck forms of the second law"
+          - "Explain entropy as dQ_rev / T and as a measure of microstate count"
+          - "Distinguish reversible from irreversible processes with examples"
+        checkQuestions:
+          - "Why does heat flow spontaneously from hot to cold and never the other way?"
+          - "Does entropy decrease when water freezes? Reconcile with the second law."
+      - estHours: 5
+        objectives:
+          - "Compute entropy change for heating, phase change and ideal-gas expansion"
+          - "Compute total entropy change when two bodies reach thermal equilibrium"
+          - "Use entropy generation to decide if a proposed process is possible"
+        checkQuestions:
+          - "A 1 kg copper block at 400 K contacts a 300 K reservoir: find total entropy change."
+          - "One mole doubles its volume by free expansion: find the entropy change."
+      - estHours: 8
+        objectives:
+          - "Connect S = k ln W to macrostates and compute for a toy system"
+          - "Use thermodynamic potentials (F, G, H) and Maxwell relations"
+          - "Resolve Maxwell's demon with information erasure and Landauer's bound"
+        checkQuestions:
+          - "Why does Landauer's principle imply a minimum energy per bit erased and what is it at 300 K?"
+          - "Derive an expression for dS in terms of dT and dV from the first law and Maxwell relations."
+
+  - id: heat-engines-cycles
+    title: "Heat engines, refrigerators and cycles"
+    kind: concept
+    summary: "Turning heat into work and moving heat uphill, with Carnot limits and the real cycles used in engines and cooling."
+    tags: [thermodynamics, engines, efficiency]
+    prereqs: ["entropy-second-law"]
+    helpful: ["energy-sources-conversion"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe how a heat engine takes heat from a hot reservoir and rejects some to a cold one"
+          - "State the Carnot efficiency and why it is an upper bound"
+          - "Explain the refrigerator and heat pump as engines run backwards"
+        checkQuestions:
+          - "Why can no engine convert heat fully to work in a cycle?"
+          - "Why can a heat pump deliver more heat than the electrical energy it consumes?"
+      - estHours: 6
+        objectives:
+          - "Compute Carnot efficiency and coefficient of performance from reservoir temperatures"
+          - "Analyse Otto, Diesel and Brayton cycles on P-V diagrams for efficiency"
+          - "Compute net work and heat flows for an ideal-gas cycle"
+        checkQuestions:
+          - "A heat pump moves heat from 270 K outdoors to 295 K indoors: find the maximum COP."
+          - "Find Otto cycle efficiency for compression ratio 10 and gamma 1.4."
+      - estHours: 9
+        objectives:
+          - "Analyse the Rankine cycle with enthalpy-entropy states and find turbine and pump work"
+          - "Account for irreversibilities with isentropic efficiencies and exergy destruction"
+          - "Explain why combined-cycle plants achieve higher efficiency than either cycle alone"
+        checkQuestions:
+          - "Why does superheating steam and raising boiler pressure each improve Rankine efficiency?"
+          - "A turbine has 85% isentropic efficiency: how does this change exit state and net work?"
+
+  - id: heat-transfer
+    title: "Heat transfer: conduction, convection, radiation"
+    kind: skill
+    summary: "The three transport mechanisms and thermal-resistance models used to size heatsinks, insulation and cooling systems."
+    tags: [heat-transfer, conduction, radiation]
+    prereqs: ["first-law-thermodynamics"]
+    helpful: ["fluid-mechanics", "dc-circuits"]
+    bridges: ["pdes-intro"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish conduction, convection and radiation with an example of each"
+          - "State Fourier's law and the Stefan-Boltzmann law"
+          - "Explain why insulation traps air and metals feel cold"
+        checkQuestions:
+          - "Why does a metal handle feel colder than a wooden one at the same temperature?"
+          - "How does radiated power from a hot object scale with temperature?"
+      - estHours: 6
+        objectives:
+          - "Compute steady 1D conduction through layered walls using thermal resistances"
+          - "Use Newton's law of cooling with a heat-transfer coefficient"
+          - "Compute net radiative exchange for a grey body to its surroundings"
+        checkQuestions:
+          - "A 10 W chip needs junction at most 85 C in 40 C air: what total thermal resistance is allowed?"
+          - "A 0.5 m^2 surface at 400 K with emissivity 0.9 faces 300 K surroundings: find net radiated power."
+      - estHours: 9
+        objectives:
+          - "Solve the transient heat equation with lumped capacitance and know when it is valid (Biot number)"
+          - "Estimate natural and forced convection coefficients with Nusselt correlations"
+          - "Model a finned heatsink with fin efficiency and choose fin spacing"
+        checkQuestions:
+          - "A thermal mass of 50 J/K with 2 K/W to ambient: find its time constant and 90% settling time."
+          - "Why does fin efficiency fall for long thin fins, and how does this limit heatsink design?"
+
+  - id: statistical-mechanics
+    title: "Statistical mechanics: Boltzmann and partition functions"
+    kind: concept
+    summary: "Deriving thermodynamics from microscopic states with the Boltzmann distribution and the partition function."
+    tags: [statistical-mechanics, boltzmann, partition-function]
+    prereqs: ["entropy-second-law", "entropy@1", "common-distributions@1"]
+    helpful: ["quantum-phenomena", "mcmc"]
+    bridges: ["mcmc", "nonconvex-landscapes"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the Boltzmann distribution and interpret exp(-E/kT)"
+          - "Explain microstates versus macrostates and the equal-probability postulate"
+          - "Describe how temperature controls occupation of energy levels"
+        checkQuestions:
+          - "Why do high-energy states get populated more as temperature rises, yet low ones stay favoured?"
+          - "What does kT represent and what is its value at room temperature in eV?"
+      - estHours: 9
+        objectives:
+          - "Compute the partition function for a two-level system and a harmonic oscillator"
+          - "Derive mean energy, heat capacity and free energy from Z"
+          - "Apply Maxwell-Boltzmann velocity distribution to find typical speeds"
+        checkQuestions:
+          - "A two-level system has splitting 0.1 eV: find populations and mean energy at 300 K."
+          - "Derive F = -kT ln Z and obtain entropy from it."
+      - estHours: 14
+        objectives:
+          - "Contrast Maxwell-Boltzmann, Fermi-Dirac and Bose-Einstein statistics and when each applies"
+          - "Explain equipartition's failure at low temperature via quantization"
+          - "Connect the partition function to Markov chain sampling and the Ising model"
+        checkQuestions:
+          - "Why does the electronic heat capacity of a metal scale linearly with T?"
+          - "How does Metropolis sampling realize the Boltzmann distribution, and why does detailed balance suffice?"

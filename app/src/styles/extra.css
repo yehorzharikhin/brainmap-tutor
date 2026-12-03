@@ -1,0 +1,342 @@
+/* S-230, S-231: the tutor's pages (card in a reply, the sandboxed viewer) and Materials for extra learning. */
+
+.page-card {
+  font-family: var(--font-ui);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-1) var(--s-3);
+  align-items: baseline;
+  margin: var(--s-4) 0;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.page-card--compact {
+  margin: var(--s-2) 0 0;
+  padding: var(--s-2) var(--s-3);
+}
+.page-card-kind {
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.page-card-title {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.page-card-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-card-acts {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.page-viewer {
+  width: min(96vw, 1100px);
+  height: min(92vh, 900px);
+  grid-template-rows: auto 1fr;
+  gap: var(--s-3);
+  padding: var(--s-4);
+}
+.page-viewer-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.page-viewer-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The page keeps its own colours on a clean white sheet, whatever Brain's theme. */
+.page-frame {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--page-sheet);
+}
+
+/* S-247: the heading folds and unfolds the list; Refresh shows under the pointer. */
+.materials-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.materials-fold {
+  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.materials-fold svg {
+  flex: none;
+  transform: rotate(90deg);
+  transition: transform var(--dur-fast);
+}
+.materials-fold[aria-expanded='false'] svg {
+  transform: none;
+}
+.materials-refresh {
+  font-size: var(--t-micro);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.materials:hover .materials-refresh,
+.materials-refresh:focus-visible,
+.materials-refresh:disabled {
+  opacity: 1;
+}
+.materials-list {
+  display: grid;
+  /* S-247: the list follows the panel's width: a long line never sizes it wider. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.material-title {
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.material-title:hover {
+  text-decoration-color: var(--ink-2);
+}
+.material-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.material-paid {
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+}
+.material {
+  position: relative;
+  min-width: 0;
+}
+/* S-241: the why in one line; a click shows all of it. */
+.material-why {
+  display: block;
+  width: 100%;
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.material-why[data-open] {
+  white-space: normal;
+}
+/* Folded: one line per source, its title alone. */
+.materials-list[data-folded] {
+  gap: var(--s-2);
+}
+.materials-list[data-folded] .material-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+/* S-241: the verdicts are optional, very small, and only there under the pointer or the keyboard. */
+.material-verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin-top: var(--s-1);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+.material:hover .material-verdicts,
+.material:focus-within .material-verdicts {
+  height: auto;
+  visibility: visible;
+  opacity: 1;
+}
+.material-verdict {
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.material-remove {
+  margin-left: auto;
+  color: var(--ink-3);
+}
+.material-verdict:hover {
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+.material-verdict[aria-pressed='true'] {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+.material[data-verdict='not-useful'] .material-title,
+.material[data-verdict='done'] .material-title {
+  color: var(--ink-3);
+}
+.materials-terms ul {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.materials-terms li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.materials .mm-label {
+  margin-top: var(--s-4);
+}
+
+/* S-250, the polish pass: what is the same on every row is said once or only under the pointer. */
+.card-steps .step-min {
+  visibility: hidden;
+}
+.card-steps li:hover .step-min {
+  visibility: visible;
+}
+/* Today's rows: the title gets the cluster's room; the cluster is in the title's tooltip (and on the lead's line). */
+.tdy-rows .tdy-row {
+  grid-template-columns: minmax(0, 1fr) 140px 52px;
+}
+.tdy-rows .tdy-row-where {
+  display: none;
+}
+.tdy-rows .tdy-row-acts {
+  grid-column: 2 / 3;
+}
+/* Narrow: the step's column goes with the step (the three-column rule above would otherwise win over atlas.css and
+   phone.css, leave 140 px empty and cut the titles short). */
+@media (max-width: 1160px) {
+  .tdy-rows .tdy-row {
+    grid-template-columns: minmax(0, 1fr) 52px;
+  }
+  .tdy-rows .tdy-row-acts {
+    grid-column: 1 / -1;
+  }
+}
+.panel-more-actions {
+  padding-top: var(--s-2);
+}
+
+/* S-304: before a session, the topic's one sentence under its level (the page was mostly blank). */
+.learn-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-width: 62ch;
+  margin-top: var(--s-4);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* S-304: a filled button that cannot be pressed yet (Send with nothing to send, Draft in Add, Save with nothing
+   changed) is an outline: a faded fill read as a second filled button, and as a muddy one on the dark grounds.
+   One rule for all of them. It keeps the filled button's 1 px lift, so the word does not move when it arms. */
+:root .btn.btn-primary:disabled {
+  opacity: 1;
+  background: transparent;
+  color: var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  filter: none;
+  transform: translateY(-1px);
+}
+
+/* S-304: under the ring an underlined field's own line goes: ring and darkened line read as one thick two-tone edge. */
+.composer textarea:focus-visible,
+.other-value input:focus-visible,
+.pref-add input:focus-visible {
+  border-bottom-color: transparent;
+}
+
+/* The start box's line belongs to the form and runs on under the microphone: the ring goes round the form too. */
+.learn-start form:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: var(--s-1);
+  border-radius: var(--radius-sm);
+  border-bottom-color: transparent;
+}
+
+:root .learn-start input:focus-visible {
+  outline: none !important;
+}
+
+.learn-start input {
+  text-overflow: ellipsis;
+}
+
+/* With the summary under it the head is three lines tall: its tools stay on the title's line, not beside the gap. */
+.learn-head:has(.learn-summary) {
+  align-items: flex-start;
+}
+
+.learn-head:has(.learn-summary) > .icon-button,
+.learn-head:has(.learn-summary) > .text-button {
+  margin-top: var(--s-1);
+}
+

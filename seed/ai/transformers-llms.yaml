@@ -1,0 +1,445 @@
+cluster: transformers-llms
+name: "Transformers & LLMs"
+domain: ai
+topics:
+  - id: attention-mechanism
+    title: "Attention and self-attention"
+    kind: concept
+    summary: "Content-based lookup where each position forms a weighted average of values, with weights from query-key similarity."
+    tags: [transformers, attention, sequence]
+    prereqs: ["neural-networks-backprop", "embeddings@1"]
+    helpful: ["sequence-models-rnns"]
+    bridges: ["inner-products-orthogonality"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain queries, keys and values as a soft dictionary lookup"
+          - "Write scaled dot-product attention softmax(QK^T/sqrt(d))V"
+          - "Explain causal masking and why it is needed for language modeling"
+        checkQuestions:
+          - "Why divide the scores by sqrt(d_k)?"
+          - "What does each row of the attention matrix sum to, and what does it mean?"
+      - estHours: 6
+        objectives:
+          - "Implement multi-head attention with correct shapes (B, H, T, d_head)"
+          - "Compute FLOPs and memory of the attention matrix as a function of sequence length"
+          - "Implement padding and causal masks with numerically safe softmax"
+        checkQuestions:
+          - "T=4096, H=32, fp16, batch 8: size of the full attention score tensor for one layer?"
+          - "Scores have std 8 and no scaling. What does the softmax do and what happens to gradients?"
+      - estHours: 10
+        objectives:
+          - "Compare multi-query, grouped-query and multi-head attention on KV size and quality"
+          - "Explain why attention is quadratic and survey sparse, linear and windowed alternatives"
+          - "Explain attention as a kernel or associative memory and its capacity limits"
+        checkQuestions:
+          - "Going from 32 KV heads to 8 grouped KV heads: what happens to KV cache size and decode speed?"
+          - "Why can attention solve copy and lookup tasks that a fixed-state RNN struggles with?"
+
+  - id: transformer-architecture
+    title: "The transformer architecture"
+    kind: concept
+    summary: "Stacked blocks of attention and MLP with residual connections and normalization; where parameters, FLOPs and memory sit."
+    tags: [transformers, architecture, llm]
+    prereqs: ["attention-mechanism", "initialization-normalization"]
+    helpful: ["positional-encodings"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Draw a decoder block: norm, attention, residual, norm, MLP, residual"
+          - "Distinguish encoder-only, decoder-only and encoder-decoder uses"
+          - "Explain the residual stream as the shared communication channel"
+        checkQuestions:
+          - "What does the MLP in each block do that attention does not?"
+          - "Why is decoder-only the dominant design for general LLMs?"
+      - estHours: 8
+        objectives:
+          - "Count parameters of a block (about 12 d^2 for standard MLP expansion 4) and of the full model"
+          - "Estimate training FLOPs with the 6ND rule and inference FLOPs per token"
+          - "Implement a small GPT with weight tying, pre-norm and a causal mask, and train it"
+        checkQuestions:
+          - "d=4096, 32 layers, vocabulary 32k: approximate parameter count, and where does most of it sit?"
+          - "How much compute for training on 1T tokens with 7B parameters?"
+      - estHours: 14
+        objectives:
+          - "Explain gated MLPs (SwiGLU), RMSNorm and mixture-of-experts and their cost trade-offs"
+          - "Analyse activation memory per layer and choose a recomputation strategy"
+          - "Derive why decode is memory-bandwidth-bound and prefill is compute-bound"
+        checkQuestions:
+          - "A 70B model in fp16 decodes at batch 1 on 2 TB/s memory: upper bound on tokens per second?"
+          - "A mixture-of-experts model has 8x parameters but a similar per-token FLOPs. What does it cost elsewhere?"
+
+  - id: tokenization
+    title: "Tokenization"
+    kind: concept
+    summary: "Splitting text into subword units with BPE-style algorithms, and the downstream effects on cost, multilingual fairness and failure modes."
+    tags: [llm, tokenization, nlp]
+    prereqs: ["embeddings@1"]
+    helpful: ["llm-pretraining"]
+    bridges: ["source-coding"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why subword tokens balance vocabulary size and sequence length"
+          - "Describe byte-pair encoding training as repeated merging of frequent pairs"
+          - "Recognise tokenization artifacts such as splitting numbers or rare words"
+        checkQuestions:
+          - "Why is character-level input expensive and word-level input fragile?"
+          - "Why might a model be bad at counting letters in a word?"
+      - estHours: 4
+        objectives:
+          - "Implement BPE training and encoding on a small corpus, byte-level"
+          - "Estimate tokens per word for a language and the effect on context and cost"
+          - "Handle special tokens, normalization and chat templates correctly"
+        checkQuestions:
+          - "Byte-level BPE with 256 base tokens: how many merges produce a 32k vocabulary?"
+          - "Text in a low-resource language needs 4x the tokens of English. What are the consequences for cost and quality?"
+      - estHours: 8
+        objectives:
+          - "Compare BPE, unigram and byte-level or tokenizer-free models"
+          - "Analyse the impact of vocabulary size on embedding memory, softmax cost and fertility"
+          - "Diagnose glitch tokens and train/serve tokenizer mismatches"
+        checkQuestions:
+          - "Doubling vocabulary from 50k to 100k at d=4096: extra parameters, and the effect on sequence length?"
+          - "A fine-tuned model degrades after you change the chat template. What happened mechanically?"
+
+  - id: positional-encodings
+    title: "Positional encodings: sinusoidal, rotary"
+    kind: concept
+    summary: "How order information is injected into permutation-invariant attention, and how rotary schemes affect long-context extrapolation."
+    tags: [transformers, positional, rope, long-context]
+    prereqs: ["transformer-architecture", "complex-numbers-exponentials@1"]
+    helpful: ["fourier-series"]
+    bridges: ["lie-groups-rotations"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why self-attention without positions cannot see order"
+          - "Describe sinusoidal, learned and relative position schemes"
+          - "Describe rotary embeddings as rotating query and key pairs by position-dependent angles"
+        checkQuestions:
+          - "If you shuffle the tokens of a sequence, what happens to the output of a position-free transformer?"
+          - "What does it mean that rotary encodes relative position in the dot product?"
+      - estHours: 5
+        objectives:
+          - "Compute sinusoidal embeddings and plot their frequency bands"
+          - "Implement RoPE on 2D pairs and show q_m . k_n depends only on m-n"
+          - "Implement ALiBi-style bias and compare with RoPE"
+        checkQuestions:
+          - "Show that rotating q by angle m*theta and k by n*theta makes q.k depend on (m-n)*theta."
+          - "With head dim 128, how many rotation frequencies exist, and which carry long-range information?"
+      - estHours: 9
+        objectives:
+          - "Explain why models fail beyond trained context length and how interpolation scaling helps"
+          - "Compare position interpolation, NTK-aware scaling and YaRN-style extension by mechanism"
+          - "Evaluate long-context claims with retrieval and reasoning probes, not only perplexity"
+        checkQuestions:
+          - "Model trained at 4k is run at 16k. Why do outputs degrade, and what does 4x position interpolation change?"
+          - "Why does low perplexity at 128k not prove the model uses information from 100k tokens back?"
+
+  - id: llm-pretraining
+    title: "Pretraining objectives and scaling"
+    kind: concept
+    summary: "Next-token prediction at scale, data mixtures, and the empirical scaling laws relating loss to parameters, tokens and compute."
+    tags: [llm, pretraining, scaling]
+    prereqs: ["transformer-architecture", "entropy"]
+    helpful: ["data-parallel-training", "tokenization"]
+    bridges: ["kl-divergence-mutual-information"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain next-token prediction as cross-entropy against the corpus distribution"
+          - "Describe masked versus causal objectives"
+          - "Interpret perplexity as exponentiated cross-entropy"
+        checkQuestions:
+          - "A loss of 2.0 nats per token corresponds to what perplexity?"
+          - "Why does predicting the next token force a model to learn syntax and facts?"
+      - estHours: 7
+        objectives:
+          - "Apply scaling-law formulas to choose model size and tokens for a compute budget"
+          - "Describe data pipeline stages: filtering, deduplication, mixing and curriculum"
+          - "Estimate time and cost to train from FLOPs, hardware peak and model-FLOPs utilization"
+        checkQuestions:
+          - "You have 1e23 FLOPs. Using about 20 tokens per parameter and C=6ND, size the model and dataset."
+          - "At 40% MFU on 1,000 GPUs of 300 TFLOPs peak, how long to train a 7B model on 2T tokens?"
+      - estHours: 12
+        objectives:
+          - "Explain why compute-optimal differs from inference-optimal training and when to overtrain"
+          - "Analyse the effect of duplicates, contamination and data quality on loss and evaluation"
+          - "Reason about emergence versus smooth metrics and what scaling laws do not predict"
+        checkQuestions:
+          - "A small model will serve billions of requests. How does that change the token budget versus the compute-optimal point?"
+          - "A benchmark appears in the training mix. How do you detect it and how large can the inflation be?"
+
+  - id: decoding-sampling
+    title: "Decoding and sampling strategies"
+    kind: skill
+    summary: "How logits become tokens: greedy, beam, temperature, top-k, top-p, and constraints, with their effect on quality and diversity."
+    tags: [llm, decoding, sampling, inference]
+    prereqs: ["llm-pretraining"]
+    helpful: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe greedy, temperature, top-k and top-p sampling"
+          - "Explain how temperature reshapes the softmax"
+          - "Explain why greedy and beam decoding can repeat or be dull"
+        checkQuestions:
+          - "What happens to the distribution as temperature goes to zero and to infinity?"
+          - "How does top-p differ from top-k when the model is very confident?"
+      - estHours: 4
+        objectives:
+          - "Implement temperature, top-k, top-p and min-p over a logit vector"
+          - "Implement beam search with length normalization"
+          - "Implement grammar or JSON-constrained decoding by masking logits"
+        checkQuestions:
+          - "Logits [4,2,1,0]: probabilities at T=1 and T=0.5, and what survives top-p=0.9?"
+          - "How do you enforce valid JSON during decoding, and what does it cost per step?"
+      - estHours: 8
+        objectives:
+          - "Analyse the quality-diversity trade-off with perplexity, repetition and MAUVE-style measures"
+          - "Explain why sampling at temperature 0 is not deterministic across batches or hardware"
+          - "Design sampling settings for tasks: code, creative writing, voting over samples"
+        checkQuestions:
+          - "The same prompt at temperature 0 gives different outputs on different runs. List the mechanical causes."
+          - "Self-consistency sampling 20 chains: how do you choose temperature, and what is the cost-benefit?"
+
+  - id: fine-tuning-peft
+    title: "Fine-tuning, LoRA and parameter-efficient methods"
+    kind: skill
+    summary: "Adapting a pretrained model to a task with full fine-tuning or small low-rank updates, with memory and data trade-offs."
+    tags: [llm, fine-tuning, lora, peft]
+    prereqs: ["llm-pretraining", "svd@1"]
+    helpful: ["mixed-precision-training"]
+    bridges: ["svd"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish pretraining, supervised fine-tuning and instruction tuning"
+          - "Explain LoRA as training a low-rank update to frozen weights"
+          - "Describe catastrophic forgetting"
+        checkQuestions:
+          - "Why does LoRA need far less optimizer memory than full fine-tuning?"
+          - "What goes into an instruction-tuning example, and what loss is applied to which tokens?"
+      - estHours: 7
+        objectives:
+          - "Compute LoRA trainable parameters for rank r on a d x d matrix, 2dr"
+          - "Compare memory for full fine-tune, LoRA and QLoRA on a 7B model"
+          - "Build an SFT dataset with loss masking on the prompt and run a small fine-tune"
+        checkQuestions:
+          - "7B model, Adam, bf16 weights: rough memory for full fine-tune versus LoRA rank 16 on all projections?"
+          - "Why initialize the LoRA B matrix to zero and A random?"
+      - estHours: 12
+        objectives:
+          - "Choose rank, target modules, learning rate and data size from evidence"
+          - "Merge adapters and serve many adapters on one base model"
+          - "Diagnose forgetting, format overfitting and data contamination after a fine-tune"
+        checkQuestions:
+          - "LoRA rank 8 underfits a task that rank 64 learns. What does that say about the needed update, and what else may help?"
+          - "A fine-tune improves your task but loses general reasoning. How do you measure it and mitigate it?"
+
+  - id: prompting-in-context
+    title: "Prompting and in-context learning"
+    kind: skill
+    summary: "Steering a frozen model through instructions, examples and structure in the prompt, and understanding where that is reliable."
+    tags: [llm, prompting, in-context-learning]
+    prereqs: ["llm-pretraining"]
+    helpful: ["decoding-sampling"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Write instructions with role, task, constraints and output format"
+          - "Use few-shot examples and explain how they change behaviour"
+          - "Describe chain-of-thought prompting and when it helps"
+        checkQuestions:
+          - "Why do few-shot examples help even though no weights change?"
+          - "When can asking for step-by-step reasoning hurt?"
+      - estHours: 5
+        objectives:
+          - "Build a prompt template with structured outputs and validate the result"
+          - "Measure prompt variants on a labelled set instead of by anecdote"
+          - "Handle prompt sensitivity: ordering, formatting and label bias"
+        checkQuestions:
+          - "Two prompts differ by 3 points on 50 test cases. Is that evidence? Explain with variance."
+          - "Few-shot examples all have the same label. What bias appears and how do you correct it?"
+      - estHours: 8
+        objectives:
+          - "Explain hypotheses for in-context learning, such as implicit gradient descent and induction heads"
+          - "Decide between prompting, retrieval and fine-tuning for a given need"
+          - "Design a prompt that is robust to untrusted input within it"
+        checkQuestions:
+          - "A task needs 40 rules and 200 examples. Prompt, retrieve or fine-tune, and why?"
+          - "Context grows to 100k tokens and accuracy drops for facts in the middle. Why, and how do you restructure?"
+
+  - id: retrieval-augmented-generation
+    title: "Retrieval-augmented generation and vector search"
+    kind: skill
+    summary: "Grounding model output in retrieved documents using dense and sparse indexes, chunking and reranking, and measuring each stage."
+    tags: [llm, rag, retrieval, vector-search]
+    prereqs: ["embeddings", "prompting-in-context"]
+    helpful: ["columnar-analytics"]
+    bridges: ["probabilistic-data-structures"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the RAG pipeline: chunk, embed, index, retrieve, generate"
+          - "Distinguish dense retrieval from keyword retrieval such as BM25"
+          - "Explain why retrieval reduces but does not eliminate hallucination"
+        checkQuestions:
+          - "Why not simply put the whole corpus in the context window?"
+          - "What kinds of query does keyword search beat embeddings on?"
+      - estHours: 7
+        objectives:
+          - "Build a retrieval index with chunking, overlap and metadata filters"
+          - "Estimate index memory for N vectors of dimension d, and the effect of quantization"
+          - "Evaluate retrieval with recall@k and MRR separately from answer quality"
+        checkQuestions:
+          - "50M chunks, d=768, fp32: raw memory? With 8-bit or product quantization?"
+          - "Answers are wrong. How do you tell whether retrieval or generation is at fault?"
+      - estHours: 12
+        objectives:
+          - "Compare HNSW, IVF and flat indexes on recall, latency and build cost"
+          - "Combine sparse and dense scores and add a cross-encoder reranker, quantifying the gain"
+          - "Design for freshness, access control and citation in a production system"
+        checkQuestions:
+          - "HNSW with efConstruction and ef parameters: how does recall trade against latency, and what does memory look like?"
+          - "Documents have per-user permissions. Where do you enforce them so nothing leaks into the prompt?"
+
+  - id: llm-evaluation
+    title: "Evaluating language models"
+    kind: skill
+    summary: "Measuring open-ended model quality with benchmarks, human and model judges, and avoiding contamination and metric gaming."
+    tags: [llm, evaluation, benchmarks]
+    prereqs: ["prompting-in-context", "model-evaluation"]
+    helpful: []
+    bridges: ["confidence-intervals"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Distinguish perplexity, task benchmarks and preference-based evaluation"
+          - "Explain contamination and why it inflates benchmark scores"
+          - "Describe LLM-as-judge and its biases"
+        checkQuestions:
+          - "Why is perplexity a poor guide to whether an assistant is useful?"
+          - "What is benchmark saturation and why does it matter?"
+      - estHours: 5
+        objectives:
+          - "Build a task-specific eval set with representative cases and clear grading rubrics"
+          - "Run multiple samples and report a confidence interval, not a single score"
+          - "Calibrate an LLM judge against human labels using agreement statistics"
+        checkQuestions:
+          - "Eval set of 200 cases, accuracy 78%: roughly what is the 95% interval?"
+          - "Your judge prefers longer answers. How do you detect and control that?"
+      - estHours: 9
+        objectives:
+          - "Design pairwise evals with position swapping and ranking models by Bradley-Terry fits"
+          - "Detect overfitting to the eval set through held-out rotation"
+          - "Link offline evals to online outcomes and decide the release gate"
+        checkQuestions:
+          - "Model A wins 55% of 400 pairwise comparisons. Can you claim it is better?"
+          - "Your eval set leaked into the prompt-tuning loop. What is now measured, and how do you rebuild trust?"
+
+  - id: preference-tuning-rlhf
+    title: "RLHF and preference tuning"
+    kind: concept
+    summary: "Aligning a model to human preferences with a reward model and policy optimization, or direct preference objectives such as DPO."
+    tags: [llm, alignment, rlhf, dpo]
+    tier: advanced
+    prereqs: ["fine-tuning-peft", "policy-gradients@1"]
+    helpful: ["llm-evaluation"]
+    bridges: ["kl-divergence-mutual-information"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the pipeline: SFT, reward model on comparisons, policy optimization"
+          - "Explain the KL penalty to the reference model"
+          - "Explain DPO as skipping the explicit reward model"
+        checkQuestions:
+          - "Why train on pairwise comparisons rather than absolute scores?"
+          - "What goes wrong without a KL constraint?"
+      - estHours: 9
+        objectives:
+          - "Derive the Bradley-Terry loss for a reward model and the DPO loss from the KL-regularized objective"
+          - "Implement DPO on log-probability ratios and check the sign and scale of the margin"
+          - "Describe PPO and group-relative variants applied to token-level generation"
+        checkQuestions:
+          - "Write the DPO loss in terms of log pi(y_w|x), log pi(y_l|x) and the reference, and say what beta does."
+          - "How many models sit in GPU memory in PPO-based RLHF, and what dominates memory?"
+      - estHours: 16
+        objectives:
+          - "Analyse reward hacking, over-optimization and length bias with concrete mitigations"
+          - "Compare on-policy RL with verifiable rewards against preference-based methods"
+          - "Design a preference data collection scheme with noise and annotator disagreement handled"
+        checkQuestions:
+          - "Reward score keeps rising but human ratings fall. Explain and propose two fixes."
+          - "When does verifiable-reward RL beat a learned reward model, and when is it unusable?"
+
+  - id: mechanistic-interpretability
+    title: "Mechanistic interpretability basics"
+    kind: concept
+    summary: "Reverse-engineering the circuits and features inside trained networks, using activation patching, probes and sparse dictionaries."
+    tags: [llm, interpretability, circuits]
+    tier: advanced
+    prereqs: ["transformer-architecture@2"]
+    helpful: ["svd"]
+    bridges: ["computational-neuroscience", "philosophy-of-mind"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the residual-stream view and attention heads as read-write operations"
+          - "Define features, circuits and superposition"
+          - "Describe what a linear probe can and cannot show"
+        checkQuestions:
+          - "Why can a network represent more features than it has dimensions?"
+          - "A probe decodes a concept from activations. Does the model use it? Why or why not?"
+      - estHours: 9
+        objectives:
+          - "Run activation patching and ablation to locate components that cause a behaviour"
+          - "Identify an induction head from attention patterns and a copying test"
+          - "Train a small sparse autoencoder on activations and inspect features"
+        checkQuestions:
+          - "Describe the clean/corrupted runs of an activation patching experiment, and what a recovered logit difference means."
+          - "In a sparse autoencoder with 16x expansion, what do the loss terms trade off?"
+      - estHours: 16
+        objectives:
+          - "Critique causal claims: patching artifacts, off-distribution activations, illusory features"
+          - "Analyse the logit lens and direct logit attribution for a prediction"
+          - "Design an experiment to test a hypothesized circuit end to end"
+        checkQuestions:
+          - "Ablating a head changes nothing, yet the head clearly attends to the right token. Give two explanations."
+          - "How would you tell a feature that is real from an artifact of the dictionary size?"
+
+  - id: multimodal-models
+    title: "Multimodal models"
+    kind: concept
+    summary: "Combining vision, audio and text in one model by aligning encoders to a shared space or feeding modality tokens to a language model."
+    tags: [multimodal, vision-language, llm]
+    tier: advanced
+    prereqs: ["transformer-architecture", "cnns@1"]
+    helpful: ["vision-transformers", "self-supervised-learning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe contrastive image-text alignment and zero-shot classification by text prompts"
+          - "Describe a vision-language model that feeds image tokens to a language model"
+          - "List modalities and how each is tokenized"
+        checkQuestions:
+          - "How does a contrastive image-text model classify an image with no labelled training for those classes?"
+          - "How is an image turned into tokens for a transformer?"
+      - estHours: 8
+        objectives:
+          - "Compute image-token counts from resolution and patch size and the effect on context"
+          - "Implement the symmetric contrastive loss between image and text embeddings"
+          - "Build a projector connecting a frozen vision encoder to a frozen language model"
+        checkQuestions:
+          - "A 336x336 image with 14x14 patches: how many tokens, and what happens at 4x the resolution?"
+          - "Batch 512 image-text pairs: shape of the logits and which entries are positives?"
+      - estHours: 14
+        objectives:
+          - "Compare late fusion, cross-attention and early fusion designs on cost and capability"
+          - "Analyse failure modes: hallucinated objects, weak spatial reasoning, OCR limits"
+          - "Design an evaluation for grounding and compositional understanding"
+        checkQuestions:
+          - "Why do vision-language models struggle with counting and left/right relations, mechanically?"
+          - "How would you add audio to an existing text-only model with limited compute?"

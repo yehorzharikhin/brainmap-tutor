@@ -1,0 +1,208 @@
+cluster: cell-molecular-biology
+name: "Cell & Molecular Biology"
+domain: science
+topics:
+  - id: cell-structure
+    title: "Cells and organelles"
+    kind: concept
+    summary: "The cell as a compartmentalised machine: what each organelle does, how membranes separate chemistry, and the scale of cellular things."
+    tags: [cells, organelles, membranes]
+    root: true
+    prereqs: []
+    helpful: ["atomic-structure-periodicity"]
+    bridges: ["virtualization-containers"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compare prokaryotic and eukaryotic cells and name the main organelles with functions"
+          - "Describe the lipid bilayer and why it is selectively permeable"
+          - "State typical cell sizes and why cells are small"
+        checkQuestions:
+          - "Why do eukaryotes need a nucleus and mitochondria that bacteria manage without?"
+          - "Why can oxygen cross a membrane freely while sodium ions cannot?"
+      - estHours: 5
+        objectives:
+          - "Use surface-area-to-volume scaling to explain cell size limits"
+          - "Describe diffusion, facilitated transport and active transport and their energy cost"
+          - "Trace the secretory pathway from ER through Golgi to the membrane"
+        checkQuestions:
+          - "A spherical cell doubles its radius: how do surface area and volume change, and what does that imply?"
+          - "Why does an ion pump spend ATP while a channel does not?"
+      - estHours: 8
+        objectives:
+          - "Explain the endosymbiotic origin of mitochondria and chloroplasts and the evidence"
+          - "Describe the cytoskeleton's three filament types and motor-protein transport"
+          - "Estimate diffusion times in a cell using t ~ x^2 / 2D"
+        checkQuestions:
+          - "A protein with D = 10 um^2/s: how long to diffuse 10 um, versus 1 m in an axon, and what does that force cells to do?"
+          - "What evidence supports the endosymbiotic theory?"
+
+  - id: biomolecules
+    title: "Biomolecules: proteins, lipids, nucleic acids"
+    kind: concept
+    summary: "The four molecule classes of life, how their monomers link, and how folding and weak interactions give structure and function."
+    tags: [proteins, lipids, nucleic-acids]
+    prereqs: ["cell-structure", "chemical-bonding@1"]
+    helpful: ["functional-groups", "chemical-thermodynamics"]
+    bridges: ["entropy"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Name the monomers and linkages of proteins, nucleic acids, carbohydrates and lipids"
+          - "Describe primary through quaternary protein structure"
+          - "Explain how the hydrophobic effect drives folding and membrane assembly"
+        checkQuestions:
+          - "Why does a protein fold into one specific shape rather than staying a chain?"
+          - "Why do phospholipids spontaneously form bilayers in water?"
+      - estHours: 6
+        objectives:
+          - "Relate amino-acid side-chain properties to location in a folded protein"
+          - "Describe base pairing and the double helix, including hydrogen-bond counts"
+          - "Compute a protein's size and charge from sequence and pH"
+        checkQuestions:
+          - "A protein has 300 residues: estimate its mass and the number of possible sequences."
+          - "Why do GC-rich DNA regions melt at higher temperature than AT-rich ones?"
+      - estHours: 9
+        objectives:
+          - "Explain Levinthal's paradox and funnel-shaped energy landscapes"
+          - "Describe enzyme catalysis: transition-state stabilisation, Km, kcat and inhibition"
+          - "Explain how mutations, misfolding and chaperones relate to disease"
+        checkQuestions:
+          - "Why can a protein fold in milliseconds when random search would take longer than the universe?"
+          - "Competitive versus non-competitive inhibition: how do they differ in effect on Km and Vmax?"
+
+  - id: central-dogma
+    title: "DNA, RNA and protein synthesis"
+    kind: concept
+    summary: "How information flows from DNA to RNA to protein: replication, transcription, the genetic code and translation, with error rates and costs."
+    tags: [dna, transcription, translation]
+    prereqs: ["biomolecules"]
+    helpful: ["chemical-kinetics"]
+    bridges: ["error-correcting-codes", "source-coding"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State the flow DNA to RNA to protein and name the process of each step"
+          - "Describe semi-conservative replication and complementary base pairing"
+          - "Explain the genetic code: codons, start and stop, and degeneracy"
+        checkQuestions:
+          - "Why does the genetic code having 64 codons for 20 amino acids matter for mutations?"
+          - "Why must DNA unwind and RNA polymerase read only one strand when transcribing a gene?"
+      - estHours: 7
+        objectives:
+          - "Translate a DNA sequence to mRNA to a peptide using the codon table"
+          - "Predict the effect of point, frameshift and nonsense mutations"
+          - "Describe eukaryotic mRNA processing: capping, splicing and polyadenylation"
+        checkQuestions:
+          - "Transcribe and translate 3'-TACGGATTC-5' and say what a single base deletion would do."
+          - "Why does a frameshift usually harm more than a substitution?"
+      - estHours: 10
+        objectives:
+          - "Quantify fidelity: polymerase error rate, proofreading and mismatch repair"
+          - "Estimate the energetic and time cost of making a protein (ATP per peptide bond, elongation speed)"
+          - "Describe ribosome function, tRNA charging and the role of RNA catalysis"
+        checkQuestions:
+          - "Replication errors are about 1 in 10^9-10^10 per base: which layers of correction achieve this?"
+          - "A ribosome adds ~10 residues/s and each bond costs ~4 ATP equivalents: cost of a 400-residue protein?"
+
+  - id: cell-metabolism
+    title: "Metabolism: glycolysis, the Krebs cycle and ATP"
+    kind: concept
+    summary: "How cells extract energy from glucose through glycolysis, the citric acid cycle and oxidative phosphorylation, and how ATP couples it to work."
+    tags: [metabolism, atp, respiration]
+    prereqs: ["biomolecules"]
+    helpful: ["chemical-thermodynamics", "redox-electrochemical-cells"]
+    bridges: ["exercise-physiology", "nutrition-fundamentals"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe ATP as the energy currency and how hydrolysis releases energy"
+          - "Outline glycolysis, the Krebs cycle and oxidative phosphorylation and where each occurs"
+          - "Contrast aerobic respiration with fermentation"
+        checkQuestions:
+          - "Why does exercise at high intensity produce lactate?"
+          - "Where does the carbon in CO2 you exhale come from?"
+      - estHours: 7
+        objectives:
+          - "Tally net ATP, NADH and FADH2 from one glucose through each stage"
+          - "Explain the proton gradient and ATP synthase as an electrochemical engine"
+          - "Compute the energy captured as a fraction of glucose's free energy"
+        checkQuestions:
+          - "About 30 ATP per glucose at 50 kJ per ATP versus 2870 kJ glucose combustion: efficiency?"
+          - "Why does cyanide, blocking the final electron transfer, stop ATP synthesis everywhere?"
+      - estHours: 10
+        objectives:
+          - "Explain regulation points such as phosphofructokinase, feedback and AMP/ATP sensing"
+          - "Link beta-oxidation, gluconeogenesis and the pentose phosphate pathway to the core"
+          - "Apply chemiosmotic arithmetic: proton motive force and H+ per ATP"
+        checkQuestions:
+          - "Why is phosphofructokinase the control point, and which signals inhibit and activate it?"
+          - "At about 150-200 mV and 3-4 H+ per ATP, what is the thermodynamic limit on phosphorylation potential?"
+
+  - id: cell-cycle-division
+    title: "The cell cycle, mitosis and meiosis"
+    kind: concept
+    summary: "How cells copy and partition their genome: the checkpointed cycle, mitosis for growth, and meiosis for gametes with recombination."
+    tags: [cell-cycle, mitosis, meiosis]
+    prereqs: ["cell-structure"]
+    helpful: ["central-dogma"]
+    bridges: ["markov-chains"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Name the phases G1, S, G2 and M and what happens in each"
+          - "Describe the stages of mitosis and the role of the spindle"
+          - "Contrast mitosis with meiosis in outcomes (ploidy, number of cells)"
+        checkQuestions:
+          - "Why does a cell need to replicate DNA before it divides?"
+          - "How many cells and what ploidy result from mitosis versus meiosis?"
+      - estHours: 5
+        objectives:
+          - "Track chromosome and DNA content through each phase of both processes"
+          - "Explain crossing over and independent assortment as sources of variation"
+          - "Describe the checkpoints and how cyclin-CDK oscillations drive progression"
+        checkQuestions:
+          - "Humans have 23 pairs: how many distinct gamete combinations from independent assortment alone?"
+          - "Why is the G1/S checkpoint critical and what does p53 do there?"
+      - estHours: 8
+        objectives:
+          - "Explain nondisjunction and aneuploidy conditions such as trisomy"
+          - "Model cell-population growth with doubling times and compute tumour-like exponential growth"
+          - "Explain how loss of checkpoint control leads to cancer"
+        checkQuestions:
+          - "A population doubles every 20 h: how long to go from 1 to 10^9 cells?"
+          - "Why does maternal age increase meiotic nondisjunction?"
+
+  - id: cell-signaling
+    title: "Cell signaling"
+    kind: concept
+    summary: "How cells sense and respond to external signals through receptors, second messengers and kinase cascades, with amplification and feedback."
+    tags: [signaling, receptors, feedback]
+    prereqs: ["biomolecules"]
+    helpful: ["chemical-kinetics", "feedback-transfer-functions"]
+    bridges: ["feedback-transfer-functions", "systems-odes-phase-plane"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe ligand-receptor binding and the idea of signal transduction"
+          - "Name receptor classes: GPCR, receptor tyrosine kinase and ion-channel receptors"
+          - "Explain second messengers such as cAMP and calcium"
+        checkQuestions:
+          - "How can one adrenaline molecule trigger a large response inside a liver cell?"
+          - "Why do steroid hormones act differently from peptide hormones at the cell level?"
+      - estHours: 7
+        objectives:
+          - "Compute fractional receptor occupancy from ligand concentration and Kd"
+          - "Trace a kinase cascade and calculate its amplification"
+          - "Explain termination: phosphatases, receptor desensitisation and GTP hydrolysis"
+        checkQuestions:
+          - "Ligand at 3 times Kd: what fraction of receptors are occupied?"
+          - "A three-tier cascade with 100-fold amplification per tier: net amplification and delay implications?"
+      - estHours: 10
+        objectives:
+          - "Explain ultrasensitivity, bistability and oscillations from feedback in signalling networks"
+          - "Relate dysregulated signalling (Ras, receptor overexpression) to cancer and drug targeting"
+          - "Model a simple signalling motif with ODEs and read off time constants"
+        checkQuestions:
+          - "How does positive feedback give an all-or-none switch, and what is hysteresis?"
+          - "Why does negative feedback speed a response and reduce noise in a signalling pathway?"

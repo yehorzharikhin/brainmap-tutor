@@ -1,0 +1,244 @@
+cluster: history
+name: "History"
+domain: life
+topics:
+  - id: world-history-overview
+    title: "World history in broad strokes"
+    root: true
+    kind: concept
+    summary: "A framework of major eras, civilisations and turning points, with the causal patterns, such as agriculture, trade, empire and state formation, that connect them."
+    tags: [world-history, eras, causation]
+    prereqs: []
+    helpful: ["systems-thinking"]
+    bridges: ["natural-selection"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Place major periods on a timeline from the agricultural revolution to the present"
+          - "Explain how agriculture, cities, writing and states reinforced each other"
+          - "Name the main trade networks and what moved along them: goods, ideas, disease"
+        checkQuestions:
+          - "Why did settled agriculture lead to states and inequality more readily than foraging?"
+          - "What did the Silk Roads and Indian Ocean trade carry besides goods?"
+      - estHours: 10
+        objectives:
+          - "Compare two empires on how they governed, taxed and fell"
+          - "Explain competing causal accounts of a major turning point, such as the fall of Rome or the rise of the modern West"
+          - "Use primary and secondary sources to check a claim about the past"
+        checkQuestions:
+          - "Give three causes proposed for the fall of an empire and say how a historian might weigh them."
+          - "Why can the same event be told differently by different civilisations' sources?"
+      - estHours: 16
+        objectives:
+          - "Argue a thesis about long-run change using specific evidence and counter-evidence"
+          - "Identify path dependence and contingency in a historical case"
+          - "Place a current event in a long historical context in a clear 5-minute explanation"
+        checkQuestions:
+          - "What would count as evidence for geography versus institutions as the cause of divergent development?"
+          - "Pick a modern conflict and explain which centuries-old patterns it does and does not continue."
+
+  - id: history-of-science
+    title: "History of science"
+    kind: concept
+    summary: "How natural knowledge developed from antiquity through the scientific revolution to modern research, and how institutions, instruments and ideas interacted."
+    tags: [science, revolutions, instruments]
+    prereqs: ["world-history-overview"]
+    helpful: ["philosophy-of-science"]
+    bridges: ["newtonian-mechanics", "natural-selection"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Sketch the sequence from Greek natural philosophy through medieval and Islamic science to the 17th-century revolution"
+          - "Explain how the telescope, the printing press and mathematical method changed inquiry"
+          - "Name key shifts: heliocentrism, Newtonian mechanics, evolution, relativity and quantum theory"
+        checkQuestions:
+          - "Why did the printing press matter for the spread and checking of scientific claims?"
+          - "What changed in the 17th century about how knowledge was produced?"
+      - estHours: 9
+        objectives:
+          - "Trace one discovery, such as germ theory, from earlier ideas to acceptance, showing the role of evidence"
+          - "Explain how instruments and measurement standards enabled new fields"
+          - "Distinguish myth from record in common stories of 'lone genius' science"
+        checkQuestions:
+          - "Why did germ theory take decades to be accepted despite early evidence?"
+          - "Pick a famous discovery story and say which parts historians consider embellished."
+      - estHours: 14
+        objectives:
+          - "Analyse how funding, institutions, war and industry shaped research in the 19th and 20th centuries"
+          - "Compare internalist and externalist explanations of scientific change"
+          - "Teach a 15-minute history of one field linking ideas to their social setting"
+        checkQuestions:
+          - "How did the world wars change the organisation of science?"
+          - "Was the scientific revolution a break or a gradual change? Defend a position with evidence."
+
+  - id: history-of-computing
+    title: "History of computing"
+    kind: concept
+    summary: "The path from mechanical calculation and theory through electronic computers, the transistor, networks and software to today's platforms, and the ideas that survived each shift."
+    tags: [computing, hardware, software]
+    prereqs: ["world-history-overview"]
+    helpful: ["data-representation"]
+    bridges: ["data-representation", "digital-logic"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Place key milestones on a timeline: mechanical calculators, Turing, ENIAC, transistor, integrated circuit, personal computer, internet"
+          - "Explain Moore's law and the effect of miniaturisation"
+          - "Describe how stored-program architecture differs from earlier machines"
+        checkQuestions:
+          - "Why did the transistor replace the vacuum tube for computing?"
+          - "What does the stored-program idea change about what a computer can do?"
+      - estHours: 8
+        objectives:
+          - "Trace the evolution of programming languages and operating systems and the problems each solved"
+          - "Explain how packet-switched networks led to the internet and the web"
+          - "Connect a modern technology, such as cloud computing, to its historical antecedent"
+        checkQuestions:
+          - "Why did high-level languages and time-sharing change who could use computers?"
+          - "How did the economics of PCs differ from mainframes and what followed?"
+      - estHours: 12
+        objectives:
+          - "Analyse how market structure, standards and government funding shaped computing"
+          - "Identify recurring cycles such as centralisation and decentralisation, and evaluate them"
+          - "Write a 10-minute talk on a computing transition and its lessons for current technology"
+        checkQuestions:
+          - "How did the role of government funding differ between early computing and the web era?"
+          - "What lessons from past platform shifts apply to a current one such as machine learning?"
+
+  - id: industrial-revolutions
+    title: "Industrial revolutions and technological change"
+    kind: concept
+    summary: "How steam, electricity and information technologies reorganised production, cities and labour, and why gains and disruption were uneven."
+    tags: [industrialisation, technology, labour]
+    prereqs: ["world-history-overview"]
+    helpful: ["growth-productivity"]
+    bridges: ["energy-sources-conversion", "technology-strategy"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe the key technologies and sectors of the first, second and third industrial revolutions"
+          - "Explain why Britain led industrialisation, citing coal, institutions, markets and colonies"
+          - "Name social effects: urbanisation, factory labour, new classes and reform movements"
+        checkQuestions:
+          - "Why did steam power matter more for factories than water power did?"
+          - "How did real wages and living standards change during early industrialisation, and why was it debated?"
+      - estHours: 9
+        objectives:
+          - "Explain general-purpose technologies and the delay before productivity effects show"
+          - "Compare industrialisation paths of two countries and their differing institutions"
+          - "Analyse a technological disruption, such as the loom or the assembly line, on workers and firms"
+        checkQuestions:
+          - "Why did electricity take decades to raise factory productivity after its introduction?"
+          - "Compare how two economies industrialised and say what each did differently."
+      - estHours: 14
+        objectives:
+          - "Evaluate arguments about whether current AI is a new industrial revolution using historical analogies"
+          - "Weigh the roles of institutions, ideas and resources in technological transitions"
+          - "Argue a position on whether technological unemployment is a recurring or one-off phenomenon"
+        checkQuestions:
+          - "What does the history of the Luddites and mechanisation suggest about disruption now?"
+          - "Which conditions allowed some regions to capture gains from new technology while others did not?"
+
+  - id: twentieth-century-history
+    title: "Twentieth-century history and geopolitics"
+    kind: concept
+    summary: "The causes and consequences of the world wars, the Cold War, decolonisation and globalisation, and how they shaped the present order."
+    tags: [20th-century, geopolitics, wars]
+    prereqs: ["world-history-overview"]
+    helpful: ["economic-history"]
+    bridges: ["international-trade-fx", "normal-form-nash"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Outline the causes and course of the First and Second World Wars"
+          - "Describe the Cold War's main features: blocs, proxy wars, nuclear deterrence"
+          - "Explain decolonisation and the creation of new states"
+        checkQuestions:
+          - "Why did the settlement after the First World War contribute to instability?"
+          - "How did nuclear weapons change the logic of great-power conflict?"
+      - estHours: 10
+        objectives:
+          - "Compare competing explanations of the Cold War's origins and end"
+          - "Trace how the post-1945 institutions, such as the UN and Bretton Woods, were designed"
+          - "Analyse a regional conflict with reference to external powers, resources and ideology"
+        checkQuestions:
+          - "Why did the Soviet Union collapse? Weigh internal and external factors."
+          - "What problems were Bretton Woods institutions designed to solve after the 1930s?"
+      - estHours: 16
+        objectives:
+          - "Use strategic concepts such as deterrence, balance of power and security dilemmas to analyse events"
+          - "Argue about contested legacies, such as colonialism, with evidence"
+          - "Place current geopolitical tensions in their historical context in a concise briefing"
+        checkQuestions:
+          - "Explain the security dilemma using the arms race before 1914."
+          - "Brief a colleague on a current regional tension in five minutes using its 20th-century background."
+
+  - id: economic-history
+    title: "Economic history"
+    tier: advanced
+    kind: concept
+    summary: "How growth, trade, institutions and shocks shaped living standards over centuries, and what data and theory say about why some economies diverged."
+    tags: [economic-history, growth, institutions]
+    prereqs: ["industrial-revolutions", "gdp-inflation-unemployment@1"]
+    helpful: ["growth-productivity"]
+    bridges: ["growth-productivity", "business-cycles-crises"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe the Malthusian regime and the post-1800 break in income per person"
+          - "Read long-run GDP-per-capita charts and note their limits"
+          - "Name major shocks: Black Death, the Great Depression, post-war boom, stagflation"
+        checkQuestions:
+          - "Why did population growth historically cancel out technological gains before 1800?"
+          - "What does a log scale on a long-run GDP chart show that a linear scale hides?"
+      - estHours: 11
+        objectives:
+          - "Compare theories of the Great Divergence: geography, institutions, culture, coal and colonialism"
+          - "Explain the gold standard and why its constraints mattered in the 1930s"
+          - "Use a historical data series to test a simple claim about growth or inequality"
+        checkQuestions:
+          - "How did the gold standard spread the Depression across countries?"
+          - "What evidence would distinguish an institutions explanation from a geography explanation for divergence?"
+      - estHours: 18
+        objectives:
+          - "Evaluate causal claims in economic history, including natural-experiment evidence"
+          - "Trace how economic ideas, such as Keynesian and monetarist views, responded to crises"
+          - "Write a 1,000-word essay on a long-run economic puzzle with data"
+        checkQuestions:
+          - "How could you use a natural experiment to estimate the effect of a historical institution?"
+          - "Why did stagflation in the 1970s undermine the prevailing macro consensus?"
+
+  - id: history-of-finance
+    title: "History of finance and markets"
+    tier: advanced
+    kind: concept
+    summary: "The origins of money, banking, joint-stock companies and securities markets, and the pattern of booms, bubbles and crises that recurs through them."
+    tags: [finance-history, banking, crises]
+    prereqs: ["world-history-overview", "asset-classes@1"]
+    helpful: ["behavioral-investing"]
+    bridges: ["business-cycles-crises"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe the evolution from coin and credit to banks, bills of exchange and paper money"
+          - "Explain the joint-stock company and early stock exchanges"
+          - "Name famous bubbles: tulip mania, South Sea, 1929, 2008, and what they share"
+        checkQuestions:
+          - "Why did joint-stock companies and limited liability make large ventures possible?"
+          - "What features did the South Sea and 2008 episodes share, and how did they differ?"
+      - estHours: 10
+        objectives:
+          - "Explain how bank runs, leverage and lender-of-last-resort policy interact"
+          - "Trace how securities markets became regulated after major crises"
+          - "Analyse a historical crisis using a standard cycle template (displacement, boom, euphoria, distress)"
+        checkQuestions:
+          - "Why do banks fail when depositors fear failure even if they are solvent?"
+          - "What regulatory change followed the 1929 crash and what problem was it targeting?"
+      - estHours: 16
+        objectives:
+          - "Evaluate whether financial innovation tends to raise or lower stability using historical cases"
+          - "Compare crisis responses across eras and judge their trade-offs"
+          - "Present a 10-minute case study on a financial episode and draw lessons for today"
+        checkQuestions:
+          - "What does the history of bailouts suggest about moral hazard and crisis containment?"
+          - "How do you tell a speculative bubble from a justified repricing, even in hindsight?"

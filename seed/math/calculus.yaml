@@ -1,0 +1,329 @@
+cluster: calculus
+name: "Calculus"
+domain: math
+topics:
+  - id: limits-continuity
+    title: "Limits and continuity"
+    root: true
+    kind: concept
+    summary: "The epsilon-delta idea of approaching a value, and what continuity guarantees; the foundation under every derivative and integral."
+    tags: [calculus, limits, foundations]
+    prereqs: []
+    helpful: ["logic-proofs"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain a limit as the value a function approaches, including one-sided limits"
+          - "Evaluate limits by factoring, conjugates and standard limits like sin(x)/x"
+          - "Recognise removable, jump and infinite discontinuities on a graph"
+        checkQuestions:
+          - "Why is the limit of (x^2-1)/(x-1) at x=1 defined even though the function is not?"
+          - "How can a function have left and right limits at a point yet no limit there?"
+      - estHours: 5
+        objectives:
+          - "Apply the squeeze theorem and L'Hopital's rule, checking its hypotheses"
+          - "Prove a simple limit with an explicit epsilon-delta choice"
+          - "Use the intermediate value theorem to show a root exists in an interval"
+        checkQuestions:
+          - "Prove with epsilon-delta that lim of 3x+2 as x goes to 1 is 5; what delta works for epsilon=0.01?"
+          - "Evaluate lim of (1 + 3/n)^n as n goes to infinity and explain the indeterminate form involved."
+      - estHours: 8
+        objectives:
+          - "Negate the epsilon-delta definition to prove a limit does not exist"
+          - "Distinguish pointwise from uniform continuity with examples"
+          - "Reason about limits of composed and oscillating functions such as x*sin(1/x)"
+        checkQuestions:
+          - "Show that sin(1/x) has no limit at 0 but x*sin(1/x) does. What changes?"
+          - "Give a continuous function on (0,1) that is unbounded and say which hypothesis of the extreme value theorem fails."
+  - id: derivatives
+    title: "Derivatives and differentiation rules"
+    kind: skill
+    summary: "The derivative as instantaneous rate of change and best linear approximation, with the rules to compute it fluently."
+    tags: [calculus, derivatives, rates]
+    prereqs: ["limits-continuity"]
+    helpful: ["floating-point"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define the derivative as a limit and as the slope of the tangent line"
+          - "Differentiate polynomials, exponentials and trig functions with the product, quotient and chain rules"
+          - "Interpret a derivative as a rate in a concrete setting"
+        checkQuestions:
+          - "What does it mean that the derivative of position is velocity, and what is its sign telling you?"
+          - "Differentiate x^2 * e^(3x) and explain which rules you used and in what order."
+      - estHours: 6
+        objectives:
+          - "Use implicit and logarithmic differentiation, and differentiate inverse functions"
+          - "Solve optimisation and related-rates problems end to end"
+          - "Sketch a curve from the first and second derivative signs"
+        checkQuestions:
+          - "A 5 m ladder slides down a wall at 0.5 m/s; how fast is the foot moving when the top is 3 m high?"
+          - "Find dy/dx for x^y = y^x at (2,4) using logarithmic differentiation."
+      - estHours: 9
+        objectives:
+          - "Prove the chain and product rules from the limit definition"
+          - "Identify functions that are continuous but nowhere or not differentiable and explain why"
+          - "Connect derivatives to linearisation and to numerical differentiation error"
+        checkQuestions:
+          - "Is f(x)=x^2*sin(1/x), f(0)=0 differentiable at 0? Is f' continuous there?"
+          - "Why does the central difference (f(x+h)-f(x-h))/2h beat the forward difference, and why can h not be too small?"
+  - id: sequences-series
+    title: "Sequences and series"
+    kind: concept
+    summary: "Limits of sequences and sums of infinite terms, with the convergence tests that decide when a sum is finite."
+    tags: [calculus, series, convergence]
+    prereqs: ["limits-continuity"]
+    helpful: ["induction-recursion"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Compute limits of simple sequences and sum geometric series"
+          - "Explain the difference between a sequence converging and its series converging"
+          - "Recognise the harmonic series as divergent despite terms going to zero"
+        checkQuestions:
+          - "Why does 1 + 1/2 + 1/4 + ... equal 2, and what ratio makes a geometric series diverge?"
+          - "The terms 1/n go to zero, yet the series diverges. Give an intuition for why."
+      - estHours: 6
+        objectives:
+          - "Apply comparison, ratio, root and integral tests and pick the appropriate one"
+          - "Use the alternating series test and bound the truncation error"
+          - "Find the radius and interval of convergence of a power series"
+        checkQuestions:
+          - "For which p does the sum of 1/n^p converge, and how does the integral test show it?"
+          - "Find the interval of convergence of the sum of x^n/(n*2^n), checking both endpoints."
+      - estHours: 9
+        objectives:
+          - "Distinguish absolute from conditional convergence and explain rearrangement effects"
+          - "Estimate sums with Euler-Maclaurin style bounds or integral comparison"
+          - "Manipulate power series by term-wise differentiation and integration"
+        checkQuestions:
+          - "Rearrange the alternating harmonic series so it sums to a different value. What principle allows this?"
+          - "Estimate the sum of 1/k for k up to 10^6 to within 0.01 without a computer."
+  - id: integration-techniques
+    title: "Integration techniques"
+    kind: skill
+    summary: "The integral as accumulated area, linked to derivatives by the fundamental theorem, plus the standard methods to compute antiderivatives."
+    tags: [calculus, integration, techniques]
+    prereqs: ["derivatives"]
+    helpful: ["sequences-series"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain the integral as a limit of Riemann sums and as signed area"
+          - "State and use the fundamental theorem of calculus to evaluate definite integrals"
+          - "Integrate basic functions and use simple u-substitution"
+        checkQuestions:
+          - "Why does differentiating the area function A(x) = integral from a to x of f give back f?"
+          - "Evaluate the integral of 2x*cos(x^2) from 0 to sqrt(pi) and say what substitution you used."
+      - estHours: 7
+        objectives:
+          - "Apply integration by parts, trig substitution and partial fractions"
+          - "Evaluate improper integrals and decide convergence"
+          - "Compute areas, volumes of revolution and arc lengths"
+        checkQuestions:
+          - "Compute the integral of x^2 * e^x and explain how to choose u and dv."
+          - "Does the integral of 1/(x*ln x) from 2 to infinity converge? Show the antiderivative."
+      - estHours: 10
+        objectives:
+          - "Use symmetry, differentiation under the integral sign and special tricks (Feynman, King's property)"
+          - "Relate integrals to sums for asymptotic estimates"
+          - "Judge when no elementary antiderivative exists and choose a series or numeric route"
+        checkQuestions:
+          - "Evaluate the integral from 0 to pi/2 of sin x/(sin x + cos x) using a symmetry trick."
+          - "Why is the integral of e^(-x^2) over the real line equal to sqrt(pi), though no elementary antiderivative exists?"
+  - id: taylor-series
+    title: "Taylor series and approximation"
+    kind: skill
+    summary: "Approximating smooth functions by polynomials from their derivatives, with remainder bounds that quantify the error."
+    tags: [calculus, approximation, series]
+    prereqs: ["derivatives", "sequences-series"]
+    helpful: ["floating-point"]
+    
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write the Taylor polynomial of a function around a point from its derivatives"
+          - "Recall the series of e^x, sin x, cos x and 1/(1-x)"
+          - "Explain the polynomial as the best local approximation of a given order"
+        checkQuestions:
+          - "Why is sin x approximately x for small x, and how good is the approximation at x=0.1?"
+          - "How do you get the series of e^(x^2) quickly from that of e^x?"
+      - estHours: 5
+        objectives:
+          - "Bound the error with the Lagrange remainder to reach a target accuracy"
+          - "Use Taylor expansions to evaluate limits that L'Hopital makes messy"
+          - "Derive new series by substitution, differentiation and integration"
+        checkQuestions:
+          - "How many terms of the series of e^x at 0 guarantee error under 1e-6 on [0,1]?"
+          - "Evaluate lim of (e^x - 1 - x - x^2/2)/x^3 as x goes to 0 using series."
+      - estHours: 8
+        objectives:
+          - "Distinguish smooth from analytic functions using counterexamples"
+          - "Connect truncation error to the order of numerical methods and finite differences"
+          - "Use Taylor expansion to analyse algorithms, such as the stability of log1p or expm1"
+        checkQuestions:
+          - "f(x)=exp(-1/x^2), f(0)=0 has all derivatives zero at 0. What does its Taylor series show?"
+          - "Why does computing log(1+x) for x=1e-10 lose accuracy, and how does a series fix it?"
+  - id: multivariable-derivatives
+    title: "Partial derivatives, gradients and Jacobians"
+    kind: concept
+    summary: "Derivatives of functions of several variables as linear maps; gradients give steepest ascent and Jacobians drive optimisation, backpropagation and robotics."
+    tags: [calculus, gradient, jacobian]
+    prereqs: ["derivatives", "vectors-matrices"]
+    helpful: ["linear-maps"]
+    bridges: ["neural-networks-backprop", "inverse-kinematics"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Compute partial derivatives and assemble the gradient of a scalar function"
+          - "Explain the gradient as the direction of steepest ascent perpendicular to level sets"
+          - "Write the Jacobian matrix of a simple vector-valued function"
+        checkQuestions:
+          - "For f(x,y)=x^2*y, what direction increases f fastest at (1,2), and how fast?"
+          - "What are the dimensions of the Jacobian of a map from R^3 to R^2?"
+      - estHours: 6
+        objectives:
+          - "Apply the multivariable chain rule as a product of Jacobians"
+          - "Compute directional derivatives and tangent planes"
+          - "Build the Hessian and use it to classify critical points"
+        checkQuestions:
+          - "Given z=f(u,v) with u=x*y, v=x+y, find dz/dx in terms of partials of f."
+          - "Classify the critical points of f(x,y)=x^3 - 3x + y^2 using the Hessian."
+      - estHours: 9
+        objectives:
+          - "Explain differentiability as a linear approximation and why existing partials do not imply it"
+          - "Use the implicit function theorem to differentiate implicitly defined surfaces"
+          - "Apply Jacobian reasoning in a computational setting, such as Newton's method for systems"
+        checkQuestions:
+          - "Give a function whose partial derivatives exist at the origin but which is not continuous there."
+          - "Why does the Jacobian determinant being zero make Newton's method for a system break down?"
+  - id: multiple-integrals
+    title: "Multiple integrals and change of variables"
+    kind: skill
+    summary: "Integrating over regions in the plane and space, and using Jacobian determinants to change coordinates."
+    tags: [calculus, integration, multivariable]
+    prereqs: ["integration-techniques", "multivariable-derivatives"]
+    helpful: ["determinants"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Set up a double integral over a region as an iterated integral"
+          - "Switch the order of integration by sketching the region"
+          - "Interpret a double integral as volume or mass"
+        checkQuestions:
+          - "Why can the order of integration matter for how hard a problem is, though the value is the same?"
+          - "Set up the integral of f over the triangle with vertices (0,0), (1,0), (1,1) in both orders."
+      - estHours: 6
+        objectives:
+          - "Convert to polar, cylindrical and spherical coordinates with the right Jacobian factor"
+          - "Compute areas, volumes and centres of mass"
+          - "Apply a general change of variables using the Jacobian determinant"
+        checkQuestions:
+          - "Compute the volume of a sphere of radius R using spherical coordinates, showing the r^2 sin(phi) factor."
+          - "Use u=x+y, v=x-y to integrate over a diamond region and state the Jacobian."
+      - estHours: 8
+        objectives:
+          - "Use polar coordinates to derive the Gaussian integral"
+          - "Justify Fubini's theorem conditions and recognise a failing example"
+          - "Apply change of variables to transform a probability density"
+        checkQuestions:
+          - "Show that the integral of exp(-x^2) over R equals sqrt(pi) by squaring it."
+          - "If X is uniform on the unit square and Y=(X1+X2, X1-X2), what is the density of Y?"
+  - id: vector-calculus
+    title: "Vector calculus and the integral theorems"
+    kind: concept
+    summary: "Divergence, curl, line and surface integrals, and Green, Stokes and divergence theorems that tie boundary flows to interior behaviour."
+    tags: [calculus, vector-fields, theorems]
+    prereqs: ["multiple-integrals"]
+    helpful: ["linear-maps"]
+    bridges: ["maxwell-equations", "fluid-mechanics"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe a vector field and compute its divergence and curl"
+          - "Evaluate a line integral along a parametrised curve"
+          - "Explain what conservative fields and potentials mean"
+        checkQuestions:
+          - "What does a positive divergence at a point tell you about the flow of a fluid there?"
+          - "How do you test whether a 2D field is conservative, and what follows if it is?"
+      - estHours: 8
+        objectives:
+          - "Compute flux through a surface using a parametrisation"
+          - "Apply Green's, Stokes' and the divergence theorem to simplify integrals"
+          - "Find a potential function for a conservative field"
+        checkQuestions:
+          - "Use the divergence theorem to find the flux of F=(x,y,z) out of a sphere of radius 2."
+          - "Compute the circulation of F=(-y,x) around the unit circle and verify with Green's theorem."
+      - estHours: 10
+        objectives:
+          - "Explain all the theorems as instances of one boundary-versus-interior principle"
+          - "Derive conservation laws in integral and differential form"
+          - "Work in curvilinear coordinates using scale factors"
+        checkQuestions:
+          - "Why is the circulation of 1/r^2-style field (-y,x)/(x^2+y^2) around the origin nonzero though its curl vanishes?"
+          - "State the continuity equation from the divergence theorem and what it says about mass flowing through a surface."
+  - id: lagrange-multipliers
+    title: "Constrained extrema and Lagrange multipliers"
+    kind: skill
+    summary: "Finding extrema of a function on a constraint surface by aligning gradients; the seed of KKT conditions and duality."
+    tags: [calculus, optimization, constraints]
+    prereqs: ["multivariable-derivatives"]
+    helpful: ["positive-definite-quadratic-forms"]
+    bridges: ["lagrangian-mechanics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why at a constrained optimum the gradient of f is parallel to the constraint gradient"
+          - "Set up the Lagrangian for a single equality constraint"
+          - "Solve a two-variable constrained problem by hand"
+        checkQuestions:
+          - "Why must the level curve of f be tangent to the constraint curve at the optimum?"
+          - "Maximise xy subject to x+y=10 and state the multiplier."
+      - estHours: 5
+        objectives:
+          - "Handle several equality constraints and verify regularity conditions"
+          - "Interpret the multiplier as the sensitivity of the optimum to the constraint level"
+          - "Use second-order conditions on the constraint tangent space"
+        checkQuestions:
+          - "If the constraint changes from g=c to g=c+0.1, how does the optimal value roughly change?"
+          - "Find the extrema of x+y+z on the intersection of x^2+y^2=1 and z=x+y."
+      - estHours: 8
+        objectives:
+          - "Derive classic results such as AM-GM and eigenvalue extremes via Lagrange"
+          - "Show how inequality constraints lead toward KKT conditions"
+          - "Recognise failure when constraint qualifications do not hold"
+        checkQuestions:
+          - "Show that the maximum of x^T A x on the unit sphere is the largest eigenvalue of symmetric A."
+          - "Minimise x^2+y^2 subject to y^2 = (x-1)^3. Why do Lagrange conditions fail at the true minimiser?"
+  - id: asymptotics-estimation
+    title: "Asymptotic estimation and inequalities"
+    kind: skill
+    summary: "Estimating sums, factorials and integrals to leading order, and bounding quantities cleanly with standard inequalities."
+    tags: [calculus, asymptotics, estimation]
+    prereqs: ["taylor-series"]
+    helpful: ["asymptotic-notation", "integration-techniques"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Use little-o and big-O notation to describe local behaviour"
+          - "Apply common inequalities such as 1+x <= e^x and AM-GM"
+          - "Estimate a sum by the corresponding integral"
+        checkQuestions:
+          - "Why is the sum of 1/k for k up to n about ln n, and what error remains?"
+          - "Use 1+x <= e^x to bound (1 - 1/n)^n from above."
+      - estHours: 6
+        objectives:
+          - "Derive Stirling's approximation to leading order and use it for binomial estimates"
+          - "Apply Cauchy-Schwarz and Jensen's inequality to bound expressions"
+          - "Estimate integrals with Laplace's method to leading order"
+        checkQuestions:
+          - "Estimate C(2n,n) to leading order and compute the ratio to 4^n for n=50."
+          - "Prove that the sum of sqrt(a_i b_i) is at most sqrt of (sum a_i)(sum b_i)."
+      - estHours: 9
+        objectives:
+          - "Combine Euler-Maclaurin with series to get asymptotic expansions with error terms"
+          - "Choose which inequality gives the tightest useful bound for a probabilistic or algorithmic claim"
+          - "Explain why an asymptotic series can diverge yet be useful"
+        checkQuestions:
+          - "Estimate the harmonic number H_n up to O(1/n^2) and say where the Euler constant arises."
+          - "Bound the expected number of comparisons in randomised quicksort using an integral and give the leading constant."

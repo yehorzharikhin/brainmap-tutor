@@ -1,0 +1,182 @@
+/*
+ * Design tokens (docs/DESIGN.md). Brain is an atlas: a relief of what you know,
+ * lit at night and printed by day. Everything is ink on a ground; colour is the
+ * one accent that means "do this now", and nothing else.
+ *
+ * Three palettes, each in two modes (ADR 0026: a theme is a palette in a mode, `data-palette` + `data-theme`):
+ *   chart    (default) Warm dark: cool slate and cream (S-211); Warm light: warm paper, brown-black lines
+ *   graphite           Black: near-black with a hint of blue; White: neutral paper, graphite lines
+ *   earth              Lime: light green, brown accent; Brown: dark brown, lime accent
+ *
+ * The four chart and graphite themes are the owner's frozen defaults: app/test/tokens.test.ts locks
+ * every value they render with. Changing one needs the owner's OK.
+ */
+:root {
+  --font-ui: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* A22: the hand-drawn sketch style of visuals. */
+  --font-hand: 'Caveat Variable', 'Segoe Print', 'Comic Neue', var(--font-ui);
+  /* Reading face for long note bodies only, always upright. */
+  /* S-230: the sheet a tutor's page is drawn on: its own true colours on white, in either theme. */
+  --page-sheet: #fff;
+  --font-read: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  /* Older styles ask for a serif; they get the UI face. */
+  --font-serif: var(--font-ui);
+
+  /* One type scale. */
+  --t-micro: 12px;
+  --t-small: 13px;
+  --t-body: 15px;
+  --t-lead: 18px;
+  --t-title: 24px;
+  --t-display: 32px;
+  --t-hero: 48px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* Corners are cut, not rounded: this is a printed sheet. */
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-lg: 3px;
+
+  --bar-h: 50px;
+  --panel-w: 460px;
+
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 70ms;
+  --dur: 170ms;
+  --dur-slow: 300ms;
+}
+
+/* ---- chart, night (the default) ---- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  /* S-211: a cool slate, halfway back from the umber of S-172 (#1d1a17) to the first navy (#0c1520): not warm, not
+     black. The ink, the contours and the lamps keep their warm cream, so topics still glow like lit ideas. */
+  --bg: #14181d;
+  --surface: #1a1f25;
+  --surface-2: #222830;
+  --ink: #f0e8d6;
+  --contour: #e2cfa0;
+  --pencil: #868b90;
+  --accent: #f47b36;
+  --accent-edge: #a8480f;
+  --accent-ink: #1a0d03;
+  --missing: #f0655a;
+  /* The tutor is ready: a soft green, used for that one small dot. */
+  --ready: #7fb48a;
+  /* A course's mark on the map: the accent halo and the pulse of the row pointed at. Stronger on
+     the dark ground, so both read alike in the two themes. */
+  --mark-halo: 52%;
+  --mark-pulse: 100%;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f2ea;
+  --surface: #fbf9f4;
+  --surface-2: #ece8dd;
+  --ink: #18181b;
+  --contour: #5a4a3a;
+  --pencil: #a19a8d;
+  --accent: #dc5d0e;
+  --accent-edge: #9c3f05;
+  --accent-ink: #fff8f2;
+  --missing: #c5352b;
+  --ready: #4f8f5f;
+  --mark-halo: 30%;
+  --mark-pulse: 85%;
+}
+
+/* ---- graphite ---- */
+[data-palette='graphite'][data-theme='dark'] {
+  --bg: #0a0b0e;
+  --surface: #111216;
+  --surface-2: #191a1f;
+  --ink: #eceae4;
+  --contour: #d9d4c7;
+  --pencil: #7b7d82;
+}
+
+[data-palette='graphite'][data-theme='light'] {
+  --bg: #f4f4f1;
+  --surface: #fbfbf9;
+  --surface-2: #e9e9e5;
+  --ink: #141416;
+  --contour: #3a3a3c;
+  --pencil: #a3a3a0;
+}
+
+/* ---- earth ---- */
+/* Lime and Brown, the owner's choice: each block sets the full colour set,
+   so it does not inherit the orange accent from chart. */
+[data-palette='earth'][data-theme='light'] {
+  --bg: #edf3d6;
+  --surface: #f6f9e6;
+  --surface-2: #dfe8c2;
+  --ink: #171b10;
+  --contour: #4a5a24;
+  --pencil: #98a27e;
+  --accent: #7b4a22;
+  --accent-edge: #4f2d10;
+  --accent-ink: #fff5e6;
+  --missing: #b93a2c;
+  --ready: #2f7d46;
+}
+
+[data-palette='earth'][data-theme='dark'] {
+  --bg: #241a12;
+  --surface: #2c2118;
+  --surface-2: #38291e;
+  --ink: #f2e7d3;
+  --contour: #dcc08c;
+  --pencil: #8f8172;
+  --accent: #b8dc58;
+  --accent-edge: #7c9a24;
+  --accent-ink: #161f06;
+  --missing: #f0655a;
+  --ready: #8fc7a4;
+}
+
+/* Ink has four strengths; everything else derives from them. */
+:root,
+[data-theme] {
+  --ink-2: color-mix(in srgb, var(--ink) 72%, transparent);
+  --ink-3: color-mix(in srgb, var(--ink) 48%, transparent);
+  --ink-4: color-mix(in srgb, var(--ink) 24%, transparent);
+  --line: color-mix(in srgb, var(--ink) 10%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 30%, transparent);
+  --rule: color-mix(in srgb, var(--ink) 46%, transparent);
+  /* Words and marks floating on the map (its view tabs, key, zoom) read on any ground, still or animated, through
+     the map names' own halo (DESIGN §7): a crisp outline of the page's ground under the letters with a soft fade
+     round it, never a ground of their own. Under the letters it is the still theme's ground, so the contrast is the
+     still theme's on every ground. */
+  --map-halo: 0 0 2px var(--bg), 0 0 6px var(--bg), 0 0 12px var(--bg);
+  --map-halo-stroke: 3px var(--bg);
+  --map-halo-icon: drop-shadow(0 0 0.6px var(--bg)) drop-shadow(0 0 1.2px var(--bg)) drop-shadow(0 0 3px var(--bg));
+  /* The quieter inks as they look on the page's own ground, solid: on a halo over any ground they read the same. */
+  --map-ink-2: color-mix(in srgb, var(--ink) 72%, var(--bg));
+  --map-ink-3: color-mix(in srgb, var(--ink) 48%, var(--bg));
+  --edge: color-mix(in srgb, var(--ink) 30%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  /* Domains are told apart by where they lie and what they are called, not by hue. */
+  --d-math: var(--ink);
+  --d-cs: var(--ink);
+  --d-ai: var(--ink);
+  --d-robotics: var(--ink);
+  --d-quant: var(--ink);
+  --d-science: var(--ink);
+  --d-venture: var(--ink);
+  --d-human: var(--ink);
+  --d-life: var(--ink);
+}

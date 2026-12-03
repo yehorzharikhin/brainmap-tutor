@@ -1,0 +1,209 @@
+cluster: microeconomics
+name: "Microeconomics"
+domain: economics
+topics:
+  - id: supply-demand
+    title: "Supply, demand and elasticity"
+    root: true
+    kind: concept
+    summary: "How prices coordinate buyers and sellers, how markets reach equilibrium, and how sensitive quantities are to price."
+    tags: [markets, equilibrium, elasticity]
+    prereqs: []
+    helpful: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Draw supply and demand curves and find the equilibrium"
+          - "Predict price and quantity changes from a demand or supply shift"
+          - "Define price elasticity of demand and interpret its size"
+        checkQuestions:
+          - "Why does a poor harvest raise farmers' revenue when demand is inelastic?"
+          - "What happens to the market when price is set below equilibrium?"
+      - estHours: 5
+        objectives:
+          - "Compute equilibrium from linear demand and supply equations"
+          - "Compute point and arc elasticity and revenue effects of a price change"
+          - "Analyse taxes, subsidies and price controls with surplus and deadweight loss"
+        checkQuestions:
+          - "Demand Q=100-2P, supply Q=20+3P. Find equilibrium, then the effect of a 5 tax on sellers."
+          - "Who bears more of a tax when demand is more inelastic than supply, and why?"
+      - estHours: 8
+        objectives:
+          - "Derive tax incidence in terms of elasticities"
+          - "Explain cross-price and income elasticities and market definition"
+          - "Analyze dynamic adjustment such as cobweb cycles and short- versus long-run elasticity"
+        checkQuestions:
+          - "Why is long-run demand for gasoline more elastic than short-run, and what does it do to a price spike?"
+          - "A market clears every period but oscillates; what elasticity condition produces a cobweb divergence?"
+
+  - id: consumer-producer-theory
+    title: "Consumer and producer theory"
+    kind: concept
+    summary: "Deriving demand from utility maximization under a budget, and supply from cost minimization and profit maximization."
+    tags: [utility, costs, optimization]
+    prereqs: ["supply-demand", "lagrange-multipliers@1"]
+    helpful: ["convex-sets-functions", "kkt-lagrangian-duality"]
+    bridges: ["lagrange-multipliers", "convex-sets-functions"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe preferences, indifference curves and the budget constraint"
+          - "Explain the marginal rate of substitution and the tangency condition"
+          - "Describe fixed, variable, average and marginal cost"
+        checkQuestions:
+          - "Why does the optimal bundle equate marginal utility per dollar across goods?"
+          - "Why does the marginal cost curve cross the average cost curve at its minimum?"
+      - estHours: 7
+        objectives:
+          - "Solve a Cobb-Douglas utility maximization with Lagrange multipliers"
+          - "Separate substitution and income effects of a price change"
+          - "Find a competitive firm's profit-maximizing output where P = MC"
+        checkQuestions:
+          - "U = x^0.5 y^0.5, income 100, prices 2 and 5. What is the optimal bundle?"
+          - "Cost C = 50 + 2q + 0.5q^2, price 12. Find the profit-maximizing output and profit."
+      - estHours: 10
+        objectives:
+          - "Use duality: expenditure minimization, Hicksian demand and the Slutsky equation"
+          - "Explain Giffen goods and why they are rare"
+          - "Derive the firm's cost function from a production function and returns to scale"
+        checkQuestions:
+          - "What does the multiplier on the budget constraint mean economically?"
+          - "Production q = L^0.5 K^0.5; wages 4, capital rent 1. Find the cost-minimizing input ratio."
+
+  - id: market-structures
+    title: "Market structures: competition, monopoly, oligopoly"
+    kind: concept
+    summary: "How the number and strategy of sellers determine price, output and welfare, from perfect competition to monopoly and strategic rivalry."
+    tags: [monopoly, oligopoly, competition]
+    prereqs: ["supply-demand", "normal-form-nash@1"]
+    helpful: ["consumer-producer-theory", "mechanism-design-auctions"]
+    bridges: ["normal-form-nash", "competitive-advantage"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compare perfect competition, monopoly, monopolistic competition and oligopoly"
+          - "Explain why a monopolist restricts quantity to raise price"
+          - "Define barriers to entry and market power"
+        checkQuestions:
+          - "Why does a monopolist set marginal revenue, not price, equal to marginal cost?"
+          - "What keeps profits near zero in the long run under free entry?"
+      - estHours: 6
+        objectives:
+          - "Compute the monopoly price and deadweight loss for linear demand"
+          - "Solve Cournot and Bertrand duopoly equilibria"
+          - "Apply the Lerner index and markup rule with elasticity"
+        checkQuestions:
+          - "Demand P=100-Q, marginal cost 20. Find monopoly price and quantity, then the Cournot duopoly outcome."
+          - "Why does Bertrand with identical products drive price to marginal cost with just two firms?"
+      - estHours: 9
+        objectives:
+          - "Analyze price discrimination, bundling and two-part tariffs"
+          - "Explain collusion sustainability in repeated games and the role of entry deterrence"
+          - "Evaluate mergers with concentration measures (HHI) and unilateral effects"
+        checkQuestions:
+          - "How does first-degree price discrimination change surplus and output relative to a uniform monopoly price?"
+          - "A merger moves HHI from 1800 to 2300. What more do you need to judge harm?"
+
+  - id: externalities-public-goods
+    title: "Externalities, public goods and market failure"
+    kind: concept
+    summary: "Where prices miss social costs and benefits, and the taxes, quotas, property rights and subsidies used to correct it."
+    tags: [externalities, public-goods, welfare]
+    prereqs: ["supply-demand"]
+    helpful: ["normal-form-nash", "climate-greenhouse"]
+    bridges: ["climate-greenhouse", "normal-form-nash"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define positive and negative externalities with examples"
+          - "Distinguish public goods, common resources and club goods"
+          - "Explain the free-rider problem"
+        checkQuestions:
+          - "Why does a polluting factory overproduce from society's viewpoint?"
+          - "What makes national defence a public good?"
+      - estHours: 5
+        objectives:
+          - "Compute the socially optimal quantity and the Pigouvian tax for a linear externality"
+          - "Compare tax, cap-and-trade and regulation on efficiency under uncertainty"
+          - "Apply the Coase theorem and its limits"
+        checkQuestions:
+          - "Private marginal cost 10+Q, external cost 4 per unit, demand 50-Q. Find the optimal tax and the quantity change."
+          - "Why might Coasean bargaining fail with many affected parties?"
+      - estHours: 8
+        objectives:
+          - "Analyze Samuelson's rule for public good provision"
+          - "Explain the tragedy of the commons and Ostrom-style governance"
+          - "Assess prices versus quantities when abatement costs are uncertain (Weitzman)"
+        checkQuestions:
+          - "Two people value a public good at 30 and 50; cost is 60. Is provision efficient, and will the market supply it?"
+          - "When is a carbon tax better than a quantity cap if marginal damages are flat but costs uncertain?"
+
+  - id: information-economics
+    title: "Information asymmetry, signaling and incentives"
+    tier: advanced
+    kind: concept
+    summary: "How hidden information and hidden action distort markets, and how contracts, signals and screening restore trade."
+    tags: [asymmetric-information, signaling, incentives]
+    prereqs: ["market-structures"]
+    helpful: ["bayesian-games"]
+    bridges: ["bayesian-games", "mechanism-design-auctions"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain adverse selection in the market for lemons"
+          - "Explain moral hazard and why insurance changes behaviour"
+          - "Describe signaling and screening with examples"
+        checkQuestions:
+          - "Why can the used-car market collapse even if every car is worth more to a buyer than to its seller?"
+          - "How does a deductible address moral hazard and adverse selection?"
+      - estHours: 8
+        objectives:
+          - "Compute the lemons-market equilibrium with two quality types"
+          - "Solve a principal-agent problem with a linear contract and risk-averse agent"
+          - "Analyze a separating signaling equilibrium (Spence) with cost conditions"
+        checkQuestions:
+          - "Cars worth 2000 or 1000 to buyers, 1500 and 800 to sellers, equal mix. Does the good type trade at price 1500?"
+          - "Why must the signal cost differ across types for education to separate them?"
+      - estHours: 12
+        objectives:
+          - "Use the revelation principle and incentive compatibility to design contracts"
+          - "Apply information economics to dealers, insurers and platforms"
+          - "Compare screening menus and optimal contracts for multiple types"
+        checkQuestions:
+          - "Design an insurance menu for high- and low-risk customers so each picks their own contract."
+          - "How does the spread a dealer quotes reflect adverse selection from informed traders?"
+
+  - id: network-effects-platforms
+    title: "Network effects and platform economics"
+    tier: advanced
+    kind: concept
+    summary: "How value that grows with users creates winner-take-most dynamics, and how two-sided platforms price, subsidize and compete."
+    tags: [network-effects, platforms, two-sided]
+    prereqs: ["market-structures"]
+    helpful: ["product-market-fit", "graphs-basics"]
+    bridges: ["business-models-pricing"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Distinguish direct, indirect and data network effects"
+          - "Explain tipping, critical mass and multi-homing"
+          - "Describe two-sided markets and the chicken-and-egg problem"
+        checkQuestions:
+          - "Why do some markets tip to one winner while others support several?"
+          - "Why might a platform give one side its service for free?"
+      - estHours: 7
+        objectives:
+          - "Model adoption with a simple critical-mass dynamic and find stable equilibria"
+          - "Set prices across the two sides using cross-side elasticities"
+          - "Assess how switching costs and interoperability change competition"
+        checkQuestions:
+          - "Value per user is proportional to the number of users, cost fixed. Where are the unstable and stable adoption points?"
+          - "Which side should pay when one side's participation is far more valuable to the other?"
+      - estHours: 11
+        objectives:
+          - "Compare Metcalfe-style value growth with realistic network value limits"
+          - "Analyze platform envelopment, bundling and antitrust issues"
+          - "Relate exchanges to platforms: liquidity as a network effect and competition between venues"
+        checkQuestions:
+          - "Why is Metcalfe's n^2 law an overstatement for most real networks?"
+          - "Why is liquidity on an exchange a network effect, and how can a new venue still win share?"

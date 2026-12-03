@@ -1,0 +1,171 @@
+cluster: information-theory
+name: "Information Theory"
+domain: math
+topics:
+  - id: entropy
+    title: "Entropy and information content"
+    kind: concept
+    summary: "Measuring uncertainty in bits: surprise, entropy of a distribution and why it limits how compactly data can be described."
+    tags: [information, entropy, uncertainty]
+    prereqs: ["expectation-variance"]
+    helpful: ["common-distributions"]
+    bridges: ["entropy-second-law", "trees-ensembles"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Define the information content -log2 p of an outcome"
+          - "Compute the entropy of a discrete distribution in bits"
+          - "Explain entropy as average surprise or minimum questions to ask"
+        checkQuestions:
+          - "What is the entropy of a fair coin, and of a coin that lands heads 99% of the time?"
+          - "Why is a rarer event more informative?"
+      - estHours: 4
+        objectives:
+          - "Compute joint and conditional entropy and the chain rule"
+          - "Find the maximum-entropy distribution on a finite set"
+          - "Relate entropy to guessing games and decision trees"
+        checkQuestions:
+          - "A 20-questions game over 1,000,000 equally likely items: minimum average questions?"
+          - "Show H(X,Y) = H(X) + H(Y|X) with a small table."
+      - estHours: 6
+        objectives:
+          - "Apply entropy to design splits, codes and hash sizing arguments"
+          - "State and use concavity of entropy and the Fano-type bound"
+          - "Distinguish Shannon entropy, min-entropy and collision entropy for security"
+        checkQuestions:
+          - "A password is chosen uniformly from 8 characters of 62 symbols. How many bits of entropy, and what changes if humans choose?"
+          - "Why does a decision tree split pick the feature that most reduces entropy?"
+  - id: kl-divergence-mutual-information
+    title: "KL divergence and mutual information"
+    kind: concept
+    summary: "Quantifying the mismatch between distributions and the information shared by variables, the basis of many ML loss functions."
+    tags: [information, kl-divergence, mutual-information]
+    prereqs: ["entropy"]
+    helpful: ["point-estimation-mle"]
+    bridges: ["supervised-learning", "vae-gan"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define KL divergence and say what it measures"
+          - "Define mutual information as reduction in uncertainty"
+          - "State that KL is nonnegative and asymmetric"
+        checkQuestions:
+          - "Why is KL(P||Q) not a distance, and what happens when Q gives zero to something P allows?"
+          - "If X and Y are independent, what is their mutual information?"
+      - estHours: 5
+        objectives:
+          - "Compute KL and mutual information for small discrete distributions"
+          - "Prove nonnegativity via Jensen and the data processing inequality idea"
+          - "Link cross-entropy, KL and maximum likelihood"
+        checkQuestions:
+          - "Show that cross-entropy equals entropy plus KL and explain why minimising it fits a model."
+          - "A noisy channel flips a bit with probability 0.1 on a uniform input. What is I(X;Y)?"
+      - estHours: 7
+        objectives:
+          - "Explain forward versus reverse KL behaviour (mode covering versus seeking)"
+          - "Use mutual information for feature selection and representation learning"
+          - "Apply data processing to argue limits of any post-processing"
+        checkQuestions:
+          - "Fitting a unimodal Q to a bimodal P: how do solutions differ under KL(P||Q) and KL(Q||P)?"
+          - "Why can no deterministic function of Y increase information about X?"
+  - id: source-coding
+    title: "Source coding and compression"
+    kind: skill
+    summary: "Representing data with the fewest bits: prefix codes, Huffman, arithmetic coding and the entropy limit on lossless compression."
+    tags: [information, compression, coding]
+    prereqs: ["entropy"]
+    helpful: ["heaps-priority-queues"]
+    bridges: ["greedy-exchange", "tokenization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain prefix codes and why they decode unambiguously"
+          - "State Shannon's source coding bound: expected length at least entropy"
+          - "Build a Huffman code for a small alphabet"
+        checkQuestions:
+          - "Build a Huffman code for symbol probabilities 0.5, 0.25, 0.15, 0.1 and compare with entropy."
+          - "Why can no lossless scheme compress all inputs?"
+      - estHours: 5
+        objectives:
+          - "Use Kraft's inequality to test whether code lengths exist"
+          - "Compare Huffman, arithmetic and ANS coding on efficiency"
+          - "Explain adaptive and dictionary-based methods like LZ"
+        checkQuestions:
+          - "Can a prefix code have lengths 1, 2, 2, 3? Justify with Kraft."
+          - "A source has p = 0.9 for one symbol. Why does Huffman waste bits and how does arithmetic coding fix it?"
+      - estHours: 7
+        objectives:
+          - "Reason about entropy of text with context models and why compressors use them"
+          - "Weigh compression ratio, speed and random access in a storage design"
+          - "Link lossy compression to rate-distortion at a conceptual level"
+        checkQuestions:
+          - "Log files compress 10x with a general-purpose codec but columnar sorted fields compress more. Why?"
+          - "A tokenizer's vocabulary size trades sequence length against embedding cost. How is that a compression problem?"
+  - id: channel-capacity
+    title: "Channel capacity and noisy-channel coding"
+    kind: concept
+    summary: "The maximum reliable rate over a noisy channel, and Shannon's result that arbitrarily low error is possible below it."
+    tags: [information, capacity, communication]
+    tier: advanced
+    prereqs: ["kl-divergence-mutual-information"]
+    helpful: ["multivariate-gaussian"]
+    bridges: ["adc-dac-signal-chain"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define channel capacity as maximum mutual information"
+          - "State the noisy-channel coding theorem in words"
+          - "Compute capacity of the binary symmetric channel"
+        checkQuestions:
+          - "A bit flips with probability 0.11. What is the channel capacity, roughly?"
+          - "What does 'rate below capacity' promise, and what does it not say about delay?"
+      - estHours: 6
+        objectives:
+          - "Compute capacity of the binary erasure channel and the Gaussian channel"
+          - "Apply the Shannon-Hartley formula to bandwidth and SNR"
+          - "Explain random coding and typical sets conceptually"
+        checkQuestions:
+          - "A 1 MHz channel has SNR 30 dB. Approximate the capacity."
+          - "Doubling power at high SNR adds how many bits per use, and at low SNR?"
+      - estHours: 8
+        objectives:
+          - "Explain the converse via Fano and why capacity is a hard limit"
+          - "Discuss finite-blocklength effects and latency-reliability trade-offs"
+          - "Relate capacity to practical modulation and coding choices"
+        checkQuestions:
+          - "Why can a low-latency link not achieve capacity, in terms of block length?"
+          - "How does adding feedback change capacity of a memoryless channel?"
+  - id: error-correcting-codes
+    title: "Error-correcting codes"
+    kind: skill
+    summary: "Adding structured redundancy so errors can be detected and corrected, from parity and Hamming to Reed-Solomon and LDPC."
+    tags: [information, coding-theory, reliability]
+    tier: advanced
+    prereqs: ["linear-algebra-finite-fields", "entropy"]
+    helpful: ["finite-fields"]
+    bridges: ["distributed-models-failures", "symmetric-crypto-hashing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain redundancy, detection versus correction and Hamming distance"
+          - "Use a parity bit and compute its detection power"
+          - "State how minimum distance determines errors corrected"
+        checkQuestions:
+          - "A code has minimum distance 5. How many errors can it detect, and how many correct?"
+          - "Why can a single parity bit detect but not correct an error?"
+      - estHours: 7
+        objectives:
+          - "Encode and decode a Hamming(7,4) code using generator and parity-check matrices"
+          - "Compute syndromes to locate single errors"
+          - "Describe Reed-Solomon codes and erasure coding"
+        checkQuestions:
+          - "Received word has syndrome 101 in Hamming(7,4). Which bit flipped and why?"
+          - "An RS(10,6) erasure code stores 10 shards. How many can be lost, and what is the storage overhead versus 3x replication?"
+      - estHours: 9
+        objectives:
+          - "Compare block, convolutional, LDPC and polar codes by performance and decoding cost"
+          - "Apply CRCs and ECC in memory, storage and networking correctly"
+          - "Relate code rate and distance to the Singleton and Hamming bounds"
+        checkQuestions:
+          - "Why do data centres use erasure coding for cold data but replication for hot data?"
+          - "Why does a CRC catch all burst errors up to its length, and why is it not a security check?"

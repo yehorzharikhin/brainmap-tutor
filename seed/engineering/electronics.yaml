@@ -1,0 +1,269 @@
+cluster: electronics
+name: "Electronics & Circuits"
+domain: engineering
+topics:
+  - id: dc-circuits
+    title: "DC circuits: Ohm, Kirchhoff, Thevenin"
+    kind: skill
+    summary: "Analyzing resistive circuits with Ohm's law, Kirchhoff's laws and equivalent circuits, the basis for sizing every real design."
+    tags: [circuits, dc, analysis]
+    root: true
+    prereqs: []
+    helpful: ["vectors-matrices"]
+    bridges: ["electrostatics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Apply Ohm's law and power P = IV to series and parallel resistors"
+          - "Use voltage and current dividers"
+          - "State Kirchhoff's current and voltage laws and apply them to a two-loop circuit"
+        checkQuestions:
+          - "A 12 V supply drives an LED through a resistor. How do you pick it and the power rating?"
+          - "Why does a voltage divider's output sag when you connect a load?"
+      - estHours: 5
+        objectives:
+          - "Solve circuits with nodal and mesh analysis as linear systems"
+          - "Reduce a network to Thevenin and Norton equivalents"
+          - "Account for source resistance, wire resistance and maximum power transfer"
+        checkQuestions:
+          - "A battery with 0.2 ohm internal resistance drives a motor drawing 15 A. What is the terminal voltage and loss?"
+          - "A 5 V sensor line with a 100 kohm divider drives a 10 kohm ADC input. How large is the error?"
+      - estHours: 7
+        objectives:
+          - "Analyze sensor bridges (Wheatstone) and their sensitivity and offset"
+          - "Estimate real-world effects: contact resistance, ground drop and thermal limits"
+          - "Choose resistor tolerance, temperature coefficient and power rating from an error budget"
+        checkQuestions:
+          - "A strain gauge bridge outputs 2 mV at full scale. How do ground drops of 5 mV in a long cable corrupt it and how do you avoid that?"
+          - "Four-wire (Kelvin) sensing for a 10 mohm shunt: why does it matter?"
+  - id: ac-circuits-impedance
+    title: "AC circuits, impedance and filters"
+    kind: concept
+    summary: "Using phasors and complex impedance to analyze capacitors and inductors in sinusoidal steady state, including passive filters and resonance."
+    tags: [ac, impedance, filters]
+    prereqs: ["dc-circuits", "complex-numbers-exponentials"]
+    helpful: ["fourier-transform"]
+    bridges: ["maxwell-equations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Represent sinusoids as phasors and compute impedance of R, L and C"
+          - "Derive the transfer function of an RC low-pass and its cutoff frequency"
+          - "Explain phase shift between voltage and current"
+        checkQuestions:
+          - "What is the cutoff of a 10 kohm and 100 nF RC filter, and the gain at that frequency?"
+          - "Why does a capacitor look like a short at high frequency?"
+      - estHours: 6
+        objectives:
+          - "Design RC, RL and RLC filters (low-pass, high-pass, band-pass) for target corners"
+          - "Compute resonance frequency and Q for a series or parallel RLC"
+          - "Use Bode plots to predict attenuation at a noise frequency"
+        checkQuestions:
+          - "You need 40 dB attenuation of 100 kHz switching noise with a 1 kHz sensor signal. What order and corner?"
+          - "A series RLC has L = 10 uH and C = 1 uF. Where is resonance and what happens at that frequency?"
+      - estHours: 8
+        objectives:
+          - "Model real components with ESR, ESL and parasitic capacitance and see their effect on filters"
+          - "Design EMI filters and decoupling networks across frequency"
+          - "Match impedances and understand reflections at high speed"
+        checkQuestions:
+          - "A 100 nF ceramic decoupling cap stops working above 20 MHz. What explains it and what do you add?"
+          - "Why do you see ringing on a fast edge over a 30 cm trace, and what termination helps?"
+  - id: circuit-transients
+    title: "RC, RL and RLC transients"
+    kind: concept
+    summary: "Time-domain behavior of first- and second-order circuits, covering charging, inductive kick-back and damped ringing that appear in every switch and driver."
+    tags: [transients, rc, rlc]
+    prereqs: ["dc-circuits", "first-order-odes"]
+    helpful: ["linear-odes"]
+    bridges: ["linear-odes"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write the exponential response of RC and RL circuits with time constant tau"
+          - "Find initial and final values from capacitor and inductor behavior at t=0 and infinity"
+          - "Sketch a step response with a time constant marked"
+        checkQuestions:
+          - "How long does an RC circuit take to reach 99% of its final value?"
+          - "Why can't capacitor voltage or inductor current change instantaneously?"
+      - estHours: 5
+        objectives:
+          - "Solve second-order RLC step responses and classify over-, critically and underdamped"
+          - "Compute inductive spike voltage when switching a motor or relay coil off"
+          - "Size flyback diodes, snubbers and pre-charge resistors"
+        checkQuestions:
+          - "A relay coil of 100 mH carrying 0.1 A is opened. Why does it spike, and what does a flyback diode do?"
+          - "A series RLC with R = 1 ohm, L = 10 uH, C = 10 uF rings. What frequency and how fast does it damp?"
+      - estHours: 8
+        objectives:
+          - "Model switching transients in a half-bridge and parasitic ringing on MOSFET nodes"
+          - "Use inrush limiting and soft-start for large capacitive loads"
+          - "Verify transient simulations against scope measurements"
+        checkQuestions:
+          - "Connecting a battery to a motor controller with 2 mF of bulk capacitance sparks hard. Why, and what is the fix?"
+          - "A switching node shows 40 V spikes on a 24 V rail. Which parasitics cause it and how do you reduce it?"
+  - id: diodes-transistors
+    title: "Diodes, BJTs and MOSFETs"
+    kind: concept
+    summary: "How semiconductor devices rectify, amplify and switch, with the practical limits needed to choose and drive them in power and logic stages."
+    tags: [diodes, transistors, mosfet]
+    prereqs: ["dc-circuits"]
+    helpful: ["digital-logic"]
+    bridges: ["semiconductor-physics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe diode I-V behavior, forward drop and reverse breakdown"
+          - "Explain BJT as current-controlled and MOSFET as voltage-controlled devices"
+          - "Use a MOSFET as a low-side switch"
+        checkQuestions:
+          - "Why does a MOSFET need a gate resistor and pulldown?"
+          - "What is the difference between a Schottky and a silicon diode in practice?"
+      - estHours: 6
+        objectives:
+          - "Read key datasheet parameters: Rds(on), Vgs(th), Qg, SOA and body diode"
+          - "Compute conduction and switching loss of a MOSFET at a given current and frequency"
+          - "Design a gate drive and level shifting for logic-to-gate interface"
+        checkQuestions:
+          - "A MOSFET with Rds(on) of 10 mohm carries 20 A. What is the conduction loss and temperature rise at 40 K/W?"
+          - "A 3.3 V GPIO drives a MOSFET with Vgs(th) of 2.5 V. Why might it run hot and what do you choose instead?"
+      - estHours: 8
+        objectives:
+          - "Analyze shoot-through, Miller effect and dv/dt induced turn-on in half bridges"
+          - "Select between MOSFET, IGBT and GaN by voltage, frequency and loss"
+          - "Use BJT or MOSFET small-signal models for amplifier bias and gain"
+        checkQuestions:
+          - "A half-bridge shoots through at high dv/dt even with dead time. What is happening and what changes help?"
+          - "Why is gate charge Qg more useful than gate capacitance when sizing a driver?"
+  - id: op-amps
+    title: "Op-amps and analog building blocks"
+    kind: skill
+    summary: "Designing amplifiers, filters and sensor conditioning with op-amps using the ideal model first and real limits (offset, bandwidth, noise) second."
+    tags: [op-amp, analog, amplifier]
+    prereqs: ["diodes-transistors", "feedback-transfer-functions@1"]
+    helpful: ["ac-circuits-impedance"]
+    bridges: ["laplace-transform"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Apply the golden rules to inverting and non-inverting amplifiers"
+          - "Compute gain from resistor ratios"
+          - "Describe a buffer and a difference amplifier use"
+        checkQuestions:
+          - "Why does an inverting amp with Rf = 100 k and Rin = 10 k have gain -10?"
+          - "What is the purpose of a voltage follower if its gain is one?"
+      - estHours: 6
+        objectives:
+          - "Design an instrumentation or current-sense amplifier for a shunt resistor"
+          - "Use gain-bandwidth product to find usable bandwidth at a given gain"
+          - "Build an active filter (Sallen-Key) and a transimpedance stage"
+        checkQuestions:
+          - "A 1 MHz GBW op-amp at gain 100 has what bandwidth, and what happens to a 20 kHz signal?"
+          - "Why is a high-side current sense hard with a single-supply op-amp and what part do you use?"
+      - estHours: 8
+        objectives:
+          - "Budget offset, bias current, input noise and drift into an error estimate"
+          - "Stabilize amplifiers with capacitive loads and analyze phase margin"
+          - "Choose op-amps for rail-to-rail, low noise, precision or high speed needs"
+        checkQuestions:
+          - "A 10 uV offset with gain 1000 gives how much output error and how do you cancel it?"
+          - "An op-amp driving a long cable oscillates. Which compensation do you add and why?"
+  - id: adc-dac-signal-chain
+    title: "ADCs, DACs and the signal chain"
+    kind: skill
+    summary: "From sensor to digital word: anti-alias filtering, sampling, quantization, ADC architectures and the noise and accuracy limits of the full chain."
+    tags: [adc, dac, signal-chain]
+    prereqs: ["op-amps", "sampling-aliasing@1"]
+    helpful: ["spectral-estimation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute the LSB size and quantization noise of an N-bit converter"
+          - "Explain sampling, aliasing and the need for an anti-alias filter"
+          - "Compare SAR, sigma-delta and flash ADCs at a high level"
+        checkQuestions:
+          - "A 12-bit ADC with 3.3 V reference: what is the LSB and what does 1 LSB mean in a 0-5 A sensor?"
+          - "Why does a 2 kHz signal sampled at 3 kHz appear at a lower frequency?"
+      - estHours: 6
+        objectives:
+          - "Design the anti-alias filter and the driver for a SAR input including sample capacitor kick-back"
+          - "Compute SNR, ENOB and noise budget from datasheet specs"
+          - "Choose reference, grounding and layout to avoid digital noise coupling"
+        checkQuestions:
+          - "Your 16-bit ADC shows only 12 bits of effective resolution. List the contributors you measure first."
+          - "Why add a small capacitor and resistor at a SAR input and how do you size them?"
+      - estHours: 8
+        objectives:
+          - "Use oversampling and decimation to gain resolution and quantify the benefit"
+          - "Synchronize ADC sampling with PWM and handle simultaneous multi-channel sampling skew"
+          - "Calibrate gain and offset and track temperature drift"
+        checkQuestions:
+          - "How many extra bits from 16x oversampling with white noise, and when does the gain not apply?"
+          - "Phase currents are sampled 2 microseconds apart. What error results at 1 kHz electrical frequency?"
+  - id: power-electronics-motor-drivers
+    title: "Power electronics and motor drivers"
+    kind: skill
+    summary: "How buck converters and H-bridge or three-phase drivers deliver power to motors, with current sensing, protection and layout considerations."
+    tags: [power, motor-driver, h-bridge]
+    prereqs: ["diodes-transistors", "circuit-transients"]
+    helpful: ["interrupts-timers-pwm"]
+    bridges: ["magnetism-induction"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain buck conversion: duty cycle sets the output voltage, the inductor smooths current"
+          - "Describe an H-bridge and the four drive states"
+          - "Relate PWM duty to average motor voltage"
+        checkQuestions:
+          - "A buck from 24 V to 5 V runs at what ideal duty cycle?"
+          - "Why can't you turn both transistors in a half-bridge on at once?"
+      - estHours: 8
+        objectives:
+          - "Size inductor ripple, output capacitor and switching frequency for a buck"
+          - "Select driver ICs and MOSFETs and sense motor current with a shunt"
+          - "Implement over-current, under-voltage and thermal protection"
+        checkQuestions:
+          - "A brushed motor stalls at 20 A from a 24 V supply. How should the driver and current limit react?"
+          - "Why does regenerative braking raise the bus voltage and what do you do about it?"
+      - estHours: 12
+        objectives:
+          - "Compare brushed, BLDC and stepper drive methods including trapezoidal and field-oriented control"
+          - "Plan PCB layout to minimize loop inductance in power stages"
+          - "Estimate efficiency and thermal budget across operating points"
+        checkQuestions:
+          - "Why does field-oriented control need phase current measurement and rotor angle, and what are the timing demands?"
+          - "A BLDC driver overheats only at medium speed with high torque. How do you analyze the losses?"
+  - id: pcb-design
+    title: "PCB design basics"
+    kind: skill
+    tier: advanced
+    summary: "Turning a schematic into a manufacturable board with sound stackup, grounding, power distribution, routing and signal integrity practice."
+    tags: [pcb, layout, signal-integrity]
+    prereqs: ["ac-circuits-impedance", "diodes-transistors"]
+    helpful: []
+    bridges: ["applied-electromagnetics"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe schematic capture, footprints, layers and design rules"
+          - "Explain why a solid ground plane and short return paths matter"
+          - "Place decoupling capacitors correctly at the pins of ICs"
+        checkQuestions:
+          - "Why does a 0.1 uF cap placed 3 cm away from the IC help much less than one at the pin?"
+          - "What do trace width and copper weight set for current capacity?"
+      - estHours: 8
+        objectives:
+          - "Plan a 4-layer stackup with signal, ground and power planes"
+          - "Route differential pairs and controlled-impedance lines for USB or Ethernet"
+          - "Run design rule and electrical rule checks and prepare Gerbers and a BOM"
+        checkQuestions:
+          - "A 50 ohm microstrip needs what trace width on your stackup and how do you verify it?"
+          - "Your ADC sees switching noise from the buck converter on the same board. How do you re-partition and re-route?"
+      - estHours: 12
+        objectives:
+          - "Analyze return-current paths, crosstalk and EMI and fix them in layout"
+          - "Design for thermal dissipation with copper pours, vias and heatsinks"
+          - "Plan bring-up with test points, debug headers and revision strategy"
+        checkQuestions:
+          - "A fast signal crosses a plane split. What happens to its return current and EMI, and how do you fix it?"
+          - "Board fails radiated emissions at 150 MHz. Walk through your diagnosis."

@@ -1,0 +1,371 @@
+cluster: compilers-pl
+name: "Compilers & Programming Languages"
+domain: cs
+topics:
+  - id: lexing-parsing
+    title: "Lexing and parsing"
+    kind: concept
+    summary: "Turning characters into tokens and tokens into trees: regular and context-free grammars, and the parsing algorithms used in practice."
+    tags: [compilers, parsing, grammars]
+    prereqs: ["induction-recursion"]
+    helpful: ["stacks-queues-deques"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish tokens, grammars and parse trees"
+          - "Explain what regular and context-free languages can each express"
+          - "Describe recursive descent and how grammar rules map to functions"
+        checkQuestions:
+          - "Why can regular expressions not match balanced parentheses?"
+          - "What is grammar ambiguity, and how does the dangling else illustrate it?"
+      - estHours: 8
+        objectives:
+          - "Implement a hand-written lexer with maximal munch"
+          - "Implement a recursive-descent parser with precedence climbing"
+          - "Eliminate left recursion and compute FIRST and FOLLOW sets"
+        checkQuestions:
+          - "Parse 1 - 2 - 3 and 2 ^ 3 ^ 2 by precedence climbing. What controls associativity?"
+          - "Why does a left-recursive rule hang a recursive-descent parser, and how is it rewritten?"
+      - estHours: 12
+        objectives:
+          - "Compare LL, LR, PEG and GLR parsing on power, error recovery and tooling"
+          - "Design error recovery and incremental parsing for editor-grade tools"
+          - "Explain context-sensitive lexing problems such as nested template >> and typedef names"
+        checkQuestions:
+          - "Why can C++ not be parsed without semantic information? Give a statement that shows it."
+          - "Why do most production compilers use hand-written recursive descent instead of parser generators?"
+
+  - id: ast-semantic-analysis
+    title: "ASTs, symbol tables and semantic analysis"
+    kind: concept
+    summary: "Representing programs as trees, resolving names through scopes, and checking the rules that syntax alone cannot express."
+    tags: [compilers, ast, semantic-analysis]
+    prereqs: ["lexing-parsing"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Distinguish concrete parse trees from abstract syntax trees"
+          - "Explain scopes, symbol tables and name resolution"
+          - "Describe what semantic analysis checks beyond syntax"
+        checkQuestions:
+          - "Which information in a parse tree is dropped in an AST, and why?"
+          - "How does lexical scoping determine which declaration a name refers to?"
+      - estHours: 6
+        objectives:
+          - "Implement AST node types with a visitor or pattern-matching traversal"
+          - "Implement a scoped symbol table with shadowing"
+          - "Implement a type checker for expressions, assignments and function calls"
+        checkQuestions:
+          - "Mutually recursive functions call each other before their definitions. How does name resolution cope?"
+          - "Where are implicit conversions inserted, and why make them explicit AST nodes?"
+      - estHours: 10
+        objectives:
+          - "Design AST memory layout: arenas, indices versus pointers, immutable trees"
+          - "Handle overload resolution and generics in a front end"
+          - "Design diagnostics with source ranges, fix-its and recovery after errors"
+        checkQuestions:
+          - "Why do compilers allocate AST nodes in arenas and never free them individually?"
+          - "A closure captures an enclosing variable. Which analysis decides between stack and heap storage?"
+
+  - id: functional-programming
+    title: "Functional programming concepts"
+    kind: concept
+    summary: "Programming with pure functions, immutable data and algebraic types, and what that buys in reasoning, concurrency and compiler freedom."
+    tags: [functional-programming, immutability, algebraic-data-types]
+    prereqs: ["induction-recursion"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain pure functions, immutability and referential transparency"
+          - "Describe higher-order functions, closures and currying"
+          - "Explain algebraic data types and pattern matching"
+        checkQuestions:
+          - "What does referential transparency allow a compiler or a reader to do?"
+          - "How do sum types differ from class hierarchies for modelling alternatives?"
+      - estHours: 6
+        objectives:
+          - "Express loops as map, filter and fold, and write tail-recursive functions"
+          - "Model domain states with sum types so illegal states cannot be represented"
+          - "Explain lazy versus strict evaluation and their space behaviour"
+        checkQuestions:
+          - "Of foldl and foldr, which is tail recursive, and which works on infinite lazy lists?"
+          - "Why can a lazy left fold exhaust memory, and what fixes it?"
+      - estHours: 10
+        objectives:
+          - "Explain persistent data structures and the cost of structural sharing"
+          - "Use functor, applicative and monad interfaces as patterns for sequencing effects"
+          - "Judge where functional style helps or hurts performance in systems code"
+        checkQuestions:
+          - "How does a persistent vector get near-O(1) updates, and what is the actual constant?"
+          - "Which structure do and_then and transform on std::optional or std::expected implement?"
+
+  - id: type-systems
+    title: "Type systems and type inference"
+    kind: concept
+    summary: "What static types guarantee, how inference works, and the design trade-offs among polymorphism, subtyping and soundness."
+    tags: [type-systems, type-inference, polymorphism]
+    prereqs: ["ast-semantic-analysis", "logic-proofs"]
+    helpful: ["functional-programming"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish static from dynamic typing and strong from weak typing precisely"
+          - "Explain soundness as progress plus preservation"
+          - "Describe parametric, subtype and ad hoc polymorphism"
+        checkQuestions:
+          - "What does it mean for a type system to be sound?"
+          - "How do generics and subtyping differ as mechanisms for code reuse?"
+      - estHours: 8
+        objectives:
+          - "Implement Hindley-Milner inference with unification"
+          - "Apply variance rules to function and container types"
+          - "Read and write typing judgements and inference rules"
+        checkQuestions:
+          - "Unify a -> List b with Int -> c. What substitution results, and what is the occurs check for?"
+          - "Why are mutable arrays not safely covariant? Give the failing program."
+      - estHours: 12
+        objectives:
+          - "Explain let-polymorphism, the value restriction and where inference becomes undecidable"
+          - "Compare nominal with structural typing, and type erasure with monomorphization"
+          - "Relate ownership and linear types to memory-safety guarantees"
+        checkQuestions:
+          - "Monomorphization gives faster code but bigger binaries than erased generics. When is erasure faster?"
+          - "Why are function types contravariant in their parameter? Derive it from substitutability."
+
+  - id: ir-ssa
+    title: "Intermediate representations and SSA form"
+    kind: concept
+    summary: "The compiler's internal program forms: control-flow graphs and static single assignment, on which nearly all optimisation is built."
+    tags: [compilers, ssa, intermediate-representation]
+    prereqs: ["ast-semantic-analysis", "graph-traversal"]
+    helpful: ["assembly-reading"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain three-address code, basic blocks and control-flow graphs"
+          - "State the SSA property and the role of phi nodes"
+          - "Define dominators and dominance frontiers"
+        checkQuestions:
+          - "Why does SSA make many optimisations simpler?"
+          - "Where must phi nodes be placed, in terms of control-flow merges?"
+      - estHours: 8
+        objectives:
+          - "Convert code to SSA by hand using dominance frontiers"
+          - "Compute a dominator tree with the iterative algorithm"
+          - "Translate out of SSA while handling the lost-copy and swap problems"
+        checkQuestions:
+          - "Write SSA for a loop summing i from 0 to n. Where do the phis go?"
+          - "Replacing phis with copies naively breaks on a swap inside a loop. Show why."
+      - estHours: 12
+        objectives:
+          - "Compare SSA with sea-of-nodes, continuation-passing style and block-argument IRs"
+          - "Explain memory SSA and how IRs model aliasing and side effects"
+          - "Design an IR's invariants and a verifier that checks them"
+        checkQuestions:
+          - "LLVM's mem2reg promotes allocas to SSA values. Which allocas can it not promote, and why?"
+          - "Block arguments and phi nodes express the same thing. What does each form make easier?"
+
+  - id: compiler-optimizations
+    title: "Classic compiler optimizations"
+    kind: concept
+    summary: "The standard scalar and loop optimisations, the dataflow analyses that justify them, and what real compilers emit as a result."
+    tags: [compilers, optimization, dataflow-analysis]
+    prereqs: ["ir-ssa"]
+    helpful: ["assembly-reading"]
+    bridges: ["partial-orders-lattices"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe constant folding and propagation, dead-code elimination and common-subexpression elimination"
+          - "Explain loop-invariant code motion, strength reduction and inlining"
+          - "Explain dataflow analysis as a fixed point over a lattice"
+        checkQuestions:
+          - "What must be proven before a computation is hoisted out of a loop?"
+          - "Why does the order of optimisation passes matter?"
+      - estHours: 8
+        objectives:
+          - "Implement liveness and reaching-definitions analyses with a worklist"
+          - "Implement sparse conditional constant propagation or global value numbering on SSA"
+          - "Predict which optimisations fire on a C snippet and verify in compiler output"
+        checkQuestions:
+          - "Compute live-in and live-out sets for a three-block loop. Is the analysis forward or backward?"
+          - "What is emitted for x / 8 and x % 8 with signed x, and why does unsigned differ?"
+      - estHours: 12
+        objectives:
+          - "Explain unrolling, interchange and vectorization legality through dependence analysis"
+          - "Reason about how alias-analysis precision gates other optimisations"
+          - "Evaluate code size, compile time and phase-ordering trade-offs"
+        checkQuestions:
+          - "Division by a constant becomes a multiply and shift. Sketch how the magic constant is derived."
+          - "A loop computes a[i] = a[i-1] + b[i]. Can it be vectorized? Argue from the dependence distance."
+
+  - id: code-generation
+    title: "Code generation and register allocation"
+    kind: concept
+    summary: "Lowering IR to machine code: instruction selection, register allocation, stack frames and calling-convention details."
+    tags: [compilers, code-generation, register-allocation]
+    prereqs: ["ir-ssa", "assembly-reading"]
+    helpful: ["compiler-optimizations"]
+    bridges: ["planarity-coloring"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe instruction selection, register allocation and instruction scheduling"
+          - "Explain register allocation as colouring an interference graph"
+          - "Describe stack frames, prologues, epilogues and spills"
+        checkQuestions:
+          - "When do two virtual registers interfere?"
+          - "What is a spill, and what does it cost at run time?"
+      - estHours: 8
+        objectives:
+          - "Implement linear-scan register allocation over live intervals"
+          - "Implement tree-pattern instruction selection for a simple target"
+          - "Emit function prologues and calls that follow the platform ABI"
+        checkQuestions:
+          - "Linear scan runs out of registers. Which interval does the classic heuristic spill, and why?"
+          - "Which single x86-64 instruction computes x*5, and why prefer it to imul?"
+      - estHours: 12
+        objectives:
+          - "Compare graph-colouring, linear-scan and SSA-based register allocators"
+          - "Explain peephole optimisation, macro-fusion awareness and scheduling for a target pipeline"
+          - "Handle pre-coloured registers, calling-convention clobbers and live-range splitting"
+        checkQuestions:
+          - "Why is colouring the interference graph of an SSA-form program solvable in polynomial time?"
+          - "A value is live across a call. What are the allocator's options, and what does each cost?"
+
+  - id: runtimes-garbage-collection
+    title: "Runtimes, garbage collection and memory management"
+    tier: advanced
+    kind: concept
+    summary: "How language runtimes manage memory automatically: tracing and reference-counting collectors, barriers, safepoints and their latency costs."
+    tags: [runtimes, garbage-collection, memory-management]
+    prereqs: ["ast-semantic-analysis", "memory-allocators"]
+    helpful: ["virtual-memory"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast reference counting with tracing collection"
+          - "Explain mark-sweep, copying and generational collectors"
+          - "Describe roots, safepoints and stack maps"
+        checkQuestions:
+          - "What is the generational hypothesis, and how does a collector exploit it?"
+          - "Why can pure reference counting not reclaim cycles?"
+      - estHours: 8
+        objectives:
+          - "Implement a mark-sweep or Cheney copying collector for a small VM"
+          - "Explain write barriers and remembered sets in generational collection"
+          - "Measure pause times and throughput and tune heap sizing"
+        checkQuestions:
+          - "An old object is updated to point at a young one. What keeps the next minor collection correct?"
+          - "Cheney's algorithm needs no mark stack. What plays that role?"
+      - estHours: 12
+        objectives:
+          - "Explain concurrent marking: the tri-colour invariant, snapshot-at-the-beginning and incremental-update barriers"
+          - "Compare garbage collection with ownership, arenas and reference counting for latency-critical systems"
+          - "Reason about allocation rate, object layout and cache effects in managed runtimes"
+        checkQuestions:
+          - "Which tri-colour invariant must a concurrent marker preserve, and how does a barrier enforce it?"
+          - "Why can bump allocation in a managed runtime beat malloc, and where does the cost reappear?"
+
+  - id: jit-interpreters
+    title: "Interpreters and JIT compilation"
+    tier: advanced
+    kind: concept
+    summary: "Executing programs by interpretation and by compiling hot code at run time, using profiles, speculation and deoptimisation."
+    tags: [interpreters, jit, virtual-machines]
+    prereqs: ["code-generation"]
+    helpful: ["branch-prediction", "runtimes-garbage-collection"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compare AST-walking, bytecode interpretation and JIT compilation"
+          - "Explain switch dispatch versus threaded code"
+          - "Describe tiered compilation and hot-path detection"
+        checkQuestions:
+          - "Why is a bytecode interpreter usually faster than walking the AST?"
+          - "Why can a JIT sometimes outperform an ahead-of-time compiler?"
+      - estHours: 10
+        objectives:
+          - "Implement a stack-based bytecode VM with computed-goto dispatch"
+          - "Implement inline caches for dynamic property or method lookup"
+          - "Emit machine code into executable memory for a simple expression JIT"
+        checkQuestions:
+          - "Why did threaded dispatch predict better than one switch, and why has the gap narrowed on modern CPUs?"
+          - "What must a JIT do with page permissions before running generated code, and why?"
+      - estHours: 14
+        objectives:
+          - "Explain speculative optimisation, guards, deoptimisation and on-stack replacement"
+          - "Compare tracing with method JITs and register with stack bytecodes"
+          - "Reason about warm-up, code-cache and tail-latency effects of JITs in production"
+        checkQuestions:
+          - "A type guard fails inside optimised code. What state must be reconstructed, and from what?"
+          - "Why are JIT-based runtimes a problem for latency-critical services, and what mitigations exist?"
+
+  - id: llvm-passes
+    title: "LLVM and writing compiler passes"
+    tier: advanced
+    kind: skill
+    summary: "Reading LLVM IR and writing analysis and transformation passes against its APIs, including the semantics that make transforms legal."
+    tags: [compilers, llvm, compiler-passes]
+    prereqs: ["compiler-optimizations"]
+    helpful: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe LLVM's module, function, basic block and instruction hierarchy"
+          - "Read LLVM IR: types, SSA values, getelementptr, phi and alloca"
+          - "Explain the pass manager and analysis versus transformation passes"
+        checkQuestions:
+          - "What does getelementptr compute, and what does it never do?"
+          - "Why does Clang emit allocas for local variables instead of SSA values directly?"
+      - estHours: 8
+        objectives:
+          - "Write a function pass with the new pass manager and run it through opt"
+          - "Use IRBuilder, use-def chains and replaceAllUsesWith safely"
+          - "Query the dominator tree, loop info and scalar evolution analyses"
+        checkQuestions:
+          - "Erasing instructions while iterating over a block crashes. What is the safe pattern?"
+          - "Your pass changes the control-flow graph. What must it report about preserved analyses, and why?"
+      - estHours: 14
+        objectives:
+          - "Explain poison, undef and freeze and how they permit or forbid a transform"
+          - "Debug miscompiles with pass bisection and test-case reduction tools"
+          - "Design an instrumentation or domain-specific pass and place it in the pipeline"
+        checkQuestions:
+          - "Why is add nsw more optimisable than plain add, and what does it yield on overflow?"
+          - "A loop may run zero times. Why can add nsw be hoisted from it but not a division?"
+
+  - id: ml-compilers-dsls
+    title: "DSLs and ML compilers: Halide, TVM, MLIR"
+    tier: advanced
+    kind: concept
+    summary: "Domain-specific compilers for image and tensor programs: separating algorithm from schedule, multi-level IRs and automated schedule search."
+    tags: [compilers, dsl, ml-compilers, mlir]
+    prereqs: ["compiler-optimizations", "tensors-autograd"]
+    helpful: ["cache-aware-algorithms", "llvm-passes"]
+    bridges: ["graph-capture-compilation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain Halide's separation of algorithm from schedule"
+          - "Describe graph-level versus tensor-level IRs in ML compilers"
+          - "Explain MLIR dialects and progressive lowering"
+        checkQuestions:
+          - "What does separating algorithm from schedule buy over hand-optimised loops?"
+          - "Why do ML compilers use several IR levels rather than one?"
+      - estHours: 8
+        objectives:
+          - "Write and schedule a stencil pipeline: tile, vectorize, parallelize, compute_at"
+          - "Apply operator fusion, constant folding and layout transformation to a tensor graph"
+          - "Search schedules with an auto-tuner or a cost model"
+        checkQuestions:
+          - "A separable 3x3 blur has two stages. What does fusing them trade against computing the first fully?"
+          - "Why does fusing elementwise operators help memory-bound kernels more than compute-bound ones?"
+      - estHours: 14
+        objectives:
+          - "Explain polyhedral scheduling and the legality of loop transformations"
+          - "Handle dynamic shapes, control flow and automatic differentiation in a compiler IR"
+          - "Assess when a compiler can beat vendor kernels and when it cannot"
+        checkQuestions:
+          - "A graph compiler makes a model slower than the eager framework. Give three plausible causes."
+          - "Design a lowering path from tensor expressions to GPU code. At which level does each optimisation belong?"

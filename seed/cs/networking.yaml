@@ -1,0 +1,471 @@
+cluster: networking
+name: "Networking"
+domain: cs
+topics:
+  - id: network-layers-packets
+    title: "Layering, packets and encapsulation"
+    root: true
+    kind: concept
+    summary: "How protocol layers wrap payloads in headers, and what each layer promises to the one above it."
+    tags: [networking, protocols, encapsulation]
+    prereqs: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Name the layers a packet crosses from application to wire and what each adds"
+          - "Explain encapsulation using an HTTP request inside TCP, IP and Ethernet"
+          - "Distinguish MTU, MSS and fragmentation"
+        checkQuestions:
+          - "Which header fields does a router rewrite per hop, and which stay fixed end to end?"
+          - "Why does the end-to-end argument place reliability in hosts rather than in routers?"
+      - estHours: 3
+        objectives:
+          - "Decode Ethernet, IPv4 and TCP headers from a raw hex dump"
+          - "Compute MSS and per-packet overhead for a given MTU and tunnel encapsulation"
+          - "Diagnose a path-MTU black hole from symptoms and a capture"
+        checkQuestions:
+          - "The underlay MTU is 1500 and traffic rides VXLAN over IPv4. What inner MTU avoids fragmentation?"
+          - "Small requests work but large responses hang over a tunnel. What mechanism is failing?"
+      - estHours: 5
+        objectives:
+          - "Decide where a function belongs (host, NIC, switch) using the end-to-end argument"
+          - "Account for header overhead and offloads (TSO, GRO, checksum) in a throughput budget"
+          - "Design an overlay encapsulation and justify each header choice"
+        checkQuestions:
+          - "Why do overlays put flow entropy in the outer UDP source port, and what breaks without it?"
+          - "How do middleboxes that inspect transport headers cause protocol ossification? Give one example."
+
+  - id: ethernet-switching
+    title: "Ethernet, switching and ARP"
+    kind: concept
+    summary: "How frames move inside a broadcast domain: MAC learning, VLANs, ARP and the failure modes of layer 2."
+    tags: [networking, ethernet, switching]
+    prereqs: ["network-layers-packets"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe how a switch learns MAC addresses and when it floods"
+          - "Explain how ARP resolves an IP address to a MAC address"
+          - "Distinguish collision domains, broadcast domains and VLANs"
+        checkQuestions:
+          - "What does a switch do with a frame whose destination MAC it has never seen?"
+          - "Why does a host ARP for its gateway rather than for a remote destination?"
+      - estHours: 3
+        objectives:
+          - "Trace a frame across two switches and a router, listing MAC and IP addresses per hop"
+          - "Configure and debug VLAN trunks and 802.1Q tagging"
+          - "Identify a broadcast storm or MAC flapping from switch counters and captures"
+        checkQuestions:
+          - "Host A pings a host in another subnet from cold caches. List every ARP exchange."
+          - "Two switch ports keep relearning the same MAC. Name two causes and how to tell them apart."
+      - estHours: 5
+        objectives:
+          - "Compare spanning tree, multi-chassis link aggregation and routed fabrics for loop avoidance"
+          - "Analyse pause frames, priority flow control and head-of-line blocking in lossless Ethernet"
+          - "Size ARP and MAC tables for a virtualised rack and predict overflow behaviour"
+        checkQuestions:
+          - "Why do large data centers push layer 3 down to the top-of-rack switch?"
+          - "Priority flow control makes Ethernet lossless. What deadlock and congestion-spreading risks does it add?"
+
+  - id: ip-routing
+    title: "IP addressing, routing and NAT"
+    kind: concept
+    summary: "How prefixes and forwarding tables move packets hop by hop, and how NAT rewrites addresses along the way."
+    tags: [networking, ip, routing, nat]
+    prereqs: ["network-layers-packets"]
+    helpful: ["boolean-algebra"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain CIDR prefixes, subnet masks and longest-prefix matching"
+          - "Describe what a router changes in a packet at each hop"
+          - "Explain how NAT maps private flows onto a public address and port"
+        checkQuestions:
+          - "Why does a router pick the most specific matching prefix rather than the first match?"
+          - "How does a NAT device know which internal host should receive a reply packet?"
+      - estHours: 4
+        objectives:
+          - "Compute subnets, broadcast addresses and aggregate routes for an allocation"
+          - "Read a routing table and predict the next hop for arbitrary destinations"
+          - "Debug asymmetric routing, missing return routes and NAT port exhaustion"
+        checkQuestions:
+          - "Split 10.8.0.0/22 into four equal subnets. Give each range and its usable host count."
+          - "A NAT gateway drops new outbound connections under load. What ran out, and how do you confirm?"
+      - estHours: 6
+        objectives:
+          - "Compare longest-prefix-match structures: multibit tries, TCAM and DIR-24-8 tables"
+          - "Design an addressing plan that aggregates cleanly across racks, pods and regions"
+          - "Analyse how NAT, ICMP filtering and anycast interact with end-to-end protocols"
+        checkQuestions:
+          - "Why does anycast suit UDP DNS but need care for long-lived TCP flows?"
+          - "How does IPv6 change fragmentation, neighbour discovery and the case for NAT?"
+
+  - id: udp-tcp-basics
+    title: "UDP and TCP fundamentals"
+    kind: concept
+    summary: "What UDP and TCP provide: ports, the handshake, sequence numbers, retransmission and flow control."
+    tags: [networking, transport, tcp, udp]
+    prereqs: ["ip-routing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast UDP's datagram service with TCP's reliable byte stream"
+          - "Walk through the three-way handshake and the four-segment close"
+          - "Explain sequence numbers, cumulative ACKs and the receive window"
+        checkQuestions:
+          - "Why does TCP need three handshake messages rather than two?"
+          - "What does a zero receive window tell the sender, and how does the connection resume?"
+      - estHours: 5
+        objectives:
+          - "Identify retransmissions, duplicate ACKs and window updates in a packet capture"
+          - "Compute the retransmission timeout from smoothed RTT and RTT variance"
+          - "Explain Nagle, delayed ACK, SACK and window scaling, and when each bites"
+        checkQuestions:
+          - "A request-response protocol stalls 40 ms on small writes. Which interaction causes it, and the fix?"
+          - "SRTT is 100 ms and RTTVAR 20 ms. What is the RTO, and what happens after a timeout?"
+      - estHours: 8
+        objectives:
+          - "Analyse TIME_WAIT, SYN floods, ephemeral-port exhaustion and connection-table limits at scale"
+          - "Choose between TCP, UDP with custom reliability and QUIC for a given workload"
+          - "Explain transport head-of-line blocking and its effect on multiplexed streams"
+        checkQuestions:
+          - "A proxy opening 50,000 connections per second to one backend starts failing connects. Why? Give three fixes."
+          - "When is a 200 ms minimum RTO catastrophic, and how do data centers address it?"
+
+  - id: tcp-congestion-control
+    title: "TCP congestion control: Reno, CUBIC, BBR, DCTCP"
+    kind: concept
+    summary: "How senders infer path capacity from loss, delay and ECN marks, and how Reno, CUBIC, BBR and DCTCP differ."
+    tags: [networking, tcp, congestion-control]
+    prereqs: ["udp-tcp-basics@2"]
+    helpful: ["queueing-theory"]
+    bridges: ["feedback-transfer-functions"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain slow start, congestion avoidance, fast retransmit and fast recovery"
+          - "Describe AIMD and why it converges toward a fair share"
+          - "Distinguish loss-based, delay-based and ECN-based congestion signals"
+        checkQuestions:
+          - "Why does additive increase with multiplicative decrease converge to fairness between two flows?"
+          - "What does the congestion window limit that the receive window does not?"
+      - estHours: 6
+        objectives:
+          - "Trace cwnd and ssthresh through slow start, a triple duplicate ACK and a timeout"
+          - "Estimate Reno throughput from MSS, RTT and loss rate using the Mathis formula"
+          - "Compare CUBIC's window curve, BBR's rate model and DCTCP's proportional ECN cut"
+        checkQuestions:
+          - "cwnd is 32 segments when three duplicate ACKs arrive under Reno. Give the new ssthresh and cwnd."
+          - "MSS 1460 bytes, RTT 100 ms, loss rate 1e-4. Roughly what throughput can Reno sustain?"
+      - estHours: 10
+        objectives:
+          - "Analyse bufferbloat, RTT unfairness and coexistence of BBR with CUBIC"
+          - "Explain DCTCP's marking threshold and why it keeps queues short"
+          - "Select and tune a congestion controller for WAN, data-center and lossy links"
+        checkQuestions:
+          - "Why does DCTCP hold queueing delay low where CUBIC fills the buffer?"
+          - "A BBR flow shares a shallow-buffered bottleneck with CUBIC flows. What happens to each, and why?"
+
+  - id: sockets-kernel-stack
+    title: "Socket programming and the kernel network stack"
+    kind: skill
+    summary: "The socket API and a packet's path through NIC, driver, protocol stack and socket buffers in the kernel."
+    tags: [networking, sockets, linux, kernel]
+    prereqs: ["udp-tcp-basics", "syscalls-kernel-boundary"]
+    helpful: ["interrupts-drivers"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the socket, bind, listen, accept, connect, send and recv lifecycle"
+          - "Trace a received packet from NIC interrupt through NAPI polling to the socket buffer"
+          - "Explain what the listen backlog, send buffer and receive buffer hold"
+        checkQuestions:
+          - "Where does data sit between a successful send call and the wire?"
+          - "What are the SYN queue and the accept queue, and what overflows each?"
+      - estHours: 6
+        objectives:
+          - "Implement a non-blocking TCP server that handles partial reads, partial writes and EAGAIN"
+          - "Tune SO_REUSEPORT, TCP_NODELAY, buffer sizes and backlog for a workload"
+          - "Diagnose drops using socket, softirq and NIC ring counters"
+        checkQuestions:
+          - "A send call returns fewer bytes than requested. What must the code do next?"
+          - "Packets vanish but the NIC reports no wire drops. Which kernel queues do you inspect?"
+      - estHours: 10
+        objectives:
+          - "Explain RSS, RPS, GRO and TSO and their effect on per-core throughput and latency"
+          - "Evaluate zero-copy send and receive paths against copy cost across message sizes"
+          - "Design a multi-core accept and connection-distribution strategy and justify it"
+        checkQuestions:
+          - "Why can SO_REUSEPORT drop connections during a rolling restart, and how is that avoided?"
+          - "Below roughly what message size does zero-copy send lose to copying, and why?"
+
+  - id: dns-http-tls
+    title: "DNS, HTTP and TLS"
+    kind: concept
+    summary: "How names resolve, how HTTP/1.1, HTTP/2 and HTTP/3 frame requests, and how TLS authenticates and encrypts a connection."
+    tags: [networking, dns, http, tls]
+    prereqs: ["udp-tcp-basics"]
+    helpful: ["public-key-crypto"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Trace a recursive DNS lookup from stub resolver to authoritative server"
+          - "Contrast HTTP/1.1 connections with HTTP/2 multiplexed streams"
+          - "Outline a TLS 1.3 handshake: key exchange, certificate, finished"
+        checkQuestions:
+          - "What does a certificate chain prove about a server, and what does it not prove?"
+          - "Which caches can answer a DNS query before it reaches an authoritative server?"
+      - estHours: 5
+        objectives:
+          - "Debug resolution with dig: TTLs, CNAME chains and negative caching"
+          - "Count round trips for cold, resumed and 0-RTT connections over TCP and QUIC"
+          - "Inspect a TLS handshake and identify version, cipher suite, SNI and ALPN"
+        checkQuestions:
+          - "How many round trips pass before the first response byte on cold TCP plus TLS 1.3?"
+          - "A record change took an hour to reach some clients. Which caches and TTLs explain it?"
+      - estHours: 8
+        objectives:
+          - "Analyse HTTP/2 head-of-line blocking over TCP and what HTTP/3 changes"
+          - "Evaluate 0-RTT replay risk, session resumption and certificate rotation strategies"
+          - "Design connection pooling and load balancing for long-lived multiplexed RPC streams"
+        checkQuestions:
+          - "Why does HTTP/2 through a layer-4 load balancer produce unbalanced backends? Give two remedies."
+          - "Which requests are safe to send as TLS 0-RTT data, and why only those?"
+
+  - id: datacenter-networks
+    title: "Data-center networks: fat-trees, ECMP, load balancing"
+    kind: concept
+    summary: "How Clos fabrics, ECMP hashing and load balancers scale bandwidth, and where they fail under storage and ML traffic."
+    tags: [networking, datacenter, topology, load-balancing]
+    prereqs: ["ip-routing@2", "tcp-congestion-control"]
+    helpful: ["ethernet-switching"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe leaf-spine and three-tier fat-tree topologies and count paths between hosts"
+          - "Explain ECMP flow hashing and why it keeps a flow's packets in order"
+          - "Distinguish layer-4 from layer-7 load balancing"
+        checkQuestions:
+          - "Why did data centers move from aggregation trees to Clos fabrics?"
+          - "What does a rack's oversubscription ratio mean, and which workloads feel it?"
+      - estHours: 5
+        objectives:
+          - "Compute hosts, switches and bisection bandwidth for a k-ary fat-tree"
+          - "Predict ECMP collisions for a few elephant flows and measure the imbalance"
+          - "Compare direct server return, connection tracking and consistent-hash load balancers"
+        checkQuestions:
+          - "How many hosts and core switches does a fat-tree of 48-port switches support?"
+          - "Four elephant flows hash onto eight equal uplinks. What is the probability two share a link?"
+      - estHours: 8
+        objectives:
+          - "Analyse incast, microbursts and tail latency under shallow switch buffers"
+          - "Evaluate flowlet switching, packet spraying and adaptive routing for low-entropy traffic"
+          - "Design fabric and load-balancing choices for a GPU training cluster"
+        checkQuestions:
+          - "Why do distributed-training flows defeat ECMP, and what do operators do about it?"
+          - "A storage read fans out to 100 servers and throughput collapses. Explain the mechanism and two mitigations."
+
+  - id: network-debugging
+    title: "Network measurement and debugging"
+    kind: skill
+    summary: "Measuring latency, loss and throughput, and localising faults with captures, counters and active probes."
+    tags: [networking, debugging, measurement]
+    prereqs: ["udp-tcp-basics"]
+    helpful: ["latency-tails", "system-tracing-ebpf"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain what ping, traceroute, a packet capture and socket statistics each reveal"
+          - "Distinguish latency, jitter, loss, throughput and goodput"
+          - "Describe how traceroute uses TTL expiry to map a path"
+        checkQuestions:
+          - "Why can one traceroute hop show loss while the end-to-end path shows none?"
+          - "What separates bandwidth from goodput on a lossy link?"
+      - estHours: 5
+        objectives:
+          - "Write capture filters that isolate one flow's handshake, retransmissions and resets"
+          - "Separate client, network and server time using captures taken at both ends"
+          - "Read interface, queueing-discipline and TCP counters to locate where packets drop"
+        checkQuestions:
+          - "p99 latency spikes are almost exactly 200 ms. What do you suspect, and how do you prove it?"
+          - "Connections reset after five idle minutes. How do you find which middlebox does it?"
+      - estHours: 8
+        objectives:
+          - "Design active and passive probing that localises gray failures in a fabric"
+          - "Account for capture artefacts: offloads, timestamp location, sampling and observer load"
+          - "Build a hypothesis-driven runbook for a throughput regression between hosts"
+        checkQuestions:
+          - "A capture shows 64 KB TCP segments on a 1500-byte MTU link. Explain, and say what it hides."
+          - "One of 32 equal-cost paths silently drops 1% of packets. How do you find it?"
+
+  - id: routing-protocols
+    title: "Routing protocols: OSPF and BGP"
+    tier: advanced
+    kind: concept
+    summary: "How link-state and path-vector protocols build forwarding tables, converge after failures and express routing policy."
+    tags: [networking, routing, bgp, ospf]
+    prereqs: ["ip-routing@2", "shortest-paths"]
+    helpful: ["distributed-models-failures"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast link-state flooding plus shortest-path computation with path-vector advertisement"
+          - "Explain autonomous systems, eBGP versus iBGP and AS-path loop prevention"
+          - "Describe the main steps of BGP best-path selection"
+        checkQuestions:
+          - "Why is inter-domain routing path-vector rather than link-state?"
+          - "What happens inside an OSPF area, step by step, when a link fails?"
+      - estHours: 6
+        objectives:
+          - "Compute OSPF shortest-path trees and predict routes after a link-cost change"
+          - "Apply BGP best-path rules to candidate routes with given attributes"
+          - "Configure and debug route filters, local preference and AS-path prepending"
+        checkQuestions:
+          - "Two routes differ in local preference and AS-path length. Which wins, and why that order?"
+          - "After an OSPF cost change, traffic briefly loops between two routers. What causes the microloop?"
+      - estHours: 10
+        objectives:
+          - "Analyse convergence time: failure detection, flooding, path computation and forwarding-table updates"
+          - "Explain route leaks and prefix hijacks and how origin validation limits them"
+          - "Evaluate BGP as a data-center underlay against a link-state protocol"
+        checkQuestions:
+          - "Why do large Clos fabrics run eBGP with an AS per rack instead of OSPF?"
+          - "Someone announces a more-specific prefix of yours. What happens to traffic, and what defends against it?"
+
+  - id: kernel-bypass-networking
+    title: "Kernel bypass: DPDK, XDP, RDMA"
+    tier: advanced
+    kind: concept
+    summary: "Cutting per-packet cost by moving processing out of the kernel path: poll-mode drivers, in-driver hooks and remote direct memory access."
+    tags: [networking, kernel-bypass, rdma, low-latency]
+    prereqs: ["sockets-kernel-stack@2", "interrupts-drivers"]
+    helpful: ["page-tables-tlb", "numa-topology"]
+    bridges: ["collective-communication"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Itemise per-packet kernel costs: interrupts, syscalls, copies and buffer allocation"
+          - "Contrast poll-mode user-space drivers, XDP hooks and AF_XDP sockets"
+          - "Explain RDMA queue pairs, memory registration and one-sided reads and writes"
+        checkQuestions:
+          - "Where do the microseconds go in a kernel UDP receive?"
+          - "What work does a one-sided RDMA write avoid on the remote host?"
+      - estHours: 8
+        objectives:
+          - "Write a poll-mode receive loop with burst processing, huge pages and core pinning"
+          - "Implement an XDP program that filters or redirects packets and verify its verdicts"
+          - "Measure per-packet cycles and latency against the kernel socket path"
+        checkQuestions:
+          - "At 10 Gbit/s with 64-byte frames, what is the time budget per packet?"
+          - "Why do poll-mode drivers process packets in bursts of about 32 rather than singly?"
+      - estHours: 12
+        objectives:
+          - "Compare RoCEv2 over lossless Ethernet, iWARP and InfiniBand on loss handling and deployment risk"
+          - "Evaluate busy polling's power, isolation and multi-tenancy costs"
+          - "Choose between XDP, AF_XDP, a user-space stack and RDMA for a latency and operability target"
+        checkQuestions:
+          - "RoCEv2 throughput collapses at 0.1% loss. Why, and what must the fabric provide to prevent it?"
+          - "What do you give up operationally by taking a NIC away from the kernel?"
+
+  - id: multicast-reliable-udp
+    title: "Multicast and reliable UDP transports"
+    tier: advanced
+    kind: concept
+    summary: "One-to-many delivery with IP multicast, and the sequencing, gap-detection and retransmission schemes built on top of UDP."
+    tags: [networking, multicast, udp, reliability]
+    prereqs: ["udp-tcp-basics@2"]
+    helpful: ["ethernet-switching"]
+    bridges: ["error-correcting-codes"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain multicast group addresses, IGMP joins and switch snooping"
+          - "Describe sequence-number gap detection and NAK-based recovery"
+          - "Contrast ACK-based and NAK-based reliability for one-to-many feeds"
+        checkQuestions:
+          - "Why do feeds with thousands of receivers prefer NAKs over ACKs?"
+          - "What does a switch without IGMP snooping do with multicast frames?"
+      - estHours: 6
+        objectives:
+          - "Implement a receiver that detects gaps, buffers out-of-order packets and requests retransmission"
+          - "Arbitrate two redundant feeds by sequence number"
+          - "Debug missing multicast traffic across joins, querier settings and TTL scope"
+        checkQuestions:
+          - "Packets 101 and 103 arrive, then 102. Describe the receiver's state after each."
+          - "Joins succeed but traffic stops after a few minutes. What is the likely cause?"
+      - estHours: 10
+        objectives:
+          - "Analyse NAK storms and design suppression or rate limiting"
+          - "Weigh forward error correction against retransmission for a loss rate and latency budget"
+          - "Design a reliable ordered transport over UDP with bounded recovery latency"
+        checkQuestions:
+          - "One slow receiver keeps requesting retransmissions. How do you stop it degrading everyone else?"
+          - "At 1% random loss with a 5 ms deadline, which do you choose: FEC or retransmission? Justify."
+
+  - id: quic-modern-transport
+    title: "QUIC and modern transport design"
+    tier: advanced
+    kind: concept
+    summary: "How QUIC rebuilds transport in user space over UDP: integrated TLS, independent streams, connection migration and pluggable loss recovery."
+    tags: [networking, quic, transport]
+    prereqs: ["tcp-congestion-control", "dns-http-tls"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why QUIC runs over UDP and encrypts most of its header"
+          - "Describe streams, connection IDs and the combined transport and crypto handshake"
+          - "Contrast QUIC packet numbers with TCP sequence numbers for loss recovery"
+        checkQuestions:
+          - "What problem do connection IDs solve that the TCP four-tuple cannot?"
+          - "Why does QUIC never reuse a packet number, even when retransmitting data?"
+      - estHours: 6
+        objectives:
+          - "Count handshake round trips for 1-RTT and 0-RTT and state the anti-amplification limit"
+          - "Trace stream-level and connection-level flow-control credit through a transfer"
+          - "Analyse an event log or capture to find loss, probe timeouts and congestion events"
+        checkQuestions:
+          - "Before address validation, how much may a server send per byte received, and why?"
+          - "One lost packet carries data for stream 3 only. Which streams stall, and at which layer?"
+      - estHours: 10
+        objectives:
+          - "Evaluate user-space transport costs: CPU per byte, lost offloads and UDP path quirks"
+          - "Explain protocol ossification and how encryption and greasing resist it"
+          - "Choose between TCP, QUIC and a custom UDP transport for an RPC fabric"
+        checkQuestions:
+          - "Why is QUIC often slower than TCP on a fast data-center link?"
+          - "A NAT rebinding changes the client's port mid-transfer. Walk through what QUIC does."
+
+  - id: time-sync-ptp
+    title: "Clock synchronization: NTP and PTP"
+    tier: advanced
+    kind: concept
+    summary: "How NTP and PTP estimate clock offset and path delay, and why hardware timestamps and path symmetry bound accuracy."
+    tags: [networking, time-sync, clocks]
+    prereqs: ["ethernet-switching", "udp-tcp-basics@1"]
+    helpful: ["time-clocks-ordering"]
+    bridges: ["pid-control"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the four-timestamp exchange and how offset and delay are derived"
+          - "Distinguish clock offset, skew and drift, with typical oscillator drift rates"
+          - "Describe PTP roles: grandmaster, boundary clock and transparent clock"
+        checkQuestions:
+          - "Why does the offset calculation assume a symmetric path, and what happens otherwise?"
+          - "What is the difference between stepping and slewing a clock, and why does it matter?"
+      - estHours: 6
+        objectives:
+          - "Compute offset and path delay from the four exchange timestamps"
+          - "Configure hardware-timestamped PTP and read offset, path-delay and clock-servo statistics"
+          - "Quantify error from path asymmetry and software timestamp jitter"
+        checkQuestions:
+          - "t1=0, t2=130, t3=140, t4=250 microseconds. What are the offset and the one-way delay?"
+          - "A path is 40 microseconds slower in one direction. What offset error results?"
+      - estHours: 10
+        objectives:
+          - "Bound clock uncertainty and apply it to event ordering or commit-wait protocols"
+          - "Evaluate holdover, grandmaster failover and leap-second handling"
+          - "Design a time-distribution architecture that meets a sub-microsecond budget"
+        checkQuestions:
+          - "A 50 ppm oscillator loses its reference. How long until it has drifted 1 millisecond?"
+          - "How does bounded clock uncertainty let a database order transactions across regions, and at what cost?"

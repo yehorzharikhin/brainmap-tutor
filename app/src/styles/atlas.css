@@ -1,0 +1,1031 @@
+/*
+ * The atlas redesign (docs/DESIGN.md). Loaded after app.css; restyles the
+ * chrome so that every control is a word, a rule or the one pressable button.
+ */
+
+/* ---------- the bar: one quiet line ---------- */
+
+/* The rule under the bar is always there, clear over the map: without it the bar's words sat 1 px lower on Map. */
+.bar {
+  gap: 26px;
+  padding: 0 28px;
+  border-bottom: 1px solid transparent;
+  font-size: 13.5px;
+}
+
+.bar[data-floating='false'] {
+  border-bottom-color: var(--line);
+}
+
+.bar-mark {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-right: 6px;
+}
+
+.bar-nav {
+  display: flex;
+  gap: 20px;
+}
+
+.bar-link {
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.bar-link[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.bar-link[aria-current='page']::after {
+  display: none;
+}
+
+.bar-tools {
+  gap: 22px;
+}
+
+.bar-tools .text-button {
+  color: var(--ink-3);
+}
+
+.bar-tools .text-button:hover {
+  color: var(--ink);
+}
+
+.bar-tools kbd,
+.panel-tools kbd,
+.calibrate kbd {
+  margin-left: 6px;
+}
+
+/* The session in progress: a line, not a pill. The dot is the only colour on the bar. */
+.bar-session {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: auto;
+  max-width: 420px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 13.5px;
+}
+
+.bar-session + .bar-tools {
+  margin-left: 26px;
+}
+
+.bar-session-dot {
+  width: 6px;
+  height: 6px;
+  animation: live 2.6s ease-in-out infinite;
+  box-shadow: none;
+}
+
+@keyframes live {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.bar-session-label {
+  color: var(--ink);
+}
+
+.bar-session-title {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.session-time {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* ---------- zoom: three words on a rule ---------- */
+
+.map-controls {
+  right: 28px;
+  bottom: 20px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  font-size: 12.5px;
+  text-shadow: var(--map-halo);
+}
+
+.map-controls button {
+  padding: 4px 10px;
+  border: 0 !important;
+  background: none;
+  color: var(--ink-2);
+  /* (A button does not inherit the halo by itself.) */
+  text-shadow: inherit;
+}
+
+.map-controls button:hover {
+  background: none;
+  color: var(--ink);
+}
+
+/* The domain or cluster the map is focused on; "Whole map" next to it lets everything back in. */
+.map-scope {
+  align-self: center;
+  padding: 4px 10px 4px 0;
+  margin-right: 6px;
+  border-right: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.graph-screen[data-panel='open'] .map-controls {
+  right: calc(var(--panel-w) + 28px);
+}
+
+/* ---------- the topic: a card tied to its point, and the full entry ---------- */
+
+.panel {
+  box-shadow: none;
+}
+
+.panel-place {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel-tools {
+  gap: 18px;
+}
+
+.panel-title {
+  font-size: 24px;
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.panel-summary {
+  margin-top: 8px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.panel-why {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.panel-head {
+  padding: 14px 0 0;
+  border: 0;
+}
+
+/* The card. */
+.panel[data-entry='card'] {
+  inset: 78px 24px auto auto;
+  width: 404px;
+  max-height: calc(100% - 150px);
+  border: 1px solid var(--rule);
+  animation: card-in 260ms var(--spring);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.panel[data-entry='card'] .panel-bar {
+  height: auto;
+  padding: 16px 20px 0;
+  border: 0;
+}
+
+.panel[data-entry='card'] .panel-scroll {
+  padding: 0 20px 4px;
+  overflow: visible;
+}
+
+/* Only the essentials show on the card; the rest waits in the entry. */
+.panel[data-entry='card'] .panel-scroll > section:not(.scale),
+.panel[data-entry='card'] .panel-why {
+  display: none;
+}
+
+.panel[data-entry='card'] .panel-foot {
+  min-height: 0;
+  padding: 16px 20px 18px;
+  border-top: 0;
+}
+
+/* The entry: the whole page, sliding in like a sheet. */
+.panel[data-entry='open'] {
+  border-left: 1px solid var(--rule);
+}
+
+.panel[data-entry='open'] .panel-bar {
+  border-bottom: 0;
+  padding: 0 32px;
+}
+
+.panel[data-entry='open'] .panel-scroll {
+  padding: 0 32px 32px;
+}
+
+.panel[data-entry='open'] .panel-title {
+  font-size: 30px;
+}
+
+.panel-scroll > section {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.panel-h {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.rung-objectives,
+.troubles,
+.project-brief {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.rung-mark {
+  border-radius: 0;
+  background: none !important;
+  color: var(--ink-3) !important;
+  border: 0 !important;
+}
+
+.prose {
+  font-family: var(--font-read);
+}
+
+.panel-foot {
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding: 16px 32px 20px;
+}
+
+.panel-foot-time {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.panel-foot-more {
+  gap: 20px;
+}
+
+.panel-foot-note {
+  font-size: 12.5px;
+}
+
+.ref-remove,
+.ref-note {
+  font-size: 12px;
+}
+
+/* ---------- toast: one line at the foot of the sheet ---------- */
+
+.toast {
+  bottom: 22px;
+  padding: 9px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.toast[data-failed] {
+  background: var(--surface);
+  color: var(--missing);
+  border-color: var(--missing);
+}
+
+.toast button {
+  position: relative;
+  padding: 0 0 0 16px;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.toast button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 9px;
+  border-top: 1px solid currentColor;
+}
+
+/* ---------- dialogs: sheets, not rounded cards ---------- */
+
+.dialog,
+[cmdk-root] {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.dialog h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dialog input,
+.dialog select,
+.dialog textarea,
+.finder input,
+.panel-rename input,
+.panel-split textarea,
+.pref-add input {
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sheet-choices {
+  border-radius: var(--radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-session-dot {
+    animation: none;
+  }
+}
+
+/* The card's head: the tools on one line, then where the topic lies. */
+.panel-bar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 12px;
+}
+
+.panel-tools {
+  order: 1;
+}
+
+.panel-place {
+  order: 2;
+  flex-basis: 100%;
+}
+
+.panel[data-entry='open'] .panel-bar {
+  height: auto;
+  padding-top: 16px;
+}
+
+.panel-head {
+  padding-top: 8px;
+}
+
+/* ---------- today: the logbook page ---------- */
+
+.tdy {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 760px) 300px;
+  justify-content: center;
+  align-content: start;
+  gap: 0 96px;
+  padding: 44px 32px 96px;
+}
+
+.tdy-session {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.tdy-session .text-button,
+.panel-foot-live .text-button {
+  margin-left: 14px;
+}
+
+.tdy-session .bar-session-dot {
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.tdy-title {
+  margin-top: 22px;
+  font-size: 40px;
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.tdy-title button {
+  text-align: left;
+  letter-spacing: inherit;
+}
+
+.tdy-why {
+  margin-top: 12px;
+  max-width: 34em;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.tdy-facts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13.5px;
+}
+
+.tdy-facts .mono {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.rise path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.tdy-do {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.route {
+  margin: 36px 0 0;
+}
+
+.route svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.route-hatch {
+  stroke: var(--contour);
+  stroke-opacity: 0.5;
+  stroke-width: 0.8;
+}
+
+.route-done {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+
+.route-ahead {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-dasharray: 3 3;
+}
+
+.route-next {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.route-base {
+  stroke: var(--rule);
+  fill: none;
+}
+
+.route-here {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.route-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+/* The same two labels as text, for a phone (phone.css). */
+.route-cap {
+  display: none;
+}
+
+.tdy-rows {
+  margin-top: 6px;
+}
+
+.tdy-card {
+  margin-top: 22px;
+  border-top: 1px solid var(--rule);
+}
+
+.tdy-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px 140px 52px;
+  align-items: baseline;
+  gap: 0 12px;
+  margin: 0 -12px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  transition: background 140ms;
+}
+
+.tdy-row-title {
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tdy-row-where,
+.tdy-row-step {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tdy-row-time {
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Row actions wait until the row is pointed at or focused. */
+.tdy-row-acts {
+  display: none;
+  grid-column: 2 / 4;
+  justify-content: flex-end;
+  gap: 18px;
+}
+
+.tdy-row:hover,
+.tdy-row:focus-within {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.tdy-row:hover .tdy-row-acts,
+.tdy-row:focus-within .tdy-row-acts {
+  display: flex;
+}
+
+.tdy-row:hover .tdy-row-where,
+.tdy-row:hover .tdy-row-step,
+.tdy-row:focus-within .tdy-row-where,
+.tdy-row:focus-within .tdy-row-step {
+  display: none;
+}
+
+.tdy-row-acts kbd {
+  margin-left: 5px;
+}
+
+.tdy-block h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tdy-block h2 .mono {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.tdy-side {
+  padding-top: 34px;
+  font-size: 13px;
+}
+
+.tdy-read {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 0;
+  margin: 0;
+}
+
+.tdy-read dt {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.tdy-read dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+
+.tdy-read dd small {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.tdy-block {
+  margin-top: 36px;
+  color: var(--ink-2);
+}
+
+.tdy-block p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+.tdy-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tdy-list li {
+  display: grid;
+  gap: 1px;
+  line-height: 1.4;
+}
+
+.tdy-list .link {
+  justify-self: start;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.tdy-regions li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 8px;
+  padding: 7px 0 0;
+  color: var(--ink);
+}
+
+.tdy-regions .mono {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.tdy-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  height: 2px;
+  background: var(--line);
+}
+
+.tdy-bar i {
+  background: var(--ink);
+}
+
+.tdy-bar i[data-level='2'] {
+  opacity: 0.55;
+}
+
+.tdy-bar i[data-level='1'] {
+  opacity: 0.28;
+}
+
+/* Guessed levels: a pencil dash after the verified ink, so the bar never claims more than was shown. */
+.tdy-bar i[data-kind='guess'] {
+  background: repeating-linear-gradient(90deg, var(--pencil) 0 3px, transparent 3px 6px);
+  opacity: 0.6;
+}
+
+@media (max-width: 1160px) {
+  .tdy {
+    grid-template-columns: minmax(0, 760px);
+  }
+
+  .tdy-row {
+    grid-template-columns: minmax(0, 1fr) 52px;
+  }
+
+  .tdy-row-where,
+  .tdy-row-step {
+    display: none;
+  }
+
+  .tdy-row-acts {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- settings: a document, not a form ---------- */
+
+.settings-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.settings-block {
+  border-top: 1px solid var(--rule);
+}
+
+.settings-block h2 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.style-base,
+.pref-text {
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+
+/* A preference is used or not: a small box that is inked in, not a sliding toggle. */
+.switch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: none;
+}
+
+.switch span {
+  inset: 2px;
+  top: 2px;
+  left: 2px;
+  width: auto;
+  height: auto;
+  border-radius: 1px;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform 160ms var(--spring);
+}
+
+.switch[aria-checked='true'] {
+  background: none;
+}
+
+.switch[aria-checked='true'] span {
+  transform: scale(1);
+}
+
+/* Choices are words on a rule; the chosen one is inked and underlined. */
+.models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 36px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.models + .models {
+  margin-top: 6px;
+}
+
+.model {
+  padding: 6px 0 8px;
+  border: 0 !important;
+  border-bottom: 1px solid transparent !important;
+  color: var(--ink-3);
+}
+
+.model:hover {
+  background: none;
+  color: var(--ink);
+}
+
+.model[aria-checked='true'] {
+  background: none;
+  color: var(--ink);
+  border-bottom-color: var(--ink) !important;
+}
+
+.model-name {
+  font-weight: 700;
+}
+
+/* ---------- /design: the living style guide ---------- */
+
+.ds {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 44px 32px 96px;
+}
+
+.ds-intro {
+  margin: 8px 0 28px;
+  color: var(--ink-2);
+}
+
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ds-sheet {
+  padding: 28px 32px 32px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.ds-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ds-sheet h3 {
+  margin: 28px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.ds-swatches {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.ds-swatches > span {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.ds-swatches i {
+  display: block;
+  width: 44px;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+}
+
+.ds-type p {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ds-type p > .mono:first-child {
+  flex: none;
+  width: 20px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.ds-letter {
+  padding-left: 34px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+}
+
+.ds-type > .mono {
+  padding-left: 34px;
+  font-size: 12px;
+}
+
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.ds-rows {
+  margin-top: 0;
+}
+
+.ds-read {
+  grid-template-columns: repeat(2, 140px);
+  margin-top: 18px;
+}
+
+.ds-marks > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.ds-toast {
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink) !important;
+}
+
+.ds-toast b {
+  margin-left: 14px;
+}
+
+@media (max-width: 1100px) {
+  .ds-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On the style guide, the focus label sits in the row instead of the map's corner. */
+.ds-marks .map-controls.ds-inline {
+  position: static;
+}
+
+/* A25: the course list's closing line on Today. */
+/* What the tutor changed about its own teaching (ADR 0022): a quiet log under the preferences. */
+.tune {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+}
+
+.tune-auto {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.tune-row {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: var(--s-4);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-small);
+}
+
+.tune-verb,
+.tune-date,
+.tune-closed {
+  color: var(--ink-3);
+}
+
+.tune-text {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.tune-row[data-state='reverted'] .tune-text,
+.tune-row[data-state='dismissed'] .tune-text {
+  color: var(--ink-3);
+}
+
+.tune-acts {
+  display: flex;
+  gap: var(--s-3);
+  min-width: 4.5em;
+  justify-content: flex-end;
+}

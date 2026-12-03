@@ -1,0 +1,139 @@
+cluster: neuroscience
+name: "Neuroscience"
+domain: science
+topics:
+  - id: neurons-action-potentials
+    title: "Neurons and action potentials"
+    kind: concept
+    summary: "Neurons as electrical circuits: ion gradients set a resting potential, and voltage-gated channels produce all-or-none spikes."
+    tags: [neurons, membrane-potential, spikes]
+    prereqs: ["cell-structure", "circuit-transients@1"]
+    helpful: ["redox-electrochemical-cells"]
+    bridges: ["ac-circuits-impedance", "first-order-odes"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe neuron structure: dendrites, soma, axon and terminals"
+          - "Explain the resting potential from ion gradients and selective permeability"
+          - "Describe the phases of an action potential and refractory period"
+        checkQuestions:
+          - "Why is the resting potential near -70 mV rather than zero?"
+          - "Why is an action potential all-or-none?"
+      - estHours: 7
+        objectives:
+          - "Compute equilibrium potentials with the Nernst equation"
+          - "Model the membrane as an RC circuit and compute time and length constants"
+          - "Explain how myelination speeds conduction through saltatory propagation"
+        checkQuestions:
+          - "K+ is 140 mM inside and 5 mM outside at 37 C: find E_K."
+          - "Membrane R = 100 Mohm and C = 100 pF: what is tau and what does it mean for integration?"
+      - estHours: 10
+        objectives:
+          - "Write the Hodgkin-Huxley equations and explain each current"
+          - "Explain threshold, refractoriness and why Na+ channels inactivate"
+          - "Estimate conduction velocity scaling with axon diameter and myelination"
+        checkQuestions:
+          - "Why does a voltage-clamp experiment reveal the time course of conductances?"
+          - "Why does velocity scale with the square root of diameter in unmyelinated axons but linearly in myelinated?"
+
+  - id: synapses-plasticity
+    title: "Synapses and plasticity"
+    kind: concept
+    summary: "How neurons communicate chemically and how repeated activity changes synaptic strength, the cellular basis of learning."
+    tags: [synapses, plasticity, learning]
+    prereqs: ["neurons-action-potentials"]
+    helpful: ["cell-signaling", "memory-forgetting"]
+    bridges: ["memory-forgetting", "neural-networks-backprop"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe chemical synapse transmission from vesicle release to postsynaptic response"
+          - "Distinguish excitatory from inhibitory synapses and their main transmitters"
+          - "State Hebb's rule and long-term potentiation"
+        checkQuestions:
+          - "Why do synapses introduce a delay of about a millisecond?"
+          - "What does 'cells that fire together wire together' mean mechanistically?"
+      - estHours: 7
+        objectives:
+          - "Compute postsynaptic potential summation (temporal and spatial) and threshold crossing"
+          - "Explain NMDA receptors as coincidence detectors in LTP"
+          - "Describe short-term plasticity: facilitation and depression"
+        checkQuestions:
+          - "Ten EPSPs of 1 mV each, tau = 10 ms, at 100 Hz: does the neuron reach a 15 mV threshold?"
+          - "Why does an NMDA receptor need both glutamate and depolarisation?"
+      - estHours: 10
+        objectives:
+          - "Compare spike-timing-dependent plasticity with Hebbian rate models"
+          - "Explain homeostatic scaling and why runaway potentiation needs stabilisation"
+          - "Relate neuromodulators and synaptic changes to learning rules in machine-learning terms"
+        checkQuestions:
+          - "How does STDP encode causality, and what happens when pre follows post?"
+          - "Why does pure Hebbian learning diverge and how do BCM or normalisation fix this?"
+
+  - id: brain-systems
+    title: "Brain systems: sensory, motor, memory"
+    kind: concept
+    summary: "Large-scale organisation of the brain: sensory pathways, motor control loops, and hippocampal and cortical memory systems."
+    tags: [brain, sensory, memory]
+    prereqs: ["synapses-plasticity"]
+    helpful: ["muscle-physiology", "retrieval-spacing"]
+    bridges: ["cnns", "memory-forgetting"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Name the main brain regions and their functions"
+          - "Describe a sensory pathway from receptor to cortex, such as vision"
+          - "Distinguish declarative from procedural memory and the structures involved"
+        checkQuestions:
+          - "Why does damage to the hippocampus impair new memories but spare old ones and skills?"
+          - "What is a topographic map in cortex?"
+      - estHours: 7
+        objectives:
+          - "Explain receptive fields and hierarchical feature extraction in visual cortex"
+          - "Describe motor control hierarchy: cortex, basal ganglia, cerebellum and spinal circuits"
+          - "Describe memory consolidation during sleep"
+        checkQuestions:
+          - "How do simple and complex cells build orientation selectivity and invariance?"
+          - "What role does the cerebellum play as a forward model in movement?"
+      - estHours: 10
+        objectives:
+          - "Compare predictive-coding and feed-forward accounts of perception"
+          - "Explain reward prediction error and dopamine's role in learning"
+          - "Evaluate imaging methods (EEG, fMRI, single-unit) on spatial and temporal resolution"
+        checkQuestions:
+          - "How does dopamine firing match temporal-difference error in reinforcement learning?"
+          - "Why can EEG resolve milliseconds but poorly localise sources, while fMRI is the opposite?"
+
+  - id: computational-neuroscience
+    title: "Computational neuroscience"
+    kind: concept
+    summary: "Mathematical models of neurons, circuits and coding, from integrate-and-fire units to population codes and attractor networks."
+    tags: [modelling, spiking, neural-coding]
+    prereqs: ["synapses-plasticity", "neural-networks-backprop@1"]
+    helpful: ["stability-nonlinear-dynamics", "poisson-processes"]
+    bridges: ["poisson-processes", "stability-nonlinear-dynamics"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe the leaky integrate-and-fire neuron and its parameters"
+          - "Explain rate versus temporal coding"
+          - "Describe how artificial neural networks differ from biological ones"
+        checkQuestions:
+          - "Why is the leaky integrator a useful abstraction of the HH model?"
+          - "What do spike-count variability and the Poisson hypothesis suggest about neural noise?"
+      - estHours: 9
+        objectives:
+          - "Simulate an LIF neuron and compute its f-I curve analytically"
+          - "Compute spike-triggered averages and tuning curves from data"
+          - "Estimate information carried by a spike train with mutual information"
+        checkQuestions:
+          - "LIF with tau 20 ms, threshold 15 mV: derive firing rate for constant input drive."
+          - "How would you estimate a neuron's receptive field from white-noise stimulation?"
+      - estHours: 14
+        objectives:
+          - "Analyse recurrent networks: attractors, ring models and balanced excitation-inhibition"
+          - "Apply phase-plane analysis to reduced models (FitzHugh-Nagumo) and classify bifurcations"
+          - "Compare normative theories: efficient coding, Bayesian brain and predictive coding"
+        checkQuestions:
+          - "How can a ring attractor store a continuous variable such as head direction?"
+          - "What bifurcation separates integrator from resonator neurons and how does it show in the f-I curve?"

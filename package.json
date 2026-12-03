@@ -1,0 +1,41 @@
+{
+  "name": "brain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Local-first personal knowledge graph and learning system",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "brain": "tsx scripts/brain.ts",
+    "dev": "pnpm --parallel --filter @brain/server --filter @brain/app dev",
+    "build": "pnpm --filter @brain/app build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "seed:check": "tsx core/src/node/seedCheck.ts",
+    "check:privacy": "scripts/check-personal-markers.sh --all",
+    "check:secrets": "gitleaks git --redact --no-banner .",
+    "check:design": "node scripts/impeccable.mjs detect app/src app/index.html",
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:e2e:key": "node scripts/e2e.mjs --grep @key",
+    "perf": "node scripts/perf.mjs",
+    "check:ci": "pnpm typecheck && pnpm test && pnpm check:design && pnpm build && pnpm test:e2e:key && node scripts/smoke.mjs && pnpm check:privacy && node scripts/feedback.mjs selftest",
+    "check:full": "pnpm typecheck && pnpm test && pnpm check:design && pnpm build && pnpm test:e2e && node scripts/smoke.mjs && pnpm check:privacy && node scripts/feedback.mjs selftest",
+    "eval:tutor": "pnpm --filter @brain/server exec tsx eval/tutor/run.ts",
+    "eval:cli:codex": "pnpm --filter @brain/server exec tsx eval/cli/measure-codex.ts",
+    "eval:cli:cursor": "pnpm --filter @brain/server exec tsx eval/cli/measure-cursor.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.7",
+    "axe-core": "4.14.1",
+    "playwright": "1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

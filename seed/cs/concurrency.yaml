@@ -1,0 +1,370 @@
+cluster: concurrency
+name: "Concurrency & Parallelism"
+domain: cs
+topics:
+  - id: threads-locks
+    title: "Threads, mutexes and condition variables"
+    kind: concept
+    summary: "The basic shared-memory toolkit: creating threads, protecting state with mutexes and waiting for conditions without busy loops."
+    tags: [concurrency, threads, locks]
+    prereqs: ["processes-threads"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain critical sections and mutual exclusion using a shared-counter example"
+          - "Describe how a condition variable releases the mutex, sleeps and re-acquires it"
+          - "Explain why waits must loop on a predicate: spurious and stolen wake-ups"
+        checkQuestions:
+          - "Why is counter++ from two threads unsafe without a lock, although it is one source line?"
+          - "Why does waiting on a condition variable require holding a mutex?"
+      - estHours: 5
+        objectives:
+          - "Implement a bounded blocking queue with one mutex and two condition variables"
+          - "Use scoped lock guards and avoid holding a lock across blocking calls"
+          - "Measure lock contention and choose lock granularity for a shared structure"
+        checkQuestions:
+          - "Your blocking queue hangs under load when using notify_one. Describe a lost wake-up and the fix."
+          - "An uncontended lock costs about 20 ns; a contended one costs microseconds. Where does the difference come from?"
+      - estHours: 8
+        objectives:
+          - "Compare mutexes, spinlocks and reader-writer locks by hold time and contention level"
+          - "Analyse lock convoys, priority inversion and the fairness versus throughput trade-off"
+          - "Design a locking scheme for a given read/write mix and justify its granularity"
+        checkQuestions:
+          - "Why can a reader-writer lock be slower than a plain mutex for short read sections?"
+          - "Throughput collapses once threads outnumber cores. Explain the convoy mechanism."
+
+  - id: race-conditions-deadlocks
+    title: "Data races, deadlocks and how to reason about them"
+    kind: concept
+    summary: "What data races, atomicity violations and deadlocks are, and the disciplined ways to prevent and detect them."
+    tags: [concurrency, correctness, debugging]
+    prereqs: ["threads-locks"]
+    helpful: []
+    bridges: ["dag-orders"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a data race and distinguish it from a higher-level race condition"
+          - "State the four Coffman conditions for deadlock"
+          - "Recognise check-then-act and read-modify-write atomicity violations"
+        checkQuestions:
+          - "Every field access is locked, yet a transfer between two accounts loses money. Why?"
+          - "Two threads take locks A and B in opposite orders. Walk through how they deadlock."
+      - estHours: 5
+        objectives:
+          - "Find races with ThreadSanitizer and interpret its reports"
+          - "Prevent deadlock with a global lock order, try-lock with back-off or multi-lock acquisition"
+          - "Build a wait-for graph from the thread stacks of a hung process"
+        checkQuestions:
+          - "T1 holds M1 and waits for M2; T2 holds M2 and waits for M1. What do you change?"
+          - "A race on a plain bool stop flag seems harmless in testing. Why must it still be fixed?"
+      - estHours: 8
+        objectives:
+          - "Reason about races using happens-before and what compilers may do to racy code"
+          - "Analyse livelock, starvation and lock ordering across callbacks and re-entrant calls"
+          - "Design ownership and confinement rules that make races structurally impossible"
+        checkQuestions:
+          - "How can a compiler legally turn a loop polling a plain bool flag into an infinite loop?"
+          - "A callback run under a lock re-enters the component. What fails, and how do you design it out?"
+
+  - id: concurrency-patterns
+    title: "Concurrency patterns: thread pools, producer-consumer, futures"
+    kind: concept
+    summary: "Reusable structures for concurrent programs: thread pools, bounded producer-consumer queues, futures and back-pressure."
+    tags: [concurrency, patterns, thread-pools]
+    prereqs: ["threads-locks"]
+    bridges: ["queueing-theory"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe thread pools and work queues and why they beat a thread per task"
+          - "Explain producer-consumer with a bounded buffer and back-pressure"
+          - "Explain futures and promises as handles to results computed elsewhere"
+        checkQuestions:
+          - "What happens to a system with an unbounded work queue when producers outpace consumers?"
+          - "Why is creating a thread per request a poor fit for short tasks?"
+      - estHours: 5
+        objectives:
+          - "Implement a fixed-size thread pool with graceful shutdown and exception propagation"
+          - "Size pools for CPU-bound versus blocking workloads"
+          - "Compose asynchronous results without blocking pool threads"
+        checkQuestions:
+          - "Every pool task submits a subtask to the same pool and waits for it. What happens?"
+          - "Tasks block on I/O 90% of the time on 8 cores. How many threads make sense, and why?"
+      - estHours: 8
+        objectives:
+          - "Compare one shared queue, per-worker queues and work stealing on contention and locality"
+          - "Design back-pressure, load shedding and cancellation for a multi-stage pipeline"
+          - "Analyse how queue placement and batching shape tail latency"
+        checkQuestions:
+          - "Where do bounded queues go in a three-stage pipeline, and what should happen when one fills?"
+          - "When does a single shared work queue become the bottleneck, and what replaces it?"
+
+  - id: lock-free-fundamentals
+    title: "Lock-free fundamentals: CAS, ABA, progress guarantees"
+    kind: concept
+    summary: "Building concurrent structures from atomic compare-and-swap: the progress guarantees, the ABA problem and the real costs."
+    tags: [concurrency, lock-free, atomics]
+    prereqs: ["race-conditions-deadlocks", "cache-coherence-false-sharing"]
+    helpful: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain compare-and-swap and the read, compute, CAS retry loop"
+          - "Distinguish obstruction-free, lock-free and wait-free progress guarantees"
+          - "Describe the ABA problem using a Treiber stack"
+        checkQuestions:
+          - "What does a lock-free structure guarantee that a mutex-based one cannot?"
+          - "A CAS succeeds although the stack changed twice in between. How, and why is that dangerous?"
+      - estHours: 8
+        objectives:
+          - "Implement a Treiber stack and a Michael-Scott queue with correct CAS loops"
+          - "Fix ABA with tagged pointers or version counters and state their limits"
+          - "Choose a memory ordering for each atomic operation and justify it"
+        checkQuestions:
+          - "Pop reads head->next and then CASes head. Show the interleaving that corrupts the stack."
+          - "With 16 contending threads a CAS loop loses to a mutex. Give the cache-level explanation."
+      - estHours: 12
+        objectives:
+          - "Evaluate when lock-free beats locks: preemption tolerance, tail latency, scalability limits"
+          - "Explain weak versus strong CAS, LL/SC spurious failure and the cost of lock cmpxchg"
+          - "Reason about helping, elimination and back-off as contention-management techniques"
+        checkQuestions:
+          - "A wait-free queue has lower throughput than a lock-free one. Why might you still choose it?"
+          - "Why does lock-free not mean fast? Describe one contended atomic counter capping scalability."
+
+  - id: ring-buffers-queues
+    title: "Ring buffers and SPSC/MPMC queues"
+    kind: concept
+    summary: "Fixed-capacity array queues that pass data between threads in tens of nanoseconds, from SPSC rings to bounded MPMC."
+    tags: [concurrency, queues, lock-free, low-latency]
+    prereqs: ["lock-free-fundamentals", "cpu-caches@2"]
+    helpful: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain a ring buffer with head and tail indices and power-of-two masking"
+          - "Explain why SPSC needs no CAS: each index has exactly one writer"
+          - "Distinguish SPSC, MPSC and MPMC queues by the coordination each needs"
+        checkQuestions:
+          - "How does a ring buffer tell full from empty when head equals tail in both cases?"
+          - "Why is a single-producer single-consumer queue far cheaper than a multi-producer one?"
+      - estHours: 8
+        objectives:
+          - "Implement a wait-free SPSC ring with acquire/release atomics and cache-line-separated indices"
+          - "Add locally cached copies of the opposite index to cut cross-core misses"
+          - "Implement a bounded MPMC queue with per-slot sequence numbers"
+        checkQuestions:
+          - "Your SPSC ring does 20 million ops per second; a tuned one does 200 million. Name three causes."
+          - "In a per-slot-sequence MPMC queue, how does a producer know a slot is free?"
+      - estHours: 10
+        objectives:
+          - "Choose a wait strategy (spin, pause, yield, futex) from latency target and core budget"
+          - "Analyse batching, slot padding and huge-page backing for throughput and tail latency"
+          - "Design the overflow policy: block, drop, overwrite or back-pressure"
+        checkQuestions:
+          - "A slow consumer falls behind a market-data ring. Compare dropping, overwriting and blocking the producer."
+          - "Why does MPMC throughput often fall as producers are added, even without a lock?"
+
+  - id: parallel-algorithm-design
+    title: "Parallel algorithm design: work, span, Amdahl"
+    kind: concept
+    summary: "Analysing parallel algorithms by work and span, and using Amdahl and Gustafson to predict achievable speedup."
+    tags: [parallelism, algorithms, scalability]
+    prereqs: ["complexity-analysis", "threads-locks"]
+    helpful: ["divide-and-conquer"]
+    bridges: ["recurrence-solving"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define work, span and parallelism (work over span) on a computation DAG"
+          - "State Amdahl's law and compute the speedup limit for a given serial fraction"
+          - "Contrast Amdahl (fixed problem size) with Gustafson (problem grows with cores)"
+        checkQuestions:
+          - "A program is 5% serial. What is its maximum speedup on unlimited cores?"
+          - "Why does a parallel sum of n numbers have span log n rather than n?"
+      - estHours: 5
+        objectives:
+          - "Derive work and span for parallel reduce, prefix sum and merge sort"
+          - "Measure strong and weak scaling and fit the serial fraction"
+          - "Choose grain size to balance scheduling overhead against available parallelism"
+        checkQuestions:
+          - "Merge sort recurses in parallel but merges serially. What are its work, span and parallelism?"
+          - "Speedup is 6x on 8 cores and 9x on 16. Estimate the serial fraction."
+      - estHours: 8
+        objectives:
+          - "Separate algorithmic limits from hardware limits: memory bandwidth, false sharing, NUMA"
+          - "Apply the work-stealing bound: expected time about work/P plus span"
+          - "Recast a seemingly sequential computation with prefix dependencies into a low-span form"
+        checkQuestions:
+          - "A lock-free loop scales to 4 cores, then flattens by 16. Give three non-algorithmic causes."
+          - "Each output depends on all earlier inputs. Which technique parallelises it, and with what span?"
+
+  - id: data-parallel-frameworks
+    title: "Data parallelism: OpenMP, TBB, work stealing"
+    kind: skill
+    summary: "Expressing loop and task parallelism with OpenMP and TBB, and how work-stealing schedulers execute it."
+    tags: [parallelism, openmp, tbb, work-stealing]
+    prereqs: ["parallel-algorithm-design"]
+    helpful: ["numa-topology", "cache-coherence-false-sharing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain fork-join parallelism and parallel-for with static versus dynamic scheduling"
+          - "Describe work stealing: per-worker deques, owner pops newest, thieves steal oldest"
+          - "Identify shared, private and reduction variables in a parallel loop"
+        checkQuestions:
+          - "Why do thieves steal from the opposite end of the deque from its owner?"
+          - "What does a reduction clause do that a shared accumulator cannot do safely?"
+      - estHours: 6
+        objectives:
+          - "Parallelise loops with OpenMP pragmas, choosing schedule and chunk size"
+          - "Use TBB parallel_for, parallel_reduce and task groups with a sensible grain size"
+          - "Find and fix false sharing and races in parallel loops"
+        checkQuestions:
+          - "Loop iterations vary 100x in cost. Which OpenMP schedule do you pick, and what does it cost?"
+          - "Per-thread partial sums stored in one shared array make the loop slower than serial. Why?"
+      - estHours: 8
+        objectives:
+          - "Control thread affinity and first-touch placement (OMP_PROC_BIND, OMP_PLACES) on NUMA machines"
+          - "Explain oversubscription when nested libraries each create their own thread pool"
+          - "Choose between static partitioning and work stealing for cache-sensitive workloads"
+        checkQuestions:
+          - "A library called inside your parallel loop spawns its own 64 threads. What happens, and what prevents it?"
+          - "When does static scheduling beat work stealing despite uneven load? Argue from cache and NUMA effects."
+
+  - id: async-event-loops
+    title: "Async I/O, event loops and reactors"
+    kind: concept
+    summary: "Structuring I/O-heavy programs around a loop that dispatches readiness or completion events to callbacks or coroutines."
+    tags: [concurrency, async, event-loop, io]
+    prereqs: ["io-models", "concurrency-patterns"]
+    helpful: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the reactor loop: wait for events, dispatch handlers, repeat"
+          - "Contrast reactor (readiness) with proactor (completion) designs"
+          - "Explain why one blocking call stalls every connection on the loop"
+        checkQuestions:
+          - "How does one thread serve 10,000 connections without 10,000 stacks?"
+          - "A handler performs a 50 ms synchronous disk read. What happens to every other client?"
+      - estHours: 6
+        objectives:
+          - "Build an event loop with timers, non-blocking sockets and per-connection state machines"
+          - "Convert callback chains to coroutines and keep object lifetimes correct across suspension"
+          - "Offload blocking or CPU-heavy work to a pool and re-enter the loop safely"
+        checkQuestions:
+          - "A connection is destroyed while a pending callback still references its buffer. How do you structure ownership?"
+          - "How would you implement 100,000 idle timeouts efficiently in an event loop?"
+      - estHours: 10
+        objectives:
+          - "Compare one loop per core (shared-nothing) with a shared loop plus worker pool"
+          - "Design fairness and back-pressure: bounded work per iteration, limits on write buffering"
+          - "Measure and bound event-loop lag as a source of tail latency"
+        checkQuestions:
+          - "One chatty connection starves the others on its loop. Which scheduling rule fixes it?"
+          - "Why do thread-per-core designs outscale shared loops at high core counts, and what do they complicate?"
+
+  - id: message-passing-models
+    title: "Message passing: actors and CSP"
+    kind: concept
+    summary: "Concurrency without shared mutable state: actors with mailboxes and CSP processes communicating over channels."
+    tags: [concurrency, actors, csp, message-passing]
+    prereqs: ["concurrency-patterns"]
+    bridges: ["ros2-architecture"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast shared-memory concurrency with message passing"
+          - "Describe the actor model: private state, a mailbox, one message at a time"
+          - "Describe CSP channels and how unbuffered (rendezvous) sends differ from buffered ones"
+        checkQuestions:
+          - "Why does an actor need no lock around its own state?"
+          - "What does a send on an unbuffered channel wait for?"
+      - estHours: 5
+        objectives:
+          - "Implement a channel pipeline with fan-out, fan-in and clean shutdown"
+          - "Use select over several channels with timeouts and cancellation"
+          - "Identify deadlocks and leaked tasks in message-passing code"
+        checkQuestions:
+          - "Two actors each send the other a synchronous request and wait. What happens, and what is the redesign?"
+          - "The receiver returns early; a worker then blocks forever on send. How do you prevent the leak?"
+      - estHours: 8
+        objectives:
+          - "Weigh message passing against shared memory on latency, copying cost and reasoning effort"
+          - "Design mailbox bounds, back-pressure and supervision for failure handling"
+          - "Relate local actors and channels to distributed delivery and ordering guarantees"
+        checkQuestions:
+          - "An actor's mailbox grows without bound under load. What are your options and their trade-offs?"
+          - "When is message passing a poor fit for a latency-critical hot path, and what replaces it?"
+
+  - id: memory-reclamation
+    title: "Safe memory reclamation: hazard pointers, epochs, RCU"
+    tier: advanced
+    kind: concept
+    summary: "How lock-free structures free nodes that concurrent readers may still hold: hazard pointers, epoch schemes and RCU."
+    tags: [concurrency, lock-free, memory, rcu]
+    prereqs: ["lock-free-fundamentals@2"]
+    helpful: ["kernel-synchronization"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain why a node removed from a lock-free structure cannot be freed immediately"
+          - "Describe hazard pointers: publish what you are reading, scan before freeing"
+          - "Describe epoch-based reclamation and RCU grace periods"
+        checkQuestions:
+          - "Thread A pops a node while B still holds a pointer to it. What if A frees it?"
+          - "What is a grace period, and what does waiting for one guarantee?"
+      - estHours: 8
+        objectives:
+          - "Implement hazard-pointer protection for a lock-free stack, including the re-validation step"
+          - "Implement three-epoch reclamation with per-thread retire lists"
+          - "Measure the reader-side overhead of each scheme"
+        checkQuestions:
+          - "After publishing a hazard pointer you must re-read the source pointer. Which race does that close?"
+          - "Under epoch reclamation a reader is descheduled inside its critical section. What happens to memory use?"
+      - estHours: 12
+        objectives:
+          - "Compare hazard pointers, epochs, RCU and reference counting on read cost, memory bound and robustness"
+          - "Explain why hazard pointers need a store-load barrier and how asymmetric barriers remove it"
+          - "Select a reclamation scheme for a given structure, thread model and latency target"
+        checkQuestions:
+          - "Why is atomic reference counting usually the slowest choice for read-mostly data?"
+          - "Which scheme bounds unreclaimed memory when a thread stalls, and what does it charge readers?"
+
+  - id: linearizability
+    title: "Linearizability and correctness conditions"
+    tier: advanced
+    kind: concept
+    summary: "The standard correctness condition for concurrent objects: each operation appears to take effect atomically between its call and return."
+    tags: [concurrency, correctness, theory]
+    prereqs: ["lock-free-fundamentals"]
+    helpful: ["specifications-invariants"]
+    bridges: ["partial-orders-lattices"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a history, its invocation and response events, and a linearization point"
+          - "State linearizability: a legal sequential order consistent with real-time order"
+          - "Contrast linearizability with sequential consistency and serializability"
+        checkQuestions:
+          - "What constraint does linearizability add beyond sequential consistency?"
+          - "Where is the linearization point of a successful CAS-based stack push?"
+      - estHours: 6
+        objectives:
+          - "Decide whether a given concurrent history of a queue or register is linearizable"
+          - "Identify linearization points in lock-based and CAS-based implementations"
+          - "Test implementations by recording histories and running a linearizability checker"
+        checkQuestions:
+          - "enqueue(a) and enqueue(b) overlap; later dequeues return b, then a. Give a linearization or show none exists."
+          - "size() reads two atomic indices separately. Construct a history showing it is not linearizable."
+      - estHours: 10
+        objectives:
+          - "Explain why linearizability composes (is local) while sequential consistency does not"
+          - "Handle operations whose linearization point lies inside another thread's step (helping)"
+          - "Weigh relaxed conditions such as quiescent consistency against the performance they buy"
+        checkQuestions:
+          - "Why does locality matter when you build a system from several linearizable objects?"
+          - "A statistics counter tolerates stale reads. Which weaker condition suffices, and what do you gain?"

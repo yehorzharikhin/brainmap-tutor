@@ -1,0 +1,244 @@
+cluster: cooking
+name: "Cooking"
+domain: life
+topics:
+  - id: knife-skills-prep
+    title: "Knife skills and mise en place"
+    root: true
+    kind: skill
+    summary: "Safe, efficient cutting and organised preparation so cooking proceeds in the right order without panic."
+    tags: [knife, prep, technique]
+    prereqs: []
+    helpful: ["deliberate-practice"]
+    bridges: ["deliberate-practice"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Hold a knife with a pinch grip and guide food with a claw grip"
+          - "Dice an onion and cut a carrot into batons without cutting yourself"
+          - "Set out ingredients and tools before turning on heat"
+        checkQuestions:
+          - "Why is a sharp knife safer than a dull one?"
+          - "What goes wrong when you start heating a pan before ingredients are cut?"
+      - estHours: 8
+        objectives:
+          - "Cut uniform dice, julienne and slices so pieces cook at the same rate"
+          - "Break down a whole chicken or fillet a round fish into usable pieces"
+          - "Hone and sharpen a knife and know when each is needed"
+        checkQuestions:
+          - "You are cutting potatoes of mixed size for roasting. What happens, and how do you fix the plan?"
+          - "It is 6 pm and you cook four dishes at once. What do you prep first and in what order do you cook?"
+      - estHours: 12
+        objectives:
+          - "Prep a multi-component meal for 6 in a stated time with a written order of work"
+          - "Select knife and cut for the dish's heat method and texture goal"
+          - "Teach a beginner safe cutting using one correction per attempt"
+        checkQuestions:
+          - "You have 40 minutes and a mixed set of vegetables for a stir-fry. How do you cut and in what order do they go in the pan?"
+          - "A friend cuts toward their hand. What do you say and show?"
+
+  - id: cooking-methods
+    title: "Heat and cooking methods"
+    kind: skill
+    summary: "How dry-heat, moist-heat and combination methods work, and how to choose method, temperature and time for a given ingredient."
+    tags: [methods, heat, technique]
+    prereqs: ["knife-skills-prep"]
+    helpful: ["heat-transfer"]
+    bridges: ["heat-transfer", "first-law-thermodynamics"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Name the main methods: saute, sear, roast, braise, simmer, poach, steam, grill"
+          - "Explain conduction, convection and radiation in a kitchen context"
+          - "Cook eggs and rice reliably in two different ways"
+        checkQuestions:
+          - "Why does crowding a pan make food steam rather than brown?"
+          - "Why do tough cuts suit braising while tender cuts suit quick searing?"
+      - estHours: 10
+        objectives:
+          - "Sear a steak or fish fillet to a chosen doneness with a pan sauce"
+          - "Roast vegetables to caramelised and tender, adjusting tray, oil and temperature"
+          - "Use a thermometer and carryover cooking to hit target internal temperatures"
+        checkQuestions:
+          - "Chicken thighs are charred outside and underdone inside. What changed in your heat plan?"
+          - "You have 90 minutes and a chuck roast. What method, temperature and checks do you use?"
+      - estHours: 14
+        objectives:
+          - "Choose a method from cut, fat content and time available and defend the choice"
+          - "Adapt a recipe to a different appliance or pan material"
+          - "Run a service: time three components to finish together"
+        checkQuestions:
+          - "Explain how you would cook the same pork shoulder for a 4-hour braise versus a 90-minute meal."
+          - "Your recipe was written for a gas hob and you have induction. What do you adjust and watch for?"
+
+  - id: flavor-seasoning
+    title: "Flavor balance and seasoning"
+    kind: skill
+    summary: "How salt, acid, fat, sweetness, bitterness and aroma interact, and how to taste, diagnose and correct a dish."
+    tags: [flavor, seasoning, tasting]
+    prereqs: ["cooking-methods"]
+    helpful: ["food-science"]
+    bridges: ["biomolecules"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Name the five basic tastes and the roles of salt, acid, fat and heat in a dish"
+          - "Taste a dish at several stages and describe what it lacks"
+          - "Season with salt in layers rather than only at the end"
+        checkQuestions:
+          - "Why does a flat soup often come alive with a squeeze of lemon rather than more salt?"
+          - "Why salt pasta water and not only the sauce?"
+      - estHours: 7
+        objectives:
+          - "Diagnose a dish as too salty, sour, bitter, sweet or flat and apply the right fix"
+          - "Build a simple pan sauce or vinaigrette in a target balance"
+          - "Use fresh versus dried herbs and spices and know when to add them"
+        checkQuestions:
+          - "A tomato sauce tastes harsh and sharp. List three adjustments and when to use each."
+          - "A stew tastes 'muddy'. What do you add or change?"
+      - estHours: 12
+        objectives:
+          - "Develop a dish from a flavour idea, choosing contrast and complementary elements"
+          - "Rebalance a dish for a different audience: low sodium, milder or spicier"
+          - "Explain flavour principles clearly enough that someone else can taste-correct without a recipe"
+        checkQuestions:
+          - "Design a dressing for bitter greens and a rich cheese. Explain each element's role."
+          - "A guest needs reduced sodium. How do you keep the dish from tasting flat?"
+
+  - id: food-science
+    title: "Food science: browning, emulsions, gluten"
+    kind: concept
+    summary: "The chemistry and physics behind Maillard browning, caramelisation, emulsions, gelatinisation and gluten, and what they imply for technique."
+    tags: [food-science, chemistry, technique]
+    prereqs: ["cooking-methods", "chemical-bonding@1"]
+    helpful: ["functional-groups"]
+    bridges: ["functional-groups", "reaction-mechanisms"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Distinguish Maillard browning from caramelisation and name conditions for each"
+          - "Explain what an emulsion is and why an emulsifier stabilises it"
+          - "Describe how gluten forms and what controls its strength"
+        checkQuestions:
+          - "Why does patting meat dry produce better browning?"
+          - "Why does mayonnaise break if you add oil too fast?"
+      - estHours: 8
+        objectives:
+          - "Make a stable emulsion and fix a broken one"
+          - "Adjust dough hydration, kneading and rest to control gluten and texture"
+          - "Explain the temperature windows for proteins setting (eggs) and starch gelatinising"
+        checkQuestions:
+          - "A hollandaise splits at the table. What happened and what do you do?"
+          - "Why does adding salt or acid to a custard or egg dish change texture and setting temperature?"
+      - estHours: 12
+        objectives:
+          - "Predict the effect of changing a recipe variable (pH, fat, sugar, temperature) on texture and colour"
+          - "Design a small kitchen experiment with one variable and an unambiguous result"
+          - "Explain cooking myths with the underlying mechanism"
+        checkQuestions:
+          - "Design a test of whether resting meat improves juiciness. What do you control and measure?"
+          - "A vegan cook wants a stable foam like egg whites. Which mechanisms could substitute and what are the limits?"
+
+  - id: meal-planning
+    title: "Meal planning and prep"
+    kind: skill
+    summary: "How to plan a week of meals around nutrition, budget, time and leftovers, and prep components so cooking on busy days is quick."
+    tags: [planning, meal-prep, efficiency]
+    prereqs: ["cooking-methods", "nutrition-fundamentals@1"]
+    helpful: ["budgeting-saving"]
+    bridges: ["planning-prioritization", "habits-systems"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe the elements of a balanced plate and a week's plan"
+          - "List which foods store well in the fridge or freezer and for how long"
+          - "Write a shopping list tied to a menu"
+        checkQuestions:
+          - "Why does planning around ingredients that overlap reduce waste and cost?"
+          - "Which cooked foods carry food-safety risk if cooled or reheated badly?"
+      - estHours: 6
+        objectives:
+          - "Plan five dinners and two lunches within a budget and time limit"
+          - "Run a two-hour prep session producing components, not complete meals"
+          - "Adjust the plan when ingredients or time change midweek"
+        checkQuestions:
+          - "You have two hours on Sunday and 40 minutes per weeknight. What do you prep and what do you cook fresh?"
+          - "Your protein goal is high and the budget is tight. How do you shape the week?"
+      - estHours: 9
+        objectives:
+          - "Tune a plan to a goal such as high protein, endurance or a household with different needs"
+          - "Build a rotation of repeatable meals plus a flexible 'use-it-up' pattern"
+          - "Teach a household member to run the plan"
+        checkQuestions:
+          - "Design a week for two people, one training for a marathon and one cutting weight, sharing most meals."
+          - "Which parts of a plan do you cook in bulk and which fresh, and why?"
+
+  - id: baking
+    title: "Baking fundamentals"
+    tier: advanced
+    kind: skill
+    summary: "How ratios, gluten, leavening and oven behaviour determine the result in breads, cakes, pastry and cookies."
+    tags: [baking, ratios, dough]
+    prereqs: ["food-science"]
+    helpful: ["chemical-kinetics"]
+    bridges: ["chemical-kinetics", "equilibrium-acids-bases"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Weigh ingredients and explain why baking depends on ratios more than cooking does"
+          - "Distinguish chemical leaveners, yeast and steam, and when each is used"
+          - "Describe the role of fat, sugar, eggs and flour in structure and tenderness"
+        checkQuestions:
+          - "Why do cooks weigh flour rather than use cups?"
+          - "What is the difference in how baking soda and baking powder produce lift?"
+      - estHours: 10
+        objectives:
+          - "Bake a basic yeast loaf, noting hydration, fermentation and shaping"
+          - "Make a cake or cookie dough with the right mixing method and oven temperature"
+          - "Diagnose common failures: dense crumb, sunken centre, spreading cookies"
+        checkQuestions:
+          - "Your bread is dense and gummy inside. List the likely causes and how to test each."
+          - "Cookies spread into thin sheets. What changed about the dough or temperature?"
+      - estHours: 16
+        objectives:
+          - "Scale and modify a formula using baker's percentages"
+          - "Control fermentation with time and temperature to change flavour and schedule"
+          - "Develop a recipe from a target texture and iterate with a log"
+        checkQuestions:
+          - "A recipe uses 500 g flour and 350 g water. How much water for 75% hydration at 800 g flour?"
+          - "You want an open crumb and a sour flavour. What levers and what trade-offs?"
+
+  - id: world-cuisines
+    title: "World cuisines and signature techniques"
+    tier: advanced
+    kind: skill
+    summary: "How regional cooking traditions combine local ingredients, flavour bases and techniques, and how to reproduce them without a recipe."
+    tags: [cuisine, technique, flavor-bases]
+    prereqs: ["flavor-seasoning"]
+    helpful: ["world-history-overview"]
+    bridges: ["international-trade-fx"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Name the flavour base and signature technique of at least four cuisines"
+          - "Describe how geography and trade shaped the ingredients of a regional cuisine"
+          - "Cook one authentic-style dish from each of two cuisines from a recipe"
+        checkQuestions:
+          - "How do the aromatic bases of two cuisines differ, and what does each rely on for depth?"
+          - "Why does a cuisine that uses fermented seasoning taste differently from one built on fresh herbs?"
+      - estHours: 10
+        objectives:
+          - "Cook five dishes across cuisines using the correct technique, such as wok heat or low slow curry bases"
+          - "Make a core component from scratch: stock, spice paste, fermented sauce or dough"
+          - "Substitute unavailable ingredients while keeping the dish's intent"
+        checkQuestions:
+          - "You cannot find a key spice for a curry. What do you substitute and what will change?"
+          - "Why does wok cooking need very high heat and small batches?"
+      - estHours: 18
+        objectives:
+          - "Cook a cuisine's dishes without a recipe by inferring base, technique and balance"
+          - "Combine techniques from two cuisines in a coherent dish"
+          - "Plan and cook a multi-course menu from one region"
+        checkQuestions:
+          - "Given only a list of ingredients, how do you decide whether a dish is braised, stir-fried or stewed?"
+          - "Plan a regional tasting menu for 8 and explain the sequencing of courses and cooking order."

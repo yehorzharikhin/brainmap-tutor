@@ -1,0 +1,140 @@
+cluster: negotiation
+name: "Negotiation"
+domain: business
+topics:
+  - id: negotiation-fundamentals
+    title: "Negotiation fundamentals: BATNA, interests, anchors"
+    kind: skill
+    summary: "Preparing and running a negotiation around alternatives, underlying interests and the first number on the table."
+    tags: [negotiation, batna, anchoring]
+    prereqs: []
+    root: true
+    helpful: ["active-listening", "expected-value-thinking"]
+    bridges: ["normal-form-nash", "cognitive-biases"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define BATNA, reservation price and zone of possible agreement with an example"
+          - "Distinguish positions from interests in a described dispute"
+          - "Explain anchoring and why the first credible number shifts the outcome"
+        checkQuestions:
+          - "A supplier wants 120 and you want to pay 90. What would you need to know to find the zone of agreement?"
+          - "Why does a strong alternative change what you can ask for?"
+      - estHours: 9
+        objectives:
+          - "Prepare a one-page plan: BATNA, target, walk-away, their likely interests and concessions you can trade"
+          - "Open with a justified anchor and respond to an extreme counter-anchor without moving automatically"
+          - "Trade concessions on items valued differently by each side rather than splitting the difference"
+        checkQuestions:
+          - "A client asks for a 25% discount on a contract. What do you ask before answering and why?"
+          - "The other side opens with a number far outside your range. How do you respond?"
+      - estHours: 16
+        objectives:
+          - "Improve your BATNA before negotiating and show how that changed the result"
+          - "Run a negotiation where the other side hides its interests, using questions to uncover them"
+          - "Debrief a completed negotiation against the prep plan and coach someone on theirs"
+        checkQuestions:
+          - "You have no alternative to this deal and the other side knows it. What do you do?"
+          - "A deal closed at your target in five minutes. What might you have left on the table and how do you check?"
+
+  - id: offer-negotiation
+    title: "Negotiating job offers and compensation"
+    kind: skill
+    summary: "Evaluating a total compensation package and negotiating it with evidence, tone and timing that keep the offer and the relationship."
+    tags: [offers, compensation, negotiation]
+    prereqs: ["negotiation-fundamentals"]
+    helpful: ["equity-compensation-taxes"]
+    bridges: ["equity-compensation-taxes", "time-value-of-money"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "List the components of total compensation: base, bonus, equity, benefits, level and scope"
+          - "Explain why level and equity often matter more than base"
+          - "Spot components that are hard to compare, such as private-company equity versus liquid stock"
+        checkQuestions:
+          - "Two offers differ: one has 20% more base, the other a higher level. How do you compare them?"
+          - "Why is it unwise to state a salary expectation first if you can avoid it?"
+      - estHours: 6
+        objectives:
+          - "Gather market data for a role and level and build a target range with evidence"
+          - "Respond to an offer with appreciation, a specific ask and the reason, in writing or by call"
+          - "Value equity with explicit assumptions about dilution, vesting and exit probability"
+        checkQuestions:
+          - "A recruiter says the offer is final. What do you say, and which non-salary items can you still ask for?"
+          - "An offer includes 40,000 options with strike 2. How do you estimate their expected value?"
+      - estHours: 12
+        objectives:
+          - "Use a competing offer honestly to create leverage without bluffing"
+          - "Negotiate a compensation review, level or scope inside a current job"
+          - "Advise a peer through an offer, challenging their assumptions and scripts"
+        checkQuestions:
+          - "You prefer company A but B offers 30% more. How do you approach A?"
+          - "A founder offers 1% equity with no details. Which five questions do you ask before replying?"
+
+  - id: negotiation-psychology
+    title: "Tactics and psychology of negotiation"
+    kind: skill
+    summary: "Recognising and countering pressure tactics and biases in negotiations, and using calibrated questions and framing ethically."
+    tags: [negotiation, psychology, tactics]
+    prereqs: ["negotiation-fundamentals", "cognitive-biases@1"]
+    helpful: ["difficult-conversations", "emotional-regulation"]
+    bridges: ["social-psychology", "bayesian-games"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Name common tactics: good cop/bad cop, deadlines, nibbling, higher authority, silence"
+          - "Link each tactic to the bias or pressure it exploits"
+          - "Identify tactics used in a transcript of a negotiation"
+        checkQuestions:
+          - "The other side says their boss will not approve and the offer expires today. What are they doing and what might be true?"
+          - "Why does losing a concession feel worse than gaining one of equal size?"
+      - estHours: 9
+        objectives:
+          - "Respond to a tactic by naming the issue neutrally or with a calibrated question"
+          - "Use framing and labelling to lower tension and keep the other side talking"
+          - "Make concessions that shrink in size and demand reciprocity"
+        checkQuestions:
+          - "After you agree on price, they add extra delivery terms. How do you handle it?"
+          - "They go silent after your offer. What do you do and not do?"
+      - estHours: 16
+        objectives:
+          - "Read a counterpart's emotional state and adjust pacing without manipulating them"
+          - "Draw a line between persuasion and deception, and handle an opponent's bluff safely"
+          - "Teach tactics in a role-play and give feedback on a peer's transcript"
+        checkQuestions:
+          - "You suspect the other side is bluffing about a competing bid. How do you test it without calling them a liar?"
+          - "A counterpart becomes angry mid-negotiation. What are your options and which do you choose?"
+
+  - id: deal-structuring
+    title: "Multi-party negotiation and deal structuring"
+    kind: skill
+    summary: "Building agreements with several parties, creating value through contingent and bundled terms, and keeping coalitions stable."
+    tags: [deals, multi-party, structuring]
+    prereqs: ["negotiation-fundamentals", "normal-form-nash@1"]
+    helpful: ["negotiation-psychology"]
+    bridges: ["mechanism-design-auctions", "repeated-games"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Map the parties, their interests and their veto power in a multi-party deal"
+          - "Explain contingent terms such as earn-outs, milestones and options as ways to bridge differing beliefs"
+          - "Recognise how coalitions and sequencing change bargaining power"
+        checkQuestions:
+          - "Three investors each want a different board seat arrangement. What would you map first?"
+          - "Buyer and seller disagree on future revenue. What term lets both proceed?"
+      - estHours: 10
+        objectives:
+          - "Design a package that trades across several issues so each party gets its top priorities"
+          - "Sequence conversations with parties to build momentum and avoid being blocked by one holdout"
+          - "Draft a term summary that makes obligations, triggers and remedies unambiguous"
+        checkQuestions:
+          - "One minority party blocks a deal everyone else wants. What are your options?"
+          - "How would you structure an earn-out so that it is not gamed by either side?"
+      - estHours: 18
+        objectives:
+          - "Restructure a stalled deal by changing the parties, timing or payment form rather than the price"
+          - "Anticipate repeated-game effects and design terms that sustain trust after signing"
+          - "Review a complex agreement for misaligned incentives and propose fixes"
+        checkQuestions:
+          - "A partnership deal gives one side control of the shared roadmap. What incentive problem appears and how do you contain it?"
+          - "A deal is stuck on price but both sides want to close. Name three structural moves that avoid moving the price."

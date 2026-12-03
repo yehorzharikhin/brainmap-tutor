@@ -1,0 +1,139 @@
+name: CI
+
+# Linux only, and only when something a test could see changed: GitHub Actions minutes are capped on a
+# private repo (and its runners have two cores: one browser worker). A push runs what `pnpm check:ci` runs
+# locally, so a green local check means a green run: the unit tests, the key browser tests (@key), the first
+# run, the privacy scan. Every browser test runs by hand (Run workflow, `full`), and locally with
+# `pnpm check:full` at a phase end. macOS and Windows run by hand before a release (release.yml). The nightly
+# full run comes back with them once the repo is public (Phase 9), where minutes are free.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'private/**'
+      - 'screenshots/**'
+      - '.claude/**'
+      - 'README.md'
+      - 'HOW_TO_USE.md'
+      - 'ADVANCED.md'
+      - 'CLAUDE.md'
+      - 'LICENSE'
+      - 'demo/README.md'
+      - 'seed/README.md'
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - 'private/**'
+      - 'screenshots/**'
+      - '.claude/**'
+      - 'README.md'
+      - 'HOW_TO_USE.md'
+      - 'ADVANCED.md'
+      - 'CLAUDE.md'
+      - 'LICENSE'
+      - 'demo/README.md'
+      - 'seed/README.md'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Every browser test (two machines), not only the key set
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run still going for the last one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # The unit tests and the privacy scan in one job: each job is billed at least a minute.
+    name: Tests and privacy
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Design detector (Impeccable, no model; ADR 0033)
+        run: pnpm check:design
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+      - name: Scan full history for secrets
+        run: /tmp/gitleaks git --redact --no-banner .
+      - name: Block private paths in history
+        run: scripts/check-personal-markers.sh --history
+      - name: Block private paths and pictures nobody has looked at (ADR 0034)
+        run: scripts/check-personal-markers.sh --all
+
+  first-run:
+    # What a new learner does (S-82): only Node and git, no pnpm.
+    name: First run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: git identity for the update test
+        run: |
+          git config --global user.email ci@example.invalid
+          git config --global user.name ci
+      - run: node brain.mjs help
+      - run: node brain.mjs install
+      - name: First start, map, session, backup, export, restore, update, rollback
+        run: node scripts/smoke.mjs
+
+  e2e:
+    # The key set on one machine; by hand with `full`, every browser test split over two.
+    name: Browser tests (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.full && '["1/2", "2/2"]' || '["key set"]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright's browser, cached by the lockfile
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      - name: The built app, cached by its sources
+        id: build
+        uses: actions/cache@v4
+        with:
+          path: app/dist
+          key: app-dist-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'app/package.json', 'app/tsconfig.json', 'app/index.html', 'app/vite.config.ts', 'app/scenes-ready.mjs', 'app/src/**', 'app/public/**', 'core/package.json', 'core/src/**') }}
+      - if: steps.build.outputs.cache-hit != 'true'
+        run: pnpm build
+      - run: ${{ matrix.part == 'key set' && 'node scripts/e2e.mjs --grep @key' || format('node scripts/e2e.mjs --shard={0}', matrix.part) }}

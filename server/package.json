@@ -1,0 +1,41 @@
+{
+  "name": "@brain/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./views": "./src/views.ts",
+    "./tutor": "./src/tutor.ts",
+    "./mapedit": "./src/mapedit.ts",
+    "./courses": "./src/courses.ts",
+    "./steps": "./src/steps.ts",
+    "./maintenance": "./src/maintenance.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@brain/core": "workspace:*",
+    "@fastify/static": "^10.1.12",
+    "@fastify/websocket": "^11.3.7",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "fflate": "^0.8.3",
+    "mammoth": "^1.13.0",
+    "unpdf": "^2.2.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "drizzle-kit": "^0.31.11",
+    "js-tiktoken": "^1.0.21"
+  }
+}

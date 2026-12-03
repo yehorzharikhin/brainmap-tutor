@@ -1,0 +1,302 @@
+cluster: control-systems
+name: "Control Systems"
+domain: engineering
+topics:
+  - id: feedback-transfer-functions
+    title: "Feedback, transfer functions and block diagrams"
+    kind: concept
+    summary: "Modeling dynamic systems as transfer functions and reasoning about feedback loops, poles, steady-state error and disturbance rejection."
+    tags: [feedback, transfer-functions, control]
+    prereqs: ["laplace-transform", "linear-odes"]
+    helpful: ["systems-thinking"]
+    bridges: ["systems-thinking"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Derive a transfer function from a first- or second-order ODE"
+          - "Reduce a feedback block diagram to a closed-loop transfer function"
+          - "Relate pole locations to speed and damping of response"
+        checkQuestions:
+          - "What does a pole in the right half-plane mean for the step response?"
+          - "Why does negative feedback reduce sensitivity to plant parameter changes?"
+      - estHours: 5
+        objectives:
+          - "Compute step response metrics: rise time, overshoot, settling time and steady-state error"
+          - "Model a DC motor with voltage input and speed output and fit its parameters from a step test"
+          - "Explain the final-value theorem and type of the system"
+        checkQuestions:
+          - "A motor plant K/(tau s + 1) with unity feedback and gain Kp: what is the steady-state error to a unit step?"
+          - "Dominant-pole approximations: when does ignoring the fast pole mislead you?"
+      - estHours: 8
+        objectives:
+          - "Analyze sensitivity and complementary sensitivity functions and their trade-off"
+          - "Account for delays and unmodeled dynamics in the loop model"
+          - "Identify a transfer function from frequency-response or step data"
+        checkQuestions:
+          - "Why can't you have both low sensitivity and low complementary sensitivity at the same frequency?"
+          - "A 10 ms sensor delay sits in your loop. How does it show up in the model and what bandwidth is feasible?"
+  - id: pid-control
+    title: "PID control and tuning"
+    kind: skill
+    summary: "Designing, tuning and implementing PID loops with attention to derivative filtering, anti-windup and actuator limits."
+    tags: [pid, tuning, control]
+    prereqs: ["feedback-transfer-functions"]
+    helpful: ["digital-control"]
+    bridges: ["gradient-descent"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the effect of P, I and D terms on response"
+          - "Tune a loop manually from a step response"
+          - "Recognize integrator windup symptoms"
+        checkQuestions:
+          - "Why does integral action remove steady-state error but add overshoot?"
+          - "What happens to a derivative term on a noisy encoder signal?"
+      - estHours: 6
+        objectives:
+          - "Implement discrete PID with filtered derivative, derivative on measurement and anti-windup"
+          - "Tune with Ziegler-Nichols or relay auto-tuning and then refine by margins"
+          - "Cascade a velocity loop inside a position loop and choose bandwidths"
+        checkQuestions:
+          - "A velocity PI saturates the motor voltage on a big step, then overshoots badly. What is happening and what is the fix?"
+          - "Why use derivative on measurement rather than error with setpoint changes?"
+      - estHours: 9
+        objectives:
+          - "Add feedforward from model or reference to cut the burden on feedback"
+          - "Handle friction, backlash and quantization with gain scheduling or compensation"
+          - "Diagnose oscillation sources from logs (limit cycle versus marginal stability)"
+        checkQuestions:
+          - "A position loop hunts around the target with constant amplitude. How do you tell stiction limit cycles from low phase margin?"
+          - "A velocity feedforward cuts tracking error 10x. Why does it not affect stability?"
+  - id: frequency-domain-stability
+    title: "Stability margins and frequency-domain design"
+    kind: skill
+    summary: "Using Bode and Nyquist plots to assess stability, gain and phase margins and to shape loops for robustness."
+    tags: [bode, nyquist, stability]
+    prereqs: ["feedback-transfer-functions", "complex-numbers-exponentials"]
+    helpful: ["ac-circuits-impedance"]
+    bridges: ["fourier-transform"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Read gain and phase margin from a Bode plot"
+          - "Explain the Nyquist criterion in terms of encirclements of -1"
+          - "Relate crossover frequency to closed-loop bandwidth"
+        checkQuestions:
+          - "A loop has 45 degrees phase margin. Roughly how much overshoot should you expect?"
+          - "Why does adding delay reduce phase margin without changing gain?"
+      - estHours: 6
+        objectives:
+          - "Design a lead or lag compensator to hit a target margin and bandwidth"
+          - "Measure a loop response experimentally with a swept sine or chirp"
+          - "Translate margins into acceptable delay or gain variation"
+        checkQuestions:
+          - "Crossover is 100 rad/s with 40 degrees of phase margin. How much extra delay can the loop tolerate?"
+          - "A flexible mode at 80 Hz appears in your plant. How do you shape the loop around it?"
+      - estHours: 9
+        objectives:
+          - "Use loop shaping with sensitivity peak limits (Ms) as robustness criteria"
+          - "Account for the Bode gain-phase relation and right-half-plane zeros as fundamental limits"
+          - "Design notch filters and roll-off to prevent structural resonance excitation"
+        checkQuestions:
+          - "A plant with RHP zero at 10 rad/s: what is the highest feasible crossover and why?"
+          - "Your margins look fine yet the loop is fragile. Which plot or metric reveals it?"
+  - id: state-space-control
+    title: "State-space models, controllability and observability"
+    kind: concept
+    summary: "Representing dynamics as x' = Ax + Bu, analyzing controllability and observability, and placing poles by state feedback."
+    tags: [state-space, controllability, observability]
+    prereqs: ["systems-odes-phase-plane", "eigenvalues-eigenvectors"]
+    helpful: ["numerical-ode"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write a mechanical or electrical system in state-space form"
+          - "Relate eigenvalues of A to stability and modes"
+          - "State what controllability and observability mean intuitively"
+        checkQuestions:
+          - "Why do the eigenvalues of A equal the poles of the transfer function in the minimal case?"
+          - "Give an example of a state you can influence but cannot see."
+      - estHours: 6
+        objectives:
+          - "Test controllability and observability via rank of the Kalman matrices"
+          - "Design full-state feedback u = -Kx by pole placement"
+          - "Simulate closed-loop response and check control effort"
+        checkQuestions:
+          - "You place poles at -50 rad/s for a motor. What happens to control effort and noise sensitivity?"
+          - "A cart-pole is linearized about the upright. Is it controllable with force input, and how do you check?"
+      - estHours: 9
+        objectives:
+          - "Use Gramians and singular values to judge how controllable or observable modes are in practice"
+          - "Handle reference tracking with integral augmentation or feedforward gain"
+          - "Discuss minimal realization and hidden unstable modes"
+        checkQuestions:
+          - "A system passes the rank test but needs 1000x the nominal torque to move one mode. How would you detect that?"
+          - "Pole-zero cancellation hides an unstable mode in a transfer function. Why is the state-space view safer?"
+  - id: lqr
+    title: "The linear quadratic regulator"
+    kind: skill
+    summary: "Computing optimal state feedback by trading state error against control effort, and using Q and R as principled tuning knobs."
+    tags: [lqr, optimal-control, riccati]
+    prereqs: ["state-space-control", "positive-definite-quadratic-forms"]
+    helpful: ["lagrange-multipliers"]
+    bridges: ["mdps-bellman"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the LQR cost J = integral of x'Qx + u'Ru and what Q and R penalize"
+          - "Describe the Riccati equation as the source of the gain K"
+          - "Explain the guaranteed margins of continuous LQR"
+        checkQuestions:
+          - "What happens to aggressiveness and control effort when you raise Q relative to R?"
+          - "Why must Q be positive semidefinite and R positive definite?"
+      - estHours: 6
+        objectives:
+          - "Solve the continuous and discrete algebraic Riccati equations with a library"
+          - "Tune Q and R using Bryson's rule from max acceptable errors and inputs"
+          - "Add integral action and reference tracking to an LQR design"
+        checkQuestions:
+          - "A balancing robot: ranges are tilt 5 deg, rate 50 deg/s, torque 2 N m. Propose diagonal Q and R."
+          - "Your LQR gain demands 5x actuator limits at a step. What do you change?"
+      - estHours: 9
+        objectives:
+          - "Use finite-horizon and time-varying LQR along a trajectory (TVLQR)"
+          - "Account for actuator saturation and model mismatch with gain margin checks"
+          - "Apply LQR to a nonlinear system via linearization and know its region of validity"
+        checkQuestions:
+          - "How does the feedback gain along a swing-up trajectory differ from a fixed LQR gain?"
+          - "LQR has guaranteed margins, yet LQG does not. Why does adding an estimator break them?"
+  - id: observers-lqg
+    title: "Observers and LQG"
+    kind: skill
+    summary: "Estimating unmeasured states with Luenberger observers or Kalman filters, and combining them with LQR via the separation principle."
+    tags: [observer, lqg, estimation]
+    prereqs: ["lqr"]
+    helpful: ["digital-control"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write a Luenberger observer and explain the error dynamics e' = (A - LC) e"
+          - "State the separation principle"
+          - "Explain why observer poles are placed faster than controller poles"
+        checkQuestions:
+          - "Why do observer and controller designs decouple for linear systems?"
+          - "What limits how fast you can make the observer?"
+      - estHours: 6
+        objectives:
+          - "Design observer gain by pole placement or Kalman filter duality with LQR"
+          - "Implement observer-based feedback in discrete time with measured delays"
+          - "Add disturbance estimation (augmented state) to remove steady-state bias"
+        checkQuestions:
+          - "Velocity is not measured on your motor. How do you reconstruct it from position and what noise trade-off do you face?"
+          - "A constant load torque causes steady-state error. How does an augmented disturbance observer fix it?"
+      - estHours: 9
+        objectives:
+          - "Show how LQG margins can be arbitrarily small and use loop transfer recovery"
+          - "Analyze closed-loop effect of model error on the observer"
+          - "Compare observer designs with a nonlinear plant (EKF-based versus high-gain)"
+        checkQuestions:
+          - "Why is a high observer bandwidth risky with quantized encoders?"
+          - "The filter is tuned for optimal estimation, but the loop is fragile. How does LTR change Q and R?"
+  - id: mpc
+    title: "Model predictive control"
+    kind: skill
+    summary: "Solving a constrained optimization over a finite horizon at every step, handling limits and preview, with real-time constraints on solver time."
+    tags: [mpc, optimization, constraints]
+    prereqs: ["lqr", "quadratic-programming"]
+    helpful: ["trajectory-optimization"]
+    bridges: ["model-based-rl"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the receding-horizon loop: predict, optimize, apply first input, repeat"
+          - "Explain how constraints enter as inequalities in the QP"
+          - "Contrast MPC with LQR on constraints and compute cost"
+        checkQuestions:
+          - "Why apply only the first input of the optimal sequence?"
+          - "Where does an unconstrained linear MPC reduce to LQR?"
+      - estHours: 8
+        objectives:
+          - "Build a linear MPC QP with condensed or sparse formulation and solve it with a standard solver"
+          - "Choose horizon, weights and terminal cost for stability"
+          - "Add soft constraints and slack variables to avoid infeasibility"
+        checkQuestions:
+          - "The QP becomes infeasible when disturbance pushes the state outside constraints. How do you make it robust?"
+          - "With sample time 20 ms, horizon 25 and 10 states, how do you ensure the solve fits in the period?"
+      - estHours: 12
+        objectives:
+          - "Apply nonlinear MPC with real-time iteration and warm starts"
+          - "Implement offset-free tracking with disturbance estimation"
+          - "Analyze recursive feasibility and terminal ingredients and decide when explicit or learned MPC is warranted"
+        checkQuestions:
+          - "Solver time varies from 2 to 40 ms. What do you do when the deadline is 10 ms?"
+          - "Why does a short horizon with no terminal cost sometimes destabilize the loop?"
+  - id: digital-control
+    title: "Digital control and discretization"
+    kind: skill
+    summary: "Implementing controllers on sampled hardware: discretization methods, sampling-rate choice, delay and quantization effects."
+    tags: [digital-control, discretization, sampling]
+    prereqs: ["pid-control", "sampling-aliasing@1"]
+    helpful: ["z-transform"]
+    bridges: ["numerical-ode"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain zero-order hold and sample-and-hold delay"
+          - "Discretize a first-order controller with Euler, Tustin and zero-order hold"
+          - "State the rule of thumb for sampling rate versus closed-loop bandwidth"
+        checkQuestions:
+          - "Why does a ZOH add about half a sample of delay?"
+          - "Which discretization preserves stability of the continuous design best, and why?"
+      - estHours: 6
+        objectives:
+          - "Convert a continuous controller to discrete with Tustin and prewarping at the crossover"
+          - "Design directly in the z-domain and map poles from s to z"
+          - "Account for computational delay and ADC/PWM timing in the loop"
+        checkQuestions:
+          - "Control bandwidth is 100 Hz and the loop runs at 500 Hz. What happens to phase margin and what do you change?"
+          - "Forward Euler on a stable fast pole gives an unstable discrete controller. Why?"
+      - estHours: 8
+        objectives:
+          - "Reason about quantization, limit cycles and fixed-point scaling in the controller"
+          - "Use multirate designs and align sampling with PWM carriers"
+          - "Handle jitter and missed deadlines and quantify their effect on stability"
+        checkQuestions:
+          - "A fixed-point integrator saturates silently after a long idle. Where does it come from and how do you prevent it?"
+          - "ISR jitter is up to 100 microseconds at 10 kHz. How do you decide whether it matters?"
+  - id: nonlinear-control
+    title: "Nonlinear control basics: Lyapunov and feedback linearization"
+    kind: concept
+    tier: advanced
+    summary: "Proving stability of nonlinear systems with Lyapunov functions and cancelling nonlinearities with feedback linearization or backstepping."
+    tags: [nonlinear, lyapunov, stability]
+    prereqs: ["state-space-control", "stability-nonlinear-dynamics"]
+    helpful: ["robot-dynamics"]
+    bridges: ["fixed-point-theorems"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State what a Lyapunov function is and the conditions for asymptotic stability"
+          - "Verify a quadratic Lyapunov function for a damped pendulum"
+          - "Explain feedback linearization at a conceptual level"
+        checkQuestions:
+          - "Why does a decreasing energy-like function imply convergence without solving the ODE?"
+          - "What does LaSalle's invariance principle add when the derivative is only negative semidefinite?"
+      - estHours: 8
+        objectives:
+          - "Design a computed-torque or sliding-mode controller for a manipulator or pendulum"
+          - "Compute the region of attraction estimate for a controller using quadratic Lyapunov bounds"
+          - "Implement control-Lyapunov-based stabilization for a nonholonomic robot"
+        checkQuestions:
+          - "Feedback linearization assumes a perfect model. How does model error show up and how do you bound it?"
+          - "Why can't a smooth static feedback stabilize a unicycle to a point (Brockett's condition)?"
+      - estHours: 12
+        objectives:
+          - "Apply backstepping to cascade systems and adaptive control to unknown parameters"
+          - "Handle input saturation and chattering in sliding-mode designs"
+          - "Compare nonlinear designs to gain-scheduled linear control in robustness and effort"
+        checkQuestions:
+          - "Sliding mode chatters at the actuator bandwidth. Which boundary-layer trade-off do you accept?"
+          - "How do you decide whether a gain-scheduled LQR is enough versus a true nonlinear design?"

@@ -1,0 +1,20 @@
+id: science
+name: "Natural Sciences"
+hue: 120
+order: 6
+description: "How the physical and living world works."
+clusters:
+  - classical-mechanics
+  - electromagnetism
+  - thermodynamics
+  - quantum
+  - relativity
+  - general-chemistry
+  - organic-chemistry
+  - electrochemistry
+  - cell-molecular-biology
+  - genetics
+  - neuroscience
+  - evolution
+  - human-physiology
+  - earth-energy

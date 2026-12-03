@@ -1,0 +1,279 @@
+cluster: health-science
+name: "Health Science"
+domain: life
+topics:
+  - id: sleep-science
+    title: "Sleep science"
+    root: true
+    kind: concept
+    summary: "How sleep stages, circadian timing and sleep pressure work, and what the evidence says about duration, regularity and common disruptors."
+    tags: [sleep, circadian, recovery]
+    prereqs: []
+    helpful: ["homeostasis-organ-systems"]
+    bridges: ["brain-systems", "energy-management"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe the stages of a sleep cycle and roughly how they shift across a night"
+          - "Explain the two-process model: sleep pressure and the circadian clock"
+          - "Name the main inputs that move the circadian clock, such as light and meal timing"
+        checkQuestions:
+          - "Why is it hard to fall asleep at a normal time after sleeping late all weekend?"
+          - "Why does a late-afternoon coffee affect sleep even if you fall asleep fine?"
+      - estHours: 5
+        objectives:
+          - "Interpret a week of sleep logs for duration, timing consistency and sleep debt"
+          - "Plan a light, caffeine and schedule routine to shift sleep timing by two hours"
+          - "Separate well-supported claims from weak ones about sleep trackers, naps and supplements"
+        checkQuestions:
+          - "A sleep tracker reports 20% deep sleep and 'poor recovery'. How much weight do you give it, and why?"
+          - "You must move to a schedule 3 hours earlier within a week. What do you change, in what order?"
+      - estHours: 8
+        objectives:
+          - "Evaluate a sleep study or headline claim for design, sample and effect size"
+          - "Reason about trade-offs for shift work, jet lag or infant care where full sleep is impossible"
+          - "Explain when persistent sleep problems warrant professional assessment rather than self-management"
+        checkQuestions:
+          - "A study links 6-hour sleepers to higher disease risk. What would you ask before concluding sleep caused it?"
+          - "A night-shift worker can sleep 6 hours total. How would you arrange it, and what are the limits?"
+
+  - id: exercise-physiology
+    title: "Exercise physiology: energy systems and adaptation"
+    root: true
+    kind: concept
+    summary: "How the body fuels effort through its energy systems, and how training stress, recovery and adaptation produce fitness gains."
+    tags: [physiology, adaptation, energy-systems]
+    prereqs: []
+    helpful: ["cell-metabolism"]
+    bridges: ["cell-metabolism", "muscle-physiology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Name the three energy systems and the effort durations each dominates"
+          - "Explain the stress-recovery-adaptation cycle and the principle of progressive overload"
+          - "Distinguish aerobic, anaerobic threshold and maximal effort at a descriptive level"
+        checkQuestions:
+          - "Why can you sprint at full effort for only seconds but jog for an hour?"
+          - "Why does fitness improve during rest after training and not during the session itself?"
+      - estHours: 6
+        objectives:
+          - "Estimate training zones from heart rate or perceived exertion and explain what each targets"
+          - "Explain specificity and why adaptations from one kind of training transfer only partly to another"
+          - "Recognise signs of too much load: performance drop, elevated resting heart rate, persistent fatigue"
+        checkQuestions:
+          - "Your resting heart rate is up 8 beats for a week and workouts feel harder. What are the candidate explanations?"
+          - "Why does a marathoner not become a strong sprinter by running more easy miles?"
+      - estHours: 9
+        objectives:
+          - "Explain the mechanisms behind strength, hypertrophy and aerobic adaptations including time courses"
+          - "Interpret lab or field data such as VO2max, lactate threshold or power curves for a given athlete"
+          - "Critique a training claim by checking the mechanism, population and evidence quality"
+        checkQuestions:
+          - "Strength gains in the first 6 weeks mostly come from neural changes. What is the evidence and implication?"
+          - "Two athletes have the same VO2max but different race results. What else explains the gap?"
+
+  - id: nutrition-fundamentals
+    title: "Nutrition fundamentals: macronutrients and energy balance"
+    root: true
+    kind: concept
+    summary: "How energy balance, macronutrients, fibre and micronutrients relate to body weight, performance and health, and where evidence is strong or weak."
+    tags: [nutrition, energy-balance, macronutrients]
+    prereqs: []
+    helpful: ["biomolecules"]
+    bridges: ["biomolecules", "cell-metabolism"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the energy content of each macronutrient and the role of protein, fat and carbohydrate"
+          - "Explain energy balance and why body weight changes slowly and unevenly"
+          - "Distinguish macronutrients from micronutrients and fibre"
+        checkQuestions:
+          - "If you eat 500 kcal below expenditure daily, what would you expect over a month and what might blur it?"
+          - "Why is protein often treated differently from other macronutrients in diet planning?"
+      - estHours: 6
+        objectives:
+          - "Estimate maintenance energy and protein needs with a standard equation and activity factor"
+          - "Read a food label and compare foods by energy density, protein and fibre"
+          - "Track intake for a week and identify the largest sources of error in the record"
+        checkQuestions:
+          - "Estimate daily energy needs for a 75 kg adult who trains 4 times a week and say how uncertain it is."
+          - "Why do self-reported food logs tend to underestimate intake, and how does this affect adjusting a plan?"
+      - estHours: 9
+        objectives:
+          - "Evaluate a popular diet claim by its mechanism, trial evidence and adherence data"
+          - "Adjust intake for different goals (fat loss, gain, endurance) and explain the trade-offs"
+          - "Explain to a layperson why nutrition headlines reverse so often"
+        checkQuestions:
+          - "A diet claims carbohydrates cause fat gain through insulin. What does controlled feeding evidence say, roughly?"
+          - "Design a week of eating for an endurance athlete building volume and justify the macronutrient split."
+
+  - id: strength-training
+    title: "Strength training programming"
+    kind: skill
+    summary: "How to structure sets, reps, load, frequency and progression so resistance training builds strength or muscle without stalling or injury."
+    tags: [strength, programming, progressive-overload]
+    prereqs: ["exercise-physiology"]
+    helpful: ["muscle-physiology"]
+    bridges: ["muscle-physiology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Perform and name the basic movement patterns: squat, hinge, push, pull, carry"
+          - "Explain reps, sets, load, rest and relative intensity (such as reps in reserve)"
+          - "Describe progressive overload and why technique comes before load"
+        checkQuestions:
+          - "What does 'two reps in reserve' mean, and why use it rather than a fixed percentage?"
+          - "Why should you stop a set when form breaks down even if you could lift more?"
+      - estHours: 10
+        objectives:
+          - "Write a 3-day full-body programme with exercise selection, sets, reps and progression rules"
+          - "Apply a progression scheme (double progression, linear load increase) and log it"
+          - "Adjust volume for a plateau or missed sessions using weekly sets per muscle"
+        checkQuestions:
+          - "You have 45 minutes, 3 days a week, and a goal of general strength. What does the week look like?"
+          - "Your squat has not moved in 4 weeks. List what you check, in order, before changing the programme."
+      - estHours: 14
+        objectives:
+          - "Periodise a 12-week block for a stated goal with deloads and testing"
+          - "Adapt a programme around injury, limited equipment or an in-season athlete"
+          - "Coach another person through a lift, giving one corrective cue at a time"
+        checkQuestions:
+          - "An athlete plays football 4 times a week. How do you fit strength work without hurting performance?"
+          - "Compare adding load, reps or sets as progression levers and say when each is the right one."
+
+  - id: endurance-training
+    title: "Endurance training and conditioning"
+    kind: skill
+    summary: "How to build aerobic capacity with a mix of easy volume and hard intervals, and how to manage load and pacing."
+    tags: [endurance, conditioning, aerobic]
+    prereqs: ["exercise-physiology"]
+    helpful: ["cardiovascular-respiratory"]
+    bridges: ["cardiovascular-respiratory"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the roles of easy aerobic work, threshold work and high-intensity intervals"
+          - "Use heart rate or the talk test to identify an easy pace"
+          - "Describe how gradual volume increases reduce injury risk"
+        checkQuestions:
+          - "Why do most trained endurance athletes spend most of their time at easy intensity?"
+          - "How can you tell by feel whether a run is at an easy or threshold effort?"
+      - estHours: 8
+        objectives:
+          - "Build a 6-week base plan with progressing weekly volume and one hard session"
+          - "Prescribe a set of intervals (duration, intensity, rest) targeting a stated adaptation"
+          - "Pace an effort of 30 to 60 minutes using even or negative splits"
+        checkQuestions:
+          - "You currently run 20 km a week. How do you reach 35 km and what is the rule you follow?"
+          - "What does 5 x 4 minutes at hard effort with 3 minutes rest train, and why that structure?"
+      - estHours: 12
+        objectives:
+          - "Plan a periodised build to an event, including taper and fuelling strategy"
+          - "Diagnose a stall using training load, sleep, fuelling and monotony"
+          - "Adapt conditioning for a sport with repeated sprints and short recoveries"
+        checkQuestions:
+          - "Describe the final 3 weeks before a half marathon and the reasoning behind each change."
+          - "A tennis player needs repeated-effort conditioning. How does the plan differ from a runner's?"
+
+  - id: injury-prevention-recovery
+    title: "Injury prevention and recovery"
+    kind: skill
+    summary: "How load management, mobility, strength balance and graded return manage common training injuries, and when to seek professional care."
+    tags: [injury, recovery, load-management]
+    prereqs: ["exercise-physiology"]
+    helpful: ["sleep-science", "muscle-physiology"]
+    bridges: ["muscle-physiology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish acute from overuse injuries and typical causes of each"
+          - "Explain why rapid load spikes raise risk and how tissue adapts over weeks"
+          - "List warning signs that mean stop training and seek professional assessment"
+        checkQuestions:
+          - "Why do overuse injuries often follow a sudden jump in training rather than a single bad moment?"
+          - "Which symptoms of a sore joint suggest you should see a clinician rather than rest?"
+      - estHours: 6
+        objectives:
+          - "Build a warm-up and a short strength routine for the most vulnerable joints of a chosen sport"
+          - "Apply a graded return-to-activity plan that raises load only when symptoms allow"
+          - "Use sleep, nutrition and deload weeks as recovery levers and justify each"
+        checkQuestions:
+          - "After a mild ankle sprain, how do you restore activity step by step and what are your gates?"
+          - "A knee aches after training increased 40% in two weeks. What do you change and what do you monitor?"
+      - estHours: 9
+        objectives:
+          - "Assess the evidence for common recovery methods such as stretching, cold exposure and massage"
+          - "Distinguish pain that tolerates loading from pain that signals tissue damage"
+          - "Design a prevention plan for a team across a season and explain the monitoring"
+        checkQuestions:
+          - "Ice baths reduce soreness but may blunt adaptation. How do you decide when to use them?"
+          - "Design a season-long shoulder-care plan for a team of attackers using only cheap, simple monitoring."
+
+  - id: stress-mental-health
+    title: "Stress and mental health"
+    kind: concept
+    summary: "How acute and chronic stress affect body and mind, and which evidence-based habits and signals separate coping from conditions needing care."
+    tags: [stress, mental-health, resilience]
+    prereqs: ["sleep-science"]
+    helpful: ["emotional-regulation"]
+    bridges: ["energy-management", "neurons-action-potentials"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the stress response and why short bursts differ from chronic activation"
+          - "Distinguish stress, anxiety and depression at a descriptive level"
+          - "List common evidence-supported supports: sleep, activity, social contact, structured therapies"
+        checkQuestions:
+          - "Why can the same workload feel energising for one week and damaging after three months?"
+          - "How would you tell ordinary low mood from something that should prompt seeking professional help?"
+      - estHours: 6
+        objectives:
+          - "Identify personal stressors and early warning signs from a two-week log"
+          - "Apply a basic technique such as paced breathing, behavioural activation or problem-solving steps"
+          - "Explain what makes a coping strategy helpful or harmful in the long run"
+        checkQuestions:
+          - "You notice sleeping badly, irritability and skipped exercise. How do you break the loop, practically?"
+          - "Why can avoidance bring relief today and raise anxiety over the following weeks?"
+      - estHours: 8
+        objectives:
+          - "Evaluate claims about supplements, apps and wellness practices against trial evidence"
+          - "Support another person: listen, ask directly about safety, and help them reach professional care"
+          - "Design a sustainable load plan for a high-pressure period and a recovery period after it"
+        checkQuestions:
+          - "A friend says they feel hopeless and tired for weeks. What do you say and what steps follow?"
+          - "A mindfulness app claims clinical benefit. What would you check before believing it?"
+
+  - id: preventive-health
+    title: "Preventive health and longevity"
+    tier: advanced
+    kind: concept
+    summary: "How risk factors, screening trade-offs and lifestyle levers shape long-term health, and how to read claims in longevity research."
+    tags: [prevention, screening, longevity]
+    prereqs: ["nutrition-fundamentals", "exercise-physiology"]
+    helpful: ["sleep-science", "conditional-probability-bayes"]
+    bridges: ["conditional-probability-bayes", "causal-inference-basics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Name the main modifiable risk factors for cardiovascular disease, diabetes and some cancers"
+          - "Distinguish primary, secondary and tertiary prevention"
+          - "Explain absolute versus relative risk reduction"
+        checkQuestions:
+          - "A treatment 'halves your risk' from 2 in 1,000 to 1 in 1,000. How would you describe the benefit?"
+          - "Why is a screening test not automatically beneficial even if it finds real disease?"
+      - estHours: 6
+        objectives:
+          - "Compute the positive predictive value of a screening test from sensitivity, specificity and prevalence"
+          - "Explain lead-time bias, overdiagnosis and false positives in screening programmes"
+          - "Rank lifestyle levers by effect size and strength of evidence"
+        checkQuestions:
+          - "A test is 90% sensitive and 95% specific; disease prevalence is 1%. What share of positives are true?"
+          - "Why can earlier detection appear to lengthen survival without anyone living longer?"
+      - estHours: 10
+        objectives:
+          - "Judge an observational longevity study for confounding, healthy-user bias and effect size"
+          - "Weigh potential harms against benefits for an intervention at the population and individual level"
+          - "Explain to a non-specialist what personalised risk estimates can and cannot tell them"
+        checkQuestions:
+          - "A study finds coffee drinkers live longer. Which alternative explanations would you test?"
+          - "A supplement is cheap with low evidence of benefit. How do you reason about whether to bother?"

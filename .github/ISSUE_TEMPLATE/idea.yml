@@ -1,0 +1,10 @@
+name: An idea
+description: Something you missed while learning with Brain.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you were trying to do, and what would have helped
+    validations:
+      required: true

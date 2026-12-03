@@ -1,0 +1,89 @@
+/* 6C-5 (S-212), loaded after learn3.css: Add's course name, attachments that never break the dialog, Canvas's two steps. */
+
+.map-composer .composer-title {
+  width: 100%;
+  padding: 6px 0;
+  font-size: var(--t-body);
+}
+
+/* A long name or address is cut, never wider than the dialog. */
+.map-composer,
+.sourcebox,
+.attachments {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.attachments li {
+  min-width: 0;
+}
+
+.attachments .attachment-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachments .attachment-note {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachments li[data-status='failed']:not(:has(.token-field)) {
+  flex-wrap: wrap;
+}
+
+.attachments li[data-status='failed']:not(:has(.token-field)) .attachment-note {
+  flex-basis: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--missing);
+}
+
+.sourcebox textarea,
+.dialog-error {
+  overflow-wrap: anywhere;
+}
+
+.sourcebox-link {
+  min-width: 0;
+}
+
+.sourcebox-link input {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* Canvas: what to do, as two short steps. */
+.token-steps {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.token-steps a {
+  color: var(--ink);
+}
+
+.token-steps b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The steps are a plain numbered list, whatever list they sit inside. */
+.token-field .token-steps li {
+  display: list-item;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: decimal;
+  white-space: normal;
+}

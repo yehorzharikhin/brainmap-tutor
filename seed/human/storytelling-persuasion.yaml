@@ -1,0 +1,140 @@
+cluster: storytelling-persuasion
+name: "Storytelling & Persuasion"
+domain: human
+topics:
+  - id: narrative-structure
+    title: "Narrative structure"
+    kind: skill
+    summary: "Building stories with a character, a goal, an obstacle and a change, and using them to make a point memorable."
+    tags: [narrative, story, structure]
+    prereqs: []
+    root: true
+    helpful: ["clear-writing"]
+    bridges: ["startup-ideas", "history-of-science"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Identify character, desire, obstacle, turning point and resolution in a short story"
+          - "Explain why concrete specifics and tension hold attention better than summary"
+          - "Distinguish a story from a chronology in a sample anecdote"
+        checkQuestions:
+          - "A founder says 'we started in 2020, grew, then pivoted'. What is missing to make it a story?"
+          - "Why does a specific detail often persuade more than a general claim?"
+      - estHours: 8
+        objectives:
+          - "Write a 300-word story for a work point with a clear stake and a turning point"
+          - "Restructure a chronological account into one that starts at the tension"
+          - "Test a story with a listener and note where attention drops"
+        checkQuestions:
+          - "Your story about a failed launch gets no reaction. What do you check in the structure?"
+          - "How do you choose which details to include and which to cut?"
+      - estHours: 14
+        objectives:
+          - "Choose a story shape for the purpose, such as problem-solution, before-after or a quest, and justify it"
+          - "Weave a recurring story through a talk, document or product narrative"
+          - "Give feedback on another person's story about structure and stakes, not style"
+        checkQuestions:
+          - "You need to explain a difficult strategy change to a team. What story shape would you use and why?"
+          - "A story is vivid but the audience misses the point. How do you fix it?"
+
+  - id: persuasion-rhetoric
+    title: "Persuasion and rhetoric"
+    kind: skill
+    summary: "Building an argument that moves a specific audience using credibility, logic, emotion and the principles of influence, honestly."
+    tags: [persuasion, rhetoric, influence]
+    prereqs: ["narrative-structure", "cognitive-biases@1"]
+    helpful: ["logic-argumentation", "social-psychology"]
+    bridges: ["social-psychology", "logic-argumentation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe ethos, pathos and logos and the main influence principles, such as reciprocity and social proof"
+          - "Explain why audience analysis comes before the argument"
+          - "Identify the persuasive technique used in a sample message"
+        checkQuestions:
+          - "Two audiences, engineers and finance, must approve the same project. How does the argument differ?"
+          - "Why does stating the strongest objection yourself raise your credibility?"
+      - estHours: 9
+        objectives:
+          - "Write a one-page proposal structured by audience concern, claim, evidence and ask"
+          - "Handle an objection by acknowledging, reframing with evidence and checking agreement"
+          - "Use contrast, specific numbers and a concrete example in an argument and drop the weaker points"
+        checkQuestions:
+          - "A senior stakeholder resists your plan with 'we tried it before'. How do you respond?"
+          - "Which of your three supporting points do you cut for a 3-minute pitch, and why?"
+      - estHours: 16
+        objectives:
+          - "Adapt a persuasive case to a hostile, neutral and supportive audience"
+          - "Distinguish persuasion from manipulation and refuse tactics that rely on deception"
+          - "Analyse a speech or memo for structure, technique and weaknesses, and coach a peer on theirs"
+        checkQuestions:
+          - "A tactic would work but relies on false urgency. What do you do and why?"
+          - "You must persuade a group with divided interests. How do you sequence conversations?"
+
+  - id: pitch-storytelling
+    title: "Storytelling for pitches"
+    kind: skill
+    summary: "Turning a company's problem, insight and traction into a short, credible narrative that makes an audience want the next meeting."
+    tags: [pitch, storytelling, investors]
+    prereqs: ["narrative-structure", "talk-structure@1"]
+    helpful: ["persuasion-rhetoric"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe a pitch narrative: problem, insight, solution, proof, ask"
+          - "Explain why the founder's unique insight is the spine of a pitch"
+          - "Identify missing story elements in a sample pitch"
+        checkQuestions:
+          - "A pitch starts with market size and ends with features. What is missing as a story?"
+          - "What belongs in the first 30 seconds of a pitch?"
+      - estHours: 9
+        objectives:
+          - "Write a 3-minute pitch with a concrete customer story, a clear insight and a specific ask"
+          - "Replace claims with evidence, such as a customer quote, metric or demo moment"
+          - "Deliver the pitch to three listeners and record where they get confused or bored"
+        checkQuestions:
+          - "Your pitch claims huge impact but has no early customers. Which story do you tell?"
+          - "A listener says 'I do not see why you'. What do you add?"
+      - estHours: 16
+        objectives:
+          - "Tailor the same story for an investor, a customer and a candidate while keeping facts consistent"
+          - "Handle weak traction honestly by framing the learning and the plan"
+          - "Edit another founder's pitch to a single clear arc and coach them to deliver it"
+        checkQuestions:
+          - "Your numbers are flat for two quarters. How do you tell the story without hiding it?"
+          - "A pitch is polished but forgettable. What specific change makes it memorable?"
+
+  - id: data-storytelling
+    title: "Storytelling with data"
+    kind: skill
+    summary: "Choosing charts and a narrative that make a finding clear and honest to a decision-maker, with the right level of uncertainty shown."
+    tags: [data, charts, communication]
+    prereqs: ["narrative-structure", "descriptive-stats-eda@1"]
+    helpful: ["information-design", "slides-visual-communication"]
+    bridges: ["information-design", "product-metrics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the difference between exploratory and explanatory charts"
+          - "Match common questions to chart types, such as trend, comparison and composition"
+          - "Spot misleading elements, such as truncated axes and dual axes, in a sample chart"
+        checkQuestions:
+          - "A bar chart has an axis starting at 90. What does it do to the viewer's reading?"
+          - "When is a table better than a chart?"
+      - estHours: 9
+        objectives:
+          - "Turn an analysis into one message, one chart and a headline stating the finding"
+          - "Remove clutter and highlight the comparison that matters with colour and annotation"
+          - "Present uncertainty, such as intervals or ranges, without burying the message"
+        checkQuestions:
+          - "Your analysis has 12 charts. How do you choose what the exec sees?"
+          - "The result is not statistically clear. How do you present it honestly and still be useful?"
+      - estHours: 15
+        objectives:
+          - "Structure a data narrative of context, finding, implication and recommendation for a decision"
+          - "Anticipate and pre-empt the questions a sceptic would ask about the data"
+          - "Review a colleague's analysis deck and rewrite its headlines to state findings"
+        checkQuestions:
+          - "Data contradicts what the executive believes. How do you present it?"
+          - "A stakeholder wants a chart that supports a conclusion the data only weakly supports. What do you do?"

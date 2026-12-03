@@ -1,0 +1,440 @@
+/* ---------- Visuals IV-b (8C): matrix view, phasor ----------
+   Ink on the page like the other kinds. A matrix's colour is computed in the
+   figure from these tokens (OKLab mixes, the ink that reads on each cell);
+   the accent marks what is being computed now. Loaded after visuals-concept.css. */
+
+/* ===== Matrix view ===== */
+
+.vz-mv {
+  /* The diverging pair: colour-blind-safe blue and orange, darker on paper, lighter at night. */
+  --mv-neg: #1f6fb2;
+  --mv-pos: #b85a0c;
+  --mv-cell: 40px;
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+[data-theme='dark'] .vz-mv {
+  --mv-neg: #6cb6f0;
+  --mv-pos: #f0a35e;
+}
+
+.vz-mv-falk {
+  display: grid;
+  overflow-x: auto;
+  /* The brackets get room in the padding; the names line up with the figure's title. */
+  padding: 4px 6px;
+  margin-inline: -6px;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  justify-content: start;
+  /* Room for the brackets between A and C. */
+  gap: var(--s-2) var(--s-6);
+}
+
+.vz-mv-corner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 0 var(--s-1);
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+}
+
+.vz-mv-flow,
+.vz-mv-row {
+  display: flex;
+  padding: 4px 6px;
+  margin-inline: -6px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s-3) var(--s-5);
+}
+
+.vz-mv-m {
+  min-width: 0;
+}
+
+.vz-mv-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-1);
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vz-mv-dim {
+  font-size: var(--t-micro);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* The arrow between a matrix and what an op makes of it, its name above the line. */
+.vz-mv-arrow {
+  position: relative;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  padding-bottom: var(--s-2);
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.vz-mv-arrow::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  border-bottom: 1px solid var(--ink-3);
+}
+
+.vz-mv-arrow span::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: -3px;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid var(--ink-3);
+  border-right: 1px solid var(--ink-3);
+  transform: rotate(45deg);
+}
+
+.vz-mv-grid {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  outline: none;
+}
+
+.vz-mv-grid:focus-visible {
+  outline: 1px solid var(--ink-3);
+  outline-offset: 4px;
+}
+
+.vz-mv-r,
+.vz-mv-heads {
+  display: contents;
+}
+
+.vz-mv-c {
+  display: grid;
+  place-items: center;
+  width: var(--mv-cell);
+  height: var(--mv-cell);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--dur) var(--ease),
+    opacity var(--dur) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+  cursor: default;
+}
+
+/* A plain number cell (no scale) still sits on a ruled ground, so the grid reads as one. */
+.vz-mv-c:not([data-fill]) {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.vz-mv-c[data-dim] {
+  opacity: 0.4;
+}
+
+/* What is computed now: an accent ring. What it reads: an ink ring. */
+.vz-mv-c[data-lit] {
+  /* A hairline of ground between the ring and a hot (accent) fill, so the ring never reads as fill. */
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset 0 0 0 3.5px var(--bg);
+}
+
+/* A row or column being read: one ink band around it. */
+.vz-mv-band {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+
+.vz-mv-c[data-read] {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.vz-mv-c[data-hover]:not([data-lit]) {
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+
+.vz-mv-c[data-blank] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.vz-mv-sum {
+  color: var(--ink-2);
+  box-shadow: none !important;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+}
+
+.vz-mv-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.vz-mv-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Long column names turn to read upwards, so cells stay narrow. */
+.vz-mv-grid[data-turned] .vz-mv-head {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  justify-content: flex-start;
+  align-items: center;
+  padding: var(--s-1) 0 0;
+  max-height: 72px;
+}
+
+.vz-mv-sumhead {
+  writing-mode: horizontal-tb !important;
+  transform: none !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+}
+
+/* A matrix's brackets: thin, with short feet. */
+.vz-mv-bracket {
+  position: absolute;
+  inset: -3px -5px;
+  pointer-events: none;
+  border-left: 1.5px solid var(--ink-2);
+  border-right: 1.5px solid var(--ink-2);
+}
+
+.vz-mv-bracket::before,
+.vz-mv-bracket::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 100%;
+  border-top: 1.5px solid var(--ink-2);
+  border-bottom: 1.5px solid var(--ink-2);
+  mask: linear-gradient(to right, #000 5px, transparent 5px calc(100% - 5px), #000 calc(100% - 5px));
+}
+
+.vz-mv-bracket::after {
+  display: none;
+}
+
+.vz-mv-legends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+}
+
+.vz-mv-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+}
+
+.vz-mv-legend-name {
+  color: var(--ink);
+}
+
+.vz-mv-ramp {
+  width: 72px;
+  height: 8px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.vz-mv-read {
+  margin: 0;
+}
+
+.vz-mv-hint {
+  font-family: var(--font-ui);
+}
+
+/* ===== Phasor ===== */
+
+.vz-ph {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.vz-ph-svg {
+  overflow: hidden;
+}
+
+.vz-ph-axes line {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.vz-ph-axis-word {
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  fill: var(--ink-2);
+}
+
+.vz-ph-circle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.vz-ph-chain {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.vz-ph-sum {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.vz-ph-tail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.vz-ph-part {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.vz-ph-target {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.vz-ph-guide {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.vz-ph-tip {
+  fill: var(--accent);
+}
+
+.vz-ph-label {
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.vz-ph-sub {
+  font-size: 10px;
+}
+
+/* The resultant of same-frequency phasors: one arrow from the centre to the tip. */
+.vz-ph-resultant {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.vz-ph-head {
+  fill: var(--accent);
+}
+
+.vz-ph-partname {
+  fill: var(--ink-2);
+}
+
+/* The path view is a square drawing on the left edge. */
+.vz-ph[data-view='path'] .vz-ph-svg {
+  max-width: 380px;
+}
+
+/* Lines keep their weight however small the drawing is shown. */
+.vz-ph-circle,
+.vz-ph-chain,
+.vz-ph-sum,
+.vz-ph-tail,
+.vz-ph-part,
+.vz-ph-target,
+.vz-ph-guide,
+.vz-ph-resultant,
+.vz-ph-axes line {
+  vector-effect: non-scaling-stroke;
+}
+
+/* A phone's column: the words stay readable (they scale with the drawing). */
+@container (max-width: 520px) {
+  .vz-ph-axis-word,
+  .vz-ph-label {
+    font-size: 20px;
+  }
+  .vz-ph-sub {
+    font-size: 15px;
+  }
+}
+
+.vz-ph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+}
+
+.vz-ph-read {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-mv-c {
+    transition: none;
+  }
+}

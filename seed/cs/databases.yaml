@@ -1,0 +1,370 @@
+cluster: databases
+name: "Databases & Storage Engines"
+domain: cs
+topics:
+  - id: relational-model-sql
+    title: "The relational model and SQL"
+    kind: concept
+    summary: "Relations, keys and relational algebra, and how SQL expresses joins, aggregation and constraints declaratively."
+    tags: [databases, sql, relational-model]
+    prereqs: ["sets-functions-relations"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define relation, tuple, primary key and foreign key"
+          - "Map selection, projection, join and grouping onto SQL clauses"
+          - "Explain which update anomalies normalization removes"
+        checkQuestions:
+          - "Why does NOT IN return no rows when the subquery yields a NULL?"
+          - "Which anomaly appears when a table violates third normal form? Give an example."
+      - estHours: 6
+        objectives:
+          - "Write queries using joins, grouping, subqueries, common table expressions and window functions"
+          - "Normalize a schema to third normal form and state when to denormalize"
+          - "Predict results involving NULLs, outer joins and duplicate rows"
+        checkQuestions:
+          - "Write a query returning each user's most recent order using a window function."
+          - "A LEFT JOIN loses rows once a WHERE filter touches the right table. Why, and the fix?"
+      - estHours: 8
+        objectives:
+          - "Design a schema with constraints for a workload and justify key and type choices"
+          - "Rewrite a slow query into an equivalent form the planner handles better"
+          - "Evaluate relational, document and wide-column models for an access pattern"
+        checkQuestions:
+          - "When does a correlated subquery execute like a join, and when does it not?"
+          - "How would you model a many-to-many relationship that must keep history? State the keys."
+
+  - id: indexes-btrees
+    title: "Indexes and B-trees"
+    kind: concept
+    summary: "How B+-trees organise pages for logarithmic point and range lookups, and how index choice shapes query cost."
+    tags: [databases, indexing, btree]
+    prereqs: ["relational-model-sql", "balanced-trees"]
+    helpful: ["cpu-caches", "file-systems"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe B+-tree structure: fan-out, internal pages and linked leaves"
+          - "Distinguish clustered, secondary, composite and covering indexes"
+          - "Explain why an index speeds reads but slows writes"
+        checkQuestions:
+          - "Why are B+-trees only a few levels deep even for billions of rows?"
+          - "Why can an index on (a, b) not serve a filter on b alone?"
+      - estHours: 6
+        objectives:
+          - "Compute tree height and page count from row count, key size and page size"
+          - "Implement search, insert with page split and range scan on a B+-tree"
+          - "Choose composite-index column order for given predicates and sort orders"
+        checkQuestions:
+          - "8 KiB pages, 16-byte keys, 8-byte pointers, one billion rows. Roughly what tree height?"
+          - "Equality on a, range on b, ORDER BY c: which composite index, and what still needs sorting?"
+      - estHours: 10
+        objectives:
+          - "Analyse latch coupling, optimistic latching and B-link trees under concurrency"
+          - "Evaluate fill factor, split policy and random versus sequential key insertion"
+          - "Compare B-trees with hash, LSM and cache-conscious or learned indexes"
+        checkQuestions:
+          - "Random UUID primary keys make inserts slow and the table bloated. Explain the mechanism."
+          - "How does a B-link tree let readers proceed while a page splits?"
+
+  - id: transactions-isolation
+    title: "Transactions, ACID and isolation levels"
+    kind: concept
+    summary: "What ACID guarantees mean and which anomalies each isolation level permits, from read committed to serializable."
+    tags: [databases, transactions, isolation]
+    prereqs: ["relational-model-sql"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define atomicity, consistency, isolation and durability precisely"
+          - "Describe dirty read, non-repeatable read, phantom, lost update and write skew"
+          - "Order the standard isolation levels by the anomalies each allows"
+        checkQuestions:
+          - "What is the difference between a non-repeatable read and a phantom?"
+          - "Which ACID property is mostly the application's responsibility, and why?"
+      - estHours: 6
+        objectives:
+          - "Construct interleavings that exhibit each anomaly at a given isolation level"
+          - "Test a schedule for conflict serializability with a precedence graph"
+          - "Fix lost updates with atomic writes, row locks or compare-and-set"
+        checkQuestions:
+          - "Two doctors each go off call after checking the other is on. Which anomaly, at which level?"
+          - "Schedule r1(x) r2(x) w1(x) w2(x): draw the precedence graph and state what it implies."
+      - estHours: 10
+        objectives:
+          - "Explain why snapshot isolation is not serializable and how serializable snapshot isolation detects conflicts"
+          - "Weigh isolation level against throughput, abort rate and application retry logic"
+          - "Audit an application for anomalies under its database's default isolation level"
+        checkQuestions:
+          - "A level named \"repeatable read\" blocks phantoms but allows write skew. What is it really providing?"
+          - "When is serializable with retries cheaper than adding explicit locks?"
+
+  - id: concurrency-control-mvcc
+    title: "Concurrency control: locking, MVCC, optimistic"
+    kind: concept
+    summary: "How engines enforce isolation with two-phase locking, multi-version snapshots or optimistic validation, and what each costs."
+    tags: [databases, concurrency-control, mvcc, locking]
+    prereqs: ["transactions-isolation", "threads-locks"]
+    helpful: ["race-conditions-deadlocks", "memory-reclamation"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain strict two-phase locking and why it yields serializable schedules"
+          - "Describe MVCC version chains and snapshot visibility rules"
+          - "Contrast pessimistic, optimistic and multi-version approaches"
+        checkQuestions:
+          - "Why do readers not block writers under MVCC?"
+          - "What are the two phases of two-phase locking, and why may locks not be released early?"
+      - estHours: 8
+        objectives:
+          - "Determine row visibility from transaction ids and a snapshot's in-progress list"
+          - "Detect deadlocks with a waits-for graph and choose a victim"
+          - "Implement optimistic validation using read and write sets"
+        checkQuestions:
+          - "Snapshot: xmin 100, xmax 105, in-progress 101 and 103. Which rows created by 102, 103, 106 are visible?"
+          - "T1 locks A then B; T2 locks B then A. How does the engine detect and resolve this?"
+      - estHours: 12
+        objectives:
+          - "Analyse version garbage collection and the cost of long-running transactions"
+          - "Explain gap and next-key locks and how they prevent phantoms"
+          - "Choose a concurrency scheme for contended in-memory versus disk-based workloads"
+        checkQuestions:
+          - "One analytics transaction stays open six hours on an MVCC database. What degrades, and why?"
+          - "Why does optimistic concurrency control collapse under high contention on a few keys?"
+
+  - id: wal-recovery
+    title: "Write-ahead logging and crash recovery"
+    kind: concept
+    summary: "How a write-ahead log makes updates atomic and durable, and how ARIES-style recovery redoes and undoes work after a crash."
+    tags: [databases, durability, logging, recovery]
+    prereqs: ["transactions-isolation", "file-systems"]
+    helpful: ["io-storage-performance"]
+    bridges: ["checkpointing-fault-tolerance"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the write-ahead rule and why data pages may be flushed lazily"
+          - "Explain log sequence numbers, checkpoints and redo versus undo records"
+          - "Describe what fsync guarantees and what it does not"
+        checkQuestions:
+          - "Why is appending to a log cheaper than flushing dirty pages at commit?"
+          - "What would break if a data page reached disk before its log record?"
+      - estHours: 6
+        objectives:
+          - "Execute ARIES analysis, redo and undo by hand on a log and page state"
+          - "Implement group commit and measure its effect on throughput and latency"
+          - "Identify torn-page risks and apply full-page images or double writes"
+        checkQuestions:
+          - "At the crash T1 has committed and T2 has not. Which records are redone, which undone?"
+          - "fsync takes 1 ms. What is the commit-rate ceiling alone, and with batches of 50?"
+      - estHours: 10
+        objectives:
+          - "Explain steal and no-force policies and why undo writes compensation records"
+          - "Evaluate fuzzy-checkpoint frequency against recovery time and write amplification"
+          - "Analyse storage-stack lies: volatile write caches and fsync error handling"
+        checkQuestions:
+          - "Why does repeating history during redo, even for losers, simplify recovery?"
+          - "fsync fails once and succeeds on retry. Why may the data still be lost?"
+
+  - id: lsm-trees
+    title: "LSM trees and compaction"
+    kind: concept
+    summary: "Write-optimised storage built from memtables and sorted immutable runs, and how compaction trades read, write and space amplification."
+    tags: [databases, storage-engine, lsm, compaction]
+    prereqs: ["indexes-btrees", "file-systems"]
+    helpful: ["probabilistic-data-structures", "wal-recovery"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Trace a write through log, memtable, flush and compaction"
+          - "Trace a point read across memtable and levels using Bloom filters"
+          - "Define read, write and space amplification"
+        checkQuestions:
+          - "Why are LSM writes cheaper than B-tree writes on the same device?"
+          - "How is a delete represented, and when does the data actually disappear?"
+      - estHours: 6
+        objectives:
+          - "Implement a memtable, sorted-run flush and k-way merging compaction"
+          - "Estimate write amplification for leveled and tiered compaction"
+          - "Size Bloom filters for a target false-positive rate"
+        checkQuestions:
+          - "Leveled compaction with size ratio 10 and five levels: roughly what write amplification, and why?"
+          - "How many bits per key and hash functions give about 1% Bloom false positives?"
+      - estHours: 10
+        objectives:
+          - "Tune compaction style, level sizes and filters along the read-write-space trade-off"
+          - "Diagnose write stalls, compaction debt and tombstone-heavy range scans"
+          - "Compare LSM and B-tree engines for a stated workload and device"
+        checkQuestions:
+          - "Ingest runs smoothly for an hour, then write latency jumps to seconds. What is happening inside?"
+          - "A queue-like workload deletes old keys and range scans slow down. Why, and what helps?"
+
+  - id: query-execution
+    title: "Query planning and execution"
+    kind: concept
+    summary: "How a declarative query becomes a physical plan: cardinality estimation, join algorithms and execution models."
+    tags: [databases, query-optimizer, execution]
+    prereqs: ["relational-model-sql", "indexes-btrees"]
+    helpful: ["dynamic-programming", "sorting-selection"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Outline parsing, logical rewriting, cost-based optimisation and execution"
+          - "Explain nested-loop, hash and sort-merge joins and when each wins"
+          - "Describe the pull-based iterator execution model"
+        checkQuestions:
+          - "Why does the optimizer need cardinality estimates, and where do they come from?"
+          - "When is a full table scan faster than an index lookup?"
+      - estHours: 8
+        objectives:
+          - "Read an executed plan and find the misestimate behind a bad operator choice"
+          - "Compute join costs in page I/Os for given table sizes and memory"
+          - "Implement hash join and external merge sort"
+        checkQuestions:
+          - "A plan expects 10 rows but 1 million reach a nested-loop join. What caused it, what follows?"
+          - "At roughly what selectivity does a secondary-index scan lose to a sequential scan, and why?"
+      - estHours: 12
+        objectives:
+          - "Explain dynamic-programming join ordering and why the search space forces heuristics"
+          - "Compare vectorized and compiled execution with tuple-at-a-time iterators"
+          - "Analyse correlated-column misestimates and mitigations such as multi-column statistics"
+        checkQuestions:
+          - "Two filter columns are strongly correlated. How does the independence assumption distort the plan?"
+          - "A hash join's build side exceeds memory. Describe the spill strategy and its cost."
+
+  - id: buffer-pool-storage
+    title: "Buffer pools, page layout and storage hardware"
+    kind: concept
+    summary: "How engines lay out pages and run their own cache over disks and SSDs, including eviction and durable-write behaviour."
+    tags: [databases, buffer-pool, storage, pages]
+    prereqs: ["indexes-btrees", "virtual-memory"]
+    helpful: ["io-storage-performance", "wal-recovery"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe slotted-page layout and how variable-length records are stored"
+          - "Explain pin counts, dirty flags and the page table of a buffer pool"
+          - "Compare LRU, clock and LRU-K eviction"
+        checkQuestions:
+          - "Why do databases manage their own buffer pool instead of relying on the OS page cache?"
+          - "What must happen before a dirty page can be evicted?"
+      - estHours: 6
+        objectives:
+          - "Implement a buffer pool with clock eviction, pinning and dirty-page write-back"
+          - "Implement slotted pages with insert, delete and compaction"
+          - "Measure hit rate and latency as pool size varies around the working-set size"
+        checkQuestions:
+          - "One sequential scan evicts the hot pages from an LRU pool. Which policy change prevents this?"
+          - "A record grows and no longer fits its page. What happens to its slot and its identifier?"
+      - estHours: 10
+        objectives:
+          - "Evaluate mmap against explicit buffer management on errors, eviction control and TLB cost"
+          - "Analyse SSD behaviour: flash translation, write amplification and garbage-collection tail latency"
+          - "Design page size, prefetching and direct-I/O policy for a device and workload"
+        checkQuestions:
+          - "Why is mmap a poor fit for a transactional engine's main storage?"
+          - "Random 4 KiB writes on a nearly full SSD slow down over time. Explain the mechanism."
+
+  - id: columnar-analytics
+    title: "Columnar storage and analytical engines"
+    tier: advanced
+    kind: concept
+    summary: "Storing and processing data by column: lightweight compression, vectorized operators and scan pruning for analytical queries."
+    tags: [databases, columnar, analytics, vectorization]
+    prereqs: ["query-execution", "simd-vectorization"]
+    helpful: ["data-oriented-design", "vectorization-practice"]
+    bridges: ["source-coding"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why column layout suits scans and aggregates but not point updates"
+          - "Describe dictionary, run-length, delta and bit-packing encodings"
+          - "Explain zone maps, late materialization and vectorized batches"
+        checkQuestions:
+          - "Why does sorting a table improve both compression and scan pruning in a column store?"
+          - "What is late materialization, and what work does it avoid?"
+      - estHours: 8
+        objectives:
+          - "Implement dictionary and run-length encoding with predicates evaluated on encoded data"
+          - "Write a vectorized filter and aggregate over column batches and compare with row-at-a-time"
+          - "Inspect a columnar file's row groups, statistics and encodings"
+        checkQuestions:
+          - "A column has one billion rows and 50 distinct values. How many bits per value after dictionary encoding?"
+          - "Why is a batch of roughly a thousand values a common vector size?"
+      - estHours: 12
+        objectives:
+          - "Compare vectorized interpretation with data-centric code generation"
+          - "Design sort keys, partitioning and row-group size for a query mix"
+          - "Evaluate update strategies: delta stores, merge-on-read and copy-on-write"
+        checkQuestions:
+          - "When does heavier compression make scans slower, and how do you decide?"
+          - "How would you support frequent single-row updates on a columnar table?"
+
+  - id: in-memory-kv-stores
+    title: "In-memory and key-value store design"
+    tier: advanced
+    kind: concept
+    summary: "Design of memory-resident key-value stores: hash-table layout, allocation, eviction, threading model and persistence."
+    tags: [databases, key-value, in-memory, caching]
+    prereqs: ["arrays-hashing", "concurrency-control-mvcc@1"]
+    helpful: ["memory-allocators", "lock-free-fundamentals"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compare chained, open-addressing and cuckoo hash tables for cache behaviour"
+          - "Explain slab allocation and why fragmentation matters in long-running stores"
+          - "Contrast single-threaded event-loop and shared-nothing multi-threaded designs"
+        checkQuestions:
+          - "Why can a single-threaded store outperform a naively locked multi-threaded one?"
+          - "What latency problem does incremental rehashing avoid?"
+      - estHours: 8
+        objectives:
+          - "Implement an open-addressing table with incremental resize and tombstone handling"
+          - "Implement approximate LRU or LFU eviction with bounded metadata per entry"
+          - "Compute memory overhead per key from headers, pointers and allocator size classes"
+        checkQuestions:
+          - "A store holds 100 million 20-byte keys with 50-byte values. Estimate total RAM including overhead."
+          - "Sampled LRU evicts the oldest of five random keys. What does it trade against exact LRU?"
+      - estHours: 12
+        objectives:
+          - "Evaluate fork-based snapshots and append-only logs for latency and memory spikes"
+          - "Design for cache stampedes, hot keys and large-value tail latency"
+          - "Compare optimistic versioned reads, epoch reclamation and partition-per-core concurrency"
+        checkQuestions:
+          - "A fork-based snapshot nearly doubles memory on a write-heavy instance. Explain the mechanism."
+          - "A popular cached key expires and the backend is flooded. Give three defences and their costs."
+
+  - id: time-series-storage
+    title: "Time-series and tick data storage"
+    tier: advanced
+    kind: concept
+    summary: "Storage tuned for append-mostly timestamped data: time partitioning, delta and XOR compression, downsampling and retention."
+    tags: [databases, time-series, compression, storage]
+    prereqs: ["lsm-trees", "columnar-analytics"]
+    helpful: ["floating-point"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why time-partitioned, append-only layouts fit time-series workloads"
+          - "Describe delta-of-delta timestamp encoding and XOR float compression"
+          - "Explain series cardinality and why it drives index cost"
+        checkQuestions:
+          - "Why do regular-interval timestamps compress to about one bit each?"
+          - "What makes high label cardinality expensive in a time-series database?"
+      - estHours: 6
+        objectives:
+          - "Implement delta-of-delta and XOR encoding and measure bits per sample"
+          - "Design partitioning, sort order and retention for a tick or metrics dataset"
+          - "Write as-of joins and time-bucketed aggregations over ordered data"
+        checkQuestions:
+          - "Timestamps are 1000, 1010, 1020, 1031. Which delta-of-delta values are encoded?"
+          - "An as-of join matches each trade to the latest quote. Why is sort order critical?"
+      - estHours: 10
+        objectives:
+          - "Handle out-of-order and late data without rewriting sealed blocks"
+          - "Evaluate downsampling and rollups against accuracy for percentile queries"
+          - "Design capture and storage for nanosecond tick data with replay requirements"
+        checkQuestions:
+          - "Why can per-minute p99 values not be averaged into an hourly p99, and what is stored instead?"
+          - "Ten million series churn every hour. What breaks first, and how do you redesign?"

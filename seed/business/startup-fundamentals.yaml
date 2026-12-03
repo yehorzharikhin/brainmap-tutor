@@ -1,0 +1,242 @@
+cluster: startup-fundamentals
+name: "Startup Fundamentals"
+domain: business
+topics:
+  - id: startup-ideas
+    title: "Finding ideas and choosing problems"
+    kind: skill
+    summary: "Generating candidate problems from your own experience and expertise, and screening them for pain, market and fit before committing."
+    tags: [ideas, problem-selection, founders]
+    prereqs: []
+    root: true
+    helpful: ["decision-frameworks", "market-sizing"]
+    bridges: ["expected-value-thinking", "industrial-revolutions"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe sources of good problems: your own work, observed workarounds, changing technology"
+          - "Explain why a problem with a painful workaround beats a vague large market"
+          - "Tell a solution looking for a problem from a problem-first idea in examples"
+        checkQuestions:
+          - "A friend proposes an app for a problem nobody they know has. What do you ask first?"
+          - "Why is 'everyone could use this' a warning sign?"
+      - estHours: 8
+        objectives:
+          - "Produce a list of 20 problems from your domain and screen them on pain, frequency, reachability and size"
+          - "Write a problem statement naming who has it, how they cope now and what it costs them"
+          - "Pick the top three and design a cheap test for the riskiest assumption in each"
+        checkQuestions:
+          - "Your best idea needs a market that does not exist yet. What evidence of demand can you collect now?"
+          - "Two ideas score evenly. What founder-specific factors decide?"
+      - estHours: 14
+        objectives:
+          - "Evaluate timing: what changed recently that makes this idea newly possible"
+          - "Kill an idea on evidence, recording what you learned and what would reopen it"
+          - "Review a peer's idea in 20 minutes and list its three riskiest assumptions"
+        checkQuestions:
+          - "A similar company failed five years ago. What do you check to decide whether you are different?"
+          - "You have worked three months on an idea with lukewarm signals. How do you decide to stop or continue?"
+
+  - id: customer-discovery
+    title: "Customer discovery and interviews"
+    kind: skill
+    summary: "Interviewing prospective customers about past behaviour to test a problem hypothesis, without leading them or selling."
+    tags: [interviews, discovery, validation]
+    prereqs: ["startup-ideas"]
+    helpful: ["active-listening", "cognitive-biases"]
+    bridges: ["active-listening", "hypothesis-testing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why past behaviour is better evidence than opinions about the future"
+          - "Name interview mistakes: pitching, leading questions, praise-seeking"
+          - "Identify weak data, such as compliments and hypotheticals, in an interview transcript"
+        checkQuestions:
+          - "A user says 'I would definitely use that'. Why is it weak evidence and what do you ask?"
+          - "What is wrong with 'Would you pay for a tool that saves you time?'"
+      - estHours: 9
+        objectives:
+          - "Recruit 10 target interviewees outside your network and schedule them in two weeks"
+          - "Run a 30-minute interview about the last time the problem occurred, with concrete follow-ups"
+          - "Record notes in a structure that separates facts, quotes and your interpretation"
+        checkQuestions:
+          - "An interviewee drifts into talking about features. How do you steer back?"
+          - "After eight interviews, three describe your problem as painful and five do not. What do you do?"
+      - estHours: 15
+        objectives:
+          - "Ask for commitment, such as time, money or an introduction, at the end of an interview and read the response"
+          - "Synthesise 20 interviews into segments and a revised hypothesis"
+          - "Coach a teammate by reviewing a recording and pointing to leading questions"
+        checkQuestions:
+          - "Everyone is polite and nobody commits to a next step. What does that mean and what do you change?"
+          - "Interviews disagree by segment. How do you decide which segment to pursue?"
+
+  - id: mvp-iteration
+    title: "MVPs and iteration loops"
+    kind: skill
+    summary: "Building the smallest thing that tests the riskiest assumption and running tight build-measure-learn cycles."
+    tags: [mvp, iteration, experiments]
+    prereqs: ["customer-discovery"]
+    helpful: ["experimental-design-ab", "specs-shipping"]
+    bridges: ["hypothesis-testing", "training-debugging"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define an MVP as an experiment against a named assumption, not a small product"
+          - "List MVP types: concierge, wizard of oz, landing page, prototype"
+          - "Pick the right type for a described assumption"
+        checkQuestions:
+          - "A founder spends six months building before showing anyone. Which assumption was never tested?"
+          - "How can you test demand for a service without writing software?"
+      - estHours: 9
+        objectives:
+          - "Write the riskiest assumption, the experiment, the metric and the success threshold before building"
+          - "Ship a minimal version in two weeks and gather usage and interview data"
+          - "Decide persevere, pivot or stop from the result and record the reasoning"
+        checkQuestions:
+          - "You set a target of 10 paid pilots and got 3. What do you examine before deciding?"
+          - "Users sign up but never return. Which assumption failed and how do you test the next one?"
+      - estHours: 14
+        objectives:
+          - "Keep iteration cycles under two weeks while avoiding random feature churn"
+          - "Pivot on a specific learning, preserving assets from the earlier attempt"
+          - "Teach a team to write falsifiable experiments and review results honestly"
+        checkQuestions:
+          - "Early users ask for features that conflict. How do you use that to decide direction?"
+          - "The MVP works for ten users but depends on manual effort. When do you automate?"
+
+  - id: product-market-fit
+    title: "Product-market fit"
+    kind: concept
+    summary: "Recognising whether a product satisfies a strong market need through retention and pull, and what to do before and after reaching it."
+    tags: [pmf, retention, signals]
+    prereqs: ["mvp-iteration"]
+    helpful: ["product-metrics"]
+    bridges: ["hypothesis-testing", "markov-chains"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe product-market fit signals: retention plateau, organic referral, sales pull"
+          - "Explain why growth with leaky retention is not fit"
+          - "Judge from a set of metrics whether a described product has fit"
+        checkQuestions:
+          - "Revenue grows 20% monthly through heavy discounting and cohorts decay. Is this fit?"
+          - "What would you expect to see in cohort retention for a product with fit?"
+      - estHours: 9
+        objectives:
+          - "Measure fit with a cohort retention curve and a survey of how users would feel without the product"
+          - "Segment users to find the group with the strongest signals and focus on them"
+          - "Define what to stop doing, such as chasing weak segments, while searching for fit"
+        checkQuestions:
+          - "Overall retention is 15% but one segment retains 60%. What do you do?"
+          - "Only 25% of users say they would be very disappointed without the product. What next?"
+      - estHours: 15
+        objectives:
+          - "Decide when fit is strong enough to scale and what must be true before hiring sales or spending on growth"
+          - "Detect fit erosion after expanding to new segments and respond"
+          - "Evaluate another company's claims of fit by asking for cohort data"
+        checkQuestions:
+          - "A founder claims fit based on 3 big customers. What do you ask for?"
+          - "You expand into a new segment and retention drops. How do you decide whether to continue?"
+
+  - id: market-sizing
+    title: "Market sizing and segmentation"
+    kind: skill
+    summary: "Estimating the reachable market bottom-up from price and customer counts, and segmenting it to pick a beachhead."
+    tags: [market-size, segmentation, estimation]
+    prereqs: ["startup-ideas"]
+    helpful: ["capacity-planning", "descriptive-stats-eda"]
+    bridges: ["capacity-planning", "supply-demand"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish TAM, SAM and SOM with an example and say which matters for decisions"
+          - "Contrast top-down and bottom-up sizing and their typical errors"
+          - "Spot an unrealistic market claim in a pitch"
+        checkQuestions:
+          - "A pitch says 'we only need 1% of a 50B market'. What is wrong with the logic?"
+          - "Why is bottom-up usually more credible to an investor?"
+      - estHours: 8
+        objectives:
+          - "Build a bottom-up estimate from number of target accounts, adoption rate and price"
+          - "Segment customers by need and reachability and choose a beachhead with reasoning"
+          - "Test the largest assumption in the model with data or five customer calls"
+        checkQuestions:
+          - "There are 40,000 target firms, 5% reachable in year one, 12k per year. What revenue is plausible and what assumption is weakest?"
+          - "Two segments differ in size and urgency. Which do you enter first?"
+      - estHours: 14
+        objectives:
+          - "Model market expansion in sequence from a beachhead and show the steps with evidence"
+          - "Size a new category with no existing spend using analogies and cost-of-problem data"
+          - "Challenge a peer's sizing by identifying double-counting and unsupported adoption rates"
+        checkQuestions:
+          - "No one sells your product category today. How do you estimate the market?"
+          - "A sizing comes out 10x lower than the founders hoped. What decisions does it change?"
+
+  - id: business-models-pricing
+    title: "Business models and pricing"
+    kind: skill
+    summary: "Choosing how a company earns money and setting prices from value, cost and willingness to pay, with experiments."
+    tags: [pricing, business-model, monetization]
+    prereqs: ["customer-discovery", "unit-economics-cash-flow@1"]
+    helpful: ["supply-demand", "negotiation-fundamentals"]
+    bridges: ["supply-demand", "market-structures"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compare subscription, usage, transaction, licence and services models with a use case for each"
+          - "Explain value-based versus cost-plus versus competitor-based pricing"
+          - "Compute contribution margin and payback for a simple model"
+        checkQuestions:
+          - "A tool saves a customer 10,000 per year. Why is a price of 50 per month probably wrong?"
+          - "When does usage-based pricing hurt a buyer's budgeting?"
+      - estHours: 9
+        objectives:
+          - "Run willingness-to-pay interviews and a price test and interpret results"
+          - "Design tiers around value metrics and a clear upgrade trigger"
+          - "Model revenue, margin and churn for two pricing options"
+        checkQuestions:
+          - "Customers all pick the cheapest tier. What do you change in the tiers or value metric?"
+          - "Raising price 30% lowers signups 10%. How do you decide whether it is a win?"
+      - estHours: 15
+        objectives:
+          - "Change prices for existing customers with a plan for grandfathering and communication"
+          - "Align pricing with the sales motion, including discounts and approvals"
+          - "Critique a startup's model for margin, scalability and customer fit"
+        checkQuestions:
+          - "A large customer wants a 40% discount for a long commitment. How do you evaluate it?"
+          - "Your costs grow with usage but price is flat. How do you fix it without angering users?"
+
+  - id: startup-legal-equity
+    title: "Incorporation, equity and cap tables"
+    kind: skill
+    summary: "Setting up a company, splitting equity among founders with vesting, and keeping a clean cap table from the first day."
+    tags: [legal, equity, cap-table]
+    prereqs: ["startup-ideas@1"]
+    helpful: ["negotiation-fundamentals", "difficult-conversations"]
+    bridges: ["income-taxes", "double-entry-accounting"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compare common entity types and explain why startups choose a particular one for investors"
+          - "Explain founder vesting, cliff and why it protects the team"
+          - "Read a simple cap table and state each holder's percentage"
+        checkQuestions:
+          - "A co-founder leaves after four months with 50% unvested-free equity. What problem results?"
+          - "Why do investors want IP assignment from every founder?"
+      - estHours: 8
+        objectives:
+          - "Agree a founder split with a conversation covering roles, commitment and past contribution"
+          - "Set up vesting, IP assignment and an option plan with a lawyer's checklist"
+          - "Maintain a cap table that records every issuance, option and SAFE"
+        checkQuestions:
+          - "Three founders propose equal splits though one joined later and part time. How do you proceed?"
+          - "You promise an advisor equity in an email. What must happen to make it valid?"
+      - estHours: 14
+        objectives:
+          - "Handle a founder departure, a restructure or a split dispute using documented terms"
+          - "Anticipate the legal clean-up that investors expect in diligence and fix it early"
+          - "Advise a team on avoiding common mistakes, such as late IP assignment or handshake equity"
+        checkQuestions:
+          - "An early contractor claims they were promised shares. How do you assess and resolve it?"
+          - "Diligence finds that a founder never signed IP assignment. What do you do before the round closes?"

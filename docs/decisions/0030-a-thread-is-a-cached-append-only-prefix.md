@@ -1,0 +1,56 @@
+# 0030. A tutor thread is a cached, append-only prefix
+
+- Date: 2026-11-30
+- Status: Accepted (amends S-73's history window; Phase 8, S-282)
+
+## Context
+The Phase 8 baseline (`server/eval/tutor`, six scripted sessions per learning
+mode, two runs) showed where a tutor hour goes on Claude Code: cache writes
+and output, not input. Every turn re-wrote 1-3k tokens because the history
+was a sliding window of the last six messages inside one text, so no turn's
+message was a prefix of the next; a thread summary (after 12k characters)
+changed the system prompt and re-wrote all of it; and Claude Code thought at
+its default effort although Brain asked for low, because the provider never
+passed `--effort` (`alwaysThinkingEnabled: false` does not stop it): about
+half of a reply's output was hidden thinking.
+
+## Decision
+**A thread's turn is the last turn plus the reply and the new message.**
+`ChatRequest.thread` marks a tutor turn; the history is every message since the
+last summary (no window), each rendered the same way it was sent, the app's
+notes included (`meta.notes`), so the provider's cache matches the whole
+previous turn. Claude Code gets the prompt as a file that is the same for every
+topic (`THREAD_FRAME` added) and the message as stream-json blocks: the context,
+the summary, each past message, the new one; the cache matches at block edges.
+Codex and Cursor get the same parts as one text (OpenAI caches by token
+prefix); the Anthropic and OpenAI API providers send the history as messages,
+the summary after the context.
+
+**Summaries come late and cheap.** `SUMMARIZE_AFTER` is 32k characters: a longer
+history is read back at a tenth of the price, a summary re-writes everything
+after the context. The summary runs on `models.cheap` (Haiku on Claude Code
+and the Anthropic API) while the learner keeps the default light model.
+
+**Claude Code gets the request's effort** (`--effort low` for tutor turns).
+
+**Token-efficient leaves the visual format out of the prompt** (`lean`, a second
+cached system prompt, about 1.2k tokens shorter, and no visual shapes in the
+context); a message that asks for a picture brings the format and two shapes
+as an app note.
+
+## Consequences
+- Measured per cut (`server/eval/tutor/results/`, `REPORT.md`): the prefix cut
+  lowered API-equivalent $/h by 9-21% and cache writes by 20-50%; effort a
+  further 25-27%; the lean prompt Token-efficient's total tokens/h by 24%.
+  Quality stayed within the runs' noise or rose.
+- Total tokens per hour (cache reads counted in full) can rise while cost
+  falls: reads replace writes. The report shows total, uncached and budget
+  tokens side by side.
+- A message over 1,500 characters (clipped in history) or a new summary breaks
+  the prefix once; the next turn re-caches.
+- Tried and reverted: check questions only for the held and next level and a
+  shorter cluster list in the context (Max learning scored 3.75 with it). The
+  final runs without it scored Max 3.64, and Max ranges 3.4-4.2 between runs,
+  so the drop was most likely noise; it stays out, since it saved only 3%.
+- The evals' learner and judge run without `--effort` (`ClaudeCodeOptions.effort:
+  false`) so they stay what they were at the baseline.

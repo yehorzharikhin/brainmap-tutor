@@ -1,0 +1,139 @@
+cluster: strategy
+name: "Strategy"
+domain: business
+topics:
+  - id: competitive-advantage
+    title: "Competitive advantage and moats"
+    kind: concept
+    summary: "Identifying why a business can earn above-average returns for years, through scale, switching costs, network effects, brand or unique assets."
+    tags: [moats, advantage, strategy]
+    prereqs: ["market-structures@1", "business-models-pricing"]
+    helpful: ["unit-economics-cash-flow", "network-effects-platforms"]
+    bridges: ["market-structures", "equity-valuation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "List common sources of advantage and an example of each"
+          - "Explain why an advantage must show up in cost, price or retention to be real"
+          - "Classify the moat in a described company"
+        checkQuestions:
+          - "A startup claims its AI model is its moat but anyone can license a similar one. What would a real moat be?"
+          - "How does switching cost differ from customer satisfaction as a source of retention?"
+      - estHours: 8
+        objectives:
+          - "Test a claimed moat against evidence: margins, retention, win rate and competitor response"
+          - "Describe how a competitor could erode a given advantage and how long it would take"
+          - "Build a moat plan for your company with the investments that deepen it"
+        checkQuestions:
+          - "A competitor with ten times your funding copies your product. Which of your advantages survive?"
+          - "Margins are high but there is no switching cost. Why is that unstable?"
+      - estHours: 14
+        objectives:
+          - "Compare moat types over time as markets mature or technology shifts"
+          - "Decide which near-term trade-offs build a moat and which only increase revenue"
+          - "Assess an investment or acquisition target's advantage in one page with evidence"
+        checkQuestions:
+          - "A new technology makes your scale advantage less relevant. What do you do?"
+          - "Two features would raise growth, but only one builds switching cost. How do you choose?"
+
+  - id: strategy-frameworks
+    title: "Strategy frameworks and how to use them"
+    kind: skill
+    summary: "Using frameworks such as five forces, SWOT and Wardley mapping to structure a decision, and knowing where each one fails."
+    tags: [frameworks, analysis, strategy]
+    prereqs: ["competitive-advantage", "systems-thinking@1"]
+    helpful: ["decision-frameworks", "technology-strategy"]
+    bridges: ["decision-frameworks", "market-structures"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe five forces, SWOT, a 2x2 and a value chain, and the question each answers"
+          - "Explain the difference between a strategy and a goal or plan"
+          - "Name what a given framework leaves out"
+        checkQuestions:
+          - "A SWOT lists ten generic items. What makes it useless for a decision?"
+          - "Which framework would you use to decide whether to enter a market, and why?"
+      - estHours: 10
+        objectives:
+          - "Apply a framework to a real market with data and draw a specific conclusion"
+          - "Write a strategy using diagnosis, guiding policy and coherent actions"
+          - "Use a pre-mortem and a counter-argument to stress-test a draft strategy"
+        checkQuestions:
+          - "Five forces says an industry is unattractive. Under what conditions might you still enter?"
+          - "Your strategy doc has five priorities. How do you test whether it is a strategy?"
+      - estHours: 16
+        objectives:
+          - "Choose between frameworks for a situation and combine them while noting their blind spots"
+          - "Facilitate a strategy session that ends in explicit choices and things not to do"
+          - "Critique a published company strategy for missing trade-offs and unclear policy"
+        checkQuestions:
+          - "The team wants to do everything. What exercise forces choices and what output do you demand?"
+          - "A competitor moves unexpectedly. How do you update the strategy without rewriting it?"
+
+  - id: technology-strategy
+    title: "Technology strategy: timing, S-curves, disruption"
+    kind: concept
+    summary: "Judging when a technology is early, ready or mature, and how incumbents and entrants respond to S-curves and disruption."
+    tags: [technology, disruption, timing]
+    prereqs: ["competitive-advantage"]
+    helpful: ["history-of-computing", "industrial-revolutions"]
+    bridges: ["history-of-computing", "industrial-revolutions"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe the technology S-curve and the phases of invention, adoption and maturity"
+          - "Explain disruptive versus sustaining innovation with an example"
+          - "Classify the position of a described technology on its curve"
+        checkQuestions:
+          - "Why do incumbents often rationally ignore a cheaper, worse product at first?"
+          - "What distinguishes a technology that is too early from one that is wrong?"
+      - estHours: 10
+        objectives:
+          - "Map enabling conditions for a technology, such as cost thresholds, complements and regulation, and track them"
+          - "Build a timing argument with leading indicators for a market opportunity"
+          - "Decide to build, buy, partner or wait for a given technology shift"
+        checkQuestions:
+          - "A hardware cost halves every two years. At what price does your product become viable and how do you monitor it?"
+          - "Your product depends on a platform whose owner could copy you. What do you do?"
+      - estHours: 18
+        objectives:
+          - "Assess how a technology shift moves value along the stack and where to position"
+          - "Plan a response to a disruptive entrant that protects the core while experimenting"
+          - "Write a technology strategy memo with assumptions and kill criteria"
+        checkQuestions:
+          - "A cheaper approach reaches 70% of your quality at 10% of the cost. How do you respond?"
+          - "A new model release erodes your product's differentiator. What changes in your plan?"
+
+  - id: capital-allocation
+    title: "Strategic bets and capital allocation"
+    kind: skill
+    summary: "Dividing scarce money, time and attention across projects by expected return, option value and risk of ruin."
+    tags: [allocation, bets, portfolio]
+    prereqs: ["strategy-frameworks", "expected-value-thinking@1"]
+    helpful: ["decision-frameworks"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe core, adjacent and exploratory bets and why they get different funding rules"
+          - "Explain option value and why small cheap experiments can beat a single large bet"
+          - "Identify risk of ruin in a described allocation"
+        checkQuestions:
+          - "A company puts 90% of cash into one launch. What does the downside look like?"
+          - "Why can a project with negative expected value on paper still be worth a small stake?"
+      - estHours: 10
+        objectives:
+          - "Build a bet portfolio with cost, probability, payoff and learning value for each item"
+          - "Set stage gates with kill criteria and the budget released at each gate"
+          - "Compare projects using expected value and a worst-case cap on loss"
+        checkQuestions:
+          - "Three projects have EV 5, 4 and 3 but different downside. How do you allocate 10 units?"
+          - "A project hits its first gate with mixed results. What do you decide and what do you record?"
+      - estHours: 18
+        objectives:
+          - "Stop a failing project despite sunk cost and handle the team's reaction"
+          - "Rebalance allocation during a downturn without starving the long-term bets"
+          - "Review the quality of past decisions separately from outcomes and update the process"
+        checkQuestions:
+          - "A pet project of a senior leader has missed two gates. How do you handle the decision?"
+          - "Cash falls 30% below plan. Which commitments do you protect and why?"

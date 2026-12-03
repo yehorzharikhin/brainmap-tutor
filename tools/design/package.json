@@ -1,0 +1,8 @@
+{
+  "name": "brain-design-tools",
+  "private": true,
+  "description": "Impeccable's detector engine, kept out of Brain's own install: a learner never downloads it. Installed on first use by scripts/impeccable.mjs (ADR 0033).",
+  "devDependencies": {
+    "impeccable": "4.12.1"
+  }
+}

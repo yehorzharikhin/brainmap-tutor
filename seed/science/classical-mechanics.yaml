@@ -1,0 +1,241 @@
+cluster: classical-mechanics
+name: "Classical Mechanics"
+domain: science
+topics:
+  - id: newtonian-mechanics
+    title: "Newton's laws and kinematics"
+    kind: concept
+    summary: "How forces determine motion through F = ma, and how to turn a physical situation into differential equations you can solve."
+    tags: [mechanics, kinematics, forces]
+    prereqs: ["derivatives@1"]
+    helpful: ["first-order-odes"]
+    bridges: ["rigid-body-transforms"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State Newton's three laws and identify the forces acting in a simple scenario"
+          - "Relate position, velocity and acceleration as successive derivatives"
+          - "Draw a free-body diagram for a block on an incline"
+        checkQuestions:
+          - "Why does a book at rest on a table still have forces acting on it?"
+          - "A ball is thrown upward: what are its velocity and acceleration at the top?"
+      - estHours: 5
+        objectives:
+          - "Solve projectile problems with constant acceleration, including range and time of flight"
+          - "Set up and solve F = ma along constrained directions with friction and tension"
+          - "Solve motion with linear drag by integrating the ODE for velocity"
+        checkQuestions:
+          - "A 2 kg block slides down a 30 degree incline with mu = 0.2. Find its acceleration."
+          - "With drag force -bv, derive v(t) and the terminal velocity for a falling mass m."
+      - estHours: 8
+        objectives:
+          - "Work in non-inertial frames and identify fictitious forces such as Coriolis and centrifugal"
+          - "Solve coupled multi-body problems with constraints, such as pulleys and Atwood machines"
+          - "Choose between force, energy and momentum approaches for a given problem"
+        checkQuestions:
+          - "Why does a projectile fired north from the equator deflect, and in which direction?"
+          - "With quadratic drag, how does the trajectory differ qualitatively from a parabola, and why?"
+
+  - id: work-energy-momentum
+    title: "Work, energy and momentum"
+    kind: concept
+    summary: "Conservation laws that let you solve mechanics problems without tracking forces in detail, and the symmetries behind them."
+    tags: [mechanics, conservation, energy]
+    prereqs: ["newtonian-mechanics"]
+    helpful: ["multiple-integrals"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define work as a line integral of force and relate it to kinetic energy change"
+          - "Distinguish conservative from dissipative forces and give potential energy examples"
+          - "State when momentum is conserved in a collision"
+        checkQuestions:
+          - "Why does a satellite in circular orbit have zero net work done by gravity?"
+          - "Two carts collide and stick: what is conserved and what is not?"
+      - estHours: 5
+        objectives:
+          - "Apply energy conservation to loops, springs and pendulums to find speeds and heights"
+          - "Solve 1D and 2D elastic and inelastic collisions, including the centre-of-mass frame"
+          - "Compute power and the impulse delivered by a time-varying force"
+        checkQuestions:
+          - "A 1 kg ball hits a stationary 3 kg ball elastically at 4 m/s. Find both final velocities."
+          - "What minimum speed at the bottom lets a bead on a string complete a vertical loop?"
+      - estHours: 8
+        objectives:
+          - "Derive potential energy from a conservative force field and test curl-freeness"
+          - "Explain momentum and energy conservation as consequences of translation and time symmetry"
+          - "Analyse rocket propulsion with the variable-mass momentum equation"
+        checkQuestions:
+          - "Derive the rocket equation and explain why exhaust speed matters more than thrust for delta-v."
+          - "In an elastic collision in the centre-of-mass frame, what can change and what cannot?"
+
+  - id: rotational-dynamics
+    title: "Rotational dynamics and angular momentum"
+    kind: concept
+    summary: "How torque, moment of inertia and angular momentum govern spinning bodies, from wheels to gyroscopes."
+    tags: [mechanics, rotation, angular-momentum]
+    prereqs: ["work-energy-momentum", "vectors-matrices@1"]
+    helpful: ["rotation-representations"]
+    bridges: ["robot-dynamics", "rotation-representations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define torque, angular velocity and moment of inertia and link them to linear analogues"
+          - "Explain why a figure skater spins faster when pulling in her arms"
+          - "Compute the moment of inertia of simple point-mass systems"
+        checkQuestions:
+          - "Why is a door easier to open when you push far from the hinge?"
+          - "Which reaches the bottom of an incline first: a solid or a hollow cylinder? Why?"
+      - estHours: 6
+        objectives:
+          - "Compute moments of inertia by integration and with the parallel-axis theorem"
+          - "Solve rolling-without-slipping problems with combined translation and rotation energy"
+          - "Apply conservation of angular momentum to collisions and changing geometry"
+        checkQuestions:
+          - "Find the acceleration of a solid cylinder of mass m rolling down a 30 degree incline."
+          - "A 5 kg uniform rod of length 2 m rotates about one end: find I and the torque for alpha = 3 rad/s^2."
+      - estHours: 10
+        objectives:
+          - "Use the inertia tensor and principal axes to describe rotation of a rigid body"
+          - "Explain gyroscopic precession and the intermediate-axis (tennis-racket) instability"
+          - "Relate Euler's equations to the dynamics of a spacecraft or drone body"
+        checkQuestions:
+          - "A gyroscope of spin L precesses under torque tau: derive the precession rate and explain direction."
+          - "Why is spin about the intermediate principal axis unstable? Sketch the argument from Euler's equations."
+
+  - id: oscillations-waves
+    title: "Oscillations and waves"
+    kind: concept
+    summary: "Harmonic motion, resonance and wave propagation: the shared mathematics behind springs, circuits, sound and light."
+    tags: [oscillations, waves, resonance]
+    prereqs: ["work-energy-momentum", "linear-odes@1"]
+    helpful: ["fourier-series"]
+    bridges: ["fourier-series", "ac-circuits-impedance"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe simple harmonic motion by amplitude, period, frequency and phase"
+          - "Explain why a restoring force proportional to displacement gives oscillation"
+          - "Distinguish transverse from longitudinal waves and relate speed, frequency and wavelength"
+        checkQuestions:
+          - "How does the period of a mass on a spring change if you quadruple the mass?"
+          - "A wave of 440 Hz travels at 343 m/s: what is its wavelength?"
+      - estHours: 6
+        objectives:
+          - "Solve damped and driven oscillator equations and read off the resonance curve"
+          - "Derive the wave equation for a string and find standing-wave modes"
+          - "Compute beats, interference and Doppler shifts quantitatively"
+        checkQuestions:
+          - "A damped oscillator has Q = 50 and f0 = 100 Hz: what is the resonance bandwidth?"
+          - "A string fixed at both ends, length 0.65 m, wave speed 400 m/s: find the first three frequencies."
+      - estHours: 10
+        objectives:
+          - "Analyse coupled oscillators via normal modes and eigenvalue problems"
+          - "Explain dispersion and the difference between phase and group velocity"
+          - "Connect the mechanical oscillator to its RLC circuit analogue term by term"
+        checkQuestions:
+          - "Two equal masses coupled by three springs: find normal-mode frequencies and describe each mode."
+          - "Why can group velocity differ from phase velocity, and what does each one carry?"
+
+  - id: gravitation-orbits
+    title: "Gravitation and orbital mechanics"
+    kind: concept
+    summary: "Inverse-square gravity and the conic-section orbits it produces, including the energy and angular-momentum bookkeeping for spacecraft."
+    tags: [gravity, orbits, celestial-mechanics]
+    prereqs: ["rotational-dynamics"]
+    helpful: ["lagrangian-mechanics"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "State Newton's law of gravitation and Kepler's three laws"
+          - "Explain why orbiting objects are in continuous free fall"
+          - "Compute surface gravity and escape speed from mass and radius"
+        checkQuestions:
+          - "Why do astronauts float on the space station if gravity there is still about 90% of surface value?"
+          - "How does orbital period scale with orbital radius?"
+      - estHours: 6
+        objectives:
+          - "Derive circular orbital speed and period and apply them to satellites"
+          - "Use vis-viva to compute speeds at any point on an elliptical orbit"
+          - "Compute a Hohmann transfer's delta-v between two circular orbits"
+        checkQuestions:
+          - "Find the altitude of a geostationary orbit given Earth's GM and a sidereal day."
+          - "Why does a spacecraft burning prograde at perigee raise its apogee?"
+      - estHours: 10
+        objectives:
+          - "Derive the conic-section orbit from conservation of energy and angular momentum"
+          - "Analyse the effective potential to classify bound and unbound trajectories"
+          - "Explain Lagrange points and the three-body problem's lack of closed-form solution"
+        checkQuestions:
+          - "Using the effective potential, why are bound orbits with L > 0 never plunging into the centre?"
+          - "Which Lagrange points are stable and what provides the stability?"
+
+  - id: lagrangian-mechanics
+    title: "Lagrangian and Hamiltonian mechanics"
+    kind: concept
+    summary: "Reformulating mechanics via a variational principle so that constraints, coordinates and symmetries become easy to handle."
+    tags: [mechanics, variational, symmetry]
+    prereqs: ["work-energy-momentum", "lagrange-multipliers@1"]
+    helpful: ["rotational-dynamics", "kkt-lagrangian-duality"]
+    bridges: ["robot-dynamics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the principle of stationary action and write L = T - V"
+          - "Explain generalized coordinates and why they absorb constraints"
+          - "Derive the Euler-Lagrange equation from F = ma for a single particle"
+        checkQuestions:
+          - "Why can you choose any coordinates in the Lagrangian formulation without changing the physics?"
+          - "What does the action measure, and what is stationary on the true path?"
+      - estHours: 6
+        objectives:
+          - "Write Lagrangians and derive equations of motion for a double pendulum and bead on a hoop"
+          - "Identify cyclic coordinates and the conserved momenta they imply"
+          - "Perform the Legendre transform to a Hamiltonian and write Hamilton's equations"
+        checkQuestions:
+          - "Derive the equation of motion for a pendulum on a moving support using the Lagrangian."
+          - "Given H = p^2/2m + kx^2/2, write Hamilton's equations and the resulting phase-space orbit."
+      - estHours: 10
+        objectives:
+          - "State Noether's theorem and derive conservation laws from continuous symmetries"
+          - "Describe phase-space flow and Liouville's theorem"
+          - "Use Lagrange multipliers for holonomic constraints and read multipliers as constraint forces"
+        checkQuestions:
+          - "Which symmetry gives conservation of energy, and how does Noether's argument produce it?"
+          - "Why does Liouville's theorem forbid a Hamiltonian system from having an attracting fixed point?"
+
+  - id: fluid-mechanics
+    title: "Fluid mechanics basics"
+    kind: concept
+    summary: "Pressure, buoyancy, Bernoulli and viscous flow: the forces and scaling laws that govern liquids and gases in motion."
+    tags: [fluids, pressure, flow]
+    prereqs: ["work-energy-momentum"]
+    helpful: ["vector-calculus", "first-law-thermodynamics"]
+    bridges: ["pdes-intro"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain hydrostatic pressure and buoyancy using Archimedes' principle"
+          - "State the continuity equation for incompressible flow"
+          - "Describe Bernoulli's principle and its assumptions"
+        checkQuestions:
+          - "Why does pressure increase by about 1 atm for every 10 m of water depth?"
+          - "A pipe narrows to half its diameter: how does flow speed change?"
+      - estHours: 6
+        objectives:
+          - "Apply Bernoulli plus continuity to Venturi meters, tank draining and pitot tubes"
+          - "Compute Reynolds number and classify flow as laminar or turbulent"
+          - "Use Poiseuille's law for viscous pipe flow"
+        checkQuestions:
+          - "Water drains from a tank through a hole 2 m below the surface: find the exit speed."
+          - "Halving a pipe's radius at fixed pressure drop changes laminar flow rate by what factor?"
+      - estHours: 10
+        objectives:
+          - "Write the Navier-Stokes equation and identify each term physically"
+          - "Explain boundary layers, drag regimes and why streamlined shapes reduce pressure drag"
+          - "Use dimensional analysis to derive scaling laws for a flow problem"
+        checkQuestions:
+          - "Why does a golf ball's dimples reduce drag, in terms of boundary-layer separation?"
+          - "Use dimensional analysis to show drag on a sphere depends on Reynolds number only, through C_D."

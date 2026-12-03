@@ -1,0 +1,11499 @@
+{
+ "a": "b0-a",
+ "b": "b0-b",
+ "samples": 2,
+ "judge": "claude-opus-5-5",
+ "kind": "turns",
+ "at": "2026-12-01T01:20:46.725Z",
+ "modes": {
+  "efficient": {
+   "points": 101,
+   "scenarios": 14,
+   "a": 4.685148514851485,
+   "b": 4.703960396039603,
+   "diff": 0.018811881188118818,
+   "relative": 0.004015215553677094,
+   "ci": [
+    -0.048992475778190055,
+    0.08952798232695133
+   ],
+   "se": 0.035345625604636915,
+   "detectable": 0.021123717077327388,
+   "prefer": 0.009900990099009901,
+   "wins": 34,
+   "losses": 34,
+   "judgeNoiseSd": 0.20031658112414785,
+   "criteria": {
+    "correct": 0,
+    "responsive": -0.06435643564356436,
+    "method": 0.04455445544554455,
+    "clarity": 0.07425742574257425,
+    "visuals": 0.039603960396039604
+   }
+  },
+  "balanced": {
+   "points": 101,
+   "scenarios": 14,
+   "a": 4.675247524752475,
+   "b": 4.629702970297029,
+   "diff": -0.045544554455445516,
+   "relative": -0.009741634900465899,
+   "ci": [
+    -0.14623054853141407,
+    0.06449147883452448
+   ],
+   "se": 0.05534139124280237,
+   "detectable": 0.033143891239865546,
+   "prefer": -0.10396039603960396,
+   "wins": 29,
+   "losses": 42,
+   "judgeNoiseSd": 0.2660678094169244,
+   "criteria": {
+    "correct": -0.019801980198019802,
+    "responsive": 0,
+    "method": -0.034653465346534656,
+    "clarity": -0.06435643564356436,
+    "visuals": -0.10891089108910891
+   }
+  },
+  "max": {
+   "points": 101,
+   "scenarios": 14,
+   "a": 4.53960396039604,
+   "b": 4.563366336633663,
+   "diff": 0.02376237623762377,
+   "relative": 0.005234460196292259,
+   "ci": [
+    -0.08484991423670671,
+    0.14423324742268043
+   ],
+   "se": 0.05937624933473023,
+   "detectable": 0.03662290798661223,
+   "prefer": 0,
+   "wins": 39,
+   "losses": 42,
+   "judgeNoiseSd": 0.2672855853921341,
+   "criteria": {
+    "correct": 0.054455445544554455,
+    "responsive": 0.04455445544554455,
+    "method": 0.0049504950495049506,
+    "clarity": 0.054455445544554455,
+    "visuals": -0.039603960396039604
+   }
+  }
+ },
+ "raw": [
+  {
+   "key": "gd-learn:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T9",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 2,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T9",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 2,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    }
+   ]
+  },
+  {
+   "key": "gd-review:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "gd-review:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 3,
+      "responsive": 2,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 2,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 2,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 1,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 3,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 2,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 2,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 1,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 2,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 2,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T9",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T9",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-review:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "gd-review:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 2,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 2,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 2,
+      "responsive": 4,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 3,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 2,
+      "responsive": 2,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 1,
+      "responsive": 1,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 3,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T9",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T9",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-review:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "gd-review:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 1,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 2,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 3,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 3,
+      "responsive": 2,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 3
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 2,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 2
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 3
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 3
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T8",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 3
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 3
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 3,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 3
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 2,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 4,
+      "responsive": 2,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 2,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 4
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 3,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 4
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 3,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 4,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 2
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 3,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 2,
+      "clarity": 3,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 4,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 1
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 3,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "T0",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T1",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 4
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": -2
+    },
+    {
+     "point": "T2",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 3,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 1
+    },
+    {
+     "point": "T3",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": -1
+    },
+    {
+     "point": "T4",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 5,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T5",
+     "qa": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 4,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 1
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T6",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 4,
+      "visuals": 5
+     },
+     "prefer": 0
+    },
+    {
+     "point": "T7",
+     "qa": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "qb": {
+      "correct": 5,
+      "responsive": 5,
+      "method": 4,
+      "clarity": 5,
+      "visuals": 5
+     },
+     "prefer": 0
+    }
+   ]
+  }
+ ]
+}

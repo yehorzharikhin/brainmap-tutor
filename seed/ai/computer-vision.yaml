@@ -1,0 +1,406 @@
+cluster: computer-vision
+name: "Computer Vision"
+domain: ai
+topics:
+  - id: image-formation-cameras
+    title: "Image formation and camera models"
+    kind: concept
+    summary: "How 3D points project onto a sensor through the pinhole model, intrinsics and extrinsics, in homogeneous coordinates."
+    tags: [vision, camera, projection, geometry]
+    prereqs: ["vectors-matrices", "linear-maps@1"]
+    bridges: ["rigid-body-transforms", "optics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the pinhole model and perspective projection"
+          - "Distinguish intrinsic from extrinsic parameters"
+          - "Describe how an image is sampled and quantized into pixels"
+        checkQuestions:
+          - "Why do parallel lines in the world converge in an image?"
+          - "What information is lost when a 3D point is projected to 2D?"
+      - estHours: 5
+        objectives:
+          - "Write the 3x4 projection matrix P = K[R|t] and project points by hand"
+          - "Back-project a pixel to a ray and intersect it with a plane"
+          - "Compute field of view and pixel size from focal length and sensor dimensions"
+        checkQuestions:
+          - "f=800 px, principal point (320,240), point (0.5, 0.2, 4) m in the camera frame: its pixel?"
+          - "Given a pixel and a known ground plane, how do you get the 3D point?"
+      - estHours: 9
+        objectives:
+          - "Compare rolling and global shutter effects on geometry and motion"
+          - "Explain homographies, planar scenes and the camera-rotation special case"
+          - "Reason about exposure, noise, dynamic range and the effect of ISP stages on vision algorithms"
+        checkQuestions:
+          - "A camera rotates about its centre by 10 degrees. Show that the image motion is a homography independent of depth."
+          - "Rolling shutter distorts a fast-moving object. How does the distortion depend on readout time and speed?"
+
+  - id: image-filtering-edges
+    title: "Filtering, gradients and edge detection"
+    kind: skill
+    summary: "Linear filters, image gradients and edge detectors, the building blocks of classical feature extraction and an intuition for CNN layers."
+    tags: [vision, filtering, edges, convolution]
+    prereqs: ["convolution@1", "image-formation-cameras"]
+    helpful: ["fourier-transform"]
+    bridges: ["digital-filters"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain convolution of an image with a kernel and what blur and sharpen kernels do"
+          - "Explain image gradients and edges as intensity change"
+          - "Describe why smoothing precedes differentiation"
+        checkQuestions:
+          - "Why does differentiating a noisy image amplify noise?"
+          - "What do the Sobel kernels compute?"
+      - estHours: 5
+        objectives:
+          - "Implement 2D convolution with padding and use separability to cut cost"
+          - "Compute gradient magnitude and orientation and implement Canny's steps"
+          - "Build a Gaussian and Laplacian pyramid"
+        checkQuestions:
+          - "A 2D Gaussian with kernel 15x15 on a 1080p image: cost direct versus separable?"
+          - "Describe Canny non-maximum suppression and hysteresis thresholds."
+      - estHours: 8
+        objectives:
+          - "Choose between spatial and FFT convolution by kernel size"
+          - "Implement the bilateral filter and discuss edge-preserving trade-offs"
+          - "Analyse aliasing from downsampling and apply an anti-alias filter"
+        checkQuestions:
+          - "Downsampling a high-frequency texture by 4x without blurring causes what artifact, and why?"
+          - "At what kernel size does FFT-based convolution beat direct convolution on a large image?"
+
+  - id: features-matching
+    title: "Feature detection and matching"
+    kind: skill
+    summary: "Finding repeatable keypoints, describing them invariantly, and matching them robustly across views with RANSAC."
+    tags: [vision, features, matching, ransac]
+    prereqs: ["image-filtering-edges"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain what makes a good keypoint: corners over edges and flat regions"
+          - "Describe a descriptor and the match-by-nearest-neighbour step"
+          - "Explain why matching needs outlier rejection"
+        checkQuestions:
+          - "Why is a corner easier to localize than a point on an edge?"
+          - "What does Lowe's ratio test reject?"
+      - estHours: 6
+        objectives:
+          - "Implement Harris corner response from the structure tensor"
+          - "Match descriptors with ratio test and cross-check and then fit a homography with RANSAC"
+          - "Compare binary descriptors with float descriptors on speed and accuracy"
+        checkQuestions:
+          - "RANSAC with inlier ratio 0.5 and 4-point sample, 99% confidence: how many iterations?"
+          - "Why does Hamming distance on binary descriptors run much faster than L2 on floats?"
+      - estHours: 9
+        objectives:
+          - "Explain scale-space detection and scale and rotation invariance"
+          - "Compare hand-crafted and learned features on repeatability in changing conditions"
+          - "Design a matching pipeline for large image sets with approximate nearest neighbours and geometric verification"
+        checkQuestions:
+          - "Matching 10k images pairwise is 50M pairs. How do you avoid doing it?"
+          - "Repeated structures such as windows give confident wrong matches. How do you detect them?"
+
+  - id: camera-calibration
+    title: "Camera calibration and distortion"
+    kind: skill
+    summary: "Estimating intrinsics and lens distortion from images of a known target, and judging the quality of the result."
+    tags: [vision, calibration, distortion]
+    prereqs: ["image-formation-cameras", "least-squares"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why calibration is needed for metric measurements"
+          - "Describe radial and tangential distortion"
+          - "Describe a checkerboard calibration procedure"
+        checkQuestions:
+          - "What is the visible effect of radial distortion on a straight line?"
+          - "Why must calibration images cover the full field of view and different tilts?"
+      - estHours: 6
+        objectives:
+          - "Estimate a homography per view and derive constraints on K (Zhang's method)"
+          - "Refine intrinsics, distortion and poses by minimizing reprojection error"
+          - "Undistort images and points and verify with straight-line checks"
+        checkQuestions:
+          - "Each view of a plane gives how many constraints on the intrinsics? How many views do you need minimum?"
+          - "Reprojection RMS is 0.2 px but undistorted lines still curve at the borders. What happened?"
+      - estHours: 9
+        objectives:
+          - "Compare pinhole-plus-polynomial models with fisheye and generic models"
+          - "Analyse parameter correlations (focal length versus distortion, principal point versus tilt)"
+          - "Plan calibration for a stereo or multi-camera rig, including temperature and mount stability"
+        checkQuestions:
+          - "A 170 degree fisheye cannot use a standard polynomial radial model. Why, and what model do you use?"
+          - "Calibration drifts between summer and winter. What do you suspect and how do you monitor it online?"
+
+  - id: epipolar-geometry-stereo
+    title: "Epipolar geometry and stereo"
+    kind: concept
+    summary: "The geometric constraint between two views, the fundamental and essential matrices, and recovering depth from disparity."
+    tags: [vision, stereo, epipolar, 3d]
+    prereqs: ["camera-calibration", "svd"]
+    bridges: ["rotation-representations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain epipolar lines and why correspondences search reduces to 1D"
+          - "Explain disparity and depth in rectified stereo"
+          - "Distinguish the essential matrix from the fundamental matrix"
+        checkQuestions:
+          - "Why does a point in one image map to a line in the other?"
+          - "How does depth change as disparity approaches zero?"
+      - estHours: 7
+        objectives:
+          - "Estimate F with the normalized eight-point algorithm and enforce rank 2 via SVD"
+          - "Recover R and t from E and resolve the four-fold ambiguity by cheirality"
+          - "Compute depth Z = f B / d and its error as a function of disparity error"
+        checkQuestions:
+          - "f=700 px, baseline 12 cm, disparity 10 px: depth, and the error from a 0.5 px disparity error?"
+          - "Why must coordinates be normalized in the eight-point algorithm?"
+      - estHours: 12
+        objectives:
+          - "Implement block-matching and semi-global matching and compare on textureless and occluded regions"
+          - "Rectify an image pair and choose baseline for a target depth range and accuracy"
+          - "Explain degenerate configurations: pure rotation, planar scenes"
+        checkQuestions:
+          - "You need 2% depth accuracy at 20 m. How do you choose baseline and resolution?"
+          - "Why does the fundamental matrix estimation fail for a pure-rotation camera motion?"
+
+  - id: object-detection
+    title: "Object detection"
+    kind: skill
+    summary: "Localizing and classifying objects with anchor-based, anchor-free and query-based detectors, with the metrics and post-processing they need."
+    tags: [vision, detection, cnn, yolo]
+    prereqs: ["cnns"]
+    helpful: ["model-evaluation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain a detector's outputs: boxes, classes and confidence"
+          - "Describe one-stage versus two-stage detectors"
+          - "Explain IoU and non-maximum suppression"
+        checkQuestions:
+          - "Why does a detector produce many overlapping boxes, and how does NMS fix this?"
+          - "What does mAP at IoU 0.5 versus 0.5:0.95 measure?"
+      - estHours: 7
+        objectives:
+          - "Compute IoU, match predictions to ground truth and calculate AP by hand"
+          - "Explain anchors, label assignment and the box-regression plus classification loss"
+          - "Run and fine-tune a one-stage detector on a custom dataset and tune thresholds"
+        checkQuestions:
+          - "Compute IoU of boxes (0,0,10,10) and (5,5,15,15)."
+          - "Class imbalance between background and objects is 1000:1. How do focal loss or hard-negative mining address it?"
+      - estHours: 12
+        objectives:
+          - "Compare anchor-free, transformer-query and NMS-free detectors on assignment and latency"
+          - "Analyse small-object and crowded-scene failure modes and the role of resolution and feature pyramids"
+          - "Build an error analysis: localization, classification, duplicate, background and missed errors"
+        checkQuestions:
+          - "Small objects are missed at 640 px input. What are the cost and accuracy implications of going to 1280?"
+          - "AP is 40 but your product needs few false alarms. How do you choose and validate the operating point?"
+
+  - id: segmentation
+    title: "Semantic and instance segmentation"
+    kind: concept
+    summary: "Assigning a label per pixel or per object instance with encoder-decoder, mask-classification and promptable models."
+    tags: [vision, segmentation, dense-prediction]
+    prereqs: ["object-detection"]
+    helpful: ["cnns"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Distinguish semantic, instance and panoptic segmentation"
+          - "Describe an encoder-decoder with skip connections (U-Net style)"
+          - "Explain the IoU/Dice metrics for masks"
+        checkQuestions:
+          - "Why do segmentation networks need skip connections from the encoder?"
+          - "Why can plain pixel accuracy be misleading on a mostly-background image?"
+      - estHours: 6
+        objectives:
+          - "Implement a small U-Net and train with cross-entropy plus Dice loss"
+          - "Compute per-class IoU and mean IoU from a confusion matrix"
+          - "Explain upsampling choices: transposed convolution, bilinear plus convolution, and checkerboard artifacts"
+        checkQuestions:
+          - "Logits shape for 21 classes at 512x512, batch 8? Memory in fp16?"
+          - "A rare class has 0.5% of pixels. What loss changes help and what do they risk?"
+      - estHours: 10
+        objectives:
+          - "Compare per-pixel, mask-classification and promptable approaches (Mask R-CNN, query-based, SAM-style)"
+          - "Handle high-resolution inputs with tiling or multi-scale inference"
+          - "Estimate labelling cost and choose weak supervision or interactive labelling"
+        checkQuestions:
+          - "Mask boundaries are blurry at 1/8 stride output. What techniques recover fine edges?"
+          - "A 20,000 x 20,000 pixel image must be segmented. Describe tiling and how you avoid seam artifacts."
+
+  - id: tracking-optical-flow
+    title: "Tracking and optical flow"
+    kind: skill
+    summary: "Estimating per-pixel or per-feature motion between frames, and associating detections over time into stable tracks."
+    tags: [vision, tracking, optical-flow, motion]
+    prereqs: ["features-matching"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the brightness-constancy assumption and the aperture problem"
+          - "Distinguish sparse (Lucas-Kanade) from dense optical flow"
+          - "Describe tracking-by-detection with motion prediction and association"
+        checkQuestions:
+          - "Why can a moving edge only be measured in the direction perpendicular to it?"
+          - "What does a Kalman filter contribute to a tracker between detections?"
+      - estHours: 7
+        objectives:
+          - "Derive the Lucas-Kanade normal equations and solve them in a window, with pyramids"
+          - "Implement track association with IoU and the Hungarian algorithm and a constant-velocity Kalman filter"
+          - "Handle track birth, death and occlusion with confirmation counts"
+        checkQuestions:
+          - "When is the Lucas-Kanade 2x2 matrix ill-conditioned, and what does that say about the patch?"
+          - "30 detections against 28 tracks: how do you solve the assignment and handle the leftovers?"
+      - estHours: 12
+        objectives:
+          - "Compare classical flow with learned flow (cost volumes, recurrent refinement)"
+          - "Analyse identity switches and design appearance features to reduce them"
+          - "Evaluate with MOT metrics (MOTA, IDF1) and interpret trade-offs"
+        checkQuestions:
+          - "Two pedestrians cross paths and swap IDs. What changes reduce this: motion model, appearance, or gating?"
+          - "Why do learned flow networks use a pyramid or iterative refinement for large motions?"
+
+  - id: structure-from-motion
+    title: "Structure from motion and bundle adjustment"
+    kind: skill
+    summary: "Recovering camera poses and 3D points from many images by incremental or global reconstruction and joint nonlinear refinement."
+    tags: [vision, sfm, bundle-adjustment, 3d]
+    prereqs: ["epipolar-geometry-stereo"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the SfM pipeline: matching, initialization, triangulation, registration, refinement"
+          - "Explain scale ambiguity in monocular reconstruction"
+          - "Explain reprojection error as the quantity to minimize"
+        checkQuestions:
+          - "Why can monocular SfM recover the shape but not the absolute scale?"
+          - "What does triangulation need from two views?"
+      - estHours: 9
+        objectives:
+          - "Implement linear and midpoint triangulation and a PnP-based image registration"
+          - "Formulate bundle adjustment with its Jacobian sparsity and Schur complement"
+          - "Run an incremental SfM tool, inspect tracks and reprojection residuals, and fix failures"
+        checkQuestions:
+          - "1,000 cameras, 200,000 points: the BA normal matrix is how large, and how does the Schur complement help?"
+          - "Reconstruction drifts and breaks into two models. What do you check in matching and in the graph?"
+      - estHours: 15
+        objectives:
+          - "Compare incremental, global and hierarchical SfM on robustness and speed"
+          - "Handle gauge freedom, robust loss and outlier tracks in bundle adjustment"
+          - "Analyse degeneracies: low parallax, pure rotation, planar scenes"
+        checkQuestions:
+          - "Why does BA have a 7-DOF gauge freedom for monocular cameras, and how do you fix it?"
+          - "Low-parallax points have huge depth uncertainty. How do you represent and filter them?"
+
+  - id: real-time-vision
+    title: "Real-time vision pipelines on embedded GPUs"
+    kind: project
+    summary: "Building a camera-to-result pipeline that meets a latency budget on embedded accelerators, including capture, preprocessing and inference."
+    tags: [vision, embedded, real-time, gpu]
+    prereqs: ["object-detection"]
+    helpful: []
+    bridges: ["real-time-constraints", "edge-gpu-platforms"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Break a vision pipeline into capture, preprocessing, inference and post-processing stages"
+          - "Distinguish latency from throughput and from frame rate"
+          - "Describe the roles of zero-copy buffers and hardware decoders"
+        checkQuestions:
+          - "A pipeline runs at 30 FPS. Does that mean 33 ms latency? Explain."
+          - "Why does resizing on the CPU often become the bottleneck?"
+      - estHours: 9
+        objectives:
+          - "Profile each stage and build a latency budget table with measured numbers"
+          - "Move preprocessing to the GPU and overlap capture, copy and inference with streams or pipelining"
+          - "Convert and quantize a detector for an inference runtime and verify accuracy loss"
+        checkQuestions:
+          - "Camera 30 FPS, preprocessing 6 ms, inference 18 ms, postprocess 4 ms: what is end-to-end latency, with and without pipelining?"
+          - "INT8 quantization drops mAP by 4 points. How do you find which layers are responsible?"
+      - estHours: 14
+        objectives:
+          - "Design for sustained thermal and power limits and graceful degradation under load"
+          - "Synchronize timestamps across camera and other sensors and measure glass-to-result latency"
+          - "Choose a model, resolution and batch policy to meet a hard deadline with a safety margin"
+        checkQuestions:
+          - "After ten minutes the board throttles and frames drop. How do you diagnose and design around it?"
+          - "How do you measure true camera-to-output latency without trusting software timestamps?"
+
+  - id: vision-transformers
+    title: "Vision transformers and foundation models"
+    kind: concept
+    summary: "Applying transformers to image patches and using large pretrained vision backbones with prompting, probing or light adaptation."
+    tags: [vision, transformers, foundation-models]
+    tier: advanced
+    prereqs: ["transformer-architecture", "cnns"]
+    helpful: ["self-supervised-learning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe patchifying an image into tokens with a class token or pooling"
+          - "Contrast the inductive biases of CNNs and ViTs"
+          - "Describe pretrained backbones used via linear probing or fine-tuning"
+        checkQuestions:
+          - "Why does a ViT need more data than a CNN to match it from scratch?"
+          - "How many tokens does a 224x224 image give with 16x16 patches?"
+      - estHours: 8
+        objectives:
+          - "Implement patch embedding, positional embeddings and a ViT encoder block"
+          - "Compute attention cost versus resolution and apply windowed or hierarchical attention"
+          - "Adapt a pretrained backbone to detection or segmentation with feature pyramids or heads"
+        checkQuestions:
+          - "Doubling image side length multiplies global attention cost by how much?"
+          - "How do you resize positional embeddings when fine-tuning at a new resolution?"
+      - estHours: 14
+        objectives:
+          - "Compare supervised, contrastive and masked-autoencoder pretraining on transfer"
+          - "Explain dense feature quality and register or artifact tokens in large backbones"
+          - "Decide when a frozen foundation model beats task-specific training given data and latency"
+        checkQuestions:
+          - "You have 500 labelled images and a 20 ms budget. Frozen foundation features or a trained small CNN?"
+          - "Why do masked autoencoders train efficiently by encoding only the visible patches?"
+
+  - id: neural-3d
+    title: "Neural 3D: NeRF and Gaussian splatting"
+    kind: concept
+    summary: "Representing scenes as optimizable radiance fields or sets of 3D Gaussians fitted to posed images and rendered differentiably."
+    tags: [vision, 3d, nerf, rendering]
+    tier: advanced
+    prereqs: ["structure-from-motion@1", "neural-networks-backprop"]
+    bridges: ["multiple-integrals"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain a radiance field as a function from position and direction to colour and density"
+          - "Explain volume rendering along a ray"
+          - "Contrast implicit neural fields with explicit Gaussian primitives"
+        checkQuestions:
+          - "What inputs must you supply before fitting a NeRF to a set of photos?"
+          - "Why is rendering differentiable, and why does that matter?"
+      - estHours: 9
+        objectives:
+          - "Implement the discrete volume-rendering quadrature with transmittance and alpha"
+          - "Implement positional encoding of inputs and hierarchical sampling for a small NeRF"
+          - "Estimate render and training cost in samples per ray and primitives per pixel"
+        checkQuestions:
+          - "Image 800x800, 128 samples per ray: how many network evaluations per frame?"
+          - "Why do raw coordinates give blurry NeRFs, and what does high-frequency encoding change?"
+      - estHours: 14
+        objectives:
+          - "Compare NeRF, grid or hash-encoded fields and Gaussian splatting on speed, quality and memory"
+          - "Analyse failure modes: pose errors, view-dependent effects, floaters, sparse views"
+          - "Extract geometry or integrate the representation into a robotics or mapping pipeline"
+        checkQuestions:
+          - "Why can Gaussian splatting render in real time while a NeRF cannot, mechanically?"
+          - "Camera poses are off by a few pixels of reprojection error. How does that show up and how do you refine them?"

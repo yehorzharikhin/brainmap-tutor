@@ -1,0 +1,272 @@
+cluster: security
+name: "Security"
+domain: cs
+topics:
+  - id: security-threat-modeling
+    title: "Security principles and threat modeling"
+    root: true
+    kind: concept
+    summary: "Core security principles and a structured way to enumerate assets, attackers, trust boundaries and mitigations."
+    tags: [security, threat-modeling, design]
+    prereqs: []
+    bridges: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Define confidentiality, integrity and availability with an example breach of each"
+          - "Explain least privilege, defence in depth and fail-closed defaults"
+          - "Identify assets, entry points and trust boundaries in a system diagram"
+        checkQuestions:
+          - "What is a trust boundary, and why do most vulnerabilities sit on one?"
+          - "Why is obscurity insufficient as a system's only security control?"
+      - estHours: 4
+        objectives:
+          - "Apply STRIDE to a data-flow diagram and list threats per element"
+          - "Rank threats by likelihood and impact and map each to a mitigation"
+          - "Write abuse cases and security requirements for a new feature"
+        checkQuestions:
+          - "Threat-model a model-serving API that accepts user-uploaded files. Name its top three threats."
+          - "A service trusts an identity header set by an upstream proxy. What must hold for safety?"
+      - estHours: 8
+        objectives:
+          - "Evaluate a design's blast radius and propose segmentation that limits it"
+          - "Weigh security controls against latency, cost and operability"
+          - "Lead a threat-model review and defend its prioritisation"
+        checkQuestions:
+          - "An internal tool holds broad production credentials for convenience. How do you reason about that risk?"
+          - "Where do threat models typically go stale, and how do you keep one current?"
+
+  - id: symmetric-crypto-hashing
+    title: "Symmetric cryptography and hash functions"
+    kind: concept
+    summary: "Ciphers, modes, MACs, authenticated encryption and hash functions: what each guarantees and how misuse breaks it."
+    tags: [security, cryptography, hashing]
+    prereqs: ["security-threat-modeling", "modular-arithmetic@1"]
+    helpful: ["boolean-algebra"]
+    bridges: ["finite-fields"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Match confidentiality, integrity and authenticity to the primitive that provides each"
+          - "Explain block-cipher modes and why ECB leaks plaintext structure"
+          - "State preimage, second-preimage and collision resistance"
+        checkQuestions:
+          - "Why is encryption without authentication dangerous?"
+          - "Why does a 256-bit hash give only about 128 bits of collision resistance?"
+      - estHours: 6
+        objectives:
+          - "Apply authenticated encryption correctly: key, unique nonce, associated data and tag check"
+          - "Demonstrate nonce reuse in counter mode and show what leaks"
+          - "Choose password-hashing parameters and explain salts and work factors"
+        checkQuestions:
+          - "Two messages are encrypted in counter mode with the same key and nonce. What can an attacker compute?"
+          - "Why is hashing a secret prefix plus the message a broken MAC, and what replaces it?"
+      - estHours: 10
+        objectives:
+          - "Analyse nonce management at scale: counters, random nonces and their birthday limits"
+          - "Design key derivation, rotation and envelope encryption for stored data"
+          - "Evaluate constant-time requirements and hardware acceleration in cipher implementations"
+        checkQuestions:
+          - "With random 96-bit nonces, after how many messages per key does collision risk matter?"
+          - "Encrypt-then-MAC versus MAC-then-encrypt: which class of attack separates them?"
+
+  - id: public-key-crypto
+    title: "Public-key cryptography"
+    kind: concept
+    summary: "Key exchange, signatures and encryption built on hard number-theoretic problems, and the certificate infrastructure that depends on them."
+    tags: [security, cryptography, public-key]
+    prereqs: ["symmetric-crypto-hashing", "fermat-euler"]
+    helpful: ["primality-factoring-algorithms"]
+    bridges: ["primitive-roots-discrete-log"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain Diffie-Hellman key exchange and the discrete-logarithm assumption"
+          - "Describe textbook RSA key generation, encryption and signing"
+          - "Explain what a certificate binds and how a chain is validated"
+        checkQuestions:
+          - "Why does unauthenticated Diffie-Hellman fail against an active attacker in the middle?"
+          - "What does a digital signature prove that a MAC cannot?"
+      - estHours: 6
+        objectives:
+          - "Compute a toy RSA key pair and a Diffie-Hellman exchange by hand"
+          - "Implement signing, verification and hybrid encryption correctly with a vetted library"
+          - "Explain why randomised padding is required and textbook RSA is unsafe"
+        checkQuestions:
+          - "With p=11, q=13 and e=7, find d and encrypt m=5."
+          - "A signer reuses one ECDSA nonce for two messages. What can an attacker recover, and how?"
+      - estHours: 10
+        objectives:
+          - "Compare RSA, elliptic-curve and post-quantum schemes on key size, speed and risk"
+          - "Explain forward secrecy and how ephemeral key exchange provides it"
+          - "Design certificate issuance, rotation and revocation for service-to-service identity"
+        checkQuestions:
+          - "A server's long-term private key leaks. Which past sessions are exposed, and what decides that?"
+          - "Why is revocation hard in practice, and how do short-lived certificates sidestep it?"
+
+  - id: memory-safety-exploits
+    title: "Memory-safety bugs and exploitation"
+    kind: concept
+    summary: "How buffer overflows, use-after-free and type confusion become code execution, and how mitigations raise the attacker's cost."
+    tags: [security, memory-safety, exploitation]
+    prereqs: ["assembly-reading"]
+    helpful: ["memory-allocators"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain how a stack buffer overflow takes control of the saved return address"
+          - "Describe use-after-free, double free and integer overflow leading to undersized buffers"
+          - "Explain what stack canaries, non-executable memory and ASLR each block"
+        checkQuestions:
+          - "Why does a non-executable stack not stop return-oriented programming?"
+          - "How does a use-after-free give an attacker control of a virtual call?"
+      - estHours: 8
+        objectives:
+          - "Find memory-safety bugs in C or C++ code by review and with sanitizers"
+          - "Build a proof-of-concept overwrite in a lab binary with mitigations disabled"
+          - "Classify a crash by bug class and likely exploitability from a dump"
+        checkQuestions:
+          - "A length is a signed int checked only against an upper bound. What goes wrong?"
+          - "A sanitizer reports a heap use-after-free. What do its three stack traces each tell you?"
+      - estHours: 12
+        objectives:
+          - "Explain information leaks, return-oriented chains and heap grooming as mitigation bypasses"
+          - "Evaluate control-flow integrity, memory tagging and safe-language rewrites by cost and coverage"
+          - "Design a hardening and fuzzing plan for a parser of untrusted input"
+        checkQuestions:
+          - "ASLR gives 28 bits of entropy. What does a single leaked pointer do to that?"
+          - "You can rewrite one component in a memory-safe language. How do you choose it?"
+
+  - id: web-auth-security
+    title: "Authentication, authorization and web security"
+    kind: concept
+    summary: "How identity is established and enforced on the web: sessions, tokens, delegated authorization, and the classic injection and forgery flaws."
+    tags: [security, authentication, authorization, web]
+    prereqs: ["dns-http-tls", "public-key-crypto@1"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish authentication from authorization and sessions from bearer tokens"
+          - "Explain the same-origin policy, cookies and cross-origin resource sharing"
+          - "Describe SQL injection, cross-site scripting, request forgery and server-side request forgery"
+        checkQuestions:
+          - "Why does cross-site request forgery work although the attacker cannot read the victim's cookie?"
+          - "What does the same-origin policy prevent, and what does it leave open?"
+      - estHours: 6
+        objectives:
+          - "Implement the OAuth authorization-code flow with PKCE and validate the tokens"
+          - "Verify a signed token: signature, algorithm, issuer, audience and expiry"
+          - "Fix injection and forgery flaws with parameterisation, output encoding and cookie attributes"
+        checkQuestions:
+          - "A service takes the signature algorithm from the token's own header. What attack follows?"
+          - "Which cookie attributes matter for a session cookie, and what does each stop?"
+      - estHours: 10
+        objectives:
+          - "Design service-to-service authentication with mutual TLS and short-lived credentials"
+          - "Evaluate token revocation, refresh and session-fixation trade-offs"
+          - "Analyse confused-deputy and request-forgery risks in services that fetch on a user's behalf"
+        checkQuestions:
+          - "A URL-fetching feature runs inside a cloud network. What can an attacker reach, and how is it contained?"
+          - "Stateless tokens cannot be revoked instantly. Which designs shrink the exposure window?"
+
+  - id: secrets-supply-chain
+    title: "Secrets management and supply-chain security"
+    kind: skill
+    summary: "Keeping credentials out of code and controlling what enters a build: secret stores, rotation, dependency pinning and provenance."
+    tags: [security, secrets, supply-chain]
+    prereqs: ["security-threat-modeling"]
+    helpful: ["symmetric-crypto-hashing"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why secrets in source, images and logs are hard to remove"
+          - "Describe secret stores, short-lived credentials and envelope encryption"
+          - "Identify supply-chain attack points: dependencies, build system, registry and updates"
+        checkQuestions:
+          - "A key was committed and deleted in the next commit. Why is it still compromised?"
+          - "What is dependency confusion, and what makes it possible?"
+      - estHours: 5
+        objectives:
+          - "Integrate a secret manager and replace static keys with workload identity"
+          - "Pin dependencies with lock files and hashes and verify signed artefacts"
+          - "Automate secret scanning and dependency auditing in CI and triage the findings"
+        checkQuestions:
+          - "A leaked cloud access key is discovered. List the response steps in order."
+          - "What does a hash-pinned lock file protect against, and what does it not?"
+      - estHours: 8
+        objectives:
+          - "Design zero-downtime rotation with dual-validity windows"
+          - "Evaluate reproducible builds, provenance attestations and bills of materials for build integrity"
+          - "Plan blast-radius limits for a compromised CI runner or maintainer account"
+        checkQuestions:
+          - "A build tool you depend on is backdoored upstream. Which controls would have limited the damage?"
+          - "How do you rotate a database password used by 200 services without an outage?"
+
+  - id: side-channels
+    title: "Side channels and speculative-execution attacks"
+    tier: advanced
+    kind: concept
+    summary: "How timing, caches and speculative execution leak secrets across isolation boundaries, and what the mitigations cost."
+    tags: [security, side-channels, speculative-execution, microarchitecture]
+    prereqs: ["branch-prediction", "cpu-caches@2", "out-of-order-execution@1"]
+    helpful: ["symmetric-crypto-hashing"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain timing side channels using an early-exit comparison"
+          - "Describe flush-and-reload and prime-and-probe cache attacks"
+          - "Outline how bounds-check bypass and Meltdown-style faults turn transient execution into leaks"
+        checkQuestions:
+          - "Why does squashing mis-speculated instructions not erase what they revealed?"
+          - "How can a byte-by-byte comparison leak a secret token to a remote attacker?"
+      - estHours: 8
+        objectives:
+          - "Write constant-time comparison and selection and verify the generated assembly"
+          - "Build a cache-timing covert channel and measure its bit rate and error rate"
+          - "Identify bounds-check-bypass gadgets and apply index masking or speculation barriers"
+        checkQuestions:
+          - "Roughly how many samples separate a 10 ns timing difference under 1 microsecond of noise?"
+          - "A bounds check precedes an array-indexed load. How does it still leak out-of-bounds memory?"
+      - estHours: 12
+        objectives:
+          - "Compare page-table isolation, retpolines, core scheduling and disabling SMT by cost and coverage"
+          - "Evaluate side-channel exposure in multi-tenant CPU and GPU hosting"
+          - "Design a secret-handling component that tolerates a co-located attacker"
+        checkQuestions:
+          - "Kernel page-table isolation slowed syscall-heavy workloads. Explain why in TLB and transition terms."
+          - "Two tenants share a physical core through SMT. What leaks, and what are the options?"
+
+  - id: sandboxing-isolation
+    title: "Sandboxing and isolation"
+    tier: advanced
+    kind: concept
+    summary: "Confining untrusted code with namespaces, syscall filters, capabilities, virtual machines and language-level sandboxes."
+    tags: [security, sandboxing, isolation, containers]
+    prereqs: ["linux-internals", "security-threat-modeling"]
+    helpful: ["virtualization-containers", "syscalls-kernel-boundary"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain what namespaces, cgroups, capabilities and seccomp each restrict"
+          - "Contrast container, microVM and full virtual-machine isolation boundaries"
+          - "Describe the attack surface a sandbox still exposes"
+        checkQuestions:
+          - "Why is a container a weaker security boundary than a virtual machine?"
+          - "What does a seccomp filter inspect, and at what point in a syscall?"
+      - estHours: 6
+        objectives:
+          - "Build a minimal sandbox from namespaces, a seccomp allowlist and dropped capabilities"
+          - "Derive a syscall allowlist for a program by tracing it"
+          - "Audit a container configuration for escape paths"
+        checkQuestions:
+          - "A container mounts the host's container-runtime socket. Why is that equivalent to host root?"
+          - "A seccomp filter kills the process after a library upgrade. How do you debug it?"
+      - estHours: 10
+        objectives:
+          - "Compare user-space kernels, microVMs and WebAssembly on overhead and attack surface"
+          - "Design a sandbox for model-generated code with network and filesystem policy"
+          - "Evaluate GPU sharing and device passthrough risks in multi-tenant isolation"
+        checkQuestions:
+          - "You must run untrusted code with a GPU attached. Which isolation layers remain meaningful?"
+          - "The cold-start budget is 100 ms. Which isolation technologies fit, and what do you give up?"

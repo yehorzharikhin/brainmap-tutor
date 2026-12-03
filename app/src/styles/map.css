@@ -1,0 +1,895 @@
+/*
+ * 6B-2: the Map's chrome (view switch, My courses, the key, zoom), the level
+ * mark and control, the topic card with its steps. Loaded last.
+ */
+
+/* ---------- the level mark and control ---------- */
+
+.level-mark {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.level {
+  position: relative;
+}
+
+.level-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 0;
+  text-align: left;
+  color: var(--ink);
+}
+
+.level-name {
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+
+/* A thin line from the level you have to the next one, filled as its steps are done. */
+.level-way {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+.level-line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.level-line b {
+  position: absolute;
+  inset: -1px auto -1px 0;
+  background: var(--ink);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.level-now:hover .level-next,
+.level[data-open] .level-next {
+  color: var(--ink-2);
+}
+
+/* The four to choose from open in place, under the level, and push what follows down. */
+.level-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  margin: 2px 0 6px;
+}
+
+.level-choice {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 12px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-size: var(--t-micro);
+}
+
+.level-choice:hover,
+.level-choice:focus-visible {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.level-choice[aria-checked='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- the top of the map: views, courses ---------- */
+
+.map-top {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--bar-h) + 10px);
+  left: 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: 4px 10px 0;
+  font-size: var(--t-small);
+}
+
+/* The words on the map keep the names' halo (buttons do not inherit a text shadow), in solid inks, so they read the
+   same on any ground, still or animated. */
+.map-top .view-tab,
+.map-top .courses-toggle,
+.mapkey-toggle {
+  text-shadow: var(--map-halo);
+  /* The halo's crisp core: an outline under the letters, as the map's names are drawn. */
+  -webkit-text-stroke: var(--map-halo-stroke);
+  paint-order: stroke fill;
+}
+
+/* Over the map the bar keeps its ground too: the map's points and lines stop under it. S-303: that ground is the
+   map's own (`.map::before` in themes.css), the paper's grain where the theme has one, laid from the same corner,
+   so the bar is not a flat band across the paper. */
+.bar[data-floating='true'] {
+  background: var(--bg);
+  background-image: var(--still-texture);
+  background-size: 256px 256px;
+}
+
+/* A focus veils the map's ground in the plain background colour, and little of the grain is left: the bar goes plain with it. */
+.app:has(.map[data-veiled]) .bar[data-floating='true'] {
+  background-image: none;
+}
+
+/* The view switch: three words on one hairline; the one in use is inked and stands on the line. */
+.views {
+  display: flex;
+  gap: var(--s-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.view-tab {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 4px 0 7px;
+  border-bottom: 1px solid transparent;
+  /* Words to read and choose: the ink of the bar's other links (--map-ink-3 is about 3:1 on the light grounds). */
+  color: var(--map-ink-2);
+  transition: color var(--dur) var(--ease);
+}
+
+.view-tab:hover {
+  color: var(--ink);
+}
+
+.view-tab[aria-selected='true'] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.view-tab .mono {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--map-ink-3);
+}
+
+/* My courses: a word; pointing at it unfolds the list. */
+.courses {
+  position: relative;
+}
+
+/* S-211: no gap to fall through between the word and its list. */
+.courses[data-open]::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -14px;
+  width: 320px;
+  height: 10px;
+}
+
+.courses-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 0 7px;
+  color: var(--map-ink-3);
+  transition: color var(--dur) var(--ease);
+}
+
+.courses-toggle:hover,
+.courses[data-open] .courses-toggle {
+  color: var(--ink);
+}
+
+/* A pinned course makes Courses the current view, marked like a chosen tab. */
+.courses-toggle[data-current] {
+  margin-bottom: -1px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.courses-toggle .mono {
+  font-size: 11px;
+  color: var(--map-ink-3);
+}
+
+.courses-body {
+  position: absolute;
+  /* A little below the toggle, so the underline of Courses as the current view shows. */
+  top: calc(100% + 6px);
+  left: -14px;
+  width: 320px;
+  /* S-185: never wider than itself, never past the bottom of the window. */
+  max-height: calc(100vh - var(--bar-h) - 110px);
+  overflow-x: hidden;
+  /* S-245: never scrolled sideways (a long course name, a row pushed wider), which cut off the card's left edge. */
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 14px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-shadow: none;
+}
+
+.courses-list,
+.exam-list,
+.course-topics {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exam-list li,
+.course-topics li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.course-row {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  text-align: left;
+  color: var(--ink-2);
+}
+
+.course-row:hover,
+.course-row:focus-visible {
+  color: var(--ink);
+}
+
+.course-row[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.course-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-row .mono {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.course-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 12px 0 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.course-h .mono {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.exam-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.exam-add input {
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+
+.exam-add input:first-child {
+  grid-column: 1 / -1;
+}
+
+.exam-add input:focus {
+  border-bottom-color: var(--ink);
+  outline: none;
+}
+
+.course-topic {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0;
+  text-align: left;
+  color: var(--ink-2);
+}
+
+.course-topic span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-topic:hover,
+.course-topic[data-pointed] {
+  color: var(--ink);
+}
+
+.course-topic[data-pointed] span {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.course-topics li[data-out] .course-topic {
+  color: var(--ink-4);
+}
+
+/* ---------- the key: one word; it unfolds while pointed at ---------- */
+
+.mapkey {
+  position: absolute;
+  z-index: 6;
+  left: 28px;
+  bottom: 20px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.mapkey-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.mapkey-toggle {
+  border-radius: 50%;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.mapkey-toggle:hover,
+.mapkey[data-open='true'] .mapkey-toggle {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.mapkey[data-open='true'] .mapkey-toggle {
+  color: var(--ink);
+}
+
+.mapkey-body {
+  width: 272px;
+  margin-bottom: 8px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  animation: key-in 160ms var(--ease);
+}
+
+@keyframes key-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.mapkey-levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--rule);
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--t-micro);
+}
+
+.mapkey-levels li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.mapkey-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.mapkey-list dd {
+  margin: 0;
+}
+
+
+.mapkey-next,
+.mapkey-open,
+.mapkey-route {
+  display: inline-block;
+  width: 14px;
+  height: 12px;
+  vertical-align: -1px;
+}
+
+.mapkey-next {
+  background: var(--accent);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%, 50% 0, 50% 22%, 16% 90%, 84% 90%, 50% 22%);
+}
+
+.mapkey-open {
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  border: 1px solid var(--pencil);
+  border-radius: 50%;
+}
+
+.mapkey-route {
+  height: 1px;
+  vertical-align: 4px;
+  background: var(--ink);
+}
+
+.mapkey-fog {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+/* The fog switch (R2b): a small square box with a tick, so it reads as a switch and not as one more level mark. */
+.mapkey-fog input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 12px;
+  height: 12px;
+  margin: 0 1px;
+  border: 1px solid var(--ink-2);
+  border-radius: 2px;
+  background: none;
+  cursor: pointer;
+}
+
+.mapkey-fog input:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 3px;
+  height: 7px;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(42deg);
+}
+
+.mapkey-fog input:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- zoom: one mark; pointing at it unfolds plus and minus ---------- */
+
+.map-controls {
+  display: flex;
+  align-items: center;
+  border-bottom: 0;
+}
+
+.zoomer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.zoomer .icon-button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--map-ink-2);
+}
+
+/* The map's floating marks keep the names' halo, so they read on an animated ground too. */
+.zoomer .icon-button svg,
+.mapkey-toggle svg {
+  filter: var(--map-halo-icon);
+}
+
+/* At rest: plus and minus. Pointed at: the frame and "whole map" join them, above, in room kept for it (S-211). */
+.zoomer .zoomer-fit {
+  visibility: hidden;
+}
+
+.zoomer:hover .zoomer-fit,
+.zoomer:focus-within .zoomer-fit,
+.ds-inline .zoomer .zoomer-fit {
+  visibility: visible;
+}
+
+/* A finger cannot point: there "whole map" is always in its place. */
+@media (hover: none) {
+  .zoomer .zoomer-fit {
+    visibility: visible;
+  }
+}
+
+.zoomer:hover,
+.zoomer:focus-within,
+.ds-inline .zoomer {
+  border-color: var(--rule);
+  background: var(--surface);
+}
+
+.zoomer:hover .icon-button,
+.zoomer:focus-within .icon-button,
+.ds-inline .zoomer .icon-button {
+  display: inline-grid;
+}
+
+.map-controls .map-scope {
+  border-right: 0;
+  margin-right: var(--s-3);
+}
+
+.map-controls {
+  align-items: flex-end;
+}
+
+.map-controls .map-scope,
+.map-controls .cluster-actions {
+  margin-bottom: 4px;
+}
+
+/* ---------- the tooltip on a topic ---------- */
+
+.map-tip-level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: var(--t-small);
+}
+
+.map-tip-level .faint {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--ink-3);
+}
+
+/* ---------- the topic card ---------- */
+
+.panel-tools {
+  gap: 4px;
+  margin-top: 0;
+}
+
+.panel[data-entry='card'] .panel-bar {
+  align-items: center;
+  padding: 12px 14px 0 20px;
+}
+
+.panel[data-entry='card'] {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel[data-entry='card'] .panel-scroll {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* On the card: the level and the steps; everything else waits behind More. */
+.panel[data-entry='card'] .panel-scroll > section.card-level,
+.panel[data-entry='card'] .panel-scroll > section.card-steps {
+  display: block;
+}
+
+.panel[data-entry='card'] .panel-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.panel-scroll > section.card-level {
+  margin-top: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--rule);
+}
+
+.card-due {
+  margin: 2px 0 0 36px;
+  font-size: var(--t-small);
+  color: var(--accent);
+}
+
+.panel-scroll > section.card-steps {
+  margin-top: var(--s-3);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.card-steps .panel-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.card-steps ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-steps li {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rule-faint, var(--rule));
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.card-steps li:first-child {
+  border-top: 0;
+}
+
+.card-steps li[data-now] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.card-steps li[data-done] .step-title {
+  color: var(--ink-3);
+}
+
+.step-title {
+  min-width: 0;
+}
+
+.step-min {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+/* A tick: an open point; done, a solid one (the level mark's own language). */
+.step-tick {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+}
+
+/* The place to tap is 24 px, the mark stays 18. */
+.step-tick::before,
+.exam-tick::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+
+.step-tick::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--ink-3);
+  border-radius: 50%;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.step-tick:hover::after {
+  border-color: var(--ink);
+}
+
+.step-tick[aria-checked='true']::after {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.card-steps > .text-button {
+  margin-top: 6px;
+  font-size: var(--t-small);
+}
+
+.panel-foot-time {
+  white-space: nowrap;
+}
+
+.rung-mark {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.rung[data-state='later'] .rung-mark {
+  color: var(--ink-3);
+}
+
+.ds-level {
+  max-width: 360px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapkey-body {
+    animation: none;
+  }
+}
+
+.courses-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.row-act[data-armed] {
+  opacity: 1;
+  color: var(--missing);
+}
+
+.mapkey-ring {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 2px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+/* S-225: a weak topic under a basic: a tighter, fainter ring on a faint line up to it (as drawn on the map). */
+.mapkey-ring-deep {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 5px 0 2px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0.6;
+  vertical-align: 0;
+}
+
+.mapkey-ring-deep::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 6px;
+  width: 6px;
+  height: 1px;
+  background: var(--accent);
+  transform: rotate(-40deg);
+  transform-origin: left center;
+}
+
+/* A course's topic: an ink dot in a soft accent halo (as drawn on the map). */
+.mapkey-course {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: 0 1px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 2px, color-mix(in oklch, var(--accent) var(--mark-halo), transparent) 2.5px);
+  vertical-align: -1px;
+}
+
+/* Whether a course topic is in the chosen exam: a tick, faint when it is left out. */
+.exam-tick {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-4);
+}
+
+.exam-tick[aria-checked='true'] {
+  color: var(--ink);
+}
+
+.exam-tick:hover {
+  color: var(--ink-2);
+}
+
+/* ---------- search over the map (S-190): domains, clusters, topics ---------- */
+
+.palette-group [cmdk-group-heading] {
+  padding: var(--s-3) var(--s-3) var(--s-1);
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.palette-group[hidden] {
+  display: none;
+}
+
+.palette-kind {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  color: var(--ink-2);
+}
+
+.palette .palette-meta {
+  font-family: inherit;
+  font-style: normal;
+  font-size: var(--t-small);
+}
+
+/* The palette wears the key's frame, and its list fades out at the bottom instead of cutting a row (S-190 review). */
+.palette {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.palette-list {
+  padding-bottom: 36px;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+}
+
+/* The pointer crosses the 6 px between the toggle and the card without the card closing. */
+.courses-body::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: 0;
+  left: 0;
+  height: 8px;
+}
+
+/* S-276: on Grass the blades run right under the floating marks, so the zoom mark and the key's button take the full ink there. */
+[data-scene='grass'] .zoomer .icon-button,
+[data-scene='grass'] .mapkey-toggle {
+  color: var(--ink);
+}

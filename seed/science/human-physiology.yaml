@@ -1,0 +1,173 @@
+cluster: human-physiology
+name: "Human Physiology"
+domain: science
+topics:
+  - id: homeostasis-organ-systems
+    title: "Homeostasis and organ systems"
+    kind: concept
+    summary: "The body as a set of feedback-regulated systems holding temperature, glucose, pH and fluid balance within narrow ranges."
+    tags: [homeostasis, feedback, organ-systems]
+    prereqs: ["cell-structure"]
+    helpful: ["cell-metabolism"]
+    bridges: ["feedback-transfer-functions", "systems-thinking"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define homeostasis and name the sensor, controller and effector in a loop"
+          - "List the major organ systems and their primary roles"
+          - "Distinguish negative from positive feedback with physiological examples"
+        checkQuestions:
+          - "How does the body respond to a rise in core temperature?"
+          - "Why is childbirth's oxytocin loop an example of positive feedback?"
+      - estHours: 5
+        objectives:
+          - "Analyse a regulatory loop for set point, gain and delay"
+          - "Explain acid-base balance with the bicarbonate buffer and respiratory and renal compensation"
+          - "Describe fluid compartments and osmotic balance"
+        checkQuestions:
+          - "Use Henderson-Hasselbalch: with pH 7.4 and pKa 6.1, what is the HCO3-/CO2 ratio?"
+          - "Why does hyperventilation raise blood pH?"
+      - estHours: 8
+        objectives:
+          - "Compare integral-like (renal) and proportional regulation of variables"
+          - "Explain allostasis and why set points shift (fever, exercise, circadian rhythm)"
+          - "Predict compensation to a disturbance such as haemorrhage or dehydration"
+        checkQuestions:
+          - "Why does a fixed-gain feedback leave a steady-state error and what physiological mechanism adds integral action?"
+          - "After 1 L haemorrhage, which compensations act in seconds, minutes and days?"
+
+  - id: cardiovascular-respiratory
+    title: "Cardiovascular and respiratory systems"
+    kind: concept
+    summary: "The heart as a pump, vessels as a resistive network and lungs as gas exchangers, with the flows and pressures that tie them together."
+    tags: [heart, circulation, respiration]
+    prereqs: ["homeostasis-organ-systems"]
+    helpful: ["fluid-mechanics", "dc-circuits"]
+    bridges: ["exercise-physiology", "dc-circuits"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Trace blood through the heart, lungs and systemic circulation"
+          - "Describe the cardiac cycle and what an ECG records"
+          - "Describe gas exchange across the alveoli and oxygen transport by haemoglobin"
+        checkQuestions:
+          - "Why does the left ventricle have a thicker wall than the right?"
+          - "How does haemoglobin load oxygen in the lungs and release it in tissues?"
+      - estHours: 7
+        objectives:
+          - "Compute cardiac output = heart rate x stroke volume and mean arterial pressure = CO x TPR"
+          - "Apply Poiseuille's r^4 dependence to vessel resistance and vasoconstriction"
+          - "Compute minute ventilation and alveolar ventilation"
+        checkQuestions:
+          - "HR 70, stroke volume 70 mL, TPR 18 mmHg per L/min: find CO and MAP."
+          - "A vessel narrows by 20% in radius: how does resistance change?"
+      - estHours: 10
+        objectives:
+          - "Use the Fick principle to compute oxygen consumption or cardiac output"
+          - "Interpret the oxygen-haemoglobin dissociation curve and its shifts (Bohr effect)"
+          - "Analyse pressure-volume loops, preload, afterload and Starling's law"
+        checkQuestions:
+          - "VO2 250 mL/min, arterial-venous O2 difference 50 mL/L: find cardiac output."
+          - "Why does the oxygen curve shift right in exercising muscle and what is the benefit?"
+
+  - id: muscle-physiology
+    title: "Muscle and neuromuscular physiology"
+    kind: concept
+    summary: "How nerve signals trigger contraction via the sliding-filament mechanism, and how force, speed and fatigue follow from fibre types and energy supply."
+    tags: [muscle, contraction, neuromuscular]
+    prereqs: ["homeostasis-organ-systems"]
+    helpful: ["neurons-action-potentials", "cell-metabolism"]
+    bridges: ["strength-training", "exercise-physiology"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe the sliding-filament model with actin, myosin and ATP"
+          - "Explain excitation-contraction coupling from motor neuron to calcium release"
+          - "Distinguish slow and fast fibre types"
+        checkQuestions:
+          - "Why does muscle stay rigid after death (rigor mortis)?"
+          - "What role does calcium play in starting a contraction?"
+      - estHours: 7
+        objectives:
+          - "Interpret the length-tension and force-velocity relationships"
+          - "Explain motor-unit recruitment and the size principle"
+          - "Describe energy supply for contraction: phosphocreatine, glycolysis, oxidative"
+        checkQuestions:
+          - "Why does maximum force drop when a muscle is very short or over-stretched?"
+          - "Why are small motor units recruited first and what does it mean for fine control?"
+      - estHours: 9
+        objectives:
+          - "Model muscle as a Hill-type actuator with contractile, series and parallel elements"
+          - "Explain fatigue mechanisms and adaptation to training"
+          - "Compare muscle with engineered actuators on power density, efficiency and control"
+        checkQuestions:
+          - "Why does peak power occur at about a third of maximum shortening velocity?"
+          - "Muscle is about 25% efficient: where does the rest go and how does that limit endurance?"
+
+  - id: endocrine-metabolism
+    title: "Hormones and metabolic regulation"
+    kind: concept
+    summary: "Hormone signalling loops that control glucose, growth, stress and energy balance, with insulin and the thyroid as core examples."
+    tags: [hormones, glucose, regulation]
+    prereqs: ["homeostasis-organ-systems", "cell-metabolism@1"]
+    helpful: ["cell-signaling", "nutrition-fundamentals"]
+    bridges: ["nutrition-fundamentals", "stress-mental-health"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe endocrine glands, hormones and receptor-mediated action"
+          - "Explain insulin and glucagon control of blood glucose"
+          - "Describe the hypothalamic-pituitary axes and feedback"
+        checkQuestions:
+          - "Why does fasting raise glucagon and lower insulin?"
+          - "What makes type 1 and type 2 diabetes mechanistically different?"
+      - estHours: 9
+        objectives:
+          - "Trace hormonal responses through a meal and a fast, including fates of glucose and fat"
+          - "Describe cortisol, adrenaline and the stress response"
+          - "Interpret a glucose tolerance curve and HbA1c"
+        checkQuestions:
+          - "Blood glucose rises after a meal: list the hormonal steps that bring it back."
+          - "Why does chronic high cortisol cause muscle loss and central fat gain?"
+      - estHours: 12
+        objectives:
+          - "Analyse the glucose-insulin system as a feedback model and the effect of insulin resistance"
+          - "Explain leptin, ghrelin and long-term energy-balance regulation"
+          - "Explain thyroid, growth hormone and sex-hormone axes and their pharmacology"
+        checkQuestions:
+          - "In a minimal model, how does reducing insulin sensitivity change steady-state glucose and insulin?"
+          - "Why do negative-feedback axes show elevated TSH when the thyroid fails?"
+
+  - id: immune-system
+    title: "The immune system"
+    kind: concept
+    summary: "Innate and adaptive defence: recognition, clonal selection, antibodies and memory, and how vaccines and autoimmunity follow from them."
+    tags: [immunity, antibodies, vaccines]
+    prereqs: ["homeostasis-organ-systems"]
+    helpful: ["central-dogma", "cell-signaling"]
+    bridges: ["bayesian-inference"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Distinguish innate from adaptive immunity and name the main cell types"
+          - "Describe antibodies, antigens and B- and T-cell roles"
+          - "Explain immune memory and how vaccines exploit it"
+        checkQuestions:
+          - "Why is the second exposure to a pathogen often milder than the first?"
+          - "Why do vaccines need no live disease to protect?"
+      - estHours: 8
+        objectives:
+          - "Explain clonal selection and why one lymphocyte clone responds to one antigen"
+          - "Describe V(D)J recombination and the scale of receptor diversity"
+          - "Explain inflammation, fever and the complement system"
+        checkQuestions:
+          - "Roughly how can a few hundred gene segments generate over 10^10 distinct receptors?"
+          - "Why does inflammation produce heat, redness and swelling?"
+      - estHours: 12
+        objectives:
+          - "Describe MHC presentation, tolerance and the origin of autoimmunity"
+          - "Model infection and immune response dynamics with simple ODEs and race-condition reasoning"
+          - "Explain how checkpoint inhibitors and mRNA vaccines work and their limits"
+        checkQuestions:
+          - "How does the immune system learn to distinguish self from non-self, and what failures cause autoimmunity?"
+          - "Why does the virus-immune race produce a threshold in viral dose and growth rate for illness?"

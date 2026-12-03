@@ -1,0 +1,654 @@
+/*
+ * S-227, S-228, S-229 (loaded with Learn, after every first-load sheet): Learn’s
+ * right panel that widens over the chat, the notes in full ink with the
+ * learner's files under them, the upload and download menus, and the cheat
+ * sheet's setup and window, which scroll on any screen. Tokens only.
+ */
+
+/* ---------- the panel: a width of its own, over the chat when wider than the room ---------- */
+
+.learn {
+  position: relative;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.learn[data-right] {
+  grid-template-columns: minmax(0, 1fr) var(--aside-col, 320px);
+}
+
+.learn[data-left][data-right] {
+  grid-template-columns: 320px minmax(0, 1fr) var(--aside-col, 320px);
+}
+
+.learn-aside {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+/* Past the room beside the chat, the panel lies over it (a hairline, no shadow). */
+.learn-aside[data-over] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: var(--aside-w);
+  border-left: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+/* The edge to drag: a strip over the panel's left line, lit while pointed at or held. */
+.learn-aside-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--aside-w) - 4px);
+  z-index: 31;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.learn-aside-grip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background var(--dur) var(--ease);
+}
+
+.learn-aside-grip:hover::after,
+.learn-aside-grip:focus-visible::after,
+body[data-resizing] .learn-aside-grip::after {
+  background: var(--accent);
+}
+
+.learn-aside-grip:focus-visible {
+  outline: none;
+}
+
+body[data-resizing] {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* A PDF's frame would take the pointer from the drag. */
+body[data-resizing] iframe {
+  pointer-events: none;
+}
+
+/* On a narrower screen the panel is not taken away: it lies over the chat. */
+@media (max-width: 1180px) {
+  .learn-aside:not([hidden]) {
+    display: block;
+  }
+}
+
+/* ---------- menus: upload kinds, download formats ---------- */
+
+.menu-box,
+.upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 80;
+  min-width: 176px;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--t-small);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.menu[data-align='start'] {
+  right: auto;
+  left: 0;
+}
+
+.menu[data-side='above'] {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  outline: none;
+  background: var(--surface-2);
+}
+
+/* A link's address, asked for in place. */
+.upload-link {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 80;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  width: min(340px, calc(100vw - 32px));
+  padding: var(--s-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--t-small);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.upload[data-side='above'] .upload-link {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 4px);
+  left: 0;
+}
+
+.upload-link input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+
+.upload-link input:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+
+.upload-link-error {
+  flex-basis: 100%;
+  color: var(--missing);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- notes: full ink in the reading face, and the files under them ---------- */
+
+.learn-notes-acts .icon-button {
+  width: 24px;
+  height: 24px;
+}
+
+.learn-notes[data-drop] {
+  outline: 1px dashed var(--accent);
+  outline-offset: 6px;
+}
+
+.learn-note .rich-md {
+  font-family: var(--font-read);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.learn-note .rich-md h2,
+.learn-note .rich-md h3 {
+  font-size: var(--t-body);
+  color: var(--ink);
+}
+
+.note-files {
+  display: grid;
+  gap: 2px;
+  margin: var(--s-4) 0 0;
+  padding: var(--s-3) 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.note-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-2);
+}
+
+.note-file-open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-small);
+  text-align: left;
+}
+
+button.note-file-open {
+  cursor: pointer;
+}
+
+button.note-file-open:hover .note-file-name,
+button.note-file-open:focus-visible .note-file-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.note-file-open .icon {
+  color: var(--ink-3);
+}
+
+.note-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-file-note {
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.note-file-remove {
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+}
+
+.note-file:hover .note-file-remove,
+.note-file:focus-within .note-file-remove,
+.note-file[data-failed] .note-file-remove {
+  opacity: 1;
+}
+
+.note-file[data-uploading] .note-file-open {
+  color: var(--ink-2);
+}
+
+.note-file-progress {
+  grid-column: 1 / -1;
+  display: block;
+  height: 2px;
+  background: var(--line);
+}
+
+.note-file-progress b {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 160ms linear;
+}
+
+.note-file-error {
+  grid-column: 1 / -1;
+  font-size: var(--t-micro);
+  color: var(--missing);
+  overflow-wrap: anywhere;
+}
+
+/* One file, read in the panel. */
+.file-view {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.file-view-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  font-size: var(--t-small);
+}
+
+.file-view-back {
+  width: 22px;
+  height: 22px;
+  transform: scaleX(-1);
+}
+
+.file-view-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.file-view-head a.text-button {
+  text-decoration: none;
+}
+
+/* A PDF's own pages, in their own colours. */
+.file-pages {
+  display: block;
+  width: 100%;
+  height: max(360px, calc(100vh - var(--bar-h) - 200px));
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.file-picture {
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.file-picture img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* Text read from a file: the reading face, full ink, a measure kept when the panel is wide. */
+.file-read .rich-md,
+.file-read-plain {
+  max-width: 70ch;
+  font-family: var(--font-read);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.file-read-plain p {
+  margin: 0 0 0.8em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  body[data-print='note'] .learn-aside,
+  body[data-print='note'] .learn-aside[data-over] {
+    position: static !important;
+    width: auto !important;
+    border: 0 !important;
+  }
+
+  body[data-print='note'] .note-files,
+  body[data-print='note'] .learn-aside-grip,
+  body[data-print='note'] .menu,
+  body[data-print='note'] .upload-link {
+    display: none !important;
+  }
+
+  /* Black on white: nothing of the screen's softer inks reaches the paper. */
+  body[data-print='note'] .learn-note .rich-md,
+  body[data-print='note'] .learn-note .rich-md * {
+    color: #000 !important;
+  }
+}
+
+/* ---------- the cheat sheet: what to write, then a window that always scrolls ---------- */
+
+.exam-bar {
+  position: relative;
+}
+
+.sheet-setup {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: var(--s-6);
+  z-index: 40;
+  display: grid;
+  gap: var(--s-3);
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - var(--bar-h) - 140px);
+  overflow-y: auto;
+  padding: var(--s-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.sheet-setup-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.sheet-setup-h .icon-button {
+  width: 22px;
+  height: 22px;
+}
+
+.sheet-setup-field {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.sheet-setup-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-body);
+  resize: vertical;
+}
+
+.sheet-setup-field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+
+.sheet-setup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+
+.sheet-setup-label {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.sheet-pages {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.sheet-page-choice {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  cursor: pointer;
+}
+
+.sheet-page-choice:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.sheet-page-choice[aria-checked='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.sheet-setup-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-left: auto;
+}
+
+/* The window: centred, never taller than the screen; the page inside scrolls. */
+.sheet-backdrop {
+  place-items: center;
+  padding: var(--s-4);
+  overflow-y: auto;
+}
+
+.sheet-dialog {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  max-height: calc(100dvh - 2 * var(--s-4));
+  min-height: 0;
+}
+
+.sheet-head {
+  flex: none;
+  flex-wrap: wrap;
+}
+
+.sheet-head-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheet-head .sheet-head-title h2 {
+  margin: 0;
+  font-size: var(--t-lead);
+}
+
+.sheet-for {
+  margin: 2px 0 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.sheet-dialog .sheet-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+}
+
+.sheet-dialog .sheet-empty,
+.sheet-dialog .dialog-error {
+  flex: none;
+}
+
+/* A copy laid out as the sheet prints, measured to fit it to its pages (lib/sheet.ts); never seen. */
+.sheet-page.sheet-measure {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  visibility: hidden;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  columns: 2;
+  column-gap: 6mm;
+  column-fill: auto;
+  font-size: 8.6pt;
+}
+
+.sheet-page.sheet-measure .rich,
+.sheet-page.sheet-measure .rich-md {
+  font-size: 8.6pt;
+}
+
+@media print {
+  body[data-print='sheet'] .sheet-page {
+    zoom: var(--sheet-zoom, 1);
+    columns: 2;
+    column-gap: 6mm;
+    color: #000 !important;
+  }
+
+  body[data-print='sheet'] .sheet-page * {
+    color: #000 !important;
+  }
+
+  body[data-print='sheet'] .sheet-setup {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .sheet-setup {
+    right: 0;
+    left: 0;
+    margin-inline: auto;
+  }
+}
+
+/* /design shows the menus and the setup in place, open. */
+.ds-static {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+
+.ds-static .menu,
+.ds-static .upload-link,
+.ds-static .sheet-setup {
+  position: static;
+}
+
+.ds-static .learn-notes {
+  width: 320px;
+}
+
+/* In the notes' heading the link's field spans the heading, so it stays inside the panel. */
+.learn-notes .learn-aside-h {
+  position: relative;
+}
+
+.learn-notes .upload {
+  position: static;
+}
+
+.learn-notes .upload-link {
+  left: 0;
+  right: 0;
+  width: auto;
+}
+
+/* The heading is the word alone; its tools sit beside it, outside the heading's name. */
+.learn-notes-h {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}

@@ -1,0 +1,140 @@
+cluster: evolution
+name: "Evolution"
+domain: science
+topics:
+  - id: natural-selection
+    title: "Natural selection and adaptation"
+    kind: concept
+    summary: "Variation, inheritance and differential reproduction as an algorithm that produces adaptation without foresight."
+    tags: [evolution, selection, adaptation]
+    root: true
+    prereqs: []
+    helpful: ["probability-spaces"]
+    bridges: ["gradient-descent", "systems-thinking"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the conditions for natural selection: variation, heritability and differential fitness"
+          - "Explain adaptation with a concrete example such as antibiotic resistance"
+          - "Distinguish selection from random genetic drift and from individual change"
+        checkQuestions:
+          - "Why does an individual not evolve while a population does?"
+          - "How does antibiotic use select for resistance within a few generations?"
+      - estHours: 5
+        objectives:
+          - "Compute fitness, selection coefficient and allele-frequency change per generation"
+          - "Distinguish directional, stabilising and disruptive selection"
+          - "Explain sexual selection and trade-offs such as the cost of ornaments"
+        checkQuestions:
+          - "A variant has fitness 1.05 relative to 1.00: how many generations from 1% to 50% frequency, roughly?"
+          - "Why does stabilising selection preserve human birth weight near an optimum?"
+      - estHours: 8
+        objectives:
+          - "Apply the breeder's equation R = h^2 S to predict response to selection"
+          - "Explain kin selection and Hamilton's rule rB > C"
+          - "Critique adaptationist reasoning and constraints (trade-offs, history, drift)"
+        checkQuestions:
+          - "Heritability 0.4 and selection differential 10 units: predicted response next generation?"
+          - "Why does Hamilton's rule predict altruism among siblings more than cousins?"
+
+  - id: speciation-phylogenetics
+    title: "Speciation and phylogenetics"
+    kind: concept
+    summary: "How lineages split into species and how we reconstruct and date the tree of life from sequences and traits."
+    tags: [speciation, phylogeny, trees]
+    prereqs: ["natural-selection"]
+    helpful: ["central-dogma", "trees-spanning"]
+    bridges: ["trees-spanning", "string-algorithms"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define species concepts and explain reproductive isolation"
+          - "Describe allopatric and sympatric speciation"
+          - "Read a phylogenetic tree and identify common ancestors and clades"
+        checkQuestions:
+          - "Why does geographic separation often lead to new species?"
+          - "In a tree, what does it mean for two species to share a more recent common ancestor?"
+      - estHours: 7
+        objectives:
+          - "Build a tree from a distance matrix with UPGMA or neighbour joining"
+          - "Explain parsimony and maximum-likelihood tree inference at a high level"
+          - "Use a molecular clock to date divergence from sequence differences"
+        checkQuestions:
+          - "Two species differ at 2% of sites with a clock of 1% per 10 million years per lineage: when did they split?"
+          - "Why can parsimony give wrong trees under long-branch attraction?"
+      - estHours: 10
+        objectives:
+          - "Explain horizontal gene transfer and why gene trees differ from species trees"
+          - "Count possible trees for n taxa and why exhaustive search fails"
+          - "Describe bootstrap support and its interpretation for tree branches"
+        checkQuestions:
+          - "How many unrooted binary trees exist for 10 taxa and what does this imply for search?"
+          - "A branch has 70% bootstrap support: what does and does not that number mean?"
+
+  - id: population-genetics
+    title: "Population genetics and drift"
+    kind: concept
+    summary: "Allele-frequency dynamics under selection, drift, mutation and migration, using Hardy-Weinberg, Wright-Fisher and coalescent models."
+    tags: [population-genetics, drift, stochastic-models]
+    prereqs: ["natural-selection", "mendelian-genetics", "markov-chains@1"]
+    helpful: ["random-walks", "martingales"]
+    bridges: ["random-walks", "martingales", "mcmc"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State Hardy-Weinberg equilibrium and its assumptions"
+          - "Explain genetic drift as sampling noise that matters most in small populations"
+          - "Describe founder effect and bottlenecks"
+        checkQuestions:
+          - "Why does an allele at 50% frequency in 10 individuals fix or vanish faster than in 10,000?"
+          - "If 1 in 10,000 is born with a recessive disease, what fraction are carriers?"
+      - estHours: 9
+        objectives:
+          - "Simulate the Wright-Fisher model and compute fixation probability for a neutral allele"
+          - "Compute the effective population size and expected heterozygosity loss per generation"
+          - "Solve for equilibrium under mutation-selection balance and migration"
+        checkQuestions:
+          - "A neutral allele at frequency p: what is its fixation probability and mean time to fixation?"
+          - "Heterozygosity decays by 1/(2Ne) per generation: how long to lose half at Ne = 1000?"
+      - estHours: 14
+        objectives:
+          - "Derive the fixation probability of a beneficial mutation (about 2s) and interpret the diffusion approximation"
+          - "Explain the coalescent and its use to infer demographic history from sequences"
+          - "Describe linkage disequilibrium, selective sweeps and tests of selection (Tajima's D)"
+        checkQuestions:
+          - "Why do most new beneficial mutations with s = 0.01 still go extinct?"
+          - "How does the expected coalescence time of two lineages scale with Ne and what does it imply for diversity?"
+
+  - id: evolutionary-game-theory
+    title: "Evolutionary game theory"
+    kind: concept
+    summary: "Strategies compete by reproductive payoff, producing evolutionarily stable strategies and replicator dynamics instead of rational choice."
+    tags: [game-theory, evolution, dynamics]
+    prereqs: ["natural-selection", "normal-form-nash"]
+    helpful: ["systems-odes-phase-plane", "repeated-games"]
+    bridges: ["normal-form-nash"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define an evolutionarily stable strategy (ESS) and contrast with Nash equilibrium"
+          - "Explain the Hawk-Dove game and why mixed strategies can be stable"
+          - "Describe how cooperation evolves under repeated interaction or kin structure"
+        checkQuestions:
+          - "Why would an all-Hawk population be invaded when fight costs exceed the prize?"
+          - "How does ESS differ from Nash equilibrium?"
+      - estHours: 8
+        objectives:
+          - "Compute the mixed ESS of Hawk-Dove from V and C"
+          - "Write the replicator equation and find fixed points and their stability"
+          - "Analyse the Prisoner's Dilemma and tit-for-tat in repeated play"
+        checkQuestions:
+          - "V = 2, C = 6: find the equilibrium Hawk frequency."
+          - "Show that in a replicator system a strategy is increasing iff its payoff exceeds the mean."
+      - estHours: 12
+        objectives:
+          - "Classify two-strategy games (coordination, anti-coordination, dominance) by replicator phase portraits"
+          - "Analyse rock-paper-scissors cycles and neutral stability"
+          - "Apply to spatial games and structured populations or to multi-agent learning"
+        checkQuestions:
+          - "Why does RPS produce cycles in replicator dynamics and what conserved quantity is there?"
+          - "How does spatial structure rescue cooperators from defectors?"

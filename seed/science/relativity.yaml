@@ -1,0 +1,105 @@
+cluster: relativity
+name: "Relativity"
+domain: science
+topics:
+  - id: special-relativity
+    title: "Special relativity"
+    kind: concept
+    summary: "Constant light speed forces time dilation, length contraction and E = mc^2; the starting point for all high-speed physics."
+    tags: [relativity, spacetime, lorentz]
+    prereqs: ["newtonian-mechanics"]
+    helpful: ["optics"]
+    bridges: ["time-sync-ptp"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State the two postulates and the relativity of simultaneity"
+          - "Explain time dilation and length contraction with a light-clock argument"
+          - "State E = mc^2 and what rest energy means"
+        checkQuestions:
+          - "Why do two observers disagree on whether two events are simultaneous?"
+          - "Muons from the upper atmosphere reach the ground: which effect explains this and how?"
+      - estHours: 6
+        objectives:
+          - "Compute gamma and apply the Lorentz transformation to events"
+          - "Use relativistic velocity addition and Doppler shift"
+          - "Compute relativistic momentum and energy and solve decay or collision problems"
+        checkQuestions:
+          - "A rocket moves at 0.8c: find gamma and the contraction of a 100 m ship seen from Earth."
+          - "Two spaceships each at 0.6c toward each other: find relative speed."
+      - estHours: 9
+        objectives:
+          - "Resolve the twin and ladder-in-barn paradoxes by tracking events carefully"
+          - "Use the invariant E^2 = (pc)^2 + (mc^2)^2 to find thresholds for particle production"
+          - "Analyse relativistic aberration and beaming for fast sources"
+        checkQuestions:
+          - "Find the minimum beam energy for proton-on-fixed-target production of a given particle mass."
+          - "In the twin paradox, which twin changes frames, and how does the accounting show asymmetric aging?"
+
+  - id: spacetime-four-vectors
+    title: "Spacetime and four-vectors"
+    kind: concept
+    summary: "Rewriting relativity as geometry: the invariant interval, Minkowski metric and four-vectors that make Lorentz boosts into matrix operations."
+    tags: [relativity, four-vectors, geometry]
+    prereqs: ["special-relativity", "linear-maps@1"]
+    helpful: ["lie-groups-rotations"]
+    bridges: ["lie-groups-rotations", "rotation-representations"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Draw spacetime diagrams with light cones and classify intervals as timelike, spacelike or null"
+          - "State the invariant interval and what it preserves under boosts"
+          - "Define the four-momentum and four-velocity"
+        checkQuestions:
+          - "Why can two events with spacelike separation not be causally connected?"
+          - "What quantity do all observers agree on, given they disagree on time and distance?"
+      - estHours: 6
+        objectives:
+          - "Write Lorentz boosts as 4x4 matrices and compose boosts along an axis using rapidity"
+          - "Compute invariant mass from a sum of four-momenta"
+          - "Solve collision and decay kinematics using four-momentum conservation"
+        checkQuestions:
+          - "Show that two successive boosts in the same direction add rapidities, not velocities."
+          - "A particle of mass M decays into two equal masses m: find daughter energies in the parent frame."
+      - estHours: 10
+        objectives:
+          - "Use index notation with metric raising and lowering and contract tensors"
+          - "Express the electromagnetic field tensor and show E and B mix under boosts"
+          - "Relate the Lorentz group to rotations and boosts and note the connection to Lie algebras"
+        checkQuestions:
+          - "Show that F_{mu nu} F^{mu nu} is Lorentz invariant and say what it equals in terms of E and B."
+          - "Why does a boost behave like a rotation by an imaginary angle?"
+
+  - id: general-relativity
+    title: "General relativity, conceptually"
+    kind: concept
+    summary: "Gravity as curved spacetime: the equivalence principle, geodesics, and the observable consequences from GPS corrections to black holes."
+    tags: [relativity, gravity, curvature]
+    prereqs: ["spacetime-four-vectors", "gravitation-orbits"]
+    helpful: ["manifolds-intro"]
+    bridges: ["manifolds-intro"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the equivalence principle and its consequence for light bending"
+          - "Explain gravity as spacetime curvature with matter telling spacetime how to curve"
+          - "Describe gravitational time dilation and redshift"
+        checkQuestions:
+          - "Why does an enclosed observer in free fall feel no gravity?"
+          - "Why do clocks tick faster at higher altitude?"
+      - estHours: 8
+        objectives:
+          - "Compute weak-field gravitational redshift and the GPS clock offsets"
+          - "Compute the Schwarzschild radius and the light-bending angle for the Sun"
+          - "Describe geodesics and how orbits differ from Newtonian ellipses (perihelion precession)"
+        checkQuestions:
+          - "Find the Schwarzschild radius of a 10 solar-mass object."
+          - "Net GPS clock drift is about +38 microseconds per day: which effect dominates and in which direction?"
+      - estHours: 14
+        objectives:
+          - "Describe the Einstein field equations and the role of the metric and stress-energy tensor"
+          - "Explain black-hole horizons, gravitational waves and cosmological expansion at a conceptual level"
+          - "Explain why a gravitational-wave detector measures strain and estimate its size"
+        checkQuestions:
+          - "Why can nothing hold a fixed position inside the event horizon, in terms of light cones?"
+          - "A passing wave produces strain 1e-21 across a 4 km arm: how large a displacement results?"

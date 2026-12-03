@@ -1,0 +1,170 @@
+cluster: spanish
+name: "Spanish"
+domain: life
+topics:
+  - id: spanish-basics
+    title: "Spanish sounds and survival phrases"
+    root: true
+    kind: skill
+    summary: "The Spanish sound system, stress and spelling rules, and the fixed phrases needed to greet, order, ask and get help."
+    tags: [spanish, pronunciation, survival-phrases]
+    prereqs: []
+    helpful: ["retrieval-spacing"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Pronounce the five pure vowels and the main consonants, including rr, j, ll and the silent h"
+          - "Read aloud any Spanish word correctly using the stress and accent rules"
+          - "Greet, introduce yourself and say thanks, sorry and goodbye appropriately"
+        checkQuestions:
+          - "In English, say how you would pronounce 'perro' versus 'pero' and what differs, then say each aloud in Spanish."
+          - "Ask in Spanish where the bathroom is and how much something costs."
+      - estHours: 10
+        objectives:
+          - "Order food and drink, buy tickets and ask for directions in simple Spanish"
+          - "Use numbers, times, days and prices in short exchanges"
+          - "Ask someone to repeat or speak slowly, and say you do not understand"
+        checkQuestions:
+          - "You are in a cafe. Write in Spanish what you would say to order a coffee and a sandwich and ask the price."
+          - "Someone gives you directions too fast. What do you say in Spanish to get help?"
+      - estHours: 14
+        objectives:
+          - "Maintain a 5-minute survival conversation with a patient native speaker about your day"
+          - "Recognise regional differences in common words and sounds, such as seseo and vosotros versus ustedes"
+          - "Explain to a beginner which pronunciation rules cover most spelling surprises"
+        checkQuestions:
+          - "Explain in English how the stress rule works and apply it to 'teléfono', 'hablar' and 'canción'."
+          - "Introduce yourself in Spanish in four sentences: who you are, where you live, what you do, why you study Spanish."
+
+  - id: spanish-core-grammar
+    title: "Spanish core grammar: present tense, ser and estar, gender"
+    kind: skill
+    summary: "The grammar needed for everyday statements: present-tense conjugation, ser versus estar, noun gender and agreement, and basic sentence structure."
+    tags: [spanish, grammar, present-tense]
+    prereqs: ["spanish-basics"]
+    helpful: ["memory-forgetting"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Conjugate regular -ar, -er and -ir verbs in the present for all persons"
+          - "Match adjectives and articles to noun gender and number"
+          - "Choose between ser and estar in basic contexts such as identity, location and state"
+        checkQuestions:
+          - "Explain in English why 'es aburrido' and 'está aburrido' mean different things, and translate both."
+          - "Give the Spanish for 'the red houses are big' and say which words change for agreement."
+      - estHours: 10
+        objectives:
+          - "Use common irregular verbs: ser, estar, ir, tener, hacer, poder, querer"
+          - "Form questions, negatives and sentences with object and reflexive pronouns"
+          - "Describe your routine and your surroundings in 8 to 10 correct sentences"
+        checkQuestions:
+          - "Say in Spanish: 'I want to go, but I cannot because I have work', and explain each verb form."
+          - "Write a short paragraph in Spanish about your daily routine using at least three reflexive verbs."
+      - estHours: 16
+        objectives:
+          - "Use ser and estar with adjectives where the choice changes meaning, and explain the rule"
+          - "Use por and para, and direct versus indirect object pronouns, correctly in speech"
+          - "Correct your own common errors and explain them in English to another learner"
+        checkQuestions:
+          - "Explain the difference between 'por' and 'para' with two Spanish examples of each."
+          - "Rewrite 'Le doy el libro a María' with pronouns replacing both objects, and say why 'se' appears."
+
+  - id: spanish-past-future
+    title: "Spanish past and future tenses"
+    kind: skill
+    summary: "The preterite and imperfect, perfect tenses, and the future forms, used to narrate events and plans."
+    tags: [spanish, tenses, narration]
+    prereqs: ["spanish-core-grammar"]
+    helpful: ["narrative-structure"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Form the regular preterite and imperfect"
+          - "Explain the contrast: completed event versus background or habitual action"
+          - "Express near future with 'ir a' plus infinitive and simple future plans"
+        checkQuestions:
+          - "Explain in English why 'Cuando era niño, vivía en...' uses the imperfect but 'Ayer comí...' uses the preterite."
+          - "Say in Spanish what you did yesterday and what you are going to do tomorrow."
+      - estHours: 10
+        objectives:
+          - "Use common irregular preterites: ir, ser, hacer, tener, estar, decir"
+          - "Narrate a short story mixing preterite and imperfect correctly"
+          - "Form the present perfect and the simple future and conditional"
+        checkQuestions:
+          - "Tell in Spanish about a trip: what the weather was like and what happened. Which tenses and why?"
+          - "Convert 'I will have finished by Friday' and 'I would travel more if I had money' into Spanish."
+      - estHours: 14
+        objectives:
+          - "Tell a two-minute personal story with correct aspect, sequence and background detail"
+          - "Choose between preterite and imperfect where the meaning shifts, such as 'supe' versus 'sabía'"
+          - "Explain the logic of aspect to another learner using contrasting examples"
+        checkQuestions:
+          - "Explain in English how 'conocí' differs from 'conocía' and what each implies."
+          - "Retell a news story in Spanish using past, perfect and future-in-the-past forms as appropriate."
+
+  - id: spanish-conversation
+    title: "Spanish conversation practice"
+    kind: skill
+    summary: "Turning grammar and vocabulary into fluent live exchange: listening, turn-taking, repair strategies and register in real conversations."
+    tags: [spanish, speaking, listening]
+    prereqs: ["spanish-core-grammar"]
+    helpful: ["active-listening", "deliberate-practice"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Hold a 5-minute scripted conversation on familiar topics at a slow pace"
+          - "Use fillers and fixed phrases to buy time and ask for clarification"
+          - "Follow slow, clear speech on a simple topic and extract the main idea"
+        checkQuestions:
+          - "Write in Spanish three phrases that let you ask someone to repeat or rephrase."
+          - "Tell a stranger in Spanish where you are from, what you do and what you like, in short sentences."
+      - estHours: 12
+        objectives:
+          - "Sustain a 15-minute unscripted conversation on everyday topics with occasional repair"
+          - "Paraphrase when you lack a word instead of switching to English"
+          - "Understand native speech at moderate speed on familiar topics in a podcast or call"
+        checkQuestions:
+          - "You forget the word for 'umbrella'. How do you describe it in Spanish without naming it?"
+          - "A friend invites you to a party and you cannot go. Decline politely in Spanish and propose an alternative."
+      - estHours: 20
+        objectives:
+          - "Discuss opinions, plans and hypotheticals in sustained conversation with some nuance"
+          - "Adjust register between informal (tú) and formal (usted) correctly"
+          - "Follow fast native speech and humour in a group, and recover when lost"
+        checkQuestions:
+          - "Give and defend an opinion in Spanish about a current issue in about two minutes."
+          - "Explain in English how you would change your phrasing when addressing an older stranger versus a friend."
+
+  - id: spanish-subjunctive
+    title: "Spanish subjunctive and complex sentences"
+    tier: advanced
+    kind: skill
+    summary: "The subjunctive mood and the complex structures that express doubt, desire, emotion and hypothesis, and how to choose it over the indicative."
+    tags: [spanish, subjunctive, complex-sentences]
+    prereqs: ["spanish-past-future"]
+    helpful: ["logic-argumentation"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Form the present subjunctive of regular and common irregular verbs"
+          - "Recognise the main triggers: wishes, doubt, emotion, impersonal expressions"
+          - "Explain why the subjunctive appears after 'quiero que' but not after 'quiero'"
+        checkQuestions:
+          - "Explain in English why 'Creo que viene' uses the indicative and 'No creo que venga' the subjunctive."
+          - "Say in Spanish: 'I want you to come tomorrow.'"
+      - estHours: 12
+        objectives:
+          - "Use the present subjunctive in noun, adjective and adverbial clauses in speech"
+          - "Form and use the imperfect subjunctive with conditional sentences ('si tuviera...')"
+          - "Choose the correct tense in subordinated sequences using sequence-of-tense logic"
+        checkQuestions:
+          - "Translate 'If I had more time, I would study more' and explain each verb form."
+          - "Choose 'cuando llegue' or 'cuando llega' for 'when she arrives' in a future plan versus a habit, and explain."
+      - estHours: 18
+        objectives:
+          - "Use the subjunctive naturally in extended speech and writing, including past hypotheticals"
+          - "Express hedging, politeness, regret and concession with appropriate mood choices"
+          - "Diagnose and explain mood errors in another learner's text"
+        checkQuestions:
+          - "Explain the difference between 'Aunque llueve' and 'Aunque llueva' and use each in context."
+          - "Write a short paragraph in Spanish expressing regret about a past choice, using the pluperfect subjunctive."

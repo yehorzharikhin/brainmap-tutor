@@ -1,0 +1,14 @@
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
+  },
+  "enabledMcpjsonServers": [
+    "brain"
+  ],
+  "permissions": {
+    "allow": [
+      "mcp__brain",
+      "mcp__brain__*"
+    ]
+  }
+}

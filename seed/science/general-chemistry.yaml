@@ -1,0 +1,208 @@
+cluster: general-chemistry
+name: "General Chemistry"
+domain: science
+topics:
+  - id: atomic-structure-periodicity
+    title: "Atomic structure and periodic trends"
+    kind: concept
+    summary: "Protons, electrons and shells explain the periodic table, and with it trends in size, ionization energy and reactivity."
+    tags: [atoms, periodic-table, electrons]
+    root: true
+    prereqs: []
+    helpful: ["electrostatics"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe protons, neutrons, electrons, isotopes and atomic mass in a typical atom"
+          - "Write electron configurations for the first 20 elements"
+          - "Explain how groups and periods organize elements by valence electrons"
+        checkQuestions:
+          - "Why do sodium and potassium behave alike chemically?"
+          - "What does mass number 12 versus 14 tell you about two carbon isotopes?"
+      - estHours: 5
+        objectives:
+          - "Predict trends in atomic radius, ionization energy and electronegativity across a row and down a group"
+          - "Use effective nuclear charge to explain the trends"
+          - "Compute average atomic mass from isotope abundances"
+        checkQuestions:
+          - "Why does ionization energy dip from beryllium to boron and from nitrogen to oxygen?"
+          - "Chlorine is 75.8% Cl-35 and 24.2% Cl-37: find its average atomic mass."
+      - estHours: 8
+        objectives:
+          - "Explain periodic trends using Slater-style screening estimates"
+          - "Rationalize exceptions in transition metals and lanthanide contraction"
+          - "Relate successive ionization energies to shell structure"
+        checkQuestions:
+          - "An element has successive ionization energies jumping sharply after the third: what group is it likely in?"
+          - "Why are second- and third-row transition metals nearly the same size?"
+
+  - id: chemical-bonding
+    title: "Chemical bonding and molecular shape"
+    kind: concept
+    summary: "Ionic, covalent and metallic bonding, and how electron-pair repulsion and orbital overlap determine molecular geometry and polarity."
+    tags: [bonding, molecules, geometry]
+    prereqs: ["atomic-structure-periodicity"]
+    helpful: ["electrostatics"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish ionic, covalent and metallic bonds by electron behaviour"
+          - "Draw Lewis structures for small molecules and count lone pairs"
+          - "Explain electronegativity and bond polarity"
+        checkQuestions:
+          - "Why is NaCl brittle while a metal bends?"
+          - "Why is CO2 nonpolar although each C=O bond is polar?"
+      - estHours: 5
+        objectives:
+          - "Predict molecular geometry with VSEPR for up to six electron domains"
+          - "Determine formal charge and resonance forms"
+          - "Describe sigma and pi bonds and hybridization (sp, sp2, sp3)"
+        checkQuestions:
+          - "Predict the shape and bond angle of water and explain why it is not 109.5 degrees."
+          - "Why is rotation free about a C-C single bond but restricted about a C=C double bond?"
+      - estHours: 8
+        objectives:
+          - "Use molecular orbital theory to explain bond order and the paramagnetism of O2"
+          - "Rank intermolecular forces and relate them to boiling point and solubility"
+          - "Estimate bond energies and use them to approximate reaction enthalpy"
+        checkQuestions:
+          - "Why is O2 attracted to a magnet and what does molecular orbital theory say about bond order?"
+          - "Why does water boil far higher than H2S, and how does hydrogen bonding scale?"
+
+  - id: stoichiometry-reactions
+    title: "Stoichiometry and reaction types"
+    kind: skill
+    summary: "The mole and balanced equations as a calculation framework: yields, limiting reagents, solutions and common reaction classes."
+    tags: [stoichiometry, moles, reactions]
+    prereqs: ["atomic-structure-periodicity"]
+    helpful: ["chemical-bonding"]
+    bridges: ["unit-economics-cash-flow"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define the mole and convert between mass, moles and number of particles"
+          - "Balance simple chemical equations"
+          - "Recognise combustion, precipitation, acid-base and redox reactions"
+        checkQuestions:
+          - "How many molecules are in 18 g of water, and why?"
+          - "Balance: C3H8 + O2 -> CO2 + H2O."
+      - estHours: 5
+        objectives:
+          - "Find limiting reagents, theoretical and percent yield"
+          - "Compute molarity, dilutions and solution stoichiometry"
+          - "Determine empirical and molecular formulas from composition data"
+        checkQuestions:
+          - "10 g of H2 reacts with 10 g of O2: which is limiting and how much water forms?"
+          - "How would you prepare 500 mL of 0.1 M solution from a 2 M stock?"
+      - estHours: 8
+        objectives:
+          - "Analyse combustion and titration data to infer an unknown quantity"
+          - "Use gas laws with stoichiometry (volumes of gases at given T and P)"
+          - "Balance complex redox equations by half-reaction method"
+        checkQuestions:
+          - "A 1.00 g hydrocarbon burns to 3.14 g CO2 and 1.29 g H2O: find the empirical formula."
+          - "Balance permanganate oxidising Fe2+ in acid by half-reactions and compute titrant needed."
+
+  - id: equilibrium-acids-bases
+    title: "Chemical equilibrium, acids and bases"
+    kind: skill
+    summary: "Reversible reactions reach a balance set by K; Le Chatelier, pH, buffers and titrations follow from that same idea."
+    tags: [equilibrium, acids-bases, ph]
+    prereqs: ["stoichiometry-reactions"]
+    helpful: ["first-order-odes"]
+    bridges: ["bayesian-inference"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain dynamic equilibrium and the equilibrium constant K"
+          - "Predict shifts using Le Chatelier's principle"
+          - "Define pH and distinguish strong from weak acids"
+        checkQuestions:
+          - "At equilibrium, are forward and reverse reactions stopped? Explain."
+          - "What happens to the equilibrium of N2 + 3H2 <-> 2NH3 when pressure is increased?"
+      - estHours: 8
+        objectives:
+          - "Solve ICE-table problems for equilibrium concentrations"
+          - "Compute pH of strong and weak acids and bases using Ka and Kb"
+          - "Compute buffer pH with Henderson-Hasselbalch and solubility from Ksp"
+        checkQuestions:
+          - "0.10 M acetic acid has Ka = 1.8e-5: find pH."
+          - "How much acetate must be added to 1 L of 0.1 M acetic acid to get pH 5.0?"
+      - estHours: 10
+        objectives:
+          - "Sketch and interpret titration curves, including equivalence and half-equivalence points"
+          - "Treat polyprotic acids and coupled equilibria such as complexation and solubility"
+          - "Derive the link between K and rate constants and the temperature dependence of K"
+        checkQuestions:
+          - "Why does the pH at the half-equivalence point of a weak acid titration equal pKa?"
+          - "How does adding acid change the solubility of CaCO3 and why?"
+
+  - id: chemical-kinetics
+    title: "Reaction kinetics"
+    kind: skill
+    summary: "How fast reactions go: rate laws, Arrhenius temperature dependence and mechanisms with rate-limiting steps and catalysts."
+    tags: [kinetics, rate-laws, catalysis]
+    prereqs: ["stoichiometry-reactions", "first-order-odes@1"]
+    helpful: ["poisson-processes"]
+    bridges: ["continuous-time-markov-chains", "numerical-ode"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define reaction rate and explain collision theory and activation energy"
+          - "Describe how concentration, temperature and catalysts change rates"
+          - "Read a concentration versus time curve"
+        checkQuestions:
+          - "Why do reactions generally speed up about two-fold per 10 degree rise?"
+          - "What does a catalyst change and what does it leave unchanged?"
+      - estHours: 6
+        objectives:
+          - "Determine rate order and rate constant from initial-rate or integrated data"
+          - "Use half-lives for first-order decay"
+          - "Use the Arrhenius equation to find Ea from rate constants at two temperatures"
+        checkQuestions:
+          - "k doubles from 300 K to 310 K: estimate Ea."
+          - "A first-order drug has a half-life of 6 h: what fraction remains after 24 h?"
+      - estHours: 9
+        objectives:
+          - "Derive rate laws from mechanisms using rate-determining and steady-state approximations"
+          - "Analyse Michaelis-Menten enzyme kinetics and the saturation behaviour"
+          - "Link rate constants to equilibrium constants via detailed balance"
+        checkQuestions:
+          - "Derive the rate law for A + B -> I (fast, reversible), I -> P (slow)."
+          - "Why does Michaelis-Menten rate saturate at high substrate, and what do Km and Vmax mean?"
+
+  - id: chemical-thermodynamics
+    title: "Chemical thermodynamics and free energy"
+    kind: concept
+    summary: "Enthalpy, entropy and Gibbs free energy decide which reactions run and how far, linking energy tables to equilibrium constants."
+    tags: [thermodynamics, free-energy, equilibrium]
+    prereqs: ["equilibrium-acids-bases", "entropy-second-law@1"]
+    helpful: ["first-law-thermodynamics"]
+    bridges: ["gradient-descent"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Distinguish exothermic from endothermic reactions using enthalpy"
+          - "Explain why spontaneity depends on both enthalpy and entropy"
+          - "State G = H - TS and the sign criterion for spontaneity"
+        checkQuestions:
+          - "Why can an endothermic process, such as ice melting, still be spontaneous?"
+          - "Why does a reaction favoured by entropy only become spontaneous at high T?"
+      - estHours: 7
+        objectives:
+          - "Compute reaction enthalpy with Hess's law and standard formation values"
+          - "Compute Delta G from Delta H and Delta S at a given temperature"
+          - "Relate Delta G-standard to K via Delta G = -RT ln K"
+        checkQuestions:
+          - "Delta G-standard = -10 kJ/mol at 298 K: find K."
+          - "Delta H = +50 kJ, Delta S = +150 J/K: above what temperature is the reaction spontaneous?"
+      - estHours: 10
+        objectives:
+          - "Use the reaction quotient with Delta G = Delta G-standard + RT ln Q"
+          - "Apply the van 't Hoff equation to predict K with temperature"
+          - "Explain coupled reactions, such as ATP hydrolysis driving biosynthesis"
+        checkQuestions:
+          - "Why do cells operate with Delta G near zero for some pathway steps and far negative for others?"
+          - "Use van 't Hoff to predict how K changes between 300 and 350 K for Delta H = -80 kJ/mol."

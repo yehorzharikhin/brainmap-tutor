@@ -1,0 +1,297 @@
+cluster: combinatorics
+name: "Combinatorics"
+domain: math
+topics:
+  - id: counting-principles
+    title: "Counting principles, permutations and combinations"
+    kind: skill
+    summary: "Sum and product rules, permutations, combinations and stars-and-bars: the base toolkit for counting without enumerating."
+    tags: [counting, permutations, combinations]
+    prereqs: ["sets-functions-relations"]
+    helpful: ["induction-recursion"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Apply the sum and product rules to multi-step counting problems"
+          - "Count permutations and combinations with and without repetition"
+          - "Count arrangements with identical objects using multinomials"
+        checkQuestions:
+          - "How many distinct arrangements of the letters in MISSISSIPPI exist?"
+          - "How many 5-card hands contain exactly one pair?"
+      - estHours: 6
+        objectives:
+          - "Use stars and bars for distributions and bounded variants"
+          - "Count by complement and by symmetric double counting"
+          - "Compute C(n,k) mod a prime with factorial tables and inverses"
+        checkQuestions:
+          - "How many integer solutions has x1+x2+x3+x4=20 with each xi >= 2 and x1 <= 5?"
+          - "Compute C(10^6, 5*10^5) mod 998244353 and say what precomputation it needs."
+      - estHours: 8
+        objectives:
+          - "Prove identities by double counting and bijection instead of algebra"
+          - "Count restricted arrangements: derangements, circular tables, non-adjacent selections"
+          - "Spot when a count is intractable to enumerate and needs a DP or formula"
+        checkQuestions:
+          - "Choose k non-adjacent items from n in a line, then in a circle. Give both formulas and explain the difference."
+          - "Prove the sum of k*C(n,k) equals n*2^(n-1) by a committee-with-chair argument."
+  - id: binomial-identities
+    title: "Binomial coefficients and identities"
+    kind: skill
+    summary: "Pascal's triangle, the binomial theorem and the standard identities (hockey stick, Vandermonde) that simplify sums of coefficients."
+    tags: [binomial, identities, pascal]
+    prereqs: ["counting-principles"]
+    helpful: ["sequences-series"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Use Pascal's rule and the symmetry C(n,k)=C(n,n-k)"
+          - "Expand (x+y)^n with the binomial theorem"
+          - "Evaluate the row sum 2^n and alternating sum 0"
+        checkQuestions:
+          - "Why does each row of Pascal's triangle sum to a power of two?"
+          - "What is the coefficient of x^3 in (1+2x)^6?"
+      - estHours: 5
+        objectives:
+          - "Prove and apply the hockey-stick and Vandermonde identities"
+          - "Use the identity C(n,k)=n/k*C(n-1,k-1) to derive sums"
+          - "Count lattice paths with binomials and with reflection constraints"
+        checkQuestions:
+          - "Evaluate the sum of C(n,k)^2 over k and explain it combinatorially."
+          - "Count monotone lattice paths from (0,0) to (6,4) avoiding a single blocked point."
+      - estHours: 8
+        objectives:
+          - "Apply Lucas' theorem to compute binomials modulo a small prime"
+          - "Use the reflection principle for ballot-type problems"
+          - "Bound C(n,k) with entropy-style and Stirling estimates"
+        checkQuestions:
+          - "Compute C(100,30) mod 7 using Lucas' theorem."
+          - "Estimate log2 C(n, n/4) to leading order and explain where the binary entropy appears."
+  - id: inclusion-exclusion
+    title: "Inclusion-exclusion and Mobius inversion"
+    kind: skill
+    summary: "Counting a union by alternately adding and subtracting intersections, generalised to inversion on posets, with applications from derangements to sieves."
+    tags: [counting, inclusion-exclusion, mobius]
+    prereqs: ["counting-principles"]
+    helpful: ["partial-orders-lattices", "boolean-algebra"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State inclusion-exclusion for two and three sets"
+          - "Count integers up to N divisible by none of several given numbers"
+          - "Count derangements and surjections"
+        checkQuestions:
+          - "How many integers up to 1000 are divisible by none of 2, 3 and 5?"
+          - "How many permutations of 5 elements have no fixed point?"
+      - estHours: 6
+        objectives:
+          - "Formulate a count as a sum over subsets of 'bad' properties with signs"
+          - "Implement inclusion-exclusion over subsets in O(2^k) or with a DP over primes"
+          - "Compute the number of surjections n to k with the alternating sum"
+        checkQuestions:
+          - "Count strings of length n over k letters using every letter at least once, and give the cost to evaluate."
+          - "Count pairs (a,b) with 1 <= a,b <= N and gcd(a,b)=1 by Mobius inversion."
+      - estHours: 8
+        objectives:
+          - "Define the Mobius function of a poset and apply inversion on divisor and subset lattices"
+          - "Use Bonferroni inequalities to get truncated bounds"
+          - "Convert inclusion-exclusion over subsets to subset-sum (zeta/Mobius) transforms"
+        checkQuestions:
+          - "Why does the Mobius transform over subsets invert the zeta transform, and what does it cost for n=20?"
+          - "Use Bonferroni truncation to bound the probability of a union of dependent events and say when it is tight."
+  - id: generating-functions
+    title: "Generating functions"
+    kind: concept
+    summary: "Encoding a sequence as the coefficients of a power series so that counting problems turn into algebra on series."
+    tags: [generating-functions, series, counting]
+    prereqs: ["binomial-identities", "sequences-series"]
+    helpful: ["recurrence-solving"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Write the ordinary generating function of simple sequences"
+          - "Multiply generating functions to count combined choices"
+          - "Extract a coefficient from 1/(1-x) type series"
+        checkQuestions:
+          - "What generating function counts ways to make n cents with pennies and nickels?"
+          - "What does multiplying two generating functions correspond to combinatorially?"
+      - estHours: 7
+        objectives:
+          - "Solve a linear recurrence by partial fractions on its generating function"
+          - "Derive generating functions for compositions, partitions with restricted parts and Catalan numbers"
+          - "Use exponential generating functions for labelled structures"
+        checkQuestions:
+          - "Derive the generating function for the Fibonacci numbers and extract a closed form."
+          - "Use exponential generating functions to count words of length n using letters a, b, c each an even number of times."
+      - estHours: 10
+        objectives:
+          - "Compute coefficients of power series products, inverses and exponentials with FFT/NTT in O(n log n)"
+          - "Use analytic asymptotics from singularities to estimate coefficients"
+          - "Apply the symbolic method to translate structure descriptions into equations"
+        checkQuestions:
+          - "How do you compute the number of partitions of n up to 10^5 modulo a prime, and with what complexity?"
+          - "From the radius of convergence of the Catalan generating function, what is the exponential growth rate of Catalan numbers?"
+  - id: catalan-bijections
+    title: "Catalan numbers and bijective counting"
+    kind: concept
+    summary: "The Catalan family of structures (parentheses, trees, paths) and the bijection technique for proving two sets have equal size."
+    tags: [catalan, bijection, structures]
+    prereqs: ["binomial-identities"]
+    helpful: ["induction-recursion"]
+    bridges: ["lexing-parsing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the first Catalan numbers and recognise structures they count"
+          - "Count balanced parentheses strings of length 2n"
+          - "Relate Dyck paths to ballot sequences"
+        checkQuestions:
+          - "How many ways can 4 pairs of parentheses be balanced?"
+          - "Why does the number of binary trees with n nodes match the number of Dyck paths of length 2n?"
+      - estHours: 5
+        objectives:
+          - "Derive C_n = C(2n,n)/(n+1) with the reflection principle or cycle lemma"
+          - "Use the recurrence C_{n+1} = sum C_i C_{n-i} and match it to tree decompositions"
+          - "Count triangulations of a convex polygon and full binary trees"
+        checkQuestions:
+          - "Show that the number of Dyck paths equals C(2n,n) minus C(2n,n+1) by reflection."
+          - "How many triangulations does a convex 8-gon have, and why does the recurrence appear?"
+      - estHours: 8
+        objectives:
+          - "Construct explicit bijections between different Catalan families"
+          - "Prove cyclic-shift (cycle lemma) arguments for counting rooted structures"
+          - "Recognise Catalan-type recurrences in DP problems such as optimal bracketings"
+        checkQuestions:
+          - "Give a bijection from binary trees with n internal nodes to Dyck paths."
+          - "How many ways can n+1 matrices be multiplied in different bracketings, and why is the optimal order still found in O(n^3)?"
+  - id: stirling-partitions
+    title: "Stirling numbers and integer partitions"
+    kind: concept
+    summary: "Counting ways to split sets (Stirling numbers) and integers (partitions), with DP recurrences and their growth."
+    tags: [stirling, partitions, counting]
+    prereqs: ["binomial-identities"]
+    helpful: ["generating-functions", "inclusion-exclusion"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define Stirling numbers of the second kind and Bell numbers"
+          - "Distinguish partitions of a set from partitions of an integer"
+          - "List small partitions of an integer"
+        checkQuestions:
+          - "How many ways can 4 labelled items be split into 2 non-empty unlabelled groups?"
+          - "How many partitions of 6 have exactly 3 parts?"
+      - estHours: 5
+        objectives:
+          - "Use the recurrence S(n,k)=k*S(n-1,k)+S(n-1,k-1)"
+          - "Count integer partitions with a DP in O(n^2) or O(n sqrt n)"
+          - "Relate surjections to Stirling numbers: k! S(n,k)"
+        checkQuestions:
+          - "Compute S(5,3) from the recurrence and interpret each term."
+          - "Count the partitions of 100 into distinct parts with a DP and estimate its complexity."
+      - estHours: 8
+        objectives:
+          - "Use Stirling numbers to convert between falling-factorial and ordinary power bases"
+          - "Apply the pentagonal number theorem for partitions in O(n sqrt n)"
+          - "Use Ferrers diagrams and conjugation to prove partition identities"
+        checkQuestions:
+          - "Why does the number of partitions into at most k parts equal the number with largest part at most k?"
+          - "Compute S(n,k) for all k for n=10^5 using convolution. What is the idea and cost?"
+  - id: burnside-polya
+    title: "Burnside's lemma and Polya counting"
+    kind: skill
+    summary: "Counting objects up to symmetry by averaging fixed points over a group; the standard method for necklaces and coloured structures."
+    tags: [symmetry, burnside, polya]
+    prereqs: ["counting-principles", "group-actions@1"]
+    helpful: ["generating-functions"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State Burnside's lemma as the average number of fixed points"
+          - "Count 2-colour necklaces of length 4 under rotation"
+          - "Explain why counting orbits differs from dividing by group size"
+        checkQuestions:
+          - "How many distinct 2-colour necklaces of 6 beads exist up to rotation?"
+          - "Why does n!/|G| fail to count orbits when some arrangements have symmetry?"
+      - estHours: 6
+        objectives:
+          - "Count cycles of each group element to get fixed colourings k^c(g)"
+          - "Include reflections for bracelets and rotations of cubes and grids"
+          - "Implement the necklace count with gcd sums in O(n)"
+        checkQuestions:
+          - "Count 3-colourings of the faces of a cube up to rotation and list the conjugacy class contributions."
+          - "Give the necklace count formula using Euler's phi and compute it for n=12, k=3."
+      - estHours: 9
+        objectives:
+          - "Use Polya's cycle index to count with weights or constraints on colours"
+          - "Prove Burnside's lemma through the orbit-stabiliser theorem"
+          - "Handle large n and k by modular arithmetic and divisor sums"
+        checkQuestions:
+          - "Use the cycle index to count 2-colourings of 6 beads with exactly 3 black up to rotation."
+          - "Count necklaces for n = 10^9 and k = 10^5 mod a prime; what factorisation is needed?"
+  - id: combinatorial-games
+    title: "Combinatorial games and Sprague-Grundy theory"
+    kind: skill
+    summary: "Impartial two-player games solved by winning and losing positions, with Grundy values and XOR combining independent sub-games."
+    tags: [games, nim, grundy]
+    prereqs: ["induction-recursion"]
+    helpful: ["boolean-algebra"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Classify positions as winning or losing by backward induction"
+          - "State the Nim winning condition on the XOR of pile sizes"
+          - "Play simple subtraction games optimally"
+        checkQuestions:
+          - "In a game where you remove 1, 2 or 3 stones and taking the last wins, which pile sizes lose for the mover?"
+          - "In Nim with piles 3, 4, 5, who wins and what is the winning first move?"
+      - estHours: 6
+        objectives:
+          - "Compute Grundy values with the mex rule"
+          - "Combine independent games by XOR of Grundy values"
+          - "Solve games with move sets on piles via a DP of Grundy numbers"
+        checkQuestions:
+          - "Compute Grundy values for a pile game with moves {1,3,4} up to n=10 and find the period."
+          - "Why is the XOR of Grundy values the right combination for a sum of games?"
+      - estHours: 9
+        objectives:
+          - "Prove the Sprague-Grundy theorem"
+          - "Analyse misere Nim and other twists where the theory differs"
+          - "Handle partisan games with simple surreal-number or temperature ideas"
+        checkQuestions:
+          - "Why does misere Nim differ from normal Nim only when all piles are size 1 or 0?"
+          - "A game on a graph where tokens move along edges of a DAG: how do you compute the outcome with k tokens efficiently?"
+  - id: probabilistic-method
+    title: "The probabilistic method"
+    tier: advanced
+    kind: concept
+    summary: "Proving existence of combinatorial objects by showing a random one works with positive probability."
+    tags: [probabilistic-method, existence, randomness]
+    prereqs: ["counting-principles", "expectation-variance"]
+    helpful: ["inclusion-exclusion"]
+    bridges: ["approximation-randomized", "learning-theory"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain the idea: if the expected value is x, some outcome achieves at least x"
+          - "Apply the first-moment method to a simple existence claim"
+          - "Use linearity of expectation without independence"
+        checkQuestions:
+          - "Why must every graph with m edges have a bipartite subgraph with at least m/2 edges?"
+          - "A random 2-colouring of vertices: what is the expected number of monochromatic edges?"
+      - estHours: 8
+        objectives:
+          - "Use the union bound to prove Ramsey lower bounds"
+          - "Apply alteration and deletion arguments"
+          - "Use second-moment bounds with variance"
+        checkQuestions:
+          - "Show that R(k,k) > 2^(k/2) for k >= 3 via a random colouring."
+          - "How does alteration (delete a vertex per bad event) improve a first-moment bound?"
+      - estHours: 12
+        objectives:
+          - "Apply the Lovasz local lemma, including algorithmic versions"
+          - "Use concentration bounds to show properties hold with high probability"
+          - "Convert existence proofs into randomised algorithms and derandomise by conditional expectation"
+        checkQuestions:
+          - "A k-SAT formula where each clause shares variables with at most 2^k/e other clauses: why is it satisfiable?"
+          - "How does the method of conditional expectations turn a randomised MAX-CUT argument into a deterministic 1/2-approximation?"

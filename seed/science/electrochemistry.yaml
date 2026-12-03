@@ -1,0 +1,139 @@
+cluster: electrochemistry
+name: "Electrochemistry & Batteries"
+domain: science
+topics:
+  - id: redox-electrochemical-cells
+    title: "Redox reactions and electrochemical cells"
+    kind: skill
+    summary: "Electron transfer as an energy source: half-reactions, cell potentials and the Nernst equation that connect voltage to free energy."
+    tags: [redox, electrochemistry, potentials]
+    prereqs: ["equilibrium-acids-bases"]
+    helpful: ["chemical-thermodynamics", "dc-circuits"]
+    bridges: ["dc-circuits"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Identify oxidation and reduction and track electron flow in a redox reaction"
+          - "Describe a galvanic cell with anode, cathode and salt bridge"
+          - "Use standard reduction potentials to judge which species is a stronger oxidant"
+        checkQuestions:
+          - "In a zinc-copper cell, which electrode dissolves and which way do electrons flow?"
+          - "Why is a salt bridge needed?"
+      - estHours: 7
+        objectives:
+          - "Compute standard cell potential from half-cell potentials"
+          - "Relate E to free energy: Delta G = -nFE and to K"
+          - "Apply the Nernst equation for non-standard concentrations"
+        checkQuestions:
+          - "Zn/Cu cell with E-standard 1.10 V: find Delta G and K at 298 K."
+          - "How does the cell voltage change if copper ion concentration falls by a factor of 100?"
+      - estHours: 10
+        objectives:
+          - "Apply Faraday's laws to electrolysis and plating mass calculations"
+          - "Use Pourbaix reasoning to explain corrosion and its prevention"
+          - "Explain overpotential and why electrode kinetics affect observed voltage"
+        checkQuestions:
+          - "How long does 2 A take to deposit 5 g of copper from Cu2+?"
+          - "Why does a sacrificial anode protect a steel hull, and what sets its lifetime?"
+
+  - id: battery-chemistry
+    title: "Battery chemistry: lithium-ion and beyond"
+    kind: concept
+    summary: "How lithium-ion cells store energy by intercalation, what limits energy density, power and lifetime, and which chemistries compete."
+    tags: [batteries, lithium-ion, energy-storage]
+    prereqs: ["redox-electrochemical-cells"]
+    helpful: ["chemical-kinetics", "energy-sources-conversion"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe the structure of a Li-ion cell: anode, cathode, separator and electrolyte"
+          - "Explain intercalation during charge and discharge"
+          - "Distinguish energy from power and primary from secondary cells"
+        checkQuestions:
+          - "Why do lithium ions shuttle between electrodes while electrons go through the external circuit?"
+          - "Why is lithium used rather than a heavier metal?"
+      - estHours: 7
+        objectives:
+          - "Compute cell energy from capacity, voltage and mass, and pack-level Wh/kg"
+          - "Compare NMC, LFP and LTO on energy density, safety, cycle life and cost"
+          - "Interpret voltage curves, C-rate and internal resistance"
+        checkQuestions:
+          - "A 3.6 V, 5 Ah cell weighs 70 g: find specific energy and the heat at 2C with 20 mOhm resistance."
+          - "Why does LFP have a flatter voltage curve and what does that mean for state-of-charge estimation?"
+      - estHours: 10
+        objectives:
+          - "Explain SEI growth, lithium plating and degradation modes that cause capacity fade"
+          - "Describe thermal runaway chain reactions and mitigation"
+          - "Assess solid-state, sodium-ion and lithium-sulfur chemistries against Li-ion"
+        checkQuestions:
+          - "Why does charging fast at low temperature cause lithium plating and what are the consequences?"
+          - "What limits solid-state batteries from reaching lab promise at scale?"
+
+  - id: battery-management-systems
+    title: "Battery packs and management systems"
+    kind: skill
+    summary: "Building packs from cells: series-parallel layouts, state estimation, balancing, thermal control and protection logic."
+    tags: [batteries, bms, power-systems]
+    prereqs: ["battery-chemistry", "dc-circuits"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain series versus parallel cell configuration and its effect on voltage and capacity"
+          - "List the BMS functions: measurement, protection, balancing and estimation"
+          - "Describe why cells need voltage and temperature limits"
+        checkQuestions:
+          - "A 13S4P pack of 3.6 V, 5 Ah cells: what are the nominal voltage and energy?"
+          - "Why must each series cell be monitored, not just the pack total?"
+      - estHours: 8
+        objectives:
+          - "Estimate state of charge with coulomb counting and OCV correction"
+          - "Model a cell with an equivalent circuit (R0 plus RC pairs) and predict voltage under load"
+          - "Design passive balancing and compute bleed current and time"
+        checkQuestions:
+          - "Coulomb counting drifts: why, and how does the OCV rest measurement correct it?"
+          - "Cells differ by 50 mAh; with a 50 mA bleed, how long to balance?"
+      - estHours: 12
+        objectives:
+          - "Apply a Kalman filter or observer to estimate SoC and SoH with model error"
+          - "Design thermal management and derating curves for charge and discharge"
+          - "Specify fault detection and fail-safe behaviour such as contactor control and isolation monitoring"
+        checkQuestions:
+          - "Why is SoC estimation hard for LFP and how does an observer help?"
+          - "What hazards must the BMS detect to meet a safety goal, and what is its safe state?"
+
+  - id: fuel-cells-electrolysis
+    title: "Fuel cells and electrolysis"
+    kind: concept
+    summary: "Converting hydrogen and electricity back and forth through electrochemistry: efficiency limits, catalysts and system trade-offs."
+    tags: [fuel-cells, hydrogen, electrolysis]
+    prereqs: ["redox-electrochemical-cells"]
+    helpful: ["chemical-thermodynamics", "heat-engines-cycles"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe how a hydrogen fuel cell converts H2 and O2 to water and electricity"
+          - "Describe electrolysis as the reverse process and the role of the membrane"
+          - "Compare fuel cell, battery and combustion engine at a conceptual level"
+        checkQuestions:
+          - "Why is a fuel cell not limited by the Carnot efficiency?"
+          - "What is the only chemical product of a hydrogen PEM cell?"
+      - estHours: 7
+        objectives:
+          - "Compute the reversible cell voltage (about 1.23 V) from Delta G"
+          - "Interpret a polarisation curve showing activation, ohmic and concentration losses"
+          - "Estimate efficiency from operating voltage and the energy to make 1 kg of H2"
+        checkQuestions:
+          - "A PEM cell runs at 0.7 V: what fraction of the Gibbs-based maximum efficiency?"
+          - "Estimate the electricity needed per kg of hydrogen at 1.8 V per cell (hint: 2 F per H2 mol)."
+      - estHours: 10
+        objectives:
+          - "Compare PEM, alkaline, SOFC and solid-oxide electrolysers on temperature, catalyst and cost"
+          - "Analyse round-trip efficiency of power-to-hydrogen-to-power versus batteries"
+          - "Explain catalyst loading, degradation and durability issues"
+        checkQuestions:
+          - "Why does round-trip efficiency of H2 storage land near 30-40% and when might it still be justified?"
+          - "Why do SOFCs allow fuel flexibility but suffer from thermal cycling?"

@@ -1,0 +1,173 @@
+cluster: product-management
+name: "Product"
+domain: business
+topics:
+  - id: product-discovery
+    title: "Product discovery and jobs-to-be-done"
+    kind: skill
+    summary: "Finding out what users are trying to get done and where current solutions fail, before deciding what to build."
+    tags: [discovery, jtbd, research]
+    prereqs: ["customer-discovery"]
+    helpful: ["active-listening", "ux-fundamentals"]
+    bridges: ["motivation-behavior", "active-listening"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the jobs-to-be-done frame: situation, motivation, desired outcome"
+          - "Distinguish a user's stated request from the underlying job"
+          - "Recognise a job statement versus a feature request in examples"
+        checkQuestions:
+          - "Users ask for a faster horse in a particular tool. How do you find the job behind that?"
+          - "Why can a team build every requested feature and still lose users?"
+      - estHours: 9
+        objectives:
+          - "Run five interviews about a recent switching event and extract timelines of what triggered it"
+          - "Synthesise interviews into jobs, pains and current workarounds with supporting quotes"
+          - "Define a discovery question and the evidence that would change the plan"
+        checkQuestions:
+          - "A user says they would pay for a feature. What do you ask next to separate hope from behaviour?"
+          - "After eight interviews you hear three different jobs. How do you decide which to pursue?"
+      - estHours: 16
+        objectives:
+          - "Run continuous discovery alongside delivery with a weekly customer touchpoint"
+          - "Test the riskiest assumption with the cheapest experiment before building"
+          - "Coach a team to turn feature requests into job statements and opportunity maps"
+        checkQuestions:
+          - "Sales keeps forwarding customer feature requests as priorities. How do you handle them?"
+          - "Your discovery says the real job differs from your product's pitch. What do you change first?"
+
+  - id: prioritization-roadmaps
+    title: "Prioritization and roadmaps"
+    kind: skill
+    summary: "Choosing what to build next with explicit criteria and communicating a roadmap as bets and outcomes rather than promises."
+    tags: [prioritization, roadmap, planning]
+    prereqs: ["product-discovery"]
+    helpful: ["expected-value-thinking", "planning-prioritization"]
+    bridges: ["expected-value-thinking", "planning-prioritization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe common scoring methods, such as RICE and value versus effort, and their weaknesses"
+          - "Explain the difference between a feature list, an outcome roadmap and a committed plan"
+          - "Spot a roadmap that confuses dates with certainty"
+        checkQuestions:
+          - "Why do scoring models still need judgment, and where do they most often mislead?"
+          - "A roadmap lists features by quarter. What is missing to make it useful for decisions?"
+      - estHours: 9
+        objectives:
+          - "Score a backlog with reach, impact, confidence and effort and explain the top three choices"
+          - "Write a roadmap in now/next/later form tied to outcomes and assumptions"
+          - "Say no to a request with a reasoned answer that points to what would change it"
+        checkQuestions:
+          - "The largest customer wants a feature that helps only them. How do you decide, and what do you say?"
+          - "Two items score the same. What additional information breaks the tie?"
+      - estHours: 15
+        objectives:
+          - "Rebalance between new bets, scaling what works and debt using stated ratios"
+          - "Manage stakeholder pressure with a transparent decision log"
+          - "Review a team's roadmap and identify unvalidated assumptions behind each bet"
+        checkQuestions:
+          - "A competitor launches a feature your sales team calls critical. How do you decide whether to react?"
+          - "Executive asks for firm dates a year out. What do you offer instead and why?"
+
+  - id: product-metrics
+    title: "Product metrics and analytics"
+    kind: skill
+    summary: "Choosing a few metrics tied to user value, instrumenting events and analysing retention, funnels and cohorts without fooling yourself."
+    tags: [metrics, analytics, retention]
+    prereqs: ["product-discovery", "experimental-design-ab@1"]
+    helpful: ["descriptive-stats-eda", "data-storytelling"]
+    bridges: ["hypothesis-testing", "descriptive-stats-eda"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define activation, retention, engagement and a north-star metric with an example"
+          - "Distinguish vanity metrics from actionable metrics"
+          - "Read a funnel chart and a retention curve and say what each shows"
+        checkQuestions:
+          - "Signups are up 40% and revenue is flat. Which metrics do you check first?"
+          - "What does a retention curve that flattens at 20% say, compared with one that decays to zero?"
+      - estHours: 10
+        objectives:
+          - "Define an event schema for a product area and write the queries for a funnel and cohort retention"
+          - "Interpret an A/B result including sample size, confidence and a guardrail metric"
+          - "Segment a metric to find which user group drives a change"
+        checkQuestions:
+          - "An A/B test shows +3% conversion with p=0.08 after four days. What do you do?"
+          - "Weekly active users rose, but cohorts retain worse. What explanations do you test?"
+      - estHours: 16
+        objectives:
+          - "Design a metric tree linking a business goal to product inputs and verify the links with data"
+          - "Detect instrumentation bugs and Simpson-type reversals before acting on a dashboard"
+          - "Teach a team to ask a falsifiable question before pulling data"
+        checkQuestions:
+          - "A metric improved after launch but you suspect seasonality. How do you test the claim?"
+          - "Your north-star metric can be gamed by a team. How do you design guardrails?"
+
+  - id: ux-fundamentals
+    title: "UX fundamentals"
+    kind: skill
+    summary: "Applying usability principles and quick user testing to find and fix friction in flows."
+    tags: [ux, usability, testing]
+    prereqs: ["product-discovery"]
+    helpful: ["visual-design-principles", "interaction-design"]
+    bridges: ["visual-design-principles", "interaction-design"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "List core usability heuristics, such as visibility of state, error prevention and consistency"
+          - "Explain why users, not designers, define whether an interface is clear"
+          - "Spot heuristic violations in a screenshot of a flow"
+        checkQuestions:
+          - "A form returns a generic error after submission. Which heuristics does it break and how do you fix it?"
+          - "Why do users miss a button the team finds obvious?"
+      - estHours: 9
+        objectives:
+          - "Run a five-person usability test with tasks, think-aloud and a log of issues by severity"
+          - "Map a user flow and mark drop-off points and decisions that cause friction"
+          - "Sketch two alternatives for a flow and choose between them using test evidence"
+        checkQuestions:
+          - "Three of five users fail the same step. What do you change first and how do you check?"
+          - "Your onboarding has eight steps. How do you decide which can be cut or deferred?"
+      - estHours: 14
+        objectives:
+          - "Combine analytics and qualitative tests to diagnose a funnel problem"
+          - "Make design trade-offs between simplicity and power for different user segments"
+          - "Run a design critique that gives actionable feedback on evidence, not taste"
+        checkQuestions:
+          - "Analytics shows users abandon at a screen but testers say it is fine. How do you reconcile this?"
+          - "Experts want advanced controls, new users are lost. How do you structure the interface?"
+
+  - id: specs-shipping
+    title: "Writing specs and shipping"
+    kind: skill
+    summary: "Turning a decision into a spec an engineering team can build, then scoping, sequencing and releasing it safely."
+    tags: [specs, shipping, delivery]
+    prereqs: ["prioritization-roadmaps"]
+    helpful: ["design-docs", "clear-writing"]
+    bridges: ["design-docs"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "List the parts of a good product spec: problem, goals, non-goals, requirements, open questions"
+          - "Explain the role of acceptance criteria and non-goals in avoiding scope creep"
+          - "Identify ambiguity and missing edge cases in a sample spec"
+        checkQuestions:
+          - "A spec says 'support large files'. What question does an engineer need answered?"
+          - "Why is a non-goals section useful?"
+      - estHours: 10
+        objectives:
+          - "Write a one-to-two page spec with measurable acceptance criteria and edge cases"
+          - "Cut scope to ship a thin vertical slice in under two weeks and defend the cut"
+          - "Plan a release with feature flag, rollout stages, success metric and rollback trigger"
+        checkQuestions:
+          - "Engineering says the spec will take six weeks. How do you find what is essential?"
+          - "A flag rollout to 5% shows error rates up 2%. What do you do and who do you tell?"
+      - estHours: 16
+        objectives:
+          - "Run spec reviews that resolve open questions before build and record decisions"
+          - "Manage mid-build changes by pricing each change in time and deciding explicitly"
+          - "Coach a new PM on shipping rhythm, launch checklists and post-launch review"
+        checkQuestions:
+          - "Midway through the build a major customer asks for a change. How do you decide?"
+          - "A launch hit its date but the metric did not move. What does the post-launch review ask?"

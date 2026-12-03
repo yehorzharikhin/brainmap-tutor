@@ -1,0 +1,139 @@
+cluster: accounting
+name: "Accounting & Financial Statements"
+domain: economics
+topics:
+  - id: double-entry-accounting
+    title: "Double-entry bookkeeping and accruals"
+    root: true
+    kind: skill
+    summary: "Recording every transaction as equal debits and credits, and matching revenue and expense to the period they belong to."
+    tags: [bookkeeping, accruals, ledger]
+    prereqs: []
+    helpful: ["relational-model-sql"]
+    bridges: ["transactions-isolation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the accounting equation Assets = Liabilities + Equity"
+          - "Record simple transactions as balanced debits and credits"
+          - "Distinguish cash accounting from accrual accounting"
+        checkQuestions:
+          - "A company buys inventory for 500 on credit. Which accounts change and in which direction?"
+          - "Why does accrual accounting recognize revenue when earned rather than when cash arrives?"
+      - estHours: 5
+        objectives:
+          - "Post transactions to a ledger and prepare a trial balance"
+          - "Make adjusting entries for accrued expense, prepaid expense, depreciation and deferred revenue"
+          - "Apply the matching principle to a multi-period contract"
+        checkQuestions:
+          - "A 12,000 annual insurance premium is paid in January. What is the expense and prepaid balance at the end of March?"
+          - "A customer pays 1,200 upfront for a 12-month service. How is revenue recognized month by month?"
+      - estHours: 8
+        objectives:
+          - "Account for depreciation methods, inventory costing (FIFO, weighted average) and bad debt"
+          - "Find and correct errors using the trial balance and reconciliation"
+          - "Explain why double-entry is a checksum and compare it with an append-only ledger design"
+        checkQuestions:
+          - "Prices rise during the year; compare gross profit under FIFO and weighted-average costing."
+          - "A trial balance balances but a number is wrong. Give two errors that would not be caught."
+
+  - id: financial-statements
+    title: "The three financial statements"
+    kind: concept
+    summary: "How the income statement, balance sheet and cash-flow statement interlock and what each reveals about a business."
+    tags: [income-statement, balance-sheet, cash-flow]
+    prereqs: ["double-entry-accounting"]
+    helpful: ["time-value-of-money"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe what the income statement, balance sheet and cash-flow statement report"
+          - "Explain how net income flows into retained earnings"
+          - "Distinguish operating, investing and financing cash flows"
+        checkQuestions:
+          - "Why can a profitable company run out of cash?"
+          - "Where does a purchase of equipment show up in each of the three statements?"
+      - estHours: 6
+        objectives:
+          - "Build a three-statement model for a simple company for two periods"
+          - "Convert net income to operating cash flow using the indirect method"
+          - "Trace a change in working capital through all three statements"
+        checkQuestions:
+          - "Net income 100, depreciation 30, receivables up 40, payables up 10. What is operating cash flow?"
+          - "A company raises 500 of debt to buy a machine for 500. Describe the balance sheet and cash-flow changes."
+      - estHours: 9
+        objectives:
+          - "Analyse revenue recognition, capitalization versus expensing and other judgment areas"
+          - "Reconcile cash balance changes to the statements and detect inconsistencies"
+          - "Explain lease, stock compensation and deferred tax effects on the statements"
+        checkQuestions:
+          - "A firm capitalizes 50 of software costs instead of expensing. Effect on net income, cash flow and equity this year?"
+          - "Operating cash flow lags net income for three years. List the possible explanations and what you check."
+
+  - id: financial-ratio-analysis
+    title: "Ratio analysis and reading annual reports"
+    kind: skill
+    summary: "Using margins, returns, turnover, leverage and liquidity ratios to assess a company and spot red flags in filings."
+    tags: [ratios, analysis, annual-report]
+    prereqs: ["financial-statements"]
+    helpful: ["equity-valuation", "descriptive-stats-eda"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute gross, operating and net margins"
+          - "Compute current ratio, debt-to-equity and interest coverage"
+          - "Locate key sections in an annual report: MD&A, notes and risk factors"
+        checkQuestions:
+          - "What does a falling gross margin with rising revenue suggest?"
+          - "What does an interest coverage ratio below 2 say about a firm?"
+      - estHours: 5
+        objectives:
+          - "Decompose ROE with DuPont into margin, turnover and leverage"
+          - "Compute inventory days, receivable days and cash conversion cycle"
+          - "Compare a company's ratios with peers and across time, adjusting for accounting differences"
+        checkQuestions:
+          - "ROE 18% from margin 6%, asset turnover 1.5. What leverage is implied?"
+          - "Receivable days climb from 45 to 70 while revenue grows 30%. What do you check?"
+      - estHours: 8
+        objectives:
+          - "Identify earnings-quality warning signs such as accruals, channel stuffing and one-offs"
+          - "Reconcile non-GAAP measures to reported figures"
+          - "Build a short written assessment of a company from filings alone"
+        checkQuestions:
+          - "Accruals ratio is high and rising. What does that suggest about earnings quality?"
+          - "A firm excludes 'one-time' restructuring every year. How do you adjust?"
+
+  - id: unit-economics-cash-flow
+    title: "Unit economics and cash-flow management"
+    tier: advanced
+    kind: skill
+    summary: "Measuring profit per customer or unit and planning cash runway, so growth is funded without running out of money."
+    tags: [unit-economics, cash-flow, runway]
+    prereqs: ["financial-statements"]
+    helpful: ["business-models-pricing", "product-metrics"]
+    bridges: ["business-models-pricing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define contribution margin, CAC and lifetime value"
+          - "Explain burn rate and runway"
+          - "Distinguish growth in revenue from growth in cash"
+        checkQuestions:
+          - "Why does fast growth often consume cash even in a profitable business?"
+          - "What does an LTV to CAC ratio of 1.5 tell you?"
+      - estHours: 7
+        objectives:
+          - "Compute payback period and LTV with churn and discounting"
+          - "Build a 12-month cash-flow forecast including working-capital timing"
+          - "Run best, base and worst scenarios on collections and costs"
+        checkQuestions:
+          - "CAC 300, monthly gross profit 40 per customer, 5% monthly churn. LTV and payback?"
+          - "Customers pay in 60 days, suppliers want payment in 30. How much extra cash does 1M monthly sales need?"
+      - estHours: 11
+        objectives:
+          - "Model cohort-based economics and detect when averages hide unprofitable segments"
+          - "Choose financing (equity, debt, factoring) based on cash-cycle and risk"
+          - "Set minimum cash buffers using volatility of inflows and outflows"
+        checkQuestions:
+          - "Blended LTV/CAC is 3 but one channel is below 1. How do you decide what to cut?"
+          - "How large a cash buffer do you hold if monthly receipts vary with a standard deviation of 15%?"

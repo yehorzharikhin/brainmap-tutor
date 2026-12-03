@@ -1,0 +1,367 @@
+cluster: numerical-methods
+name: "Numerical Methods"
+domain: math
+topics:
+  - id: floating-point
+    title: "Floating-point arithmetic and rounding error"
+    root: true
+    kind: concept
+    summary: "How IEEE 754 numbers are stored and rounded, and why real-number identities fail on a computer."
+    tags: [numerics, ieee754, rounding]
+    prereqs: []
+    bridges: ["data-representation", "mixed-precision-training"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe sign, exponent and mantissa fields of float32 and float64"
+          - "Explain machine epsilon and relative versus absolute error"
+          - "Recognise special values: infinities, NaN, subnormals and signed zero"
+        checkQuestions:
+          - "Why does 0.1 + 0.2 not equal 0.3 in binary floating point?"
+          - "What is machine epsilon for double precision and what does it bound?"
+      - estHours: 5
+        objectives:
+          - "Identify catastrophic cancellation and rewrite formulas to avoid it"
+          - "Use Kahan or pairwise summation and compare their error growth"
+          - "Choose a safe comparison with a tolerance instead of =="
+        checkQuestions:
+          - "Why does the quadratic formula lose accuracy for b^2 much greater than 4ac, and what is the stable rewrite?"
+          - "Summing 10^8 floats naively in float32 stalls at 16777216. Why, and how do you fix it?"
+      - estHours: 8
+        objectives:
+          - "Perform forward and backward error analysis on a short computation"
+          - "Reason about non-associativity and its effect on parallel reductions and reproducibility"
+          - "Pick precision (fp16, bf16, fp32, fp64) for a task and justify it"
+        checkQuestions:
+          - "Why are parallel reductions on GPUs not bitwise reproducible across runs, and how do you get determinism?"
+          - "bf16 has 8 exponent bits and 7 mantissa bits. What trade does it make against fp16 and when does it matter?"
+  - id: conditioning-stability
+    title: "Conditioning and numerical stability"
+    kind: concept
+    summary: "Separating a problem's sensitivity (conditioning) from an algorithm's error amplification (stability) to predict how accurate a result can be."
+    tags: [numerics, conditioning, stability]
+    prereqs: ["floating-point", "vectors-matrices"]
+    helpful: ["svd"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define the condition number as relative output change over relative input change"
+          - "Distinguish an ill-conditioned problem from an unstable algorithm"
+          - "Compute the condition number of a simple function such as sqrt or subtraction"
+        checkQuestions:
+          - "Why is subtracting two nearly equal numbers ill-conditioned, and what is its condition number?"
+          - "If a problem is well-conditioned, can a poor algorithm still give bad answers?"
+      - estHours: 6
+        objectives:
+          - "Compute the matrix condition number from singular values and estimate digits lost"
+          - "Detect ill-conditioning from residual versus error behaviour"
+          - "Rewrite computations to be stable, such as log-sum-exp and stable softmax"
+        checkQuestions:
+          - "A has condition number 10^8 in double precision. Roughly how many correct digits do you expect in the solution?"
+          - "Implement log(sum(exp(x))) for x near 1000 without overflow and explain why it works."
+      - estHours: 8
+        objectives:
+          - "Apply backward stability: show the computed answer solves a nearby problem exactly"
+          - "Analyse Hilbert and Vandermonde examples and explain their conditioning"
+          - "Judge whether to regularise, rescale or reformulate an ill-conditioned problem"
+        checkQuestions:
+          - "Why is a small residual a trustworthy indicator for a backward-stable solver but not for the error?"
+          - "Why does polynomial fitting in the monomial basis fail at degree 20 and what basis fixes it?"
+  - id: root-finding
+    title: "Root finding: bisection, Newton, secant"
+    kind: skill
+    summary: "Iterative methods to solve f(x)=0, trading robustness for convergence speed and showing how derivatives drive fast convergence."
+    tags: [numerics, root-finding, newton]
+    prereqs: ["derivatives", "floating-point"]
+    helpful: ["taylor-series"]
+    bridges: ["binary-search-technique"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Run bisection on a bracketing interval and predict iteration count for a tolerance"
+          - "Apply a Newton step x - f(x)/f'(x) and interpret it as a tangent-line root"
+          - "Explain linear versus quadratic convergence"
+        checkQuestions:
+          - "How many bisection steps from [0,1] reach 1e-10 accuracy?"
+          - "Do two Newton steps for sqrt(2) starting at 1.5 and count correct digits."
+      - estHours: 5
+        objectives:
+          - "Implement Newton, secant and a safeguarded hybrid (Brent-like) method"
+          - "Choose stopping criteria on step size and residual"
+          - "Diagnose failures: flat derivative, cycling and divergence"
+        checkQuestions:
+          - "Newton on x^3 - 2x + 2 from x=0 cycles. Show it and propose a fix."
+          - "Secant order of convergence is about 1.618; why is it often faster in wall time than Newton?"
+      - estHours: 8
+        objectives:
+          - "Derive the quadratic convergence of Newton and its degradation at multiple roots"
+          - "Extend to systems with the Jacobian and to damped or line-search Newton"
+          - "Handle roots with high multiplicity or ill-conditioned polynomial roots"
+        checkQuestions:
+          - "Newton on (x-1)^3 converges how fast and what modification restores quadratic convergence?"
+          - "Why are roots of Wilkinson's polynomial so sensitive to coefficient perturbations?"
+  - id: numerical-linear-solvers
+    title: "Direct linear solvers and pivoting in practice"
+    kind: skill
+    summary: "How production solvers factor dense and sparse systems, why pivoting and scaling matter, and what the cost and accuracy are."
+    tags: [numerics, linear-solvers, lu]
+    prereqs: ["gaussian-elimination", "conditioning-stability"]
+    helpful: ["positive-definite-quadratic-forms"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Choose between LU, Cholesky and QR for a given matrix class"
+          - "Explain why partial pivoting is used and what growth factor means"
+          - "Solve a system with a library routine and read back the residual"
+        checkQuestions:
+          - "Why is Cholesky preferred for symmetric positive definite systems?"
+          - "Why not compute the inverse to solve Ax=b?"
+      - estHours: 6
+        objectives:
+          - "Estimate flop counts: (2/3)n^3 for LU, (1/3)n^3 for Cholesky"
+          - "Apply iterative refinement and equilibration to improve accuracy"
+          - "Use banded and sparse storage with fill-reducing orderings"
+        checkQuestions:
+          - "Time a 4000x4000 solve scales how when n doubles, and what dominates the real runtime?"
+          - "Why does the elimination order affect fill-in for sparse matrices, and what ordering heuristics exist?"
+      - estHours: 8
+        objectives:
+          - "Reason about blocked, cache-friendly dense factorisation and its link to BLAS-3"
+          - "Interpret backward error bounds and growth factors for LU"
+          - "Decide between direct and iterative solvers for a given sparsity and size"
+        checkQuestions:
+          - "Why is LU blocked to use matrix-matrix products and how does it change the memory traffic?"
+          - "A 3D grid Poisson system with 10^6 unknowns: why might a direct solver struggle where multigrid does not?"
+  - id: interpolation-approximation
+    title: "Interpolation and function approximation"
+    kind: skill
+    summary: "Fitting functions through data or approximating them with polynomials and splines, and understanding when the fit explodes."
+    tags: [numerics, interpolation, splines]
+    prereqs: ["taylor-series"]
+    helpful: ["least-squares"]
+    bridges: ["image-formation-cameras"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Build a Lagrange or Newton-form polynomial through given points"
+          - "Explain piecewise linear and cubic spline interpolation"
+          - "State the interpolation error formula involving f^(n+1) and the node product"
+        checkQuestions:
+          - "How many points determine a unique polynomial of degree 5?"
+          - "Why prefer a spline to a degree-20 polynomial through 21 points?"
+      - estHours: 5
+        objectives:
+          - "Observe the Runge phenomenon for equispaced nodes and fix it with Chebyshev nodes"
+          - "Fit a natural cubic spline by solving a tridiagonal system"
+          - "Use the barycentric formula for stable evaluation"
+        checkQuestions:
+          - "Interpolate 1/(1+25x^2) on [-1,1] with 11 equispaced points; what goes wrong near the endpoints?"
+          - "Why is a cubic spline system tridiagonal and what does that cost?"
+      - estHours: 8
+        objectives:
+          - "Derive minimax and least-squares approximation using Chebyshev and orthogonal polynomials"
+          - "Use rational approximation or table-plus-correction in function evaluation"
+          - "Choose approximation order and node placement to meet an error budget"
+        checkQuestions:
+          - "How would you implement exp(x) in a library to 1 ulp using range reduction and a polynomial?"
+          - "Why do Chebyshev nodes minimise the max of the node polynomial?"
+  - id: numerical-integration
+    title: "Numerical integration and quadrature"
+    kind: skill
+    summary: "Approximating definite integrals by weighted sums of function values, with rules whose error order you can predict and adapt."
+    tags: [numerics, quadrature, integration]
+    prereqs: ["integration-techniques", "interpolation-approximation"]
+    helpful: ["floating-point"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Apply the trapezoid and Simpson rules to a small example"
+          - "State their error orders O(h^2) and O(h^4)"
+          - "Estimate the error by halving the step"
+        checkQuestions:
+          - "Trapezoid with step h gives 1.0420 and with h/2 gives 1.0105. Estimate the error of the finer result."
+          - "Why is Simpson's rule exact for cubics?"
+      - estHours: 5
+        objectives:
+          - "Implement adaptive quadrature with an error estimate"
+          - "Use Gauss-Legendre rules and say what degree they integrate exactly"
+          - "Apply Romberg extrapolation"
+        checkQuestions:
+          - "An n-point Gauss rule is exact up to which polynomial degree, and why is that better than Newton-Cotes?"
+          - "How does Richardson extrapolation turn two trapezoid results into a fourth-order estimate?"
+      - estHours: 8
+        objectives:
+          - "Handle singular, oscillatory and infinite-range integrals with transforms"
+          - "Explain why the trapezoid rule is spectrally accurate on periodic functions"
+          - "Choose between quadrature and Monte Carlo as dimension grows"
+        checkQuestions:
+          - "Integrate x^(-1/2) on (0,1) numerically; what substitution restores fast convergence?"
+          - "Why does a tensor-grid rule need N^d points in d dimensions and where does Monte Carlo take over?"
+  - id: numerical-ode
+    title: "Numerical ODE solvers and stiffness"
+    kind: skill
+    summary: "Stepping differential equations forward in time with Euler, Runge-Kutta and implicit methods, and recognising stiff problems."
+    tags: [numerics, ode, stiffness]
+    prereqs: ["first-order-odes", "taylor-series"]
+    helpful: ["conditioning-stability"]
+    bridges: ["lagrangian-mechanics", "digital-control"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Apply forward Euler and explain it as a Taylor truncation"
+          - "Describe local versus global error and the order of a method"
+          - "Observe instability when the step is too large"
+        checkQuestions:
+          - "Euler on y' = -10y with h=0.3 and y(0)=1: what happens and why?"
+          - "Why does halving the step halve the global error for Euler but quarter it for midpoint?"
+      - estHours: 6
+        objectives:
+          - "Implement classical RK4 and an adaptive embedded pair"
+          - "Compute stability regions for Euler, backward Euler and RK4 on the test equation"
+          - "Use backward Euler or BDF for stiff problems and solve the implicit step with Newton"
+        checkQuestions:
+          - "Why is explicit RK4 limited by stability, not accuracy, for y' = -1000(y - cos t)?"
+          - "How does an adaptive solver pick the next step size from a local error estimate?"
+      - estHours: 9
+        objectives:
+          - "Define stiffness via widely separated eigenvalues and choose A-stable methods"
+          - "Use symplectic integrators for Hamiltonian systems and explain energy drift"
+          - "Handle events, discontinuities and dense output"
+        checkQuestions:
+          - "Why does leapfrog keep orbital energy bounded for 10^6 steps while RK4 slowly drifts?"
+          - "Why is no explicit Runge-Kutta method A-stable?"
+  - id: automatic-differentiation
+    title: "Automatic differentiation"
+    kind: skill
+    summary: "Computing exact derivatives of programs by propagating them through elementary operations, in forward or reverse mode."
+    tags: [numerics, autodiff, gradients]
+    prereqs: ["multivariable-derivatives", "matrix-calculus@1"]
+    helpful: ["compiler-optimizations"]
+    bridges: ["neural-networks-backprop", "tensors-autograd"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain AD as exact chain-rule application, distinct from numeric and symbolic differentiation"
+          - "Carry out forward mode with dual numbers on a small expression"
+          - "Draw a computational graph of a function"
+        checkQuestions:
+          - "Why is automatic differentiation not subject to the truncation error of finite differences?"
+          - "Evaluate f(x)=x*sin(x) and its derivative at x=2 using dual numbers."
+      - estHours: 5
+        objectives:
+          - "Run reverse mode by hand, storing intermediates and accumulating adjoints"
+          - "Choose forward versus reverse by the number of inputs and outputs"
+          - "Implement a minimal reverse-mode scalar autodiff in code"
+        checkQuestions:
+          - "For f: R^1000 to R, what do forward and reverse mode cost in terms of function evaluations?"
+          - "Why does reverse mode need memory proportional to the computation, and how does checkpointing help?"
+      - estHours: 8
+        objectives:
+          - "Compute Jacobian-vector and vector-Jacobian products and Hessian-vector products"
+          - "Differentiate through control flow, loops and implicit solves with the implicit function theorem"
+          - "Identify pitfalls: non-differentiable points, in-place mutation and stop-gradient"
+        checkQuestions:
+          - "How do you get a Hessian-vector product with two AD passes at about the cost of two gradients?"
+          - "How do you differentiate the solution of a fixed-point iteration without unrolling all iterations?"
+  - id: monte-carlo-methods
+    title: "Monte Carlo methods and variance reduction"
+    kind: skill
+    summary: "Estimating expectations and integrals by random sampling, with O(1/sqrt(N)) error and techniques that shrink the constant."
+    tags: [numerics, monte-carlo, simulation]
+    prereqs: ["expectation-variance", "law-of-large-numbers-clt"]
+    helpful: ["transformations-order-statistics"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Estimate an integral or probability by averaging random samples"
+          - "State the 1/sqrt(N) error rate and its independence of dimension"
+          - "Build a confidence interval from the sample variance"
+        checkQuestions:
+          - "How many samples do you need to estimate pi to two more digits using the dart-throwing method?"
+          - "Why does Monte Carlo error not depend on dimension while grid methods do?"
+      - estHours: 6
+        objectives:
+          - "Sample from a distribution by inversion and by rejection sampling"
+          - "Apply antithetic variates, control variates and stratification"
+          - "Use importance sampling and compute the weights"
+        checkQuestions:
+          - "Estimate P(Z > 5) for a standard normal. Why does plain sampling fail and how does importance sampling help?"
+          - "Pick a control variate for estimating E[e^U], U uniform, and quantify the variance reduction."
+      - estHours: 9
+        objectives:
+          - "Analyse the effective sample size of importance sampling and detect weight degeneracy"
+          - "Compare quasi-Monte Carlo sequences with pseudorandom ones"
+          - "Design reproducible parallel random streams"
+        checkQuestions:
+          - "Why do low-discrepancy sequences reach roughly O(log^d N / N) error and when does it stop helping?"
+          - "How do you seed independent random streams across 1000 GPU threads without correlation?"
+  - id: iterative-linear-solvers
+    title: "Iterative solvers: Jacobi, conjugate gradient, GMRES"
+    tier: advanced
+    kind: concept
+    summary: "Solving huge sparse systems with matrix-vector products only, using Krylov subspaces and preconditioning."
+    tags: [numerics, krylov, sparse]
+    prereqs: ["numerical-linear-solvers", "positive-definite-quadratic-forms"]
+    helpful: ["eigenvalues-eigenvectors"]
+    bridges: []
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain why iterative methods win when the matrix is large and sparse"
+          - "Run Jacobi and Gauss-Seidel and state a convergence condition"
+          - "Describe conjugate gradient as minimising a quadratic over growing subspaces"
+        checkQuestions:
+          - "Why does Jacobi converge for a strictly diagonally dominant matrix?"
+          - "What does one conjugate gradient iteration cost in matrix-vector products?"
+      - estHours: 8
+        objectives:
+          - "Implement conjugate gradient and track the residual"
+          - "Predict CG iteration counts from the condition number, about sqrt(kappa) steps"
+          - "Apply Jacobi, incomplete Cholesky or ILU preconditioners"
+        checkQuestions:
+          - "A system has condition number 10^6. Roughly how many CG iterations for 6 digits and how does preconditioning change it?"
+          - "When do you use GMRES instead of CG, and why must you restart it?"
+      - estHours: 12
+        objectives:
+          - "Derive CG from A-conjugacy and Krylov optimality in the energy norm"
+          - "Analyse convergence with Chebyshev polynomials and eigenvalue clustering"
+          - "Design a preconditioner for a PDE-derived system, such as multigrid"
+        checkQuestions:
+          - "Why does CG finish in at most k steps if A has k distinct eigenvalues, in exact arithmetic?"
+          - "In floating point, why does CG lose orthogonality and what is the practical consequence?"
+  - id: numerical-eigen-svd
+    title: "Numerical eigenvalue and SVD algorithms"
+    tier: advanced
+    kind: concept
+    summary: "How eigenvalues and singular values are actually computed: power iteration, QR algorithm, Lanczos and randomised sketches."
+    tags: [numerics, eigenvalues, svd]
+    prereqs: ["svd", "conditioning-stability"]
+    helpful: ["iterative-linear-solvers"]
+    bridges: ["dimensionality-reduction", "embeddings"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Run power iteration and explain its convergence rate as |l2/l1|"
+          - "Explain why one never finds eigenvalues from the characteristic polynomial"
+          - "Describe inverse iteration with a shift"
+        checkQuestions:
+          - "Power iteration on a matrix with eigenvalues 1 and 0.99 converges slowly. Why, and what shift helps?"
+          - "Why is root-finding on the characteristic polynomial numerically hopeless for n=50?"
+      - estHours: 8
+        objectives:
+          - "Describe the QR algorithm with Hessenberg reduction and shifts"
+          - "Use Lanczos or Arnoldi to get extreme eigenpairs of a sparse matrix"
+          - "Compute a truncated SVD with library routines and choose between full and partial"
+        checkQuestions:
+          - "Why reduce to Hessenberg or tridiagonal form first, and what does it do to the QR step cost?"
+          - "You need the top 10 singular vectors of a 10^6 x 10^4 sparse matrix. Which algorithm and why?"
+      - estHours: 12
+        objectives:
+          - "Explain Golub-Kahan bidiagonalisation for the SVD"
+          - "Apply randomised range finders and state their error guarantees"
+          - "Analyse sensitivity of eigenvalues and singular values (Weyl, non-normal pseudospectra)"
+        checkQuestions:
+          - "How does a randomised SVD with oversampling p=10 and two power iterations achieve near-optimal error?"
+          - "Why are singular values always well-conditioned while eigenvalues of non-normal matrices can be wildly sensitive?"

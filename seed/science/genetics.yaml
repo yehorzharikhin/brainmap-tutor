@@ -1,0 +1,139 @@
+cluster: genetics
+name: "Genetics"
+domain: science
+topics:
+  - id: mendelian-genetics
+    title: "Mendelian inheritance"
+    kind: skill
+    summary: "How alleles segregate and assort during meiosis, giving predictable ratios, and how linkage and dominance complicate the picture."
+    tags: [inheritance, alleles, probability]
+    prereqs: ["cell-cycle-division", "probability-spaces@1"]
+    helpful: ["conditional-probability-bayes"]
+    bridges: ["conditional-probability-bayes", "counting-principles"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define gene, allele, genotype, phenotype, dominant and recessive"
+          - "Predict offspring ratios for a monohybrid cross with a Punnett square"
+          - "Explain Mendel's law of segregation using meiosis"
+        checkQuestions:
+          - "Two heterozygous parents: what fraction of offspring show the recessive phenotype?"
+          - "How does meiosis physically produce segregation of alleles?"
+      - estHours: 5
+        objectives:
+          - "Solve dihybrid crosses and use the product rule for independent loci"
+          - "Handle sex-linked and incomplete or co-dominance inheritance"
+          - "Compute recurrence risk from pedigrees with Bayes' rule"
+        checkQuestions:
+          - "AaBb x AaBb: what fraction are aabb, and what phenotypic ratio results?"
+          - "Unaffected sibling of a patient with a recessive disease: what is the carrier probability?"
+      - estHours: 8
+        objectives:
+          - "Use recombination frequency to map linked genes and compute map distance in cM"
+          - "Explain epistasis, pleiotropy and polygenic traits with quantitative models"
+          - "Run a chi-square test on cross data and interpret deviations"
+        checkQuestions:
+          - "Test cross gives 42:42:8:8: find the recombination frequency and what it implies about gene spacing."
+          - "Why do continuous traits like height arise from many Mendelian loci?"
+
+  - id: gene-regulation
+    title: "Gene regulation and expression"
+    kind: concept
+    summary: "How cells decide which genes to express and how much: promoters, transcription factors, chromatin and RNA-level control."
+    tags: [gene-expression, regulation, transcription-factors]
+    prereqs: ["central-dogma"]
+    helpful: ["cell-signaling", "systems-odes-phase-plane"]
+    bridges: ["boolean-algebra", "feedback-transfer-functions"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain why cells with the same genome express different genes"
+          - "Describe promoters, enhancers and transcription factors"
+          - "Describe the lac operon as an example of inducible regulation"
+        checkQuestions:
+          - "Why does a liver cell not express the same genes as a neuron?"
+          - "In the lac operon, what happens to expression when lactose is present and glucose absent?"
+      - estHours: 7
+        objectives:
+          - "Model transcription-factor binding as a Hill function of concentration"
+          - "Predict output of simple regulatory circuits (logic gate, feedback, feed-forward)"
+          - "Describe epigenetic marks: DNA methylation and histone modifications"
+        checkQuestions:
+          - "A repressor with Hill coefficient 4: how sharply does output switch compared with n = 1?"
+          - "Design a regulatory motif that gives a pulse in response to a persistent input."
+      - estHours: 10
+        objectives:
+          - "Explain gene expression noise, bursting and its consequences"
+          - "Describe post-transcriptional control: microRNAs, alternative splicing and mRNA decay"
+          - "Estimate steady-state protein level from production and degradation rates"
+        checkQuestions:
+          - "mRNA made at 2/min with half-life 10 min: steady-state copy number?"
+          - "Why can identical cells with the same genome show widely different protein levels?"
+
+  - id: genomics-sequencing
+    title: "Genomics and sequencing"
+    kind: skill
+    summary: "How genomes are read and analysed: sequencing technologies, assembly, alignment and variant calling, framed as large-scale string problems."
+    tags: [genomics, sequencing, bioinformatics]
+    prereqs: ["central-dogma", "string-algorithms@1"]
+    helpful: ["hidden-markov-models", "hypothesis-testing"]
+    bridges: ["tries-suffix-structures", "hidden-markov-models", "multiple-testing"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe genome size and gene content for bacteria, human and plants"
+          - "Explain Sanger and short-read sequencing in outline"
+          - "Describe read, coverage and variant at a conceptual level"
+        checkQuestions:
+          - "Why do we sequence a genome many times over rather than once?"
+          - "What differs between a SNP and a structural variant?"
+      - estHours: 9
+        objectives:
+          - "Compute expected coverage and the probability of leaving a base uncovered (Lander-Waterman)"
+          - "Explain read alignment with indexes (suffix array, FM-index) and Burrows-Wheeler transform"
+          - "Describe variant calling and quality scores (Phred)"
+        checkQuestions:
+          - "3 Gb genome, 150 bp reads, 30x coverage: how many reads, and what fraction of bases is uncovered?"
+          - "Phred Q30 means what error probability, and how does this affect calling a heterozygous variant?"
+      - estHours: 14
+        objectives:
+          - "Compare short, long-read and nanopore technologies on error profile and assembly outcome"
+          - "Describe de Bruijn graph assembly and why repeats limit it"
+          - "Run a GWAS reasoning: multiple-testing thresholds, linkage disequilibrium and population structure"
+        checkQuestions:
+          - "Why does the genome-wide significance threshold sit near 5e-8?"
+          - "Why do long reads solve repeat resolution that short reads cannot?"
+
+  - id: genetic-engineering
+    title: "Genetic engineering and CRISPR"
+    kind: concept
+    summary: "Editing and transferring genes: recombinant DNA, PCR, CRISPR-Cas9 mechanism, delivery, and the off-target and ethical trade-offs."
+    tags: [crispr, biotechnology, editing]
+    prereqs: ["gene-regulation"]
+    helpful: ["genomics-sequencing", "chemical-kinetics"]
+    bridges: []
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe restriction enzymes, plasmids and recombinant DNA cloning"
+          - "Explain PCR cycles and why DNA amplifies exponentially"
+          - "Describe CRISPR-Cas9 guide RNA targeting and DNA cutting"
+        checkQuestions:
+          - "After 30 PCR cycles at 90% efficiency, roughly how many copies from one template?"
+          - "How does Cas9 know where to cut, and what PAM requirement limits sites?"
+      - estHours: 8
+        objectives:
+          - "Design a guide RNA and estimate off-target risk from sequence mismatches"
+          - "Explain repair outcomes: NHEJ indels versus homology-directed repair"
+          - "Describe base editing and prime editing and why they avoid double-strand breaks"
+        checkQuestions:
+          - "A 20-nt guide in a 3-Gb genome: how many exact random matches would you expect and why does that matter?"
+          - "Why is HDR inefficient in non-dividing cells and what are the alternatives?"
+      - estHours: 12
+        objectives:
+          - "Compare delivery methods (AAV, lipid nanoparticle, electroporation) on payload size, durability and safety"
+          - "Evaluate gene-drive and germline editing risks using population dynamics"
+          - "Design a validation plan for an edit including on-target and off-target sequencing"
+        checkQuestions:
+          - "Why do AAV vectors limit cargo to about 4.7 kb and how does that shape editor choice?"
+          - "A gene drive spreads with inheritance bias 99%: roughly how many generations to near fixation?"

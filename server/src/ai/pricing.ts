@@ -1,0 +1,30 @@
+import type { Usage } from './types';
+
+/** USD per million tokens (input, output), list prices as of 2026-11-28; check them when a model is added. Cache reads cost a tenth of input, cache writes a quarter more (an hour-long write twice the input). Unknown models get no estimate. */
+const PRICES: [RegExp, number, number][] = [
+  [/claude-fable-5-2/, 8, 40],
+  [/claude-opus-5-5/, 4, 20],
+  [/claude-opus-5\b|claude-opus-4/, 5, 25],
+  [/claude-sonnet-5/, 2, 10],
+  [/claude-haiku-5-5/, 0.1, 0.5],
+  [/claude-haiku-4-5/, 1, 5],
+  [/^gpt-5\.?\d*-mini/, 0.25, 2],
+  [/^gpt-5/, 1.25, 10],
+  [/^gpt-4o-mini/, 0.15, 0.6],
+  [/^gpt-4o/, 2.5, 10],
+];
+
+export function estimateCost(model: string, usage: Usage): number | null {
+  const price = PRICES.find(([re]) => re.test(model));
+  if (!price) return null;
+  const [, input, output] = price;
+  // S-291: an hour-long cache write costs twice the input price, a five-minute one 1.25 times.
+  const hour = Math.min(usage.cacheWrite1hTokens ?? 0, usage.cacheWriteTokens);
+  const dollars = (usage.inputTokens * input + usage.cacheReadTokens * input * 0.1 + (usage.cacheWriteTokens - hour) * input * 1.25 + hour * input * 2 + usage.outputTokens * output) / 1e6;
+  return Math.round(dollars * 1e6) / 1e6;
+}
+
+/** Tokens as the budget counts them: cache reads are cheap, so they count a tenth. */
+export function budgetTokens(u: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number }): number {
+  return Math.round(u.inputTokens + u.outputTokens + u.cacheWriteTokens + u.cacheReadTokens * 0.1);
+}

@@ -1,0 +1,202 @@
+cluster: signal-processing
+name: "Signal Processing"
+domain: engineering
+topics:
+  - id: discrete-time-signals
+    title: "Discrete-time signals and systems"
+    kind: concept
+    summary: "Sequences, difference equations and LTI systems in discrete time, with convolution, impulse response and frequency response of sampled data."
+    tags: [dsp, lti, sampling]
+    prereqs: ["convolution", "sampling-aliasing"]
+    helpful: ["discrete-fourier-transform"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Represent signals as sequences and operate with shift, scale and sum"
+          - "Write a difference equation and compute its impulse response"
+          - "Explain linearity, time invariance and causality"
+        checkQuestions:
+          - "How do you tell from its difference equation whether a system is recursive?"
+          - "Why does an LTI system's output equal the input convolved with the impulse response?"
+      - estHours: 5
+        objectives:
+          - "Compute convolution of finite sequences and the frequency response of a simple filter"
+          - "Evaluate BIBO stability from the impulse response"
+          - "Implement a moving average and first-order recursive filter in code and compare"
+        checkQuestions:
+          - "A 5-point moving average is applied to 100 Hz sensor data. What is its delay and its frequency response notch?"
+          - "y[n] = 0.9 y[n-1] + x[n]: what is the impulse response and the time constant in samples?"
+      - estHours: 8
+        objectives:
+          - "Analyze group delay and phase effects on control and estimation loops"
+          - "Handle multirate processing: decimation, interpolation and anti-imaging filters"
+          - "Choose fixed-point versus floating-point representations and quantify the error"
+        checkQuestions:
+          - "You decimate a 1 kHz IMU stream to 100 Hz. What must you do first and what aliasing appears if you skip it?"
+          - "A filter adds 15 ms of delay inside your control loop. How does that affect phase margin at 10 Hz?"
+  - id: z-transform
+    title: "The z-transform"
+    kind: concept
+    summary: "The discrete-time counterpart of the Laplace transform, mapping difference equations to transfer functions with poles and zeros in the z-plane."
+    tags: [z-transform, poles-zeros, dsp]
+    prereqs: ["discrete-time-signals", "laplace-transform@1"]
+    helpful: ["complex-analysis-essentials"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define the z-transform and its region of convergence"
+          - "Convert a difference equation to H(z)"
+          - "Place poles and zeros relative to the unit circle and read stability"
+        checkQuestions:
+          - "Why must poles lie inside the unit circle for a causal stable system?"
+          - "How does a delay of one sample appear in the z-domain?"
+      - estHours: 5
+        objectives:
+          - "Do partial-fraction expansion to find an impulse response"
+          - "Read the frequency response from the pole-zero plot on the unit circle"
+          - "Map s-plane poles to z-plane using z = exp(sT) and compare with bilinear mapping"
+        checkQuestions:
+          - "A pole at 0.95 e^{j 0.3} in a 1 kHz system: where is its resonance in Hz and how sharp is it?"
+          - "How do you locate the notch frequency of a filter with zeros on the unit circle?"
+      - estHours: 7
+        objectives:
+          - "Analyze stability of feedback loops in the z-domain"
+          - "Derive structure choices (direct form, biquad cascade) from a transfer function"
+          - "Explain numerical sensitivity of poles near the unit circle"
+        checkQuestions:
+          - "Why do high-order IIR filters in direct form blow up in float32 and how do biquads help?"
+          - "How does a pole very close to z = 1 relate to a very slow continuous pole under sampling?"
+  - id: digital-filters
+    title: "FIR and IIR filter design"
+    kind: skill
+    summary: "Designing, choosing and implementing FIR and IIR filters for sensor data, covering delay, phase, cost and numerical behavior."
+    tags: [filters, fir, iir]
+    prereqs: ["z-transform"]
+    helpful: ["spectral-estimation", "ac-circuits-impedance"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast FIR and IIR on stability, phase, order and cost"
+          - "Implement a first-order low-pass and a moving average"
+          - "Read magnitude and phase response plots"
+        checkQuestions:
+          - "Why can an FIR filter have exactly linear phase while a typical IIR cannot?"
+          - "What does a first-order exponential smoother with alpha = 0.1 do at 100 Hz sampling?"
+      - estHours: 6
+        objectives:
+          - "Design Butterworth and Chebyshev IIR filters via bilinear transform with prewarping"
+          - "Design a windowed-sinc or Parks-McClellan FIR for a given transition band and ripple"
+          - "Implement biquad cascades and a streaming FIR with a circular buffer"
+        checkQuestions:
+          - "You need a 20 Hz low-pass at 1 kHz with 40 dB at 100 Hz. Which order and filter family and what delay?"
+          - "Why is the notch of your 50 Hz filter at the wrong frequency, and what does prewarping fix?"
+      - estHours: 9
+        objectives:
+          - "Choose filters for control loops by phase lag and for estimation by noise bandwidth"
+          - "Handle filter startup transients, state reset and zero-phase offline filtering"
+          - "Fit filter cost to embedded budgets using fixed-point and CMSIS-style implementations"
+        checkQuestions:
+          - "Gyro low-pass at 30 Hz adds how much phase at 10 Hz and how does that change attitude loop stability?"
+          - "When is filtfilt-style zero-phase filtering legitimate and why can't you use it in the loop?"
+  - id: spectral-estimation
+    title: "Spectral estimation and windowing"
+    kind: skill
+    summary: "Estimating power spectra from finite noisy data with windowing, averaging and periodograms, and reading what a spectrum reveals about a system."
+    tags: [spectrum, fft, windowing]
+    prereqs: ["discrete-fourier-transform", "discrete-time-signals"]
+    helpful: []
+    bridges: ["convolution"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute an FFT magnitude spectrum of recorded data and label the frequency axis"
+          - "Explain spectral leakage and why windows reduce it"
+          - "Distinguish resolution from the number of FFT bins"
+        checkQuestions:
+          - "What sets frequency resolution: the FFT length or the record duration?"
+          - "Why does a pure tone smear across bins when it does not fit an integer number of cycles?"
+      - estHours: 5
+        objectives:
+          - "Apply Hann or flattop windows and correct for window gain and noise bandwidth"
+          - "Estimate PSD with Welch's method, choosing segment length and overlap"
+          - "Find vibration peaks and noise floors in a motor or IMU recording"
+        checkQuestions:
+          - "A 1 s IMU record at 1 kHz has a hump at 83 Hz. How do you verify it is a real vibration mode and what resolution do you have?"
+          - "How does averaging more segments change variance and resolution in Welch's method?"
+      - estHours: 8
+        objectives:
+          - "Use spectrograms and time-frequency trade-offs for nonstationary signals"
+          - "Apply parametric (AR) and subspace estimators where data is short"
+          - "Use spectra for diagnosis: notch design, resonance identification, noise characterization"
+        checkQuestions:
+          - "Why does a long window blur a chirp and how do you choose the window length for a changing rotor speed?"
+          - "How would you pick notch filter frequencies for a quadrotor from flight logs?"
+  - id: adaptive-filters
+    title: "Adaptive filters"
+    kind: concept
+    tier: advanced
+    summary: "Filters that tune their own coefficients online, using LMS and RLS for noise cancellation, system identification and equalization."
+    tags: [adaptive, lms, rls]
+    prereqs: ["digital-filters", "least-squares"]
+    helpful: ["stochastic-gradient-methods"]
+    bridges: ["stochastic-gradient-methods"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe the adaptive filter structure: filter, error signal, update rule"
+          - "Write the LMS update w <- w + mu e x"
+          - "Name uses: noise cancellation, system identification, echo cancellation"
+        checkQuestions:
+          - "Why does LMS need a reference signal correlated with the noise?"
+          - "What does step size mu trade off?"
+      - estHours: 7
+        objectives:
+          - "Implement LMS and normalized LMS and tune step size for convergence versus misadjustment"
+          - "Implement RLS and compare convergence speed and cost per sample"
+          - "Use an adaptive filter to identify an unknown plant from input-output data"
+        checkQuestions:
+          - "Input power changes by 20 dB. Why does plain LMS become unstable and how does NLMS fix it?"
+          - "RLS converges in tens of samples but LMS takes thousands. Why, and what does RLS cost?"
+      - estHours: 11
+        objectives:
+          - "Bound LMS stability using the input autocorrelation eigenvalue spread"
+          - "Handle tracking of time-varying systems with forgetting and regularization"
+          - "Apply adaptive notch filtering to cancel motor or propeller vibrations in IMU data"
+        checkQuestions:
+          - "Why does eigenvalue spread of the input correlation slow LMS convergence and what decorrelation helps?"
+          - "An adaptive notch tracks rotor harmonics from an RPM signal. What is its advantage over a fixed notch?"
+  - id: random-signals-wiener
+    title: "Random signals and Wiener filtering"
+    kind: concept
+    tier: advanced
+    summary: "Modeling signals as stochastic processes with power spectra, and deriving the optimal linear filter that minimizes mean-square error."
+    tags: [random-signals, wiener, estimation]
+    prereqs: ["digital-filters", "joint-distributions"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define wide-sense stationarity, autocorrelation and power spectral density"
+          - "State the Wiener-Khinchin theorem"
+          - "Describe how LTI filtering reshapes the PSD of noise"
+        checkQuestions:
+          - "How does white noise of variance sigma^2 look in autocorrelation and spectrum?"
+          - "What is the output PSD of a filter H driven by white noise?"
+      - estHours: 8
+        objectives:
+          - "Derive the FIR Wiener filter from normal equations with autocorrelation and cross-correlation"
+          - "Estimate correlations from data and solve the Toeplitz system"
+          - "Apply Wiener smoothing to denoise a sensor signal"
+        checkQuestions:
+          - "Signal PSD 1/(1+w^2) in white noise: what does the optimal frequency response look like?"
+          - "Your estimated autocorrelation matrix is nearly singular. What goes wrong and how do you regularize?"
+      - estHours: 12
+        objectives:
+          - "Relate the Wiener filter to the steady-state Kalman filter and explain the differences"
+          - "Derive causal IIR Wiener filters via spectral factorization"
+          - "Use linear prediction and AR modeling for compression and analysis"
+        checkQuestions:
+          - "When does a steady-state Kalman filter equal the causal Wiener filter and what extra does Kalman handle?"
+          - "Why does causality force spectral factorization and how does it change the optimal filter?"

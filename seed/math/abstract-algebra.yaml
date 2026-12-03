@@ -1,0 +1,201 @@
+cluster: abstract-algebra
+name: "Abstract Algebra"
+domain: math
+topics:
+  - id: groups-basics
+    title: "Groups, subgroups and homomorphisms"
+    kind: concept
+    summary: "Sets with an associative operation, identity and inverses, plus structure-preserving maps; the algebra of symmetry."
+    tags: [algebra, groups, symmetry]
+    prereqs: ["sets-functions-relations", "modular-arithmetic"]
+    bridges: ["rotation-representations", "public-key-crypto"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State the group axioms and verify them for Z_n, S_n and the integers under addition"
+          - "Identify subgroups with the subgroup test"
+          - "Define homomorphism, kernel and isomorphism"
+        checkQuestions:
+          - "Is the set of nonzero integers mod 6 under multiplication a group? Why or why not?"
+          - "What is the order of the symmetric group S_4 and are its elements commutative?"
+      - estHours: 6
+        objectives:
+          - "Compute orders of elements and cyclic subgroups"
+          - "Prove Lagrange's theorem and use it to restrict possible subgroup orders"
+          - "Work with permutation cycle notation and sign"
+        checkQuestions:
+          - "A group has order 15. What orders can its elements have, and why must it be cyclic?"
+          - "Compute the order of the permutation (1 2 3)(4 5) and of its square."
+      - estHours: 9
+        objectives:
+          - "Classify small groups up to isomorphism (orders up to 8)"
+          - "Use Cayley's theorem and dihedral groups as concrete models"
+          - "Apply group structure to problems such as Rubik-like puzzles and symmetry counting"
+        checkQuestions:
+          - "List the groups of order 8 up to isomorphism and distinguish them by element orders."
+          - "Why is the group of unit residues mod p cyclic, and how does that matter for cryptography?"
+  - id: group-actions
+    title: "Group actions, orbits and stabilizers"
+    kind: concept
+    summary: "Groups acting on sets, with the orbit-stabiliser theorem giving counting tools and symmetry arguments."
+    tags: [algebra, group-actions, orbits]
+    prereqs: ["groups-basics"]
+    helpful: ["counting-principles"]
+    
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define a group action and give examples (rotations on a necklace, S_n on positions)"
+          - "Compute orbits and stabilisers"
+          - "State the orbit-stabiliser theorem"
+        checkQuestions:
+          - "Rotations of a square act on its 4 vertices. What are the orbits and stabilisers?"
+          - "How does |orbit| relate to |G| and |stabiliser|?"
+      - estHours: 6
+        objectives:
+          - "Count orbits with Burnside's lemma"
+          - "Use the class equation on conjugation"
+          - "Identify the kernel and faithfulness of an action"
+        checkQuestions:
+          - "Use Burnside to count 3-colourings of the corners of a triangle up to rotation and reflection."
+          - "State the class equation and use it to show a p-group has nontrivial centre."
+      - estHours: 9
+        objectives:
+          - "Use actions to prove Sylow-type and Cauchy theorems"
+          - "Apply symmetry reductions to search and game-solving problems"
+          - "Connect group actions to canonical forms and hashing of isomorphic structures"
+        checkQuestions:
+          - "Prove Cauchy's theorem using an action of a cyclic group on tuples."
+          - "How do you exploit board symmetry to cut a search space, and what is the best speedup?"
+  - id: rings-ideals
+    title: "Rings, ideals and polynomial rings"
+    kind: concept
+    summary: "Sets with addition and multiplication, ideals as the right notion of kernel, and polynomial rings that mirror the integers."
+    tags: [algebra, rings, polynomials]
+    prereqs: ["groups-basics"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State ring axioms and give examples (Z, Z_n, polynomials, matrices)"
+          - "Distinguish integral domains, units and zero divisors"
+          - "Define ideals and principal ideals"
+        checkQuestions:
+          - "Does Z_6 have zero divisors? List them and the units."
+          - "Why is the set of even integers an ideal of Z but the odd integers are not?"
+      - estHours: 6
+        objectives:
+          - "Do polynomial long division and compute polynomial gcds with Euclid"
+          - "Form quotient rings such as Z[x]/(x^2+1) and compute in them"
+          - "Prove that Z and F[x] are principal ideal domains"
+        checkQuestions:
+          - "Compute the gcd of x^4 - 1 and x^3 - 1 over the rationals."
+          - "What is the ring R[x]/(x^2+1) isomorphic to?"
+      - estHours: 9
+        objectives:
+          - "Compare unique factorisation, PIDs and Euclidean domains"
+          - "Use the ring homomorphism theorems and quotient constructions"
+          - "Apply polynomial rings in applications: CRC and checksums, polynomial hashing, FFT over rings"
+        checkQuestions:
+          - "Show Z[sqrt(-5)] fails unique factorisation with an explicit example."
+          - "How is a CRC computed as a remainder in GF(2)[x] and what makes a good generator polynomial?"
+  - id: quotient-groups-isomorphism
+    title: "Quotient groups and the isomorphism theorems"
+    tier: advanced
+    kind: concept
+    summary: "Collapsing a group along a normal subgroup to form quotients, and the isomorphism theorems relating kernels, images and subgroups."
+    tags: [algebra, quotient, homomorphism]
+    prereqs: ["groups-basics"]
+    helpful: ["rings-ideals"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define cosets and normal subgroups"
+          - "Form the quotient group G/N and its multiplication"
+          - "State the first isomorphism theorem"
+        checkQuestions:
+          - "Why must N be normal for coset multiplication to be well defined?"
+          - "What is Z/6Z and how does it relate to Z/2Z and Z/3Z?"
+      - estHours: 8
+        objectives:
+          - "Use the first isomorphism theorem to identify quotients as images"
+          - "Prove that kernels of homomorphisms are exactly normal subgroups"
+          - "Compute with the second and third isomorphism theorems"
+        checkQuestions:
+          - "Use the sign homomorphism to identify S_n / A_n."
+          - "Find the quotient of the group of nonzero reals under multiplication by the subgroup of positive reals."
+      - estHours: 12
+        objectives:
+          - "Use the correspondence theorem between subgroups of G/N and subgroups containing N"
+          - "Define simple groups and composition series, and recall that A_n is simple for n >= 5"
+          - "Relate the quotient construction to rings (R/I) and modules"
+        checkQuestions:
+          - "Why does simplicity of A_5 imply that its subgroups cannot all be built from smaller quotient pieces?"
+          - "How does the Jordan-Holder theorem say that composition factors are unique?"
+  - id: fields-extensions
+    title: "Fields and field extensions"
+    tier: advanced
+    kind: concept
+    summary: "Fields as rings where division works, built up by adjoining roots of polynomials; the framework for constructing number and finite fields."
+    tags: [algebra, fields, extensions]
+    prereqs: ["rings-ideals"]
+    helpful: ["vector-spaces"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define fields and give examples (Q, R, C, Z_p)"
+          - "Adjoin a root to build Q(sqrt 2) and C = R(i)"
+          - "Define degree of an extension via dimension"
+        checkQuestions:
+          - "Why is Z_p a field exactly when p is prime?"
+          - "What is the degree of Q(sqrt 2, sqrt 3) over Q and a basis?"
+      - estHours: 8
+        objectives:
+          - "Construct a field as F[x]/(p(x)) with p irreducible"
+          - "Prove the tower law [K:F] = [K:E][E:F]"
+          - "Find minimal polynomials of algebraic elements"
+        checkQuestions:
+          - "Find the minimal polynomial of sqrt 2 + sqrt 3 over Q."
+          - "Is x^3 + x + 1 irreducible over Z_2? Over Z_3? How do you check?"
+      - estHours: 12
+        objectives:
+          - "Explain why ruler-and-compass constructions give degree-power-of-two numbers"
+          - "Describe splitting fields and the idea of Galois groups"
+          - "Use field extensions for impossibility results such as doubling the cube"
+        checkQuestions:
+          - "Why does the tower law prove that doubling the cube is impossible?"
+          - "What does the Galois group of x^2 - 2 over Q look like and what does it say about the roots?"
+  - id: finite-fields
+    title: "Finite fields"
+    tier: advanced
+    kind: concept
+    summary: "Fields with p^n elements, their structure and arithmetic, underlying error-correcting codes, AES and elliptic-curve cryptography."
+    tags: [algebra, finite-fields, gf]
+    prereqs: ["fields-extensions", "fermat-euler"]
+    helpful: ["primitive-roots-discrete-log"]
+    bridges: ["symmetric-crypto-hashing"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State that finite fields exist exactly for prime power orders and are unique"
+          - "Build GF(4) or GF(8) from an irreducible polynomial over GF(2)"
+          - "Explain that the multiplicative group is cyclic"
+        checkQuestions:
+          - "Write the addition and multiplication tables of GF(4)."
+          - "Why can no field have 6 elements?"
+      - estHours: 8
+        objectives:
+          - "Perform arithmetic in GF(2^8) as used in AES, with polynomial reduction"
+          - "Compute inverses by extended Euclid on polynomials or by powering"
+          - "Find primitive elements and use log tables"
+        checkQuestions:
+          - "Multiply 0x57 by 0x83 in GF(2^8) with the AES polynomial x^8+x^4+x^3+x+1."
+          - "How many irreducible polynomials of degree 4 exist over GF(2)? Count them."
+      - estHours: 12
+        objectives:
+          - "Use the Frobenius map x to x^p and subfield structure"
+          - "Construct Reed-Solomon and BCH codes using evaluation over a finite field"
+          - "Choose the field representation (tables, carryless multiply, normal basis) for performance"
+        checkQuestions:
+          - "Why does the Frobenius map generate the Galois group of GF(p^n) over GF(p), and what is its order?"
+          - "How does a Reed-Solomon code of length 255 over GF(256) correct up to t errors with 2t parity symbols?"

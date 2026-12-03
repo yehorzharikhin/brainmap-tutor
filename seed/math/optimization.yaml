@@ -1,0 +1,370 @@
+cluster: optimization
+name: "Optimization"
+domain: math
+topics:
+  - id: convex-sets-functions
+    title: "Convex sets and functions"
+    kind: concept
+    summary: "The class of problems where local minima are global, and the tests that certify convexity of a set or function."
+    tags: [optimization, convexity, foundations]
+    prereqs: ["multivariable-derivatives", "positive-definite-quadratic-forms"]
+    helpful: ["vector-spaces"]
+    bridges: ["supervised-learning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define convex sets and convex functions and sketch examples"
+          - "Explain why every local minimum of a convex function is global"
+          - "Recognise norms, linear and quadratic forms as convex or not"
+        checkQuestions:
+          - "Is the union of two convex sets convex? Is their intersection?"
+          - "Why does convexity make an optimisation problem 'easy' in a practical sense?"
+      - estHours: 5
+        objectives:
+          - "Test convexity with the second-derivative or Hessian condition"
+          - "Use operations that preserve convexity (sum, max, composition rules)"
+          - "State Jensen's inequality and the first-order supporting-hyperplane condition"
+        checkQuestions:
+          - "Is f(x,y) = x^2 + xy + y^2 convex? And x^2 + 3xy + y^2?"
+          - "Show that the log-sum-exp function is convex. Why does that matter for softmax losses?"
+      - estHours: 7
+        objectives:
+          - "Prove a new function convex by composition rules and recognise hidden convexity"
+          - "Distinguish strong convexity, smoothness and condition number, and their effects"
+          - "Reformulate a problem into convex form via change of variables"
+        checkQuestions:
+          - "Is minimising the product x*y subject to x+y=1, x,y>0 convex? What about in log variables?"
+          - "A function is 1-strongly convex and L-smooth. What does L over 1 say about solvers?"
+  - id: gradient-descent
+    title: "Gradient descent and convergence rates"
+    kind: skill
+    summary: "Iteratively following the negative gradient, with step-size choices and the convergence rates that depend on smoothness and conditioning."
+    tags: [optimization, gradient, convergence]
+    prereqs: ["convex-sets-functions"]
+    helpful: ["conditioning-stability"]
+    bridges: ["optimizers-schedules", "neural-networks-backprop"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write the gradient descent update and explain the role of the step size"
+          - "Explain why too large a step diverges and too small crawls"
+          - "Run a few iterations by hand on a quadratic"
+        checkQuestions:
+          - "On f(x)=x^2 with step size 1.2, what happens to the iterates?"
+          - "Why does the negative gradient direction decrease f locally?"
+      - estHours: 6
+        objectives:
+          - "Prove O(1/k) for smooth convex and linear rate for strongly convex functions"
+          - "Choose step size 1/L and use backtracking line search"
+          - "Relate the rate to the condition number of a quadratic"
+        checkQuestions:
+          - "A quadratic has eigenvalues 1 and 100. What is the best fixed step size, and how many iterations to reach 1e-6?"
+          - "Why does gradient descent zig-zag on elongated valleys?"
+      - estHours: 8
+        objectives:
+          - "Apply momentum and Nesterov acceleration and state their rates"
+          - "Analyse behaviour on nonconvex objectives and saddle points"
+          - "Use preconditioning to improve conditioning"
+        checkQuestions:
+          - "Heavy-ball on a quadratic with condition number 10^4: how does iteration count scale versus plain descent?"
+          - "How does a diagonal preconditioner change the effective condition number, and when is it cheap to use?"
+  - id: linear-programming
+    title: "Linear programming and the simplex view"
+    kind: skill
+    summary: "Optimising a linear objective over a polyhedron: modelling problems as LPs and understanding why optima sit at vertices."
+    tags: [optimization, lp, simplex]
+    prereqs: ["vectors-matrices", "convex-sets-functions"]
+    helpful: ["gaussian-elimination"]
+    bridges: ["network-flow-algorithms"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Formulate a small resource allocation problem as an LP"
+          - "Describe the feasible region as a polyhedron and why optima occur at vertices"
+          - "Solve a 2-variable LP graphically"
+        checkQuestions:
+          - "A factory makes two products with limited machine hours. Write the LP and find the optimum graphically."
+          - "Why can an LP have no optimum, a unique one, or infinitely many?"
+      - estHours: 6
+        objectives:
+          - "Convert an LP to standard form with slack variables"
+          - "Run simplex pivots on a small tableau"
+          - "Model max-flow, assignment and minimax-error problems as LPs"
+        checkQuestions:
+          - "Perform one pivot of simplex on a given tableau and explain how the entering variable is chosen."
+          - "Express minimising the largest absolute residual |Ax-b|_inf as an LP."
+      - estHours: 8
+        objectives:
+          - "Explain degeneracy, cycling and the practical performance of simplex versus interior point"
+          - "Detect infeasibility and unboundedness from a solver's output"
+          - "Use total unimodularity to know when an LP gives integer solutions"
+        checkQuestions:
+          - "Simplex is exponential in the worst case but fast in practice. What explains that gap, informally?"
+          - "Why does the bipartite matching LP always have an integer optimum?"
+  - id: lp-duality
+    title: "LP duality and complementary slackness"
+    kind: concept
+    summary: "Every LP has a dual that bounds it from the other side; strong duality and complementary slackness give certificates of optimality."
+    tags: [optimization, duality, lp]
+    prereqs: ["linear-programming"]
+    helpful: ["kkt-lagrangian-duality"]
+    bridges: ["network-flow-algorithms"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write the dual of a standard-form LP"
+          - "State weak duality and why the dual gives a bound"
+          - "Interpret dual variables as shadow prices"
+        checkQuestions:
+          - "In a resource LP, what does a dual value of 3.5 on a machine constraint mean?"
+          - "Why must every feasible dual value bound every feasible primal value?"
+      - estHours: 5
+        objectives:
+          - "Apply strong duality and complementary slackness to verify an optimum"
+          - "Take duals of problems with mixed constraints systematically"
+          - "Use Farkas' lemma to certify infeasibility"
+        checkQuestions:
+          - "Given a primal solution, how do you use complementary slackness to recover the dual optimum?"
+          - "Derive the dual of the shortest-path LP and interpret it."
+      - estHours: 7
+        objectives:
+          - "Prove max-flow min-cut and König's theorem from LP duality"
+          - "Use dual solutions for sensitivity analysis and pricing"
+          - "Derive dual-based bounds for combinatorial relaxations"
+        checkQuestions:
+          - "Show how the max-flow LP's dual is the min-cut LP."
+          - "A dual-feasible solution gives a lower bound on a minimisation. How does branch and bound use that?"
+  - id: kkt-lagrangian-duality
+    title: "Lagrangian duality and KKT conditions"
+    kind: concept
+    summary: "Turning constrained problems into saddle problems with multipliers, and the optimality conditions that follow."
+    tags: [optimization, kkt, duality]
+    prereqs: ["lagrange-multipliers", "convex-sets-functions"]
+    helpful: ["lp-duality"]
+    bridges: ["svm-kernels"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Form the Lagrangian for inequality and equality constraints"
+          - "Explain the dual function as a lower bound on the primal optimum"
+          - "Interpret a multiplier as the price of a constraint"
+        checkQuestions:
+          - "Why is the dual function always concave, even if the primal is not convex?"
+          - "A constraint is inactive at the optimum. What is its multiplier and why?"
+      - estHours: 6
+        objectives:
+          - "Write and solve the KKT system for a small convex problem"
+          - "Check Slater's condition and strong duality"
+          - "Compute the dual problem in closed form for a quadratic objective"
+        checkQuestions:
+          - "Minimise x^2+y^2 subject to x+y >= 2. Solve using KKT and identify the active constraint."
+          - "State complementary slackness and explain which case analysis it produces."
+      - estHours: 8
+        objectives:
+          - "Derive the SVM dual and see why support vectors appear"
+          - "Use constraint qualifications and know when KKT is not necessary"
+          - "Interpret duality gap and use it as a stopping criterion"
+        checkQuestions:
+          - "Why do only some training points get nonzero multipliers in a hard-margin SVM?"
+          - "Give an example where KKT conditions fail at a minimiser, and the reason."
+  - id: newton-quasi-newton
+    title: "Newton and quasi-Newton methods"
+    kind: skill
+    summary: "Second-order methods that use curvature for fast local convergence, with BFGS and L-BFGS as practical approximations."
+    tags: [optimization, second-order, bfgs]
+    prereqs: ["gradient-descent", "root-finding"]
+    helpful: ["numerical-linear-solvers"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write Newton's step using the Hessian"
+          - "Explain quadratic convergence near a solution"
+          - "Describe why Newton solves a quadratic in one step"
+        checkQuestions:
+          - "How many Newton steps does a strictly convex quadratic need, and why?"
+          - "What goes wrong when the Hessian is indefinite?"
+      - estHours: 6
+        objectives:
+          - "Implement damped Newton with line search and Hessian regularisation"
+          - "Describe BFGS and its secant condition"
+          - "Count the cost per iteration versus iterations needed"
+        checkQuestions:
+          - "For n = 10^6 parameters, why is full Newton infeasible and what does L-BFGS store instead?"
+          - "Starting far from the optimum, Newton diverges. Name two fixes."
+      - estHours: 8
+        objectives:
+          - "Explain superlinear convergence of quasi-Newton and trust-region alternatives"
+          - "Use Gauss-Newton and Newton-CG when Hessian-vector products are available"
+          - "Choose between first- and second-order methods for a given problem"
+        checkQuestions:
+          - "Logistic regression with 50 features and 10^6 rows: pick a solver and justify it."
+          - "How does Newton-CG avoid forming the Hessian, and what does it cost per iteration?"
+  - id: stochastic-gradient-methods
+    title: "Stochastic gradient methods"
+    kind: skill
+    summary: "Optimising with noisy gradient estimates from minibatches, and how step size, noise and variance reduction shape convergence."
+    tags: [optimization, sgd, noise]
+    prereqs: ["gradient-descent", "expectation-variance"]
+    helpful: ["law-of-large-numbers-clt"]
+    bridges: ["optimizers-schedules", "data-parallel-training"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain SGD as gradient descent with an unbiased noisy gradient"
+          - "Describe the role of minibatch size and learning rate"
+          - "Explain why noise stalls convergence near the optimum"
+        checkQuestions:
+          - "Why does SGD often beat full-batch descent in wall-clock time on large datasets?"
+          - "What does decaying the step size do to the noise floor?"
+      - estHours: 6
+        objectives:
+          - "State the O(1/sqrt(k)) and strongly convex O(1/k) rates for SGD"
+          - "Choose a step-size schedule and minibatch size for a budget"
+          - "Implement momentum, Adam and iterate averaging and know their effects"
+        checkQuestions:
+          - "Doubling the minibatch halves gradient variance. Under what rule do you scale the learning rate?"
+          - "Why does Polyak averaging help with a constant step size?"
+      - estHours: 8
+        objectives:
+          - "Apply variance reduction (SVRG, SAGA) and say when it pays"
+          - "Reason about implicit regularisation and generalisation of SGD solutions"
+          - "Explain the critical batch size and the compute-versus-steps trade-off"
+        checkQuestions:
+          - "Past what batch size do returns diminish, and what signal tells you?"
+          - "When does variance reduction beat SGD, and why does it rarely matter for deep nets?"
+  - id: quadratic-programming
+    title: "Quadratic programming"
+    kind: skill
+    summary: "Minimising a quadratic under linear constraints: the model behind portfolio optimisation, SVMs and model predictive control."
+    tags: [optimization, qp, constrained]
+    prereqs: ["kkt-lagrangian-duality"]
+    helpful: ["positive-definite-quadratic-forms"]
+    bridges: ["mpc"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write a QP in standard form and say when it is convex"
+          - "Recognise portfolio, least-squares and SVM problems as QPs"
+          - "Solve an equality-constrained QP via a linear system"
+        checkQuestions:
+          - "Why does convexity of a QP depend only on the quadratic matrix being positive semidefinite?"
+          - "How do equality constraints turn a QP into one linear solve?"
+      - estHours: 6
+        objectives:
+          - "Form and solve the KKT system for equality-constrained QPs"
+          - "Describe active-set and interior-point approaches"
+          - "Formulate a mean-variance or control problem as a QP"
+        checkQuestions:
+          - "Write the KKT matrix for min 1/2 x'Qx + c'x s.t. Ax=b and say when it is nonsingular."
+          - "Active-set versus interior-point: which do you prefer for repeated small QPs with warm starts, and why?"
+      - estHours: 8
+        objectives:
+          - "Exploit sparsity and structure in large QPs"
+          - "Handle nonconvex QPs and recognise their hardness"
+          - "Use second-order cone and semidefinite relaxations conceptually"
+        checkQuestions:
+          - "An MPC controller solves a QP every 10 ms. What properties make that feasible, and what do you precompute?"
+          - "Why is a QP with an indefinite matrix NP-hard in general?"
+  - id: constrained-optimization-methods
+    title: "Constrained methods: projected gradient, penalties, interior point"
+    kind: skill
+    summary: "Algorithms that enforce constraints during optimisation, and the conditioning and feasibility trade-offs between them."
+    tags: [optimization, constrained, algorithms]
+    tier: advanced
+    prereqs: ["kkt-lagrangian-duality"]
+    helpful: ["newton-quasi-newton"]
+    bridges: ["mpc", "trajectory-optimization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe projected gradient descent and when projection is cheap"
+          - "Explain the quadratic penalty idea and its drawback"
+          - "Explain the barrier idea behind interior-point methods"
+        checkQuestions:
+          - "Projection onto a box is trivial. Why is projection onto an intersection of sets hard?"
+          - "Why does a large penalty parameter make the problem ill-conditioned?"
+      - estHours: 7
+        objectives:
+          - "Implement projected gradient on a simplex or box constraint"
+          - "Use the augmented Lagrangian / ADMM and explain multiplier updates"
+          - "Trace the central path of a log-barrier method on a small LP"
+        checkQuestions:
+          - "Describe how the barrier parameter is updated and what happens to the Newton step near the boundary."
+          - "ADMM splits a problem into two easy subproblems. Give an example where each is closed-form."
+      - estHours: 10
+        objectives:
+          - "Compare convergence and cost of penalty, augmented Lagrangian and interior-point methods"
+          - "Explain why interior point needs only tens of iterations independent of size"
+          - "Choose a method and warm-start strategy for a real-time or large-scale problem"
+        checkQuestions:
+          - "Which method suits a robot trajectory problem solved at 100 Hz, and why?"
+          - "Why are interior-point iterations expensive for huge sparse problems, and what is the alternative?"
+  - id: integer-combinatorial-optimization
+    title: "Integer and combinatorial optimization"
+    kind: concept
+    summary: "Optimising over discrete choices: relaxations, branch and bound, cutting planes and when problems stay tractable."
+    tags: [optimization, integer-programming, combinatorial]
+    tier: advanced
+    prereqs: ["lp-duality"]
+    helpful: ["np-completeness"]
+    bridges: ["np-completeness", "sat-smt-solvers"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Formulate knapsack, assignment and scheduling problems as integer programs"
+          - "Explain LP relaxation and the integrality gap"
+          - "Describe branch and bound at a high level"
+        checkQuestions:
+          - "Model a 0/1 knapsack as an IP and describe its LP relaxation."
+          - "Why can rounding an LP solution give an infeasible or poor answer?"
+      - estHours: 7
+        objectives:
+          - "Run branch and bound on a small IP, using bounds to prune"
+          - "Add cutting planes such as Gomory cuts to tighten a relaxation"
+          - "Use big-M and indicator formulations correctly"
+        checkQuestions:
+          - "A node's LP bound is 17.4 and the best integer solution so far is 17. Do you prune? Justify."
+          - "Why is a loose big-M harmful to solver performance?"
+      - estHours: 10
+        objectives:
+          - "Identify problems with totally unimodular constraint matrices"
+          - "Compare IP with dynamic programming, SAT and local search for a problem"
+          - "Strengthen a formulation and quantify improvement in the integrality gap"
+        checkQuestions:
+          - "Why is the shortest-path LP integral while TSP's is not, and how does that shape solver choice?"
+          - "Two formulations of the same facility-location problem have different LP bounds. Why does the tighter one solve faster?"
+  - id: nonconvex-landscapes
+    title: "Nonconvex optimization landscapes"
+    kind: concept
+    summary: "What local methods do on nonconvex objectives: saddle points, flat regions and why overparameterised problems are often benign."
+    tags: [optimization, nonconvex, landscapes]
+    tier: advanced
+    prereqs: ["gradient-descent"]
+    helpful: ["newton-quasi-newton"]
+    bridges: ["neural-networks-backprop", "training-debugging"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish local minima, saddle points and plateaus"
+          - "Explain why first-order stationarity is the achievable goal"
+          - "Describe how Hessian eigenvalues classify a critical point"
+        checkQuestions:
+          - "At a critical point the Hessian has eigenvalues (2, -0.5). What is it, and which direction escapes?"
+          - "Why do saddle points matter more than local minima in high dimensions?"
+      - estHours: 7
+        objectives:
+          - "Show gradient descent converges to stationary points at an O(1/sqrt(k)) rate"
+          - "Explain how noise helps escape saddles"
+          - "Analyse a simple nonconvex model such as matrix factorisation or a two-layer network"
+        checkQuestions:
+          - "Rank-1 matrix factorisation has no spurious local minima. What does that say about running gradient descent?"
+          - "Why does adding small noise to GD help at a strict saddle?"
+      - estHours: 10
+        objectives:
+          - "Discuss the Polyak-Lojasiewicz condition and why it yields linear rates"
+          - "Relate overparameterisation, flat minima and generalisation conceptually"
+          - "Design restarts, initialisation or continuation strategies for a nonconvex fit"
+        checkQuestions:
+          - "A bundle-adjustment problem keeps landing in poor local minima. What practical strategies do you use?"
+          - "How does overparameterisation make interpolation reachable by gradient descent?"

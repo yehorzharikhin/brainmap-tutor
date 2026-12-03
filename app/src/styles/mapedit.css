@@ -1,0 +1,633 @@
+/* ---------- map editing (A16, A17): composer, proposal card, where to start, first map ---------- */
+
+.map-composer {
+  width: min(92vw, 560px);
+}
+
+.map-composer textarea,
+.refine input {
+  width: 100%;
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.map-composer textarea:focus,
+.refine input:focus {
+  outline: none;
+  border-color: var(--ink-3);
+}
+
+.map-composer[data-drop] {
+  outline: 1px dashed var(--accent);
+  outline-offset: 6px;
+}
+
+.drop-hint {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.text-button[data-on] {
+  color: var(--missing);
+}
+
+.dialog-error {
+  font-size: var(--t-small);
+  color: var(--missing);
+}
+
+/* What was read from each attached document. */
+.attachments {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+}
+
+.attachments li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.attachment-name {
+  color: var(--ink);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-note {
+  flex: 1;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.attachments li[data-status='failed'] .attachment-note {
+  color: var(--missing);
+}
+
+/* One line while the model writes. */
+.draft-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.draft-progress .mono {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.draft-progress .text-button {
+  margin-left: auto;
+}
+
+.draft-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: draft-beat 1.4s var(--ease) infinite;
+}
+
+@keyframes draft-beat {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draft-dot {
+    animation: none;
+  }
+}
+
+/* ---------- the proposal card, beside its preview ---------- */
+
+.panel.proposal[data-entry='card'] {
+  display: flex;
+  max-height: calc(100% - 150px);
+}
+
+.panel.proposal[data-entry='card'] .panel-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding-bottom: var(--s-3);
+}
+
+/* The card hides sections by default; a proposal shows all of its own. */
+.panel.proposal[data-entry='card'] .panel-scroll > section {
+  display: block;
+  padding: 14px 0 6px;
+}
+
+.proposal .panel-title {
+  font-size: var(--t-lead);
+}
+
+.changes {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A line of the change; the whole line is the control. */
+.change {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  width: 100%;
+  padding: 5px 0;
+  text-align: left;
+  font-size: var(--t-body);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.change-group {
+  padding: 8px 0 3px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.changes + .changes {
+  margin-top: 4px;
+}
+
+.change[data-sub] {
+  padding-left: var(--s-4);
+}
+
+.change:hover .change-title {
+  text-decoration: underline var(--ink-4);
+  text-underline-offset: 3px;
+}
+
+.change-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.change-note {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.change[aria-pressed='false'] {
+  color: var(--ink-4);
+}
+
+.change[aria-pressed='false'] .change-title {
+  text-decoration: line-through var(--ink-4);
+}
+
+.proposal-issues {
+  padding: 12px 0 4px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.proposal-issues summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.proposal-issues ul {
+  margin: 8px 0 0;
+  padding-left: var(--s-4);
+}
+
+.proposal-issues li + li {
+  margin-top: 4px;
+}
+
+.panel.proposal[data-entry='card'] .proposal-foot {
+  display: grid;
+  gap: var(--s-3);
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.refine {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.refine input {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: var(--t-small);
+}
+
+.proposal-hint {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.proposal-foot .btn-primary {
+  justify-self: start;
+}
+
+/* ---------- where to start ---------- */
+
+.start-list {
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-item {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: var(--s-2);
+  row-gap: 2px;
+  width: 100%;
+  padding: 10px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.start-rank {
+  grid-row: span 3;
+  font-size: 12px;
+  color: var(--ink-3);
+  padding-top: 2px;
+}
+
+.start-title {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.start-item:hover .start-title {
+  text-decoration: underline var(--ink-4);
+  text-underline-offset: 3px;
+}
+
+.start-where {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.start-why {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* ---------- a focused cluster: what comes next, move to another domain ---------- */
+
+.cluster-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 6px;
+  padding-right: 6px;
+  border-right: 1px solid var(--rule);
+}
+
+.map-controls .cluster-actions .text-button {
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.move-to select {
+  field-sizing: content;
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.move-to select:hover,
+.move-to select:focus {
+  color: var(--ink);
+  outline: none;
+}
+
+/* ---------- /design ---------- */
+
+.ds-changes {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 404px;
+}
+
+/* On the zoom rule the words stand bare, like "Whole map". */
+.map-controls .cluster-actions .text-button::before {
+  display: none;
+}
+
+/* ---------- connect your AI (first screen, top of Settings) ---------- */
+
+.connect {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.connect-choices .model {
+  padding-bottom: var(--s-3);
+}
+
+.connect-choices .model-status {
+  margin-top: var(--s-1);
+}
+
+.connect-choices .model[aria-checked='true'] .model-status:not([data-ready]) {
+  color: var(--missing);
+}
+
+.connect-steps {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+
+.connect-steps ol {
+  margin: 0;
+  list-style: decimal;
+  padding-left: var(--s-4);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.connect-command {
+  font-size: var(--t-small);
+  color: var(--ink);
+}
+
+.connect-command-line {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-1) 0 var(--s-2);
+}
+
+.connect-command-line .connect-command {
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.connect-step {
+  margin: 0;
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.connect-plan-note {
+  color: var(--ink-2);
+}
+
+.connect-steps .key-field,
+.connect-steps .pref-add {
+  width: 100%;
+}
+
+.connect a {
+  color: inherit;
+  text-decoration: underline var(--ink-4);
+  text-underline-offset: 3px;
+}
+
+.connect-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  padding-top: var(--s-2);
+}
+
+.connect-result {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.connect-result[data-ok] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.connect-result[data-failed] {
+  color: var(--missing);
+}
+
+/* The model in use, on the top bar. Unconnected, it is the one warning there. */
+.bar-tools .bar-ai {
+  gap: 7px;
+  font-size: 12.5px;
+}
+
+.bar-tools .bar-ai[data-off] {
+  color: var(--missing);
+}
+
+/* S-77: someone other than the main learner is learning; said in the accent so it is not missed. */
+.bar-tools .bar-learner {
+  font-size: 12.5px;
+  color: var(--accent);
+}
+
+.bar-ai-mark {
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+@media (max-width: 900px) {
+  .bar-tools .bar-ai:not([data-off]) {
+    display: none;
+  }
+}
+
+.ds-connect {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 860px;
+}
+
+.ds-connect > .bar-tools {
+  display: flex;
+  gap: 22px;
+}
+
+/* ---------- refine before Apply (S-64) ---------- */
+
+.change-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.change-row .change {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.change-row .change-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.change-marks {
+  display: inline-flex;
+  gap: var(--s-2);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.change-row:hover .change-marks,
+.change-row:focus-within .change-marks {
+  opacity: 1;
+}
+
+/* Pointing at a row swaps its note for the marks, so the title keeps its room. */
+.change-row:hover .change-note,
+.change-row:focus-within .change-note,
+.change-row[data-pointed] .change-note {
+  display: none;
+}
+
+.change-row[data-pointed] .change-marks {
+  opacity: 1;
+}
+
+.change-row:not(:hover, :focus-within, [data-pointed]) .change-marks {
+  position: absolute;
+  pointer-events: none;
+}
+
+.mark-word {
+  padding: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.mark-word:hover {
+  color: var(--ink);
+}
+
+.mark-word[aria-pressed='true'] {
+  color: var(--ink);
+  text-decoration: underline var(--accent);
+  text-underline-offset: 3px;
+}
+
+.change-row[data-mark='know'] .change-note {
+  color: var(--ink-2);
+}
+
+/* The refinements so far: the draft before, what was asked, then now. */
+.refine-rounds {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 var(--s-3);
+  padding: 0 0 var(--s-3);
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-small);
+}
+
+.refine-rounds li {
+  display: grid;
+  gap: 1px;
+}
+
+.refine-was {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.refine-ask {
+  color: var(--ink);
+}
+
+.refine-ask .mono {
+  margin-right: var(--s-2);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.refine-rounds li[data-now] .refine-was {
+  color: var(--ink-2);
+}
+
+/* ---------- courses (A25) ---------- */
+
+.proposal-course {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+
+/* A long install command scrolls inside its line, never the page. */
+.connect-steps,
+.connect-steps ol,
+.connect-steps li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* S-183: exams found in a course's materials, under the proposal's title. */
+.proposal-exams {
+  display: grid;
+  gap: 4px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+}
+
+.proposal-exams li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.proposal-exams li > span:first-child {
+  flex: 1;
+}
+
+.proposal-exams .mono {
+  font-size: 11px;
+  color: var(--ink-2);
+}

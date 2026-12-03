@@ -1,0 +1,14 @@
+packages:
+  - app
+  - server
+  - mcp
+  - core
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+  protobufjs: false
+overrides:
+  # transformers.js runs only in the browser here (local dictation, S-62); its
+  # Node-only parts are not needed and are large.
+  onnxruntime-node: '-'
+  sharp: '-'

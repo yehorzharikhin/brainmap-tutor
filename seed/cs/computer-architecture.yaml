@@ -1,0 +1,432 @@
+cluster: computer-architecture
+name: "Computer Architecture"
+domain: cs
+topics:
+  - id: data-representation
+    title: "Data representation: integers, floats, endianness"
+    kind: concept
+    summary: "How integers, floats and multi-byte values are encoded in memory, and the overflow, rounding and byte-order traps that follow."
+    tags: [hardware, encoding, numerics]
+    prereqs: ["boolean-algebra"]
+    bridges: ["floating-point"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Convert between binary, hexadecimal and two's-complement signed values"
+          - "Describe the IEEE 754 layout: sign, biased exponent, significand and special values"
+          - "Explain little- versus big-endian byte order and where each appears"
+        checkQuestions:
+          - "What is the bit pattern of -1 as a 32-bit integer, and why?"
+          - "Why does 0.1 + 0.2 not equal 0.3 in binary floating point?"
+      - estHours: 4
+        objectives:
+          - "Predict results of signed/unsigned conversion, shifts, overflow and integer promotion in C and C++"
+          - "Decode a hex dump into integers, floats and struct fields given layout and endianness"
+          - "Apply bit tricks: masks, alignment round-up, popcount, power-of-two tests"
+        checkQuestions:
+          - "Above which integer does a 32-bit float stop representing every integer exactly, and why?"
+          - "A feed sends big-endian 64-bit prices to an x86 host. How do you decode them cheaply and safely?"
+      - estHours: 6
+        objectives:
+          - "Choose fixed-point or floating-point representations for prices and quantities and justify the choice"
+          - "Reason about denormals, NaN propagation and rounding modes and their performance effects"
+          - "Design compact, alignment-safe wire and in-memory encodings"
+        checkQuestions:
+          - "Why do accounting systems usually store money as scaled integers rather than doubles?"
+          - "A numeric kernel slows 50x as values decay toward zero. What is happening, and what stops it?"
+
+  - id: digital-logic
+    title: "Digital logic and combinational circuits"
+    kind: concept
+    summary: "How gates compose into adders, multiplexers, registers and state machines, and why propagation delay sets the clock rate."
+    tags: [hardware, logic, circuits]
+    prereqs: ["boolean-algebra"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Build truth tables for basic gates and compose them into a multiplexer and a full adder"
+          - "Distinguish combinational logic from sequential logic built on flip-flops and a clock"
+          - "Explain propagation delay and why the critical path limits clock frequency"
+        checkQuestions:
+          - "How does a ripple-carry adder work, and why does its delay grow with word width?"
+          - "What does a flip-flop provide that combinational gates alone cannot?"
+      - estHours: 5
+        objectives:
+          - "Design a small finite-state machine and derive its next-state and output logic"
+          - "Compute maximum clock frequency from logic delay, setup time and clock skew"
+          - "Compare ripple-carry and carry-lookahead adders on delay and gate count"
+        checkQuestions:
+          - "Logic delay is 3.2 ns, setup 0.2 ns, skew 0.1 ns. What is the maximum clock frequency?"
+          - "Design a Mealy detector for the bit sequence 1011 with overlap. How many states does it need?"
+      - estHours: 8
+        objectives:
+          - "Explain metastability and clock-domain crossing with synchronizers and asynchronous FIFOs"
+          - "Trade pipeline depth against latency and throughput in a datapath"
+          - "Relate logic depth, fan-out and wire delay to timing closure in CPUs and FPGAs"
+        checkQuestions:
+          - "Why does a two-flop synchronizer work for one bit but not for a multi-bit bus?"
+          - "A pipeline register raises the clock rate but results arrive a cycle later. When is that a win?"
+
+  - id: assembly-reading
+    title: "Reading assembly: x86-64 and ARM64"
+    kind: skill
+    summary: "Reading compiler output for x86-64 and ARM64 well enough to verify what a hot loop actually executes."
+    tags: [assembly, x86-64, arm64, compilers]
+    prereqs: ["data-representation"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Identify registers, addressing modes and common instructions in x86-64 and ARM64 listings"
+          - "Explain the stack, call and return, and the System V argument registers"
+          - "Map a simple C function to its unoptimized and optimized assembly"
+        checkQuestions:
+          - "In the System V x86-64 ABI, where do the first six integer arguments and the return value go?"
+          - "What does lea compute, and why do compilers use it for arithmetic?"
+      - estHours: 6
+        objectives:
+          - "Recognise inlining, unrolling, cmov, strength reduction and vectorized loops in -O2 output"
+          - "Locate hot instructions with a compiler explorer, objdump and perf annotate"
+          - "Spot hazards in a listing: false dependencies, spills, unexpected calls, divisions"
+        checkQuestions:
+          - "A loop you expected to vectorize shows scalar addsd. What do you look for around it?"
+          - "Why do compilers emit xor eax, eax instead of mov eax, 0?"
+      - estHours: 10
+        objectives:
+          - "Compare x86-64 and ARM64 code for one function: flags, addressing, encoding, calling convention"
+          - "Verify from assembly that a hot path has no allocation, lock, division or virtual call"
+          - "Reconstruct source-level intent and bugs from optimized, partially inlined code"
+        checkQuestions:
+          - "A popcnt loop runs 2x slower on one Intel generation. What output dependency do you look for?"
+          - "Compare-and-swap is lock cmpxchg on x86-64. What do you see on ARM64, and why does it matter?"
+
+  - id: cpu-pipeline
+    title: "Pipelining and hazards"
+    kind: concept
+    summary: "How splitting instruction execution into stages raises throughput, and how data, control and structural hazards limit it."
+    tags: [hardware, pipeline, microarchitecture]
+    prereqs: ["assembly-reading"]
+    helpful: ["digital-logic"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the classic five stages: fetch, decode, execute, memory, write-back"
+          - "Explain data, control and structural hazards with one example each"
+          - "Explain why pipelining raises throughput without shortening a single instruction's latency"
+        checkQuestions:
+          - "Why does a taken branch cost cycles that a straight-line instruction does not?"
+          - "What is forwarding (bypassing), and which hazard does it solve?"
+      - estHours: 4
+        objectives:
+          - "Draw pipeline diagrams with stalls and forwarding for a short instruction sequence"
+          - "Compute effective cycles per instruction from hazard frequencies and penalties"
+          - "Identify load-use and branch penalties in a given pipeline design"
+        checkQuestions:
+          - "20% of instructions are branches, 10% of those mispredict, penalty 15 cycles. How much CPI is added?"
+          - "An instruction uses the result of the load just before it. Why can forwarding not remove the stall?"
+      - estHours: 6
+        objectives:
+          - "Trade pipeline depth against clock rate and misprediction penalty"
+          - "Relate the textbook pipeline to modern front ends: decoders, micro-op cache, fusion"
+          - "Explain why deeper pipelines made branch prediction and speculation essential"
+        checkQuestions:
+          - "Why did 30-stage pipelines fall out of favour? Quantify the misprediction argument."
+          - "What does a micro-op cache save, and when does code fall out of it?"
+
+  - id: branch-prediction
+    title: "Branch prediction and speculation"
+    kind: concept
+    summary: "How CPUs guess branch direction and target to keep the pipeline full, and what a wrong guess costs."
+    tags: [hardware, branch-prediction, speculation]
+    prereqs: ["cpu-pipeline"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why the CPU must predict branches and what happens on a misprediction"
+          - "Describe two-bit counters, history-based prediction and the branch target buffer"
+          - "State the typical misprediction penalty on modern cores: roughly 15 to 20 cycles"
+        checkQuestions:
+          - "Why is summing elements above a threshold faster on a sorted array than on a shuffled one?"
+          - "What does the branch target buffer predict that a direction predictor does not?"
+      - estHours: 4
+        objectives:
+          - "Measure branch misses with perf stat and attribute them to source lines"
+          - "Explain what global-history predictors (gshare, TAGE-style) can and cannot learn"
+          - "Predict behaviour for loop exits, data-dependent branches and indirect calls"
+        checkQuestions:
+          - "1e9 iterations with a 50% unpredictable branch on a 4 GHz core. Estimate time lost to mispredictions."
+          - "Why is a virtual call over many object types harder to predict than a monomorphic one?"
+      - estHours: 8
+        objectives:
+          - "Explain speculative execution past predicted branches and the cost of squash and recovery"
+          - "Reason about predictor aliasing, warm-up and history pollution in benchmarks versus production"
+          - "Connect speculation to side channels and the cost of mitigations such as retpolines"
+        checkQuestions:
+          - "A benchmark on a short random test array shows almost no mispredictions. What went wrong?"
+          - "Why did retpolines slow indirect calls, and what replaced them on newer hardware?"
+
+  - id: out-of-order-execution
+    title: "Out-of-order and superscalar execution"
+    kind: concept
+    summary: "How register renaming, a reorder buffer and multiple execution ports let a core run independent instructions in parallel."
+    tags: [hardware, microarchitecture, ilp]
+    prereqs: ["cpu-pipeline", "branch-prediction"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain register renaming and how it removes false dependencies"
+          - "Describe the reorder buffer, scheduler and in-order retirement"
+          - "Explain instruction-level parallelism and why dependency chains bound it"
+        checkQuestions:
+          - "How can a core start a later instruction before an earlier one has finished?"
+          - "Why must instructions still retire in program order?"
+      - estHours: 6
+        objectives:
+          - "Estimate loop throughput from the latency bound of dependency chains versus the port bound"
+          - "Break a dependency chain with multiple accumulators and measure the speedup"
+          - "Predict cycles per iteration with instruction tables or llvm-mca"
+        checkQuestions:
+          - "A float sum has add latency 4 cycles and two add ports. What speedup can 8 accumulators give?"
+          - "Why does pointer chasing through a linked list defeat a 512-entry reorder buffer?"
+      - estHours: 10
+        objectives:
+          - "Explain memory disambiguation, store-to-load forwarding and the penalty when each fails"
+          - "Reason about how reorder-buffer size bounds memory-level parallelism for missing loads"
+          - "Analyse SMT: shared ports, caches and buffers, and when a sibling thread hurts latency"
+        checkQuestions:
+          - "A loop stores 4 bytes and then loads 8 bytes from the same address. Why is it slow?"
+          - "Independent cache misses overlap; dependent ones cannot. How does that shape data-structure choice?"
+
+  - id: cpu-caches
+    title: "Cache hierarchy and locality"
+    kind: concept
+    summary: "How L1/L2/L3 caches trade size for latency, and why access patterns dominate real performance."
+    tags: [hardware, memory, performance]
+    prereqs: ["data-representation"]
+    helpful: ["assembly-reading"]
+    bridges: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why a cache hierarchy exists and what each level trades off"
+          - "Describe cache lines, sets and associativity"
+          - "Predict which of two simple loops has better spatial locality"
+        checkQuestions:
+          - "Why is iterating a matrix row by row usually faster than column by column?"
+          - "What happens, step by step, on an L1 miss that hits in L2?"
+      - estHours: 4
+        objectives:
+          - "Compute set index, tag and offset for a given cache geometry"
+          - "Classify misses as cold, capacity or conflict in a real access trace"
+          - "Restructure a hot loop (blocking, layout change) and measure the effect"
+        checkQuestions:
+          - "A 32 KiB 8-way cache has 64-byte lines. How many sets, and which address bits pick the set?"
+          - "Your profiler shows a high L1 miss rate in a linked-list traversal. What do you change and why?"
+      - estHours: 8
+        objectives:
+          - "Design data layouts for a workload with given access patterns and justify them"
+          - "Reason about hardware prefetchers, TLB reach and cache effects together"
+          - "Estimate a loop's time from L1, L2, L3 and DRAM latencies (about 1, 4, 15 and 80 ns)"
+        checkQuestions:
+          - "When does structure-of-arrays lose to array-of-structures? Give a workload."
+          - "A power-of-two stride makes your benchmark 5x slower. Explain the mechanism and two fixes."
+
+  - id: cache-coherence-false-sharing
+    title: "Cache coherence and false sharing"
+    kind: concept
+    summary: "How cores keep shared cache lines consistent with MESI, and why unrelated variables on one line destroy scaling."
+    tags: [hardware, caches, multicore]
+    prereqs: ["cpu-caches@2"]
+    helpful: ["threads-locks"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe the MESI states and their transitions on local and remote reads and writes"
+          - "Explain false sharing: independent variables on one 64-byte line forcing ownership transfers"
+          - "Distinguish true sharing from false sharing in a multithreaded counter example"
+        checkQuestions:
+          - "Two threads increment separate counters yet run slower than one thread. What are the caches doing?"
+          - "What must happen before a core can write a line another core holds in Shared state?"
+      - estHours: 4
+        objectives:
+          - "Detect false sharing with perf c2c and HITM events"
+          - "Fix it with alignas(64) padding or per-thread data and measure the scaling change"
+          - "Estimate a cross-core line transfer: tens of nanoseconds, more across sockets"
+        checkQuestions:
+          - "An SPSC queue stores head and tail indices side by side. What does that cost? Give the fix."
+          - "perf c2c reports heavy HITM on one line. How do you find the fields and threads involved?"
+      - estHours: 8
+        objectives:
+          - "Explain 128-byte padding: adjacent-line prefetchers and 128-byte lines on some ARM cores"
+          - "Identify lock words, reference counts and statistics counters as hidden coherence traffic"
+          - "Design shared-state layouts that minimise ownership transfers for a given access pattern"
+        checkQuestions:
+          - "Why does a shared_ptr copied by many reader threads scale badly although nobody modifies the object?"
+          - "When is padding every field to its own cache line the wrong fix? State the cost."
+
+  - id: simd-vectorization
+    title: "SIMD and vector instruction sets"
+    kind: concept
+    summary: "How SSE, AVX, AVX-512, NEON and SVE process several elements per instruction, and what limits the real speedup."
+    tags: [hardware, simd, vectorization]
+    prereqs: ["assembly-reading", "cpu-caches"]
+    helpful: ["out-of-order-execution"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain data-level parallelism and vector register widths of 128, 256 and 512 bits"
+          - "Identify packed versus scalar instructions and lane counts for float and double"
+          - "Explain why contiguous data and independent iterations matter for vector code"
+        checkQuestions:
+          - "How many single-precision floats fit in an AVX2 register, and how many doubles in AVX-512?"
+          - "Why can a loop with a loop-carried dependency not be vectorized naively?"
+      - estHours: 6
+        objectives:
+          - "Write a vectorized loop with intrinsics, including the scalar remainder or a masked tail"
+          - "Vectorize conditional code with compares, blends and masks"
+          - "Measure achieved speedup and attribute the gap to memory bandwidth or port limits"
+        checkQuestions:
+          - "An AVX2 dot product over 1 GiB arrays is just 1.3x faster than scalar. What limits it?"
+          - "How do you compute a horizontal sum of a vector register, and why is it comparatively expensive?"
+      - estHours: 10
+        objectives:
+          - "Weigh AVX-512 frequency licences and transition costs against wider lanes for mixed workloads"
+          - "Compare fixed-width (AVX, NEON) with length-agnostic (SVE) designs and gather/scatter costs"
+          - "Design layouts and algorithms (structure-of-arrays, branchless, table-free) that vectorize well"
+        checkQuestions:
+          - "A service adds one small AVX-512 routine and its scalar code gets slower. Explain the mechanism."
+          - "When is gather-based vectorization slower than scalar code? State the conditions."
+
+  - id: numa-topology
+    title: "NUMA and memory topology"
+    kind: concept
+    summary: "How multi-socket machines split memory into nodes, why remote access is slower, and how placement policy controls it."
+    tags: [hardware, numa, memory, topology]
+    prereqs: ["cpu-caches", "virtual-memory"]
+    helpful: ["cpu-scheduling"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain NUMA nodes, local versus remote memory and the node distance matrix"
+          - "Describe first-touch allocation and why the initialising thread decides placement"
+          - "Read machine topology with lscpu, numactl --hardware and lstopo"
+        checkQuestions:
+          - "Why is memory attached to the other socket slower to access, and by roughly how much?"
+          - "A main thread zero-fills a huge array that worker threads then use. Where does the memory live?"
+      - estHours: 5
+        objectives:
+          - "Bind threads and memory with numactl, mbind and set_mempolicy and verify with numastat"
+          - "Measure local versus remote latency and bandwidth for a memory-bound kernel"
+          - "Find and fix a first-touch placement bug in a parallel program"
+        checkQuestions:
+          - "A parallel stencil on two sockets runs no faster than on one. What placement mistake explains it?"
+          - "numastat shows large numa_miss counts for a pinned process. What does that mean, and what caused it?"
+      - estHours: 8
+        objectives:
+          - "Explain automatic NUMA balancing: hinting faults, page migration and their latency cost"
+          - "Account for device locality: the NUMA node of each NIC and GPU and its PCIe root"
+          - "Reason about sub-NUMA clustering, L3 domains and per-socket memory-bandwidth saturation"
+        checkQuestions:
+          - "Why disable automatic NUMA balancing on a latency-critical host, and what must you do instead?"
+          - "Data loading runs on the socket far from the GPU. Name the costs and how to measure them."
+
+  - id: hardware-accelerators
+    title: "Accelerators compared: GPUs, FPGAs and ASICs"
+    kind: concept
+    summary: "What GPUs, FPGAs and ASICs each trade in throughput, latency, flexibility and cost relative to general-purpose CPUs."
+    tags: [hardware, gpu, fpga, asic]
+    prereqs: ["cpu-pipeline", "simd-vectorization"]
+    helpful: ["digital-logic"]
+    bridges: ["edge-gpu-platforms"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast CPU, GPU, FPGA and ASIC on parallelism style, programmability and development cost"
+          - "Explain why GPUs suit throughput-bound data-parallel work and FPGAs suit fixed low-latency pipelines"
+          - "Identify offload overheads: data transfer, launch latency, batching delay"
+        checkQuestions:
+          - "Why is a GPU poor at reacting to a single network packet within one microsecond?"
+          - "What does an FPGA offer that neither a CPU nor a GPU can?"
+      - estHours: 5
+        objectives:
+          - "Estimate break-even batch size for GPU offload from transfer and launch overheads"
+          - "Compare performance per watt and per unit cost across accelerator types for one workload"
+          - "Describe FPGA resources (LUTs, flip-flops, block RAM, DSP slices) and how designs map onto them"
+        checkQuestions:
+          - "An item costs 20 microseconds on CPU, 2 on GPU plus 300 per batch. Find the break-even batch."
+          - "A PCIe round trip costs several microseconds. What does that imply for accelerating a tick-to-trade path?"
+      - estHours: 8
+        objectives:
+          - "Choose among CPU, GPU, FPGA and ASIC given volume, latency target and rate of change"
+          - "Explain SmartNICs and in-network compute as a placement choice"
+          - "Explain why the end of Dennard scaling made specialisation the main source of gains"
+        checkQuestions:
+          - "Your packet-filtering rules change weekly. Which parts go on an FPGA and which stay in software? Justify."
+          - "Why do inference ASICs struggle to displace GPUs despite better efficiency on paper?"
+
+  - id: hardware-memory-models
+    title: "Hardware memory models and store buffers"
+    tier: advanced
+    kind: concept
+    summary: "Which reorderings store buffers and weakly ordered CPUs permit between cores, and which barriers restore the order code needs."
+    tags: [hardware, memory-model, concurrency]
+    prereqs: ["cache-coherence-false-sharing", "out-of-order-execution"]
+    helpful: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain the store buffer and why a core sees its own stores before other cores do"
+          - "State what x86 total store order allows: only a store followed by a load may reorder"
+          - "Contrast total store order with the weakly ordered ARM and POWER models"
+        checkQuestions:
+          - "On x86, two threads each set their own flag, then load the other's. How can both read 0?"
+          - "Why does concurrent code that works on x86 sometimes break when ported to ARM64?"
+      - estHours: 6
+        objectives:
+          - "Work store-buffering, message-passing and load-buffering litmus tests for x86 and ARM"
+          - "Place the minimal barrier (mfence, locked instruction, dmb, acquire/release) that forbids each outcome"
+          - "Map language-level memory orderings to instructions on x86-64 and ARM64"
+        checkQuestions:
+          - "Which C++ memory order makes a plain store a full barrier on x86, and what does it cost?"
+          - "Dekker-style mutual exclusion fails on x86 without a barrier. Where exactly must it go, and why?"
+      - estHours: 10
+        objectives:
+          - "Explain how x86 hides speculative load reordering using memory-order machine clears"
+          - "Reason about safe publication, double-checked locking and seqlocks under weak ordering"
+          - "Evaluate the cost of barriers and locked instructions on a hot path"
+        checkQuestions:
+          - "A seqlock reader works on x86 but returns torn data on ARM. Which ordering assumption broke?"
+          - "What is a memory-ordering machine clear, and when does it appear in a contended loop?"
+
+  - id: performance-counters
+    title: "Performance counters and microarchitectural analysis"
+    tier: advanced
+    kind: skill
+    summary: "Using the hardware performance monitoring unit to count and sample microarchitectural events and attribute cycles to causes."
+    tags: [performance, pmu, profiling, microarchitecture]
+    prereqs: ["out-of-order-execution", "cpu-caches@2"]
+    helpful: ["profiling-tools"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain what the PMU counts: cycles, instructions, cache and TLB misses, branch mispredictions"
+          - "Distinguish counting mode from sampling mode"
+          - "Interpret instructions per cycle and misses per thousand instructions for a workload"
+        checkQuestions:
+          - "A program shows IPC 0.4. What does that suggest, and which counters do you check next?"
+          - "A core has few programmable counters. What happens when you request more events than that?"
+      - estHours: 6
+        objectives:
+          - "Use perf stat and perf record with chosen events and precise (PEBS) sampling"
+          - "Compute derived metrics: MPKI, miss ratios, estimated cycles lost per event class"
+          - "Recognise skid, multiplexing error and scaling artefacts in counter data"
+        checkQuestions:
+          - "perf shows 5 LLC misses per 1000 instructions at IPC 0.5. Bound the memory-stall share of cycles."
+          - "A profile blames the instruction after an expensive load. Name the effect and how to avoid it."
+      - estHours: 10
+        objectives:
+          - "Reconstruct hot-path branch behaviour and timing from last-branch records and precise events"
+          - "Design counter experiments separating front-end, back-end, speculation and retirement effects"
+          - "Judge counter validity under virtualization, SMT and frequency scaling"
+        checkQuestions:
+          - "Twelve events are multiplexed onto eight counters. How does that distort a 50 ms phase?"
+          - "How would you prove with counters that a regression comes from 4K aliasing or store-forwarding stalls?"

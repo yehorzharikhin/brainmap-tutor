@@ -1,0 +1,206 @@
+cluster: formal-methods
+name: "Formal Methods"
+domain: cs
+topics:
+  - id: specifications-invariants
+    title: "Specifications, invariants and contracts"
+    kind: concept
+    summary: "Stating precisely what code must do: preconditions, postconditions, invariants, and safety and liveness properties of systems."
+    tags: [formal-methods, specifications, invariants]
+    prereqs: ["logic-proofs"]
+    helpful: ["induction-recursion"]
+    bridges: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Define preconditions, postconditions and invariants"
+          - "Distinguish safety from liveness properties"
+          - "Explain what a loop invariant must satisfy: initiation, preservation and usefulness"
+        checkQuestions:
+          - "How do safety and liveness properties differ? Give one of each for a bounded queue."
+          - "Who is at fault when a precondition fails, and who when a postcondition fails?"
+      - estHours: 5
+        objectives:
+          - "Write loop invariants for binary search, partition and in-place algorithms"
+          - "State representation invariants for data structures and check them in tests"
+          - "Encode contracts as assertions with appropriate checking cost"
+        checkQuestions:
+          - "State the loop invariant of Lomuto partition precisely."
+          - "Write the representation invariant of a ring buffer with head, tail and capacity."
+      - estHours: 8
+        objectives:
+          - "Specify a concurrent or distributed component: state, actions, invariants and refinement"
+          - "Strengthen a true but non-inductive invariant until it becomes provable"
+          - "Decide how much specification a project warrants and where it pays"
+        checkQuestions:
+          - "An invariant holds in every reachable state but is not inductive. What does that mean, and the fix?"
+          - "Specify exactly-once delivery precisely enough to test. Which assumptions must be stated?"
+
+  - id: property-testing-fuzzing
+    title: "Property-based testing and fuzzing"
+    kind: skill
+    summary: "Testing with generated inputs: properties checked on random data with shrinking, and coverage-guided fuzzing to find crashes."
+    tags: [testing, fuzzing, property-based-testing]
+    prereqs: ["specifications-invariants"]
+    helpful: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Contrast example-based tests with property-based tests"
+          - "Explain generators, shrinking and test oracles"
+          - "Describe coverage-guided fuzzing and its feedback loop"
+        checkQuestions:
+          - "What is shrinking, and why does it matter?"
+          - "How does a coverage-guided fuzzer decide which inputs to keep?"
+      - estHours: 5
+        objectives:
+          - "Write round-trip, model-based, metamorphic and invariant properties"
+          - "Write a libFuzzer or AFL harness for a parser with sanitizers enabled"
+          - "Design generators that reach deep states instead of failing validation early"
+        checkQuestions:
+          - "Give three properties for testing a custom hash map against std::unordered_map."
+          - "A fuzzer plateaus at a checksum comparison. Which techniques get past it?"
+      - estHours: 8
+        objectives:
+          - "Apply stateful and differential testing to concurrent or protocol code"
+          - "Build deterministic simulation with fault injection for a distributed component"
+          - "Weigh coverage against bug yield and budget fuzzing in CI"
+        checkQuestions:
+          - "How do you test a lock-free queue for linearizability rather than just for crashes?"
+          - "Two implementations disagree under differential fuzzing and the specification is silent. How do you triage?"
+
+  - id: model-checking-tla
+    title: "Model checking and TLA+"
+    kind: skill
+    summary: "Exhaustively exploring the states of a design model to find concurrency and protocol bugs before any code exists."
+    tags: [formal-methods, model-checking, tla-plus]
+    prereqs: ["specifications-invariants"]
+    helpful: ["distributed-models-failures", "race-conditions-deadlocks"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain explicit-state model checking and the state-explosion problem"
+          - "Describe a TLA+ specification: variables, Init, Next, invariants and temporal properties"
+          - "Explain what a counterexample trace shows"
+        checkQuestions:
+          - "What does a model checker explore, and how does that differ from testing?"
+          - "Why does checking a three-node model say anything about a hundred-node system?"
+      - estHours: 8
+        objectives:
+          - "Specify a mutex or two-phase commit in TLA+ or PlusCal and check it with TLC"
+          - "State safety invariants and liveness properties with fairness conditions"
+          - "Bound the model with symmetry sets, state constraints and small constants"
+        checkQuestions:
+          - "A liveness property fails with a trace that stutters forever. What is missing from the specification?"
+          - "Model message loss and duplication in the Next relation. What do the actions look like?"
+      - estHours: 12
+        objectives:
+          - "Model a real protocol at the right level of abstraction and find a design bug"
+          - "Relate a specification to a higher-level one with a refinement mapping"
+          - "Compare explicit-state, symbolic and bounded model checking"
+        checkQuestions:
+          - "TLC finds no violation. What have you established, and what can still be wrong in the implementation?"
+          - "The state space explodes at four nodes. Which abstractions or reductions do you apply first?"
+
+  - id: sat-smt-solvers
+    title: "SAT and SMT solvers"
+    kind: concept
+    summary: "How modern solvers decide Boolean and theory constraints, and how to encode verification and search problems for them."
+    tags: [formal-methods, sat, smt]
+    prereqs: ["np-completeness", "specifications-invariants"]
+    helpful: ["boolean-algebra"]
+    bridges: ["integer-combinatorial-optimization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain conjunctive normal form, unit propagation and the DPLL procedure"
+          - "Describe what SMT adds: theories such as bit-vectors, arrays and linear arithmetic"
+          - "Recognise problems worth encoding for a solver"
+        checkQuestions:
+          - "What is unit propagation, and why does it dominate solver running time?"
+          - "How does an SMT query differ from a SAT query?"
+      - estHours: 8
+        objectives:
+          - "Encode constraints in CNF: Tseitin transformation, at-most-one and cardinality constraints"
+          - "Solve scheduling, puzzle and bit-manipulation queries through a solver API"
+          - "Prove two bit-vector expressions equivalent with a solver"
+        checkQuestions:
+          - "Why does Tseitin encoding avoid the exponential blow-up of naive CNF conversion?"
+          - "Use a solver to prove x & -x isolates the lowest set bit. What exactly do you assert?"
+      - estHours: 12
+        objectives:
+          - "Explain CDCL: implication graphs, clause learning, non-chronological backtracking and restarts"
+          - "Improve encodings with symmetry breaking, incremental solving and theory choice"
+          - "Explain how symbolic execution and bounded model checking reduce programs to SMT"
+        checkQuestions:
+          - "What does a learned clause represent, and why is the first unique implication point used?"
+          - "A bit-vector query with 64-bit multiplication times out. Why is it hard, and what can you try?"
+
+  - id: hoare-logic
+    title: "Hoare logic and program verification"
+    tier: advanced
+    kind: concept
+    summary: "Proving programs correct with pre- and postcondition triples, weakest preconditions and loop invariants, extended to heaps by separation logic."
+    tags: [formal-methods, hoare-logic, verification]
+    prereqs: ["specifications-invariants"]
+    helpful: ["induction-recursion", "sat-smt-solvers"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Read Hoare triples and distinguish partial from total correctness"
+          - "State the assignment, sequence, conditional, loop and consequence rules"
+          - "Explain weakest preconditions"
+        checkQuestions:
+          - "What does {P} C {Q} claim, and what does it leave open about termination?"
+          - "Why does the assignment rule substitute backwards into the postcondition?"
+      - estHours: 8
+        objectives:
+          - "Compute weakest preconditions for straight-line and branching code"
+          - "Prove a loop correct with an invariant and a variant"
+          - "Verify small programs in Dafny or a similar tool"
+        checkQuestions:
+          - "Compute wp(x := x + 1; y := x * 2, y > 10)."
+          - "Prove integer division by repeated subtraction correct. Give the invariant and the variant."
+      - estHours: 12
+        objectives:
+          - "Use separation logic: points-to assertions, separating conjunction and the frame rule"
+          - "Explain how verification-condition generators hand proof obligations to SMT solvers"
+          - "Judge what is practical to verify in systems code, and at what cost"
+        checkQuestions:
+          - "What does the frame rule let you conclude, and why does plain Hoare logic struggle with aliasing?"
+          - "Specify in-place linked-list reversal in separation logic. What is the loop invariant?"
+
+  - id: proof-assistants
+    title: "Proof assistants and dependent types"
+    tier: advanced
+    kind: concept
+    summary: "Machine-checked proofs built on dependent type theory: propositions as types, tactics, and what a verified artifact really guarantees."
+    tags: [formal-methods, proof-assistants, dependent-types]
+    prereqs: ["type-systems", "hoare-logic@1"]
+    helpful: ["functional-programming"]
+    bridges: ["logic-proofs"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the Curry-Howard correspondence between propositions and types"
+          - "Describe dependent types using a length-indexed vector"
+          - "Explain what a proof assistant's trusted kernel checks"
+        checkQuestions:
+          - "Under Curry-Howard, what do function types, pair types and sum types correspond to?"
+          - "What can a dependent type express that an ordinary generic type cannot?"
+      - estHours: 10
+        objectives:
+          - "Prove list and arithmetic lemmas by induction in Lean or Coq"
+          - "Define inductive types and structurally recursive functions that pass the termination checker"
+          - "Use tactics and read the proof terms they produce"
+        checkQuestions:
+          - "Prove that reversing a list twice yields the original. Which auxiliary lemma is needed?"
+          - "Why does the assistant reject a recursive function that is not structurally decreasing?"
+      - estHours: 16
+        objectives:
+          - "Verify a small algorithm or data structure end to end and extract runnable code"
+          - "Explain what verified compilers and kernels actually guarantee, and under which assumptions"
+          - "Weigh proof effort and trusted computing base against testing and model checking"
+        checkQuestions:
+          - "A verified compiler still miscompiles a program. Given the proof, where can the bug be?"
+          - "Why must functions be total in most proof assistants? What breaks otherwise?"

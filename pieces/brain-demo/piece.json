@@ -1,0 +1,9 @@
+{
+  "name": "brain-demo",
+  "title": "Brain: one map, one question at a time",
+  "format": { "width": 1920, "height": 1080, "fps": 24, "bpm": 120, "duration": 70.0, "frames": 1680 },
+  "formats": ["16:9"],
+  "storyFormat": "fixed-stage journey (one page, real screens taped on it, hard cuts on the beat, a held payoff)",
+  "style": "sketchbook",
+  "review": { "safe": { "top": 60, "bottom": 60, "right": 60 }, "deadMax": 4.5, "refs": {} }
+}

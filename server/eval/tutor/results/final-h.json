@@ -1,0 +1,692 @@
+{
+ "label": "final-h",
+ "at": "2026-12-01T03:31:19.901Z",
+ "kind": "forced",
+ "reference": "ref-p8",
+ "set": "holdout",
+ "provider": "claude-code",
+ "models": {
+  "tutor": "sonnet",
+  "learner": "haiku",
+  "judge": "claude-opus-5-5"
+ },
+ "scenarios": [
+  "lagrange-beginner",
+  "btree-review-strong",
+  "race-quiz-voice",
+  "regression-offtopic",
+  "bfs-skip-explorer",
+  "tokenization-voice"
+ ],
+ "summaries": [
+  {
+   "mode": "efficient",
+   "sessions": 6,
+   "minutes": 56,
+   "turns": 41,
+   "tokens": {
+    "input": 82,
+    "cacheRead": 211280,
+    "cacheWrite": 54108,
+    "output": 18107,
+    "total": 283577,
+    "uncached": 72297
+   },
+   "costUsd": 0.359,
+   "perHour": {
+    "tokens": 304675,
+    "uncached": 77676,
+    "withoutCacheReads": 77676,
+    "budget": 100376,
+    "costUsd": 0.385
+   },
+   "perTurn": {
+    "p50": 6353,
+    "p95": 10194,
+    "uncachedP95": 4245,
+    "outputP95": 1029
+   },
+   "latency": {
+    "ttftP50": 2566,
+    "ttftP95": 5853,
+    "replyP50": 5635,
+    "replyP95": 9858
+   },
+   "objectives": {
+    "reached": 6.29,
+    "tokensPer": 45084,
+    "uncachedPer": 11494
+   },
+   "quality": {
+    "mean": null,
+    "sd": null,
+    "criteria": {
+     "correct": 0,
+     "diagnosis": 0,
+     "method": 0,
+     "continuity": 0,
+     "clarity": 0,
+     "record": 0
+    }
+   },
+   "profile": {
+    "groups": {
+     "instructions": 3183,
+     "topic context": 1267,
+     "history": 908,
+     "notes": 580,
+     "visuals": 184,
+     "message": 151,
+     "overhead": 136,
+     "profile": 65
+    },
+    "sections": {
+     "instructions.rules-that-hold-in-every-session": 862,
+     "history.tutor": 606,
+     "history.notes": 516,
+     "context.levels": 461,
+     "instructions.writing-back": 446,
+     "instructions.a-learning-session-learn": 334,
+     "history.learner": 302,
+     "instructions.before-anything-else": 298,
+     "instructions.what-the-learner-sees": 286,
+     "context.cluster": 281,
+     "instructions.steps": 252,
+     "instructions.formulas": 211,
+     "context.steps": 201,
+     "instructions.pages": 180,
+     "message.text": 151,
+     "instructions.topics-that-are-not-on-the-map": 118,
+     "message.visualFormat": 107,
+     "instructions.reviews-review": 89,
+     "instructions.ending-a-session": 89,
+     "context.topic": 87,
+     "context.related": 86,
+     "context.opens": 83,
+     "instructions.visuals": 73,
+     "message.notes": 64,
+     "context.prereqs": 50,
+     "context.profile": 45,
+     "context.level": 20,
+     "instructions.quizzes-quiz-and-i-know-this-know": 19,
+     "context.header": 13,
+     "history.visualRefs": 4,
+     "context.goals": 3
+    },
+    "promptPerTurn": 6475,
+    "overhead": 136,
+    "charsPerToken": 2.58
+   },
+   "output": {
+    "prose": 205,
+    "blocks": 124,
+    "thinking": 89,
+    "visuals": 8
+   },
+   "byType": {
+    "plan": {
+     "turns": 6,
+     "tokens": 5040,
+     "uncached": 3872,
+     "output": 214,
+     "words": 58
+    },
+    "grade": {
+     "turns": 23,
+     "tokens": 6719,
+     "uncached": 1203,
+     "output": 357,
+     "words": 95
+    },
+    "explain": {
+     "turns": 1,
+     "tokens": 7493,
+     "uncached": 1380,
+     "output": 544,
+     "words": 111
+    },
+    "hint": {
+     "turns": 1,
+     "tokens": 8831,
+     "uncached": 876,
+     "output": 142,
+     "words": 70
+    },
+    "chat": {
+     "turns": 2,
+     "tokens": 6152,
+     "uncached": 1325,
+     "output": 657,
+     "words": 165
+    },
+    "visual": {
+     "turns": 2,
+     "tokens": 7884,
+     "uncached": 2380,
+     "output": 478,
+     "words": 126
+    },
+    "end": {
+     "turns": 6,
+     "tokens": 9068,
+     "uncached": 1956,
+     "output": 942,
+     "words": 54
+    }
+   },
+   "visuals": {
+    "total": 2,
+    "replies": 2,
+    "perReply": 0.05,
+    "maxInReply": 1,
+    "overLimit": 0,
+    "invalid": 0,
+    "kinds": {
+     "plot-lab": 2
+    }
+   },
+   "cache": {
+    "expiredShare": 0.086,
+    "costPerHour5m": 0.422,
+    "costPerHour1h": 0.473
+   },
+   "checks": {
+    "recorded": "6/6",
+    "skipRecorded": "1/1",
+    "multiQuestionRate": 0.17,
+    "wordsPerReply": 88,
+    "errors": 0
+   }
+  },
+  {
+   "mode": "balanced",
+   "sessions": 6,
+   "minutes": 54,
+   "turns": 41,
+   "tokens": {
+    "input": 82,
+    "cacheRead": 298406,
+    "cacheWrite": 59117,
+    "output": 23677,
+    "total": 381282,
+    "uncached": 82876
+   },
+   "costUsd": 0.444,
+   "perHour": {
+    "tokens": 426551,
+    "uncached": 92716,
+    "withoutCacheReads": 92716,
+    "budget": 126099,
+    "costUsd": 0.497
+   },
+   "perTurn": {
+    "p50": 8873,
+    "p95": 12333,
+    "uncachedP95": 6599,
+    "outputP95": 1230
+   },
+   "latency": {
+    "ttftP50": 2956,
+    "ttftP95": 6519,
+    "replyP50": 6500,
+    "replyP95": 10749
+   },
+   "objectives": {
+    "reached": 1.43,
+    "tokensPer": 266631,
+    "uncachedPer": 57955
+   },
+   "quality": {
+    "mean": null,
+    "sd": null,
+    "criteria": {
+     "correct": 0,
+     "diagnosis": 0,
+     "method": 0,
+     "continuity": 0,
+     "clarity": 0,
+     "record": 0
+    }
+   },
+   "profile": {
+    "groups": {
+     "instructions": 3386,
+     "visuals": 2367,
+     "topic context": 1261,
+     "history": 1141,
+     "notes": 258,
+     "message": 146,
+     "overhead": 98,
+     "profile": 65
+    },
+    "sections": {
+     "instructions.visuals": 1865,
+     "instructions.rules-that-hold-in-every-session": 858,
+     "history.tutor": 843,
+     "context.visualShapes": 493,
+     "context.levels": 459,
+     "instructions.writing-back": 444,
+     "instructions.a-learning-session-learn": 333,
+     "history.learner": 298,
+     "instructions.before-anything-else": 297,
+     "instructions.what-the-learner-sees": 285,
+     "context.cluster": 280,
+     "instructions.steps": 251,
+     "instructions.reply-size": 215,
+     "instructions.formulas": 210,
+     "history.notes": 203,
+     "context.steps": 200,
+     "instructions.pages": 180,
+     "message.text": 146,
+     "instructions.topics-that-are-not-on-the-map": 118,
+     "instructions.reviews-review": 89,
+     "instructions.ending-a-session": 89,
+     "context.topic": 87,
+     "context.related": 86,
+     "context.opens": 83,
+     "message.notes": 55,
+     "context.prereqs": 50,
+     "context.profile": 45,
+     "context.level": 20,
+     "instructions.quizzes-quiz-and-i-know-this-know": 19,
+     "context.header": 13,
+     "history.visualRefs": 10,
+     "context.goals": 3,
+     "context.other": 1
+    },
+    "promptPerTurn": 8722,
+    "overhead": 98,
+    "charsPerToken": 2.59
+   },
+   "output": {
+    "prose": 227,
+    "thinking": 143,
+    "blocks": 140,
+    "visuals": 58
+   },
+   "byType": {
+    "plan": {
+     "turns": 6,
+     "tokens": 7582,
+     "uncached": 5143,
+     "output": 303,
+     "words": 70
+    },
+    "grade": {
+     "turns": 23,
+     "tokens": 9123,
+     "uncached": 1242,
+     "output": 440,
+     "words": 117
+    },
+    "explain": {
+     "turns": 1,
+     "tokens": 9597,
+     "uncached": 1154,
+     "output": 295,
+     "words": 162
+    },
+    "hint": {
+     "turns": 1,
+     "tokens": 9777,
+     "uncached": 1522,
+     "output": 628,
+     "words": 110
+    },
+    "chat": {
+     "turns": 2,
+     "tokens": 8653,
+     "uncached": 1376,
+     "output": 664,
+     "words": 139
+    },
+    "visual": {
+     "turns": 2,
+     "tokens": 10879,
+     "uncached": 2812,
+     "output": 1670,
+     "words": 139
+    },
+    "end": {
+     "turns": 6,
+     "tokens": 11254,
+     "uncached": 2065,
+     "output": 1025,
+     "words": 62
+    }
+   },
+   "visuals": {
+    "total": 7,
+    "replies": 7,
+    "perReply": 0.17,
+    "maxInReply": 1,
+    "overLimit": 0,
+    "invalid": 1,
+    "kinds": {
+     "plot-lab": 3,
+     "explorable": 1,
+     "graph": 2,
+     "explorer": 1
+    }
+   },
+   "cache": {
+    "expiredShare": 0.086,
+    "costPerHour5m": 0.553,
+    "costPerHour1h": 0.596
+   },
+   "checks": {
+    "recorded": "6/6",
+    "skipRecorded": "1/1",
+    "multiQuestionRate": 0.07,
+    "wordsPerReply": 105,
+    "errors": 0
+   }
+  },
+  {
+   "mode": "max",
+   "sessions": 6,
+   "minutes": 71,
+   "turns": 41,
+   "tokens": {
+    "input": 84,
+    "cacheRead": 333913,
+    "cacheWrite": 70317,
+    "output": 38750,
+    "total": 443064,
+    "uncached": 109151
+   },
+   "costUsd": 0.63,
+   "perHour": {
+    "tokens": 376410,
+    "uncached": 92731,
+    "withoutCacheReads": 92731,
+    "budget": 121099,
+    "costUsd": 0.535
+   },
+   "perTurn": {
+    "p50": 10819,
+    "p95": 13834,
+    "uncachedP95": 7356,
+    "outputP95": 1640
+   },
+   "latency": {
+    "ttftP50": 3903,
+    "ttftP95": 7310,
+    "replyP50": 7831,
+    "replyP95": 14596
+   },
+   "objectives": {
+    "reached": 4.43,
+    "tokensPer": 100014,
+    "uncachedPer": 24639
+   },
+   "quality": {
+    "mean": null,
+    "sd": null,
+    "criteria": {
+     "correct": 0,
+     "diagnosis": 0,
+     "method": 0,
+     "continuity": 0,
+     "clarity": 0,
+     "record": 0
+    }
+   },
+   "profile": {
+    "groups": {
+     "instructions": 3363,
+     "visuals": 2886,
+     "history": 1336,
+     "topic context": 1252,
+     "notes": 590,
+     "overhead": 162,
+     "message": 155,
+     "profile": 65
+    },
+    "sections": {
+     "instructions.visuals": 1907,
+     "history.tutor": 1014,
+     "context.visualShapes": 953,
+     "instructions.rules-that-hold-in-every-session": 851,
+     "context.levels": 455,
+     "history.notes": 445,
+     "instructions.writing-back": 441,
+     "instructions.a-learning-session-learn": 332,
+     "history.learner": 323,
+     "instructions.before-anything-else": 294,
+     "instructions.what-the-learner-sees": 282,
+     "context.cluster": 277,
+     "instructions.steps": 250,
+     "instructions.reply-size": 214,
+     "instructions.formulas": 208,
+     "context.steps": 199,
+     "instructions.pages": 179,
+     "message.text": 155,
+     "message.notes": 145,
+     "instructions.topics-that-are-not-on-the-map": 117,
+     "instructions.reviews-review": 88,
+     "instructions.ending-a-session": 88,
+     "context.topic": 86,
+     "context.related": 85,
+     "context.opens": 82,
+     "context.prereqs": 49,
+     "context.profile": 45,
+     "history.visualRefs": 26,
+     "context.level": 20,
+     "instructions.quizzes-quiz-and-i-know-this-know": 18,
+     "context.header": 13,
+     "context.goals": 3,
+     "context.other": 1
+    },
+    "promptPerTurn": 9807,
+    "overhead": 162,
+    "charsPerToken": 2.61
+   },
+   "output": {
+    "prose": 288,
+    "thinking": 268,
+    "blocks": 162,
+    "visuals": 111
+   },
+   "byType": {
+    "plan": {
+     "turns": 6,
+     "tokens": 8325,
+     "uncached": 5865,
+     "output": 398,
+     "words": 82
+    },
+    "grade": {
+     "turns": 23,
+     "tokens": 10535,
+     "uncached": 1733,
+     "output": 793,
+     "words": 156
+    },
+    "explain": {
+     "turns": 1,
+     "tokens": 11793,
+     "uncached": 1907,
+     "output": 741,
+     "words": 203
+    },
+    "hint": {
+     "turns": 1,
+     "tokens": 10908,
+     "uncached": 1377,
+     "output": 130,
+     "words": 36
+    },
+    "chat": {
+     "turns": 2,
+     "tokens": 10145,
+     "uncached": 2125,
+     "output": 1156,
+     "words": 178
+    },
+    "visual": {
+     "turns": 2,
+     "tokens": 12306,
+     "uncached": 3414,
+     "output": 2247,
+     "words": 206
+    },
+    "end": {
+     "turns": 6,
+     "tokens": 12971,
+     "uncached": 2392,
+     "output": 1210,
+     "words": 67
+    }
+   },
+   "visuals": {
+    "total": 11,
+    "replies": 11,
+    "perReply": 0.27,
+    "maxInReply": 1,
+    "overLimit": 0,
+    "invalid": 0,
+    "kinds": {
+     "plot-lab": 4,
+     "explorable": 4,
+     "graph": 2,
+     "explorer": 1
+    }
+   },
+   "cache": {
+    "expiredShare": 0.086,
+    "costPerHour5m": 0.587,
+    "costPerHour1h": 0.622
+   },
+   "checks": {
+    "recorded": "6/6",
+    "skipRecorded": "1/1",
+    "multiQuestionRate": 0.17,
+    "wordsPerReply": 134,
+    "errors": 0
+   }
+  }
+ ],
+ "helpers": {
+  "learner": {
+   "calls": 0,
+   "tokens": 0,
+   "costUsd": 0
+  },
+  "judge": {
+   "calls": 0,
+   "tokens": 0,
+   "costUsd": 0
+  }
+ },
+ "sessions": [
+  {
+   "scenario": "lagrange-beginner",
+   "mode": "efficient",
+   "objectives": 0.43,
+   "tokens": 72690
+  },
+  {
+   "scenario": "btree-review-strong",
+   "mode": "efficient",
+   "objectives": 0,
+   "tokens": 31226
+  },
+  {
+   "scenario": "race-quiz-voice",
+   "mode": "efficient",
+   "objectives": 3,
+   "tokens": 32158
+  },
+  {
+   "scenario": "regression-offtopic",
+   "mode": "efficient",
+   "objectives": 0,
+   "tokens": 45172
+  },
+  {
+   "scenario": "bfs-skip-explorer",
+   "mode": "efficient",
+   "objectives": 0.86,
+   "tokens": 53549
+  },
+  {
+   "scenario": "tokenization-voice",
+   "mode": "efficient",
+   "objectives": 2,
+   "tokens": 48782
+  },
+  {
+   "scenario": "lagrange-beginner",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 80637
+  },
+  {
+   "scenario": "btree-review-strong",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 46375
+  },
+  {
+   "scenario": "race-quiz-voice",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 49291
+  },
+  {
+   "scenario": "regression-offtopic",
+   "mode": "balanced",
+   "objectives": 0,
+   "tokens": 58050
+  },
+  {
+   "scenario": "bfs-skip-explorer",
+   "mode": "balanced",
+   "objectives": 0.43,
+   "tokens": 79570
+  },
+  {
+   "scenario": "tokenization-voice",
+   "mode": "balanced",
+   "objectives": 1,
+   "tokens": 67359
+  },
+  {
+   "scenario": "lagrange-beginner",
+   "mode": "max",
+   "objectives": 0.43,
+   "tokens": 94772
+  },
+  {
+   "scenario": "btree-review-strong",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 52662
+  },
+  {
+   "scenario": "race-quiz-voice",
+   "mode": "max",
+   "objectives": 3,
+   "tokens": 54514
+  },
+  {
+   "scenario": "regression-offtopic",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 71721
+  },
+  {
+   "scenario": "bfs-skip-explorer",
+   "mode": "max",
+   "objectives": 0,
+   "tokens": 84738
+  },
+  {
+   "scenario": "tokenization-voice",
+   "mode": "max",
+   "objectives": 1,
+   "tokens": 79268
+  }
+ ]
+}

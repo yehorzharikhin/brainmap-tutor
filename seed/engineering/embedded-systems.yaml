@@ -1,0 +1,335 @@
+cluster: embedded-systems
+name: "Embedded Systems"
+domain: engineering
+topics:
+  - id: microcontrollers-peripherals
+    title: "Microcontrollers, GPIO and peripherals"
+    kind: concept
+    summary: "How a microcontroller is organized around a core, memory-mapped peripherals and a clock tree, and how to read a reference manual to use them."
+    tags: [mcu, peripherals, registers]
+    prereqs: ["data-representation", "digital-logic@1"]
+    helpful: ["assembly-reading"]
+    bridges: ["interrupts-drivers"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the MCU blocks: core, flash, SRAM, clock tree, bus matrix and peripherals"
+          - "Explain memory-mapped registers and read-modify-write hazards"
+          - "Configure a GPIO pin as input with pull-up or as push-pull and open-drain output"
+        checkQuestions:
+          - "Why must a peripheral's clock be enabled before writing its registers?"
+          - "When do you use open-drain with a pull-up rather than push-pull?"
+      - estHours: 6
+        objectives:
+          - "Bring up a board: clock, GPIO blink, UART print from a datasheet and reference manual"
+          - "Use vendor HAL and direct register access and know the cost of each"
+          - "Read a datasheet's electrical specs: voltage levels, drive strength, absolute maximums"
+        checkQuestions:
+          - "A 3.3 V MCU must read a 5 V sensor output. What are your options and risks?"
+          - "Your LED blink works at 8 MHz but not after enabling the PLL. What do you check?"
+      - estHours: 8
+        objectives:
+          - "Use DMA to move data from peripheral to memory without CPU involvement"
+          - "Select an MCU for a requirement set (compute, peripherals, power, cost, toolchain)"
+          - "Handle clock failures, brownout and watchdog configuration"
+        checkQuestions:
+          - "An ADC at 1 MS/s needs continuous capture. Why is DMA with double buffering the right design?"
+          - "How would you decide between an M4 and an M7 class device for a 20 kHz motor control loop with filtering?"
+  - id: embedded-c
+    title: "Embedded C and memory-constrained programming"
+    kind: skill
+    summary: "Writing C for bare-metal and small targets: memory layout, volatile, bit manipulation, linker scripts and avoiding hidden costs."
+    tags: [c, memory, firmware]
+    prereqs: ["microcontrollers-peripherals"]
+    helpful: []
+    bridges: ["memory-safety-exploits"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe sections: .text, .data, .bss, stack and heap on a microcontroller"
+          - "Use bit masks and shifts to manipulate registers"
+          - "Explain volatile and when it is required"
+        checkQuestions:
+          - "Why can the compiler delete a polling loop on a status flag and how does volatile prevent it?"
+          - "What lives in .bss versus .data and what does startup code do with them?"
+      - estHours: 6
+        objectives:
+          - "Read a linker script and a map file to account for flash and RAM usage"
+          - "Estimate worst-case stack depth and avoid dynamic allocation"
+          - "Use packed structs, alignment and endianness correctly for wire formats"
+        checkQuestions:
+          - "Your firmware crashes randomly after adding a logging function. How do you determine if it is a stack overflow?"
+          - "An unaligned access to a packed struct faults on one core and not another. Why?"
+      - estHours: 8
+        objectives:
+          - "Share data between ISRs and main code safely (atomics, critical sections, lock-free queues)"
+          - "Apply MISRA-style rules and static analysis to reduce undefined behavior"
+          - "Use C++ subsets on embedded targets (no exceptions, no RTTI, static allocation) and judge the cost"
+        checkQuestions:
+          - "A 32-bit counter is updated in an ISR and read in main on an 8-bit MCU. What bug occurs and what is the fix?"
+          - "How do you check what compiler optimization level changes in timing-critical code?"
+  - id: serial-buses
+    title: "Serial buses: UART, SPI, I2C, CAN"
+    kind: skill
+    summary: "Choosing and using the common serial protocols, including signaling, speed, arbitration and failure behavior on real wiring."
+    tags: [uart, spi, i2c, can]
+    prereqs: ["microcontrollers-peripherals"]
+    helpful: ["dc-circuits"]
+    bridges: ["network-layers-packets"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compare UART, SPI, I2C and CAN on wires, speed, topology and addressing"
+          - "Decode a UART byte at 115200 baud from its waveform"
+          - "Explain I2C open-drain signaling with pull-ups and clock stretching"
+        checkQuestions:
+          - "Why does I2C need pull-up resistors while SPI does not?"
+          - "Why is CAN used in vehicles and motor networks rather than SPI?"
+      - estHours: 6
+        objectives:
+          - "Configure SPI mode (CPOL, CPHA) and clock for a given sensor"
+          - "Size I2C pull-ups for bus capacitance and speed"
+          - "Use CAN IDs, arbitration and filters to design a message set"
+        checkQuestions:
+          - "Your IMU over SPI returns shifted data. Which mode setting is wrong and how do you confirm on a scope?"
+          - "A 400 kHz I2C bus with 200 pF has slow rising edges. What do you change?"
+      - estHours: 8
+        objectives:
+          - "Calculate CAN bus load and worst-case latency for a priority message set"
+          - "Add termination, shielding and error handling for noisy robots"
+          - "Recover from bus hangs, error frames and stuck lines"
+        checkQuestions:
+          - "A 500 kbit/s CAN bus carries 20 messages at 1 kHz with 8 bytes. What is the load and is the lowest priority message safe?"
+          - "I2C bus is stuck low after a reset mid-transfer. How do you recover?"
+  - id: interrupts-timers-pwm
+    title: "Interrupts, timers and PWM"
+    kind: skill
+    summary: "Using interrupts, hardware timers and PWM to generate precise signals and respond to events with bounded latency."
+    tags: [interrupts, timers, pwm]
+    prereqs: ["microcontrollers-peripherals"]
+    helpful: ["embedded-c"]
+    bridges: ["interrupts-drivers"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe interrupt vectors, priorities, masking and what the core does on entry"
+          - "Explain PWM frequency, duty cycle and resolution from timer registers"
+          - "Use a timer to measure a pulse width"
+        checkQuestions:
+          - "What is saved on interrupt entry and why does ISR length matter?"
+          - "At 72 MHz timer clock, how do you get 20 kHz PWM and what is the resolution?"
+      - estHours: 6
+        objectives:
+          - "Configure complementary PWM with dead time for a half bridge"
+          - "Read quadrature encoders with timer hardware"
+          - "Keep ISRs short using flags, queues or DMA and deferred processing"
+        checkQuestions:
+          - "Without dead time what happens to a half-bridge and how do you pick the value?"
+          - "Encoder at 10000 counts/rev at 6000 rpm: what is the count rate and why use hardware decoding?"
+      - estHours: 8
+        objectives:
+          - "Synchronize ADC sampling with the PWM center for current measurement"
+          - "Analyze interrupt latency and jitter sources (priority inversion, flash wait states, critical sections)"
+          - "Use nested interrupts and priority grouping safely"
+        checkQuestions:
+          - "Why trigger the ADC at the middle of the low-side on-time when sampling phase current?"
+          - "Control ISR jitter spikes every 1 ms. What do you suspect and how do you trace it?"
+  - id: rtos
+    title: "Real-time operating systems"
+    kind: skill
+    summary: "Structuring firmware as prioritized tasks with an RTOS: scheduling, synchronization primitives, priority inversion and timing analysis."
+    tags: [rtos, scheduling, tasks]
+    prereqs: ["interrupts-timers-pwm", "cpu-scheduling@1"]
+    helpful: ["threads-locks"]
+    bridges: ["kernel-synchronization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain tasks, ticks, preemptive priority scheduling and the idle task"
+          - "Use queues, semaphores and mutexes for inter-task communication"
+          - "Describe how an ISR hands work to a task"
+        checkQuestions:
+          - "Why is a counting semaphore given from an ISR better than polling a flag?"
+          - "What happens to lower-priority tasks if a high-priority task never blocks?"
+      - estHours: 6
+        objectives:
+          - "Design a task set with priorities, periods and stack sizes for a controller"
+          - "Avoid priority inversion with priority inheritance mutexes"
+          - "Measure CPU load and stack high-water marks"
+        checkQuestions:
+          - "A low-priority logger holds a mutex a control task needs, and a medium task runs. Explain the bug and the fix."
+          - "Your control task misses a deadline once per minute. How do you find out why?"
+      - estHours: 8
+        objectives:
+          - "Apply rate-monotonic or response-time analysis to a task set"
+          - "Handle multicore RTOS issues: affinity, shared memory, cache coherence"
+          - "Choose between RTOS, bare-metal super-loop and Linux with PREEMPT_RT"
+        checkQuestions:
+          - "Three periodic tasks use 20%, 30% and 25% CPU at periods 1, 5 and 10 ms. Is it schedulable under RMS and what is the worst-case response of the lowest priority?"
+          - "When would you refuse to put a hard control loop on Linux and when is PREEMPT_RT enough?"
+  - id: embedded-linux
+    title: "Embedded Linux: boot, device trees, drivers"
+    kind: skill
+    summary: "How an embedded Linux board boots, describes hardware with device trees and exposes peripherals via drivers, and how to build and debug images."
+    tags: [linux, boot, drivers]
+    prereqs: ["linux-internals@1", "serial-buses"]
+    helpful: ["interrupts-drivers"]
+    bridges: ["virtualization-containers"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Trace the boot chain: ROM, bootloader, kernel, init and userspace"
+          - "Explain what a device tree describes and how drivers bind to nodes"
+          - "Access hardware from userspace through sysfs, /dev, spidev and i2c-dev"
+        checkQuestions:
+          - "Why does the kernel need a device tree on ARM boards rather than discovering hardware?"
+          - "What is the difference between a userspace I2C access and a kernel driver for the same chip?"
+      - estHours: 8
+        objectives:
+          - "Build a minimal image with Yocto or Buildroot and add a package"
+          - "Write a device tree overlay for a new I2C sensor and verify driver binding"
+          - "Debug probe and bring-up problems using the serial console, dmesg and /sys"
+        checkQuestions:
+          - "Your sensor node is in the device tree but no driver probes. Walk through your debugging."
+          - "Why would you pick Buildroot over Yocto for a prototype, and what changes for a product?"
+      - estHours: 12
+        objectives:
+          - "Write a simple kernel module or platform driver with interrupts and DMA"
+          - "Tune boot time, root filesystem robustness and OTA with A/B partitions"
+          - "Reduce latency with PREEMPT_RT, CPU isolation and IRQ affinity"
+        checkQuestions:
+          - "Power can be cut at any time. How do you design the filesystem and update path so the device always boots?"
+          - "Worst-case wakeup latency on your board is 2 ms. What tools measure it and what do you change?"
+  - id: edge-gpu-platforms
+    title: "Edge GPU platforms"
+    kind: concept
+    summary: "What embedded GPU modules offer for robot perception, covering memory sharing, power modes, thermal limits and deployment constraints."
+    tags: [edge, gpu, deployment]
+    prereqs: ["embedded-linux"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the system architecture of an embedded GPU module: unified memory, accelerators, camera interfaces"
+          - "Explain power modes and their effect on performance"
+          - "List typical workloads: detection, VSLAM, point-cloud processing"
+        checkQuestions:
+          - "How does unified memory change the cost of CPU-to-GPU copies compared with a discrete GPU?"
+          - "Why can the same model run at different speeds under different power modes?"
+      - estHours: 6
+        objectives:
+          - "Profile a perception pipeline and locate CPU, GPU and memory bottlenecks"
+          - "Deploy an optimized model with TensorRT-style engines and verify accuracy loss"
+          - "Use hardware encoders, ISP and zero-copy camera paths"
+        checkQuestions:
+          - "Your detector runs at 40 FPS alone but 15 FPS with the SLAM stack. What resources contend?"
+          - "Why does FP16 or INT8 inference help more on this hardware than on a desktop GPU, and how do you validate it?"
+      - estHours: 9
+        objectives:
+          - "Budget power and thermals for a sustained workload and avoid throttling"
+          - "Co-schedule real-time control and GPU work without latency spikes"
+          - "Choose between module options by performance per watt, I/O and software support"
+        checkQuestions:
+          - "The robot enclosure reaches 70 C and frame rate drops. How do you confirm throttling and what do you change?"
+          - "How do you keep a 1 kHz control thread unaffected by heavy GPU inference on the same SoC?"
+  - id: real-time-constraints
+    title: "Real-time constraints and worst-case latency"
+    kind: concept
+    summary: "Reasoning about deadlines, jitter and worst-case execution time, and building systems whose timing is bounded rather than just fast on average."
+    tags: [real-time, latency, determinism]
+    prereqs: ["rtos", "latency-tails@1"]
+    helpful: ["os-latency-tuning"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish hard, firm and soft real-time with robotics examples"
+          - "Define deadline, period, jitter and worst-case execution time"
+          - "Explain why average latency does not bound worst case"
+        checkQuestions:
+          - "Why is a motor current loop hard real-time but a map update soft?"
+          - "A task averages 0.2 ms but sometimes takes 3 ms. Why does the average mislead?"
+      - estHours: 6
+        objectives:
+          - "Measure latency distributions and jitter with a scope or cyclictest-style tools"
+          - "Identify blocking sources: locks, interrupts, cache misses, page faults, allocation"
+          - "Apply response-time analysis to a fixed-priority task set"
+        checkQuestions:
+          - "How do you measure end-to-end latency from a sensor edge to an actuator edge with sub-100 microsecond accuracy?"
+          - "A control thread misses deadlines only when logging starts. Which shared resources do you suspect?"
+      - estHours: 9
+        objectives:
+          - "Design bounded-latency paths: static allocation, lock-free handoff, memory locking, isolated cores"
+          - "Estimate WCET with measurement plus margin versus static analysis and justify the choice"
+          - "Define and implement deadline-miss policies and watchdogs"
+        checkQuestions:
+          - "What must you do to make a Linux control loop avoid page faults and allocator stalls?"
+          - "Deadline missed once: skip, repeat last command or fail-safe? Argue for a drive-by-wire case."
+  - id: firmware-debugging
+    title: "Firmware debugging: JTAG, logic analyzers, oscilloscopes"
+    kind: skill
+    summary: "Finding firmware and hardware bugs systematically with debug probes, tracing, logic analyzers and scopes."
+    tags: [debugging, jtag, instrumentation]
+    prereqs: ["microcontrollers-peripherals"]
+    helpful: ["serial-buses"]
+    bridges: ["profiling-tools"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Use a debug probe to set breakpoints, read registers and inspect memory"
+          - "Decode a serial bus capture with a logic analyzer"
+          - "Measure a signal's amplitude and timing with an oscilloscope"
+        checkQuestions:
+          - "Why does a breakpoint in a motor loop often make the bug disappear or worsen?"
+          - "What does a scope show that a logic analyzer cannot?"
+      - estHours: 5
+        objectives:
+          - "Analyze hard faults from stacked registers and the fault status registers"
+          - "Use GPIO toggling and trace (SWO or ETM) for non-intrusive timing"
+          - "Probe correctly: ground spring, bandwidth, probe capacitance and attenuation"
+        checkQuestions:
+          - "The MCU hard faults in an ISR. Which registers and addresses do you read to find the instruction?"
+          - "A 10 MHz edge shows ringing on your scope. How do you tell a real signal issue from probe artifacts?"
+      - estHours: 8
+        objectives:
+          - "Debug intermittent issues using logging to RAM, trace buffers and triggers on rare events"
+          - "Separate hardware, firmware and timing causes with a structured bisect"
+          - "Set up hardware-in-the-loop tests to reproduce field bugs"
+        checkQuestions:
+          - "A fault occurs once per hour on a robot. What instrumentation do you add without changing timing?"
+          - "Sensor data corrupts only when the motors run. How do you decide between EMI, power noise and software?"
+  - id: embedded-power-management
+    title: "Power management for embedded systems"
+    kind: concept
+    tier: advanced
+    summary: "Budgeting and reducing power in battery-powered and thermally limited devices through sleep states, rails, regulators and duty cycling."
+    tags: [power, low-power, battery]
+    prereqs: ["microcontrollers-peripherals", "dc-circuits"]
+    helpful: ["battery-chemistry"]
+    bridges: ["battery-management-systems"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute average current from active and sleep currents with duty cycle"
+          - "Compare linear regulators and switching converters on efficiency"
+          - "Name MCU sleep modes and what each keeps alive"
+        checkQuestions:
+          - "A device draws 20 mA for 10 ms each second and 5 microamps otherwise. What is the average current and battery life on 1000 mAh?"
+          - "Why does a linear regulator waste more at higher input voltage?"
+      - estHours: 7
+        objectives:
+          - "Measure current across six decades using a source-measure unit or a shunt and amplifier"
+          - "Design power rails with sequencing, decoupling and load-switching for peripherals"
+          - "Choose sleep and wake strategies from measured current profiles"
+        checkQuestions:
+          - "Your sleep current measures 400 microamps instead of 5. Where do you look first?"
+          - "How do you size a bulk capacitor for a radio burst that draws 200 mA for 5 ms?"
+      - estHours: 10
+        objectives:
+          - "Optimize firmware for power: race to sleep, clock gating, peripheral DMA, wake sources"
+          - "Handle brownout, inrush and battery voltage droop under load"
+          - "Model system power and thermal budget for a robot including motors and compute"
+        checkQuestions:
+          - "Battery sags under motor start and the MCU resets. What are the hardware and firmware fixes?"
+          - "Is race-to-sleep always better than running slower? Give a case where it is not."

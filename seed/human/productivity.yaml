@@ -1,0 +1,174 @@
+cluster: productivity
+name: "Productivity, Focus & Attention"
+domain: human
+topics:
+  - id: deep-work
+    title: "Deep work and attention management"
+    kind: skill
+    summary: "Protecting long blocks of undistracted work and managing interruptions so demanding tasks actually get done."
+    tags: [focus, attention, deep-work]
+    prereqs: []
+    root: true
+    helpful: ["energy-management"]
+    bridges: ["processes-threads", "stress-mental-health"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the cost of context switching and attention residue"
+          - "Distinguish deep from shallow work in a day's task list"
+          - "Identify the main interruption sources in your own routine"
+        checkQuestions:
+          - "A developer checks messages every ten minutes and finishes little. What is the mechanism?"
+          - "Why can a 5-minute interruption cost far more than 5 minutes?"
+      - estHours: 8
+        objectives:
+          - "Block two 90-minute focus sessions a day for two weeks and log what you complete"
+          - "Configure notifications, environment and communication norms to protect those blocks"
+          - "Plan a shutdown routine and a restart note so work resumes quickly"
+        checkQuestions:
+          - "Your team expects instant replies. How do you negotiate focus time without hurting responsiveness?"
+          - "You sit down for a deep session and drift to email after 15 minutes. What do you change?"
+      - estHours: 14
+        objectives:
+          - "Match task type to time and energy, putting the hardest thinking in your best hours"
+          - "Design team norms, such as meeting-free blocks, that protect focus without isolating people"
+          - "Diagnose a colleague's productivity problem as an attention problem or a priority problem"
+        checkQuestions:
+          - "A manager role means constant interruptions. How do you still get deep work done?"
+          - "How would you measure whether a no-meeting day improved output?"
+
+  - id: planning-prioritization
+    title: "Planning and prioritization"
+    kind: skill
+    summary: "Choosing what to do, in what order and by when, using commitments, estimates and a regular review."
+    tags: [planning, prioritization, review]
+    prereqs: ["deep-work@1"]
+    helpful: ["habits-systems", "decision-frameworks"]
+    bridges: ["prioritization-roadmaps", "linear-programming"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Differentiate urgent from important and name the cost of living in the urgent quadrant"
+          - "Explain planning fallacy and why estimates run short"
+          - "Sort a given list of tasks by impact and deadline"
+        checkQuestions:
+          - "You have 12 tasks and 6 hours. What questions decide which get done?"
+          - "Why do project estimates usually run over, even when people know it?"
+      - estHours: 7
+        objectives:
+          - "Run a weekly review: past commitments, open loops, next week's three outcomes"
+          - "Estimate tasks as ranges using past actuals and add buffer to commitments"
+          - "Say no or renegotiate a deadline using a stated trade-off"
+        checkQuestions:
+          - "A colleague asks for a big favour when your week is full. What do you answer?"
+          - "You have missed your weekly plan three times. What do you inspect first?"
+      - estHours: 12
+        objectives:
+          - "Plan a multi-month project with milestones, dependencies and explicit decision points"
+          - "Choose a prioritisation method for the situation, such as impact-first or deadline-driven"
+          - "Teach a teammate to build a plan that survives interruptions"
+        checkQuestions:
+          - "Three projects are all urgent and you are the bottleneck. How do you decide and communicate it?"
+          - "A plan slips by two weeks in week three. What do you do with the rest of the schedule?"
+
+  - id: habits-systems
+    title: "Habits and systems"
+    kind: skill
+    summary: "Building routines by designing cues, friction and tracking so desirable behaviour needs less willpower."
+    tags: [habits, systems, behaviour]
+    prereqs: ["deep-work"]
+    helpful: ["motivation-behavior", "systems-thinking"]
+    bridges: ["motivation-behavior", "feedback-transfer-functions"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the cue, routine, reward loop and how environment shapes behaviour"
+          - "Explain why small habits tied to existing routines stick more than big plans"
+          - "Identify cue and friction problems in a described failed habit"
+        checkQuestions:
+          - "Someone fails to exercise despite high motivation. What environmental factors would you check?"
+          - "Why does attaching a habit to an existing routine help?"
+      - estHours: 8
+        objectives:
+          - "Design a habit with a specific cue, a minimal version and a visible tracker, and run it for 30 days"
+          - "Reduce friction for a good behaviour and add friction for a bad one in your environment"
+          - "Analyse a lapse with a short log and revise the plan without self-blame"
+        checkQuestions:
+          - "You missed four days of a writing habit. What do you change to avoid the next lapse?"
+          - "Is a weekly goal or a daily habit better for a long project, and why?"
+      - estHours: 14
+        objectives:
+          - "Stack several habits into a routine and prune those that cost more than they return"
+          - "Build team-level systems, such as checklists and templates, that reduce reliance on memory"
+          - "Review a system quarterly against outcomes and redesign it"
+        checkQuestions:
+          - "Your routine is too long to run on busy days. How do you restructure it?"
+          - "How do you tell a habit problem from a priority problem?"
+
+  - id: energy-management
+    title: "Energy management"
+    kind: skill
+    summary: "Planning work around sleep, exercise, food and recovery cycles so high-quality hours are available when they matter."
+    tags: [energy, recovery, performance]
+    prereqs: ["deep-work", "sleep-science@1"]
+    helpful: ["stress-mental-health", "exercise-physiology"]
+    bridges: ["sleep-science", "stress-mental-health"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe ultradian rhythms, chronotype and recovery as constraints on output"
+          - "Explain why long hours past a threshold reduce quality"
+          - "Identify energy drains in a described day"
+        checkQuestions:
+          - "A founder works 80-hour weeks and error rates rise. What mechanism is at work?"
+          - "Why does scheduling analytical work after a long meeting block often fail?"
+      - estHours: 7
+        objectives:
+          - "Track energy and focus on a 1-5 scale for two weeks and find your peak and trough windows"
+          - "Rearrange work so demanding tasks sit in peak windows and admin in troughs"
+          - "Add recovery breaks and a stable sleep window and compare output before and after"
+        checkQuestions:
+          - "Your logs show a slump at 2 pm every day. What do you test and in what order?"
+          - "How do you work with a heavy meeting load while protecting a peak window?"
+      - estHours: 12
+        objectives:
+          - "Plan for demanding periods, such as launches, with explicit recovery afterwards"
+          - "Spot early signs of burnout in yourself and a teammate and act before performance collapses"
+          - "Adjust team schedules to individual chronotypes where possible"
+        checkQuestions:
+          - "A launch needs three weeks of crunch. How do you plan so you do not damage the next quarter?"
+          - "A strong teammate seems flat and withdrawn. What do you do and what do you avoid?"
+
+  - id: knowledge-management
+    title: "Personal knowledge management"
+    kind: skill
+    summary: "Capturing, organising and resurfacing notes so what you read and learn can be found and reused in later work."
+    tags: [notes, knowledge, retrieval]
+    prereqs: ["deep-work", "retrieval-spacing@1"]
+    helpful: ["clear-writing", "habits-systems"]
+    bridges: ["embeddings", "retrieval-augmented-generation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe capture, organise, distil and express as stages of a note workflow"
+          - "Explain why notes should be written for future use, not for transcription"
+          - "Critique a note system for findability in a described setup"
+        checkQuestions:
+          - "Someone has 3,000 notes and cannot find anything. What is likely wrong with the system?"
+          - "Why does highlighting without rewriting create little value?"
+      - estHours: 8
+        objectives:
+          - "Set up a notes system with an inbox, a few categories and a weekly processing routine"
+          - "Write notes as atomic ideas in your own words with links to related notes"
+          - "Produce a piece of writing or a decision memo from existing notes to test the system"
+        checkQuestions:
+          - "You read an article. What exactly do you save and where, and what do you do with it next week?"
+          - "How do you decide whether a note belongs under a project, an area or a topic?"
+      - estHours: 14
+        objectives:
+          - "Combine notes with spaced review so key ideas stay active"
+          - "Maintain the system with a periodic prune so it stays small enough to trust"
+          - "Teach a colleague a minimal setup and review it after a month"
+        checkQuestions:
+          - "Your system takes more time than it returns. How do you simplify it?"
+          - "How would you find, within a minute, what you learned about a topic two years ago?"

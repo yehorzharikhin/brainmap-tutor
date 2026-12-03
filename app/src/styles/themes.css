@@ -1,0 +1,224 @@
+/* ADR 0026, loaded last: the theme picker. Each tile is a small printed sheet drawn in its own theme's
+   tokens (`.theme-draw` carries that theme's data-theme and data-palette). */
+
+.theme-picker {
+  display: grid;
+  gap: var(--s-5);
+  justify-self: stretch;
+}
+
+/* The row's name sits at the top edge of the sheets (the drawings have no baseline to share). */
+.settings-row:has(.theme-picker) {
+  align-items: start;
+}
+
+/* The picker is six sheets wide; its row may run past the other rows' 640 px (while the rows have two columns). */
+@media (min-width: 901px) {
+  .settings-block:has(.theme-picker) {
+    grid-template-columns: minmax(220px, 300px) minmax(0, 852px);
+  }
+
+  /* Beside the sheets, the tops of the name's capitals stand on the sheets' top edge: the line keeps 0.35 em above
+     them (its leading and the face's room over a capital, at the row's line height), taken back here. */
+  .settings-row:has(.theme-picker) h2 {
+    margin-top: -0.35em;
+  }
+}
+
+.theme-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 132px));
+  gap: var(--s-4) var(--s-3);
+  /* Room for the chosen outline on every side. */
+  padding: 4px;
+  margin: -4px;
+}
+
+.theme-tile {
+  grid-column: var(--c);
+  grid-row: var(--r);
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--t-small);
+  line-height: 1.2;
+  text-align: left;
+  /* --ink-3 is under 4.5:1 at 13 px; --ink-2, as the Settings word choices (axe, e2e/a11y.spec.ts). */
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.theme-draw {
+  display: block;
+  border-radius: var(--radius);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--dur);
+}
+
+.theme-draw svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.theme-tile:hover .theme-draw {
+  outline-color: var(--line-strong);
+}
+
+.theme-tile[aria-checked='true'] .theme-draw {
+  outline-color: var(--ink);
+}
+
+.theme-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.theme-tile:hover .theme-name {
+  color: var(--ink);
+}
+
+.theme-tile[aria-checked='true'] .theme-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The drawing. */
+.td-ground {
+  fill: var(--bg);
+}
+
+.td-land {
+  fill: color-mix(in srgb, var(--contour) 7%, transparent);
+  stroke: color-mix(in srgb, var(--contour) 50%, transparent);
+  stroke-width: 1;
+}
+
+.td-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--contour) 50%, transparent);
+  stroke-width: 1;
+}
+
+.td-dot {
+  fill: var(--ink);
+}
+
+.td-unknown {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.td-unknown-dot {
+  fill: var(--pencil);
+}
+
+.td-scene {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 80%, transparent);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.td-bar {
+  fill: var(--accent);
+}
+
+.td-frame {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+/* Calm or Lively, under the tiles while an animated theme is chosen. */
+.theme-motion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-5);
+}
+
+.theme-motion-name {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* Narrow screens: three columns; each theme's twin still sits under it. */
+@media (max-width: 640px) {
+  .theme-tiles {
+    grid-template-columns: repeat(3, minmax(0, 132px));
+  }
+
+  .theme-tile {
+    grid-column: var(--pc);
+    grid-row: var(--pr);
+  }
+}
+
+/* ADR 0029: the paper of Warm light (and of its twin Paper): the sketchbook tooth and fibres, a tile set by
+   lib/grain.ts as --paper-grain. A running scene adds its quiet backdrop (--scene-backdrop, from its module) over
+   the still twin's ground on every screen; the map draws its own. */
+:root {
+  --still-texture: none;
+}
+
+:root[data-theme='light']:not([data-palette]) {
+  --still-texture: var(--paper-grain, none);
+}
+
+/* On a layer of its own behind everything, not as the body's background: the page keeps one plain background
+   colour, so the contrast scans still measure every text against it (the texture moves it by a few percent). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--scene-backdrop, none), var(--still-texture);
+  background-size: var(--scene-backdrop-size, auto), 256px 256px;
+}
+
+/* Under the map the still twin's ground shows: a scene's own ground covers it while it runs, and where the scene
+   cannot run (no GPU) the map stays exactly the still theme. */
+.map {
+  background-color: var(--bg);
+}
+
+.map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--still-texture);
+  background-size: 256px 256px;
+}
+
+/* A scene's layers on the map: the backdrop and the traces under the points, the main fly-by over them. */
+.map-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-scene[hidden] {
+  display: none;
+}
+
+.example-map .map {
+  background: none;
+}
+
+.example-map .map::before {
+  content: none;
+}

@@ -1,0 +1,403 @@
+cluster: statistics
+name: "Statistics & Inference"
+domain: math
+topics:
+  - id: descriptive-stats-eda
+    title: "Descriptive statistics and exploratory analysis"
+    kind: skill
+    summary: "Summarising and visualising data with robust and non-robust statistics before any modelling, and spotting problems early."
+    tags: [statistics, eda, summaries]
+    prereqs: ["expectation-variance"]
+    helpful: ["common-distributions"]
+    bridges: ["information-design", "latency-tails"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Compute mean, median, quantiles, variance and IQR for a sample"
+          - "Choose a histogram, box plot or scatter plot for a question"
+          - "Explain why the median resists outliers and the mean does not"
+        checkQuestions:
+          - "Salaries at a firm have mean 120k and median 80k. What does that gap suggest?"
+          - "Why can two datasets with equal mean and variance look completely different?"
+      - estHours: 4
+        objectives:
+          - "Detect outliers, skew and missing data patterns with simple plots and rules"
+          - "Use log transforms and quantile plots to assess distribution shape"
+          - "Compute correlation and recognise when it misleads"
+        checkQuestions:
+          - "Anscombe's quartet has identical correlations but different shapes. What do you do before trusting r?"
+          - "Latency samples are right-skewed. Which summaries do you report, and why not the mean alone?"
+      - estHours: 5
+        objectives:
+          - "Run an exploratory pass on an unfamiliar dataset and list hypotheses with checks"
+          - "Spot Simpson's paradox and survivorship bias from grouped summaries"
+          - "Choose robust estimators (trimmed mean, MAD) and justify them"
+        checkQuestions:
+          - "A treatment wins in each subgroup but loses overall. How can that happen and which number do you trust?"
+          - "Your metric's mean doubled after a deploy but the median did not move. What do you check?"
+  - id: point-estimation-mle
+    title: "Point estimation and maximum likelihood"
+    kind: skill
+    summary: "Turning data into parameter estimates, judging them by bias, variance and consistency, and maximising likelihood as the default recipe."
+    tags: [statistics, estimation, likelihood]
+    prereqs: ["law-of-large-numbers-clt", "common-distributions"]
+    helpful: ["multivariable-derivatives"]
+    bridges: ["supervised-learning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define estimator, bias, variance and consistency"
+          - "Write down a likelihood for iid data"
+          - "Explain the idea of choosing parameters that make the data most probable"
+        checkQuestions:
+          - "Why is dividing by n-1 used for the sample variance?"
+          - "What is the difference between a likelihood and a probability of the parameter?"
+      - estHours: 6
+        objectives:
+          - "Derive MLEs for Bernoulli, exponential and normal models"
+          - "Compute the Fisher information and the asymptotic variance of an MLE"
+          - "Compare estimators by mean squared error"
+        checkQuestions:
+          - "Derive the MLE of lambda for n iid exponential observations and its standard error."
+          - "For Uniform(0, theta) the MLE is the sample maximum. Is it biased, and how do you fix it?"
+      - estHours: 8
+        objectives:
+          - "Maximise a likelihood numerically and check convergence and identifiability"
+          - "Explain MLE as minimising KL divergence to the data distribution"
+          - "State Cramer-Rao and when an estimator attains it"
+        checkQuestions:
+          - "A mixture model's likelihood has multiple local maxima. How do you handle it?"
+          - "Show that minimising cross-entropy loss for a classifier is maximum likelihood."
+  - id: confidence-intervals
+    title: "Confidence intervals"
+    kind: skill
+    summary: "Quantifying the uncertainty of an estimate with intervals that cover the truth at a stated long-run rate."
+    tags: [statistics, uncertainty, intervals]
+    prereqs: ["point-estimation-mle"]
+    helpful: ["concentration-inequalities"]
+    bridges: ["benchmarking-methodology"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Interpret a 95% interval as a statement about the procedure, not the parameter"
+          - "Build a normal-approximation interval for a mean or proportion"
+          - "Explain how width depends on n, variance and confidence level"
+        checkQuestions:
+          - "You get a 95% interval of [2.1, 3.4]. What exactly is 95% about it?"
+          - "How many times more data do you need to halve the interval width?"
+      - estHours: 4
+        objectives:
+          - "Use t intervals for small samples and explain why they are wider"
+          - "Compute intervals for differences of means and proportions"
+          - "Choose a sample size for a target margin of error"
+        checkQuestions:
+          - "A benchmark gives 12 runs, mean 100 ms, SD 8 ms. Give the 95% interval for the true mean."
+          - "A poll of 1,000 shows 52%. Is a lead plausible? Compute the margin."
+      - estHours: 6
+        objectives:
+          - "Use Wilson or exact intervals for proportions near 0 or 1"
+          - "Build intervals for quantiles and non-normal statistics"
+          - "Relate confidence intervals to hypothesis tests by duality"
+        checkQuestions:
+          - "0 failures in 300 trials: what upper bound on the failure rate do you quote, and via which rule?"
+          - "Two 95% intervals overlap. Can the difference still be significant? Explain."
+  - id: hypothesis-testing
+    title: "Hypothesis testing and p-values"
+    kind: skill
+    summary: "Deciding whether data are compatible with a null model, with error rates, power and the common misreadings of p-values."
+    tags: [statistics, testing, p-values]
+    prereqs: ["confidence-intervals"]
+    helpful: ["bayesian-inference"]
+    bridges: ["benchmarking-methodology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State null and alternative hypotheses and the logic of a test"
+          - "Define p-value, type I and type II error, and significance level"
+          - "Run a z or t test on a simple example"
+        checkQuestions:
+          - "What does p = 0.03 say, and what does it not say about the null?"
+          - "Why do we never 'accept' the null?"
+      - estHours: 6
+        objectives:
+          - "Compute power and the sample size needed for a given effect"
+          - "Choose between one-sample, two-sample, paired and proportion tests"
+          - "Use permutation or chi-square tests when normality is doubtful"
+        checkQuestions:
+          - "To detect a 2% lift in conversion at 10% baseline with 80% power, roughly how many users per arm?"
+          - "A paired design has correlated measurements. Why is it more powerful than a two-sample test?"
+      - estHours: 8
+        objectives:
+          - "Explain the base-rate problem: why many 'significant' results are false positives"
+          - "Reason about stopping rules and why peeking inflates error rates"
+          - "Weigh effect size, interval and p-value together in a conclusion"
+        checkQuestions:
+          - "You check an A/B test daily and stop at the first p<0.05. What is the real false positive rate, roughly?"
+          - "With 10% of tested ideas truly working, power 0.8 and alpha 0.05, what fraction of 'wins' are real?"
+  - id: bayesian-inference
+    title: "Bayesian inference and conjugate priors"
+    kind: concept
+    summary: "Treating parameters as uncertain, combining prior and likelihood into a posterior, with closed forms for conjugate families."
+    tags: [statistics, bayes, posterior]
+    prereqs: ["conditional-probability-bayes", "point-estimation-mle"]
+    helpful: ["common-distributions"]
+    bridges: ["bandits-exploration", "bayesian-updating-practice"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain prior, likelihood and posterior and how data update beliefs"
+          - "Contrast a credible interval with a confidence interval"
+          - "Describe how the prior's influence fades with more data"
+        checkQuestions:
+          - "How does a Bayesian answer 'what is the chance this coin is biased?' differently from a frequentist test?"
+          - "Why does the posterior from a flat prior look like the MLE?"
+      - estHours: 6
+        objectives:
+          - "Compute beta-binomial and normal-normal posteriors in closed form"
+          - "Report posterior mean, credible interval and predictive probability"
+          - "Choose a weakly informative prior and check its effect"
+        checkQuestions:
+          - "Beta(1,1) prior, then 7 successes in 10 trials. Posterior, mean and probability the next trial succeeds?"
+          - "How is a beta prior equivalent to pseudo-counts, and how does that regularise small samples?"
+      - estHours: 8
+        objectives:
+          - "Compute posterior predictive distributions and decisions under a loss function"
+          - "Compare models with Bayes factors or predictive checks"
+          - "Identify when priors dominate and run a sensitivity analysis"
+        checkQuestions:
+          - "Two ads have 3/20 and 40/300 clicks. How do you compute the probability that A beats B?"
+          - "Show how a Gaussian prior on regression weights equals L2 regularisation."
+  - id: linear-regression
+    title: "Linear regression"
+    kind: skill
+    summary: "Fitting and interpreting a linear model by least squares, including inference on coefficients and the diagnostics that catch violations."
+    tags: [statistics, regression, modeling]
+    prereqs: ["least-squares", "point-estimation-mle"]
+    helpful: ["multivariate-gaussian"]
+    bridges: ["supervised-learning", "bias-variance-regularization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the linear model and the meaning of each coefficient"
+          - "Interpret R-squared and residual plots"
+          - "Explain that least squares is the MLE under Gaussian noise"
+        checkQuestions:
+          - "A coefficient is 3.2 with other variables held fixed. What does that claim, concretely?"
+          - "Why can R-squared rise when you add a useless predictor?"
+      - estHours: 6
+        objectives:
+          - "Compute coefficients by the normal equations and their standard errors"
+          - "Run t and F tests and build prediction versus confidence intervals"
+          - "Diagnose heteroskedasticity, leverage and influential points"
+        checkQuestions:
+          - "Write the OLS estimate in matrix form and its covariance under homoskedastic noise."
+          - "Two predictors have correlation 0.98. What happens to coefficients and standard errors?"
+      - estHours: 8
+        objectives:
+          - "Use ridge and lasso and explain the bias-variance trade they make"
+          - "Handle interactions, nonlinearity and categorical encodings"
+          - "Distinguish prediction from causal interpretation of coefficients"
+        checkQuestions:
+          - "Autocorrelated residuals in a time series: what breaks, and what do you use instead?"
+          - "Omitting a confounder biases your coefficient. Derive the direction of the bias."
+  - id: glm-logistic
+    title: "Generalized linear models and logistic regression"
+    kind: skill
+    summary: "Extending regression to binary and count outcomes through link functions, fitted by maximum likelihood."
+    tags: [statistics, glm, classification]
+    prereqs: ["linear-regression"]
+    helpful: ["newton-quasi-newton"]
+    bridges: ["linear-classifiers", "neural-networks-backprop"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain link functions and why a linear model fails for a binary outcome"
+          - "Interpret logistic coefficients as log-odds"
+          - "Name the GLM for counts and for positive continuous data"
+        checkQuestions:
+          - "A logistic coefficient is 0.7. By what factor do the odds change per unit?"
+          - "Why not fit probabilities directly with a straight line?"
+      - estHours: 6
+        objectives:
+          - "Write the logistic log-likelihood and its gradient"
+          - "Fit by Newton or IRLS and read deviance and AIC"
+          - "Evaluate calibration and discrimination of the fitted model"
+        checkQuestions:
+          - "Derive the gradient of the logistic log-likelihood and say why it is concave."
+          - "Perfectly separable data: what happens to the MLE, and what do you do?"
+      - estHours: 8
+        objectives:
+          - "Model counts with Poisson or negative binomial and handle overdispersion"
+          - "Add offsets for exposure and regularisation for many features"
+          - "Diagnose misspecification with residuals and calibration plots"
+        checkQuestions:
+          - "Count data has variance 5x the mean. What do you change in the model?"
+          - "Crashes per road segment with different lengths: how do you model the rate?"
+  - id: bootstrap-resampling
+    title: "Bootstrap and resampling"
+    kind: skill
+    summary: "Estimating uncertainty and bias by resampling the data, trading formulas for computation."
+    tags: [statistics, resampling, uncertainty]
+    prereqs: ["confidence-intervals"]
+    helpful: ["monte-carlo-methods"]
+    bridges: ["model-evaluation", "benchmarking-methodology"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe the bootstrap as resampling with replacement from the data"
+          - "Compute a bootstrap standard error of a statistic"
+          - "Explain why the empirical distribution stands in for the unknown one"
+        checkQuestions:
+          - "How would you get an error bar on the median of 50 numbers without a formula?"
+          - "Why must resampling be with replacement?"
+      - estHours: 4
+        objectives:
+          - "Build percentile and basic bootstrap intervals and implement them"
+          - "Use permutation tests for two-sample comparisons"
+          - "Apply cross-validation and jackknife where appropriate"
+        checkQuestions:
+          - "Implement a bootstrap CI for the ratio of two means and say how many resamples you use."
+          - "How does a permutation test for a mean difference work, step by step?"
+      - estHours: 6
+        objectives:
+          - "Resample dependent data with block or cluster bootstrap"
+          - "Recognise statistics where the bootstrap fails, such as the maximum"
+          - "Compare bootstrap with asymptotic and Bayesian intervals"
+        checkQuestions:
+          - "Benchmark timings are autocorrelated. How does that change the resampling scheme?"
+          - "Why does the naive bootstrap fail for the sample maximum of uniform data?"
+  - id: experimental-design-ab
+    title: "Experimental design and A/B testing"
+    kind: skill
+    summary: "Designing randomised experiments with adequate power and valid analysis, and avoiding the standard pitfalls of online testing."
+    tags: [statistics, experiments, ab-testing]
+    prereqs: ["hypothesis-testing"]
+    helpful: ["bootstrap-resampling"]
+    bridges: ["product-metrics", "benchmarking-methodology"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why randomisation supports causal claims"
+          - "Define control, treatment, metric and unit of randomisation"
+          - "List guardrail and primary metrics for a change"
+        checkQuestions:
+          - "Why compare randomised groups instead of before-versus-after on the same users?"
+          - "What is the unit of randomisation for a ranking change that affects shared inventory?"
+      - estHours: 6
+        objectives:
+          - "Compute sample size and runtime from baseline rate, effect and power"
+          - "Analyse a test with a two-proportion test or regression adjustment"
+          - "Check sample ratio mismatch and novelty effects"
+        checkQuestions:
+          - "Baseline conversion 5%, you want to detect a 5% relative lift. Roughly how many users per arm?"
+          - "A 50/50 test shows 50.8/49.2 on a million users. Is that a problem, and what do you check?"
+      - estHours: 8
+        objectives:
+          - "Reduce variance with stratification or CUPED and quantify the gain"
+          - "Handle interference, network effects and sequential monitoring"
+          - "Design around multiple metrics and heterogeneous effects"
+        checkQuestions:
+          - "A pre-experiment covariate has correlation 0.7 with the metric. How much variance does CUPED remove?"
+          - "A marketplace test where treated sellers take buyers from control: what bias appears and what design fixes it?"
+  - id: multiple-testing
+    title: "Multiple testing and false discovery"
+    kind: concept
+    summary: "Controlling false positives when many hypotheses are tested at once, from Bonferroni to Benjamini-Hochberg."
+    tags: [statistics, multiple-testing, fdr]
+    tier: advanced
+    prereqs: ["hypothesis-testing"]
+    helpful: ["bayesian-inference"]
+    bridges: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why testing many hypotheses inflates false positives"
+          - "Define family-wise error rate and false discovery rate"
+          - "Apply the Bonferroni correction"
+        checkQuestions:
+          - "Test 20 true nulls at alpha 0.05: what is the chance of at least one false positive?"
+          - "Why is Bonferroni conservative when tests are many?"
+      - estHours: 5
+        objectives:
+          - "Run Holm and Benjamini-Hochberg procedures by hand"
+          - "Choose between FWER and FDR control for a goal"
+          - "Interpret adjusted p-values and q-values"
+        checkQuestions:
+          - "Apply BH at FDR 10% to the p-values 0.001, 0.008, 0.02, 0.04, 0.3. Which are rejected?"
+          - "A screen of 10,000 genes versus a three-metric A/B test: which error control for each?"
+      - estHours: 7
+        objectives:
+          - "Account for dependence between tests and for selective inference"
+          - "Explain the winner's curse in the best of many estimates"
+          - "Design a research workflow that limits forking-paths and data dredging"
+        checkQuestions:
+          - "You backtest 500 strategies and pick the best Sharpe. What is wrong with its quoted significance?"
+          - "Why is the estimated effect of the top-ranked variant biased upward, and how do you correct it?"
+  - id: causal-inference-basics
+    title: "Causal inference basics"
+    kind: concept
+    summary: "Separating causation from correlation with potential outcomes, confounders, graphs and the main observational adjustment methods."
+    tags: [statistics, causality, confounding]
+    tier: advanced
+    prereqs: ["linear-regression", "experimental-design-ab"]
+    helpful: ["graphical-models"]
+    bridges: ["model-evaluation", "decision-frameworks"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define potential outcomes and the fundamental problem of causal inference"
+          - "Distinguish confounder, mediator and collider on a small causal graph"
+          - "Explain why randomisation removes confounding"
+        checkQuestions:
+          - "Ice cream sales correlate with drownings. Draw the causal graph and say what to adjust for."
+          - "Why can't we observe an individual's treatment effect?"
+      - estHours: 6
+        objectives:
+          - "Estimate an average treatment effect by regression adjustment and matching or weighting"
+          - "Use difference-in-differences and state its key assumption"
+          - "Identify bad controls such as conditioning on a collider"
+        checkQuestions:
+          - "A feature rollout hit one region first. How do you estimate its effect with difference-in-differences?"
+          - "Adjusting for a variable made your estimate worse. How can that happen?"
+      - estHours: 8
+        objectives:
+          - "Apply instrumental variables and regression discontinuity with their assumptions"
+          - "Use propensity scores and check overlap and balance"
+          - "Assess sensitivity to unmeasured confounding"
+        checkQuestions:
+          - "What makes a valid instrument, and what does IV estimate when effects vary?"
+          - "Propensity scores near 0 or 1 for many units. Why is that a problem for the estimate?"
+  - id: mcmc
+    title: "Markov chain Monte Carlo"
+    kind: skill
+    summary: "Sampling from complex posteriors by building a Markov chain whose stationary distribution is the target, with practical diagnostics."
+    tags: [statistics, sampling, bayesian]
+    tier: advanced
+    prereqs: ["bayesian-inference", "markov-chains"]
+    helpful: ["monte-carlo-methods"]
+    bridges: ["graphical-models", "diffusion-models"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why we sample from a posterior we cannot normalise"
+          - "Describe the Metropolis accept-reject step in words"
+          - "Explain burn-in and autocorrelated samples"
+        checkQuestions:
+          - "Why does MCMC only need the posterior up to a constant?"
+          - "What happens to the samples if the proposal step is far too small or far too large?"
+      - estHours: 7
+        objectives:
+          - "Implement random-walk Metropolis-Hastings and Gibbs sampling"
+          - "Verify detailed balance for a proposal"
+          - "Use trace plots, R-hat and effective sample size to judge convergence"
+        checkQuestions:
+          - "Show that Metropolis-Hastings acceptance min(1, p(y)q(x|y)/(p(x)q(y|x))) satisfies detailed balance."
+          - "1,000 samples with autocorrelation time 20: roughly how many independent samples do you have?"
+      - estHours: 9
+        objectives:
+          - "Tune step size and reparameterise to improve mixing"
+          - "Explain Hamiltonian Monte Carlo and when gradients help"
+          - "Diagnose multimodality and funnel geometries"
+        checkQuestions:
+          - "Random-walk Metropolis in 100 dimensions: why does optimal acceptance fall to about 0.234 and mixing slow?"
+          - "Hierarchical models create a funnel. What reparameterisation helps and why?"

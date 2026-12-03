@@ -1,0 +1,436 @@
+cluster: distributed-systems
+name: "Distributed Systems"
+domain: cs
+topics:
+  - id: distributed-models-failures
+    title: "System models, failures and the fallacies"
+    kind: concept
+    summary: "The assumptions behind distributed algorithms: timing models, crash and partition failures, and why the network cannot be trusted."
+    tags: [distributed-systems, failures, system-models]
+    prereqs: ["network-layers-packets", "processes-threads"]
+    helpful: ["udp-tcp-basics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish synchronous, partially synchronous and asynchronous timing models"
+          - "Classify crash-stop, crash-recovery, omission and Byzantine failures"
+          - "List the fallacies of distributed computing with a concrete consequence of each"
+        checkQuestions:
+          - "Why can a timeout never distinguish a crashed node from a slow one?"
+          - "What does the FLP impossibility result say informally, and which assumption do real systems relax?"
+      - estHours: 4
+        objectives:
+          - "Implement retries with idempotency keys, exponential backoff and jitter"
+          - "Set failure-detector timeouts from a latency distribution and estimate false positives"
+          - "Identify at-most-once, at-least-once and effectively-once semantics in an API"
+        checkQuestions:
+          - "A client times out on a payment request. What must the protocol guarantee before it retries?"
+          - "Heartbeats every 1 s, timeout 3 s, p99.9 process pause 4 s. What goes wrong, and what changes?"
+      - estHours: 8
+        objectives:
+          - "Analyse gray failures, metastable overload and retry storms"
+          - "Apply fencing tokens and leases to stay safe across process pauses"
+          - "Design fault-injection tests that expose partition and clock assumptions"
+        checkQuestions:
+          - "A leader pauses for 30 s, then resumes writing as if nothing happened. How do you prevent corruption?"
+          - "Why can retries turn a brief overload into a sustained outage, and what breaks the loop?"
+
+  - id: time-clocks-ordering
+    title: "Time, logical clocks and ordering"
+    kind: concept
+    summary: "Why physical clocks cannot order events across machines, and how Lamport, vector and hybrid clocks capture causality."
+    tags: [distributed-systems, clocks, causality]
+    prereqs: ["distributed-models-failures"]
+    bridges: ["partial-orders-lattices"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the happens-before relation and what makes two events concurrent"
+          - "Describe how Lamport timestamps and vector clocks are updated on send and receive"
+          - "Explain why wall-clock timestamps can misorder events across machines"
+        checkQuestions:
+          - "What can a vector clock tell you that a Lamport timestamp cannot?"
+          - "Why can last-write-wins by wall clock silently lose an acknowledged write?"
+      - estHours: 5
+        objectives:
+          - "Assign Lamport and vector timestamps to every event in a message diagram"
+          - "Compare two vector clocks and classify the events as ordered or concurrent"
+          - "Implement a hybrid logical clock and state its bound relative to physical time"
+        checkQuestions:
+          - "Versions carry clocks [2,1,0] and [1,2,0]. How are they related, and what must the store do?"
+          - "Lamport time gives L(a) < L(b). What can and cannot be concluded about causality?"
+      - estHours: 8
+        objectives:
+          - "Evaluate vector-clock growth and alternatives such as dotted version vectors"
+          - "Explain commit-wait under bounded clock uncertainty for external consistency"
+          - "Design consistent snapshots or causal delivery using logical time"
+        checkQuestions:
+          - "Clock uncertainty is 7 ms. How long must a transaction wait before reporting commit, and why?"
+          - "How would you take a consistent global snapshot without stopping the system?"
+
+  - id: replication-consistency
+    title: "Replication and consistency models"
+    kind: concept
+    summary: "How data is copied across nodes with leaders or quorums, and what linearizable, sequential, causal and eventual guarantees mean."
+    tags: [distributed-systems, replication, consistency]
+    prereqs: ["time-clocks-ordering"]
+    helpful: ["linearizability"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Contrast single-leader, multi-leader and leaderless replication"
+          - "Define linearizable, sequential, causal and eventual consistency with one example each"
+          - "Explain synchronous versus asynchronous replication and replication lag"
+        checkQuestions:
+          - "What anomalies can a user see when reading from an asynchronous follower?"
+          - "What does linearizability promise that sequential consistency does not?"
+      - estHours: 6
+        objectives:
+          - "Choose N, R and W for a quorum system and verify the overlap condition"
+          - "Decide whether a given operation history is linearizable"
+          - "Implement read-your-writes and monotonic reads over lagging replicas"
+        checkQuestions:
+          - "With N=5, which R and W guarantee overlap, and what does W=3, R=2 permit?"
+          - "Client A's write completes, then client B reads the old value. Which guarantees are violated?"
+      - estHours: 10
+        objectives:
+          - "Analyse failover hazards: split brain, lost acknowledged writes and stale leaders"
+          - "Explain why quorum reads alone are not linearizable and what read repair adds"
+          - "Design replication for a stated durability, latency and availability target"
+        checkQuestions:
+          - "Sloppy quorums with hinted handoff improve availability. Which guarantee do they give up?"
+          - "Chain replication versus quorum replication: where does each put read and write cost?"
+
+  - id: consensus-raft-paxos
+    title: "Consensus: Paxos and Raft"
+    kind: concept
+    summary: "How a majority of nodes agree on one ordered log despite crashes: leader election, log matching and commitment."
+    tags: [distributed-systems, consensus, raft, paxos]
+    prereqs: ["replication-consistency"]
+    helpful: ["model-checking-tla"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the safety and liveness properties consensus must provide"
+          - "Explain Raft terms, leader election and log replication"
+          - "Describe the Paxos prepare and accept phases and the role of proposal numbers"
+        checkQuestions:
+          - "Why must a majority, not just any two nodes, acknowledge an entry before it commits?"
+          - "What stops two leaders from committing different entries at the same log index?"
+      - estHours: 10
+        objectives:
+          - "Implement Raft election and log replication with persistent term, vote and log"
+          - "Compute quorum sizes and tolerated failures for clusters of 3, 5 and 7"
+          - "Trace log repair when a follower's log diverges from the leader's"
+        checkQuestions:
+          - "A 5-node cluster splits 3 and 2. What can each side do, and what happens on heal?"
+          - "Why may a Raft leader not commit a previous-term entry just by counting replicas?"
+      - estHours: 16
+        objectives:
+          - "Explain single-server and joint-consensus membership changes and their hazards"
+          - "Evaluate leases, read-index and follower reads for linearizable reads"
+          - "Compare Multi-Paxos, Raft and leaderless variants on latency and failure behaviour"
+        checkQuestions:
+          - "A leader serves reads from local state without a round trip. When is this unsafe?"
+          - "Where does commit latency go in a three-region deployment, and what can be tuned?"
+
+  - id: cap-tradeoffs
+    title: "CAP, PACELC and practical trade-offs"
+    kind: concept
+    summary: "What CAP and PACELC actually constrain, and how real systems trade consistency against latency and availability."
+    tags: [distributed-systems, consistency, availability]
+    prereqs: ["replication-consistency"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "State CAP precisely in terms of linearizability, availability and partitions"
+          - "Explain PACELC's latency-versus-consistency trade when no partition exists"
+          - "Classify well-known replication designs by their behaviour under partition"
+        checkQuestions:
+          - "Why is \"pick two of three\" a misleading summary of CAP?"
+          - "During a partition, what must the minority side of a consistent system do?"
+      - estHours: 4
+        objectives:
+          - "Analyse a system's behaviour per operation on each side of a partition"
+          - "Compute the availability of a majority quorum from node failure probability"
+          - "Map product requirements to a consistency level per operation"
+        checkQuestions:
+          - "Nodes fail independently 1% of the time. What is majority-quorum availability with three nodes?"
+          - "A shopping cart and a stock decrement need different guarantees. Which, and why?"
+      - estHours: 8
+        objectives:
+          - "Critique a system's consistency claims using partition and clock-skew test results"
+          - "Design degraded modes that preserve safety while shedding features"
+          - "Weigh tunable consistency against operational and reasoning complexity"
+        checkQuestions:
+          - "A cross-region database promises strong consistency and low write latency. What must it be assuming?"
+          - "How would you design a rate limiter that stays useful when regions partition?"
+
+  - id: distributed-transactions
+    title: "Distributed transactions: two-phase commit, sagas"
+    kind: concept
+    summary: "Atomic commitment across shards and services: two-phase commit, its blocking failure mode, and saga-style compensation."
+    tags: [distributed-systems, transactions, two-phase-commit]
+    prereqs: ["replication-consistency", "transactions-isolation"]
+    helpful: ["consensus-raft-paxos", "concurrency-control-mvcc"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Walk through the prepare and commit phases and the log writes each requires"
+          - "Explain why a prepared participant blocks if the coordinator fails"
+          - "Contrast atomic commit with sagas and compensating actions"
+        checkQuestions:
+          - "At what point in two-phase commit can a participant no longer abort on its own?"
+          - "What isolation does a saga give up compared with an ACID transaction?"
+      - estHours: 6
+        objectives:
+          - "Enumerate coordinator and participant crash points and the recovery action for each"
+          - "Implement the transactional outbox pattern with idempotent consumers"
+          - "Design compensations for a multi-step saga, including partial failure"
+        checkQuestions:
+          - "The coordinator crashes after logging commit but before sending it. What does each participant do?"
+          - "A service must update its database and publish an event atomically. How, without two-phase commit?"
+      - estHours: 10
+        objectives:
+          - "Combine two-phase commit with replicated participants and analyse the latency"
+          - "Compare lock-based, optimistic and deterministic-ordering distributed transaction designs"
+          - "Evaluate when a data-model change should replace cross-shard transactions"
+        checkQuestions:
+          - "How many replicated log writes and message delays does a cross-shard commit over consensus groups need?"
+          - "Why can deterministic transaction ordering avoid two-phase commit, and what does it restrict?"
+
+  - id: partitioning-sharding
+    title: "Partitioning, sharding and consistent hashing"
+    kind: concept
+    summary: "Splitting data across nodes by range or hash, rebalancing with consistent hashing, and handling hot keys and cross-shard queries."
+    tags: [distributed-systems, sharding, consistent-hashing]
+    prereqs: ["distributed-models-failures", "arrays-hashing"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Contrast range, hash and directory-based partitioning"
+          - "Explain consistent hashing and why virtual nodes are added"
+          - "Describe local versus global secondary indexes over partitioned data"
+        checkQuestions:
+          - "Why does hashing modulo N move almost all data when N changes?"
+          - "Which workloads make range partitioning attractive despite its hot-spot risk?"
+      - estHours: 5
+        objectives:
+          - "Implement a consistent-hash ring with virtual nodes and measure load spread"
+          - "Compute the fraction of keys that move when a node joins or leaves"
+          - "Plan shard splits, merges and rebalancing without downtime"
+        checkQuestions:
+          - "A ring grows from 10 to 11 nodes. What fraction of keys moves, versus modulo hashing?"
+          - "One tenant sends 30% of all traffic to a single key. What are the options?"
+      - estHours: 8
+        objectives:
+          - "Compare consistent, rendezvous and jump hashing, and bounded-load variants"
+          - "Analyse scatter-gather tail latency as fan-out grows"
+          - "Design a partition key and scheme for a stated access pattern"
+        checkQuestions:
+          - "A scatter-gather query waits on 100 shards. Which per-shard percentile sets its median latency?"
+          - "Monotonic keys overload the last range shard. Give two fixes and what each costs."
+
+  - id: rpc-serialization
+    title: "RPC, serialization and schema evolution"
+    kind: concept
+    summary: "How remote calls are framed, encoded and evolved: wire formats, compatibility rules, deadlines and failure semantics."
+    tags: [distributed-systems, rpc, serialization]
+    prereqs: ["distributed-models-failures"]
+    helpful: ["dns-http-tls", "data-representation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain stubs, framing and how a remote call differs from a local one"
+          - "Compare text, tagged binary and fixed-layout zero-copy encodings"
+          - "State the forward and backward compatibility rules for schema changes"
+        checkQuestions:
+          - "Which outcomes can a remote call have that a local function call cannot?"
+          - "Why do field tags, not field names, matter on a tagged binary wire?"
+      - estHours: 5
+        objectives:
+          - "Encode a message by hand using varints and tag-length-value fields"
+          - "Evolve a schema safely when adding, removing and renaming fields"
+          - "Propagate deadlines and cancellation through a multi-hop call chain"
+        checkQuestions:
+          - "How many bytes does the integer 300 take as a base-128 varint, and what are they?"
+          - "A field keeps its tag but changes from 32-bit integer to string. What breaks, and where?"
+      - estHours: 8
+        objectives:
+          - "Weigh encode and decode cost against size and zero-copy access on a hot path"
+          - "Design retry, hedging and load-shedding policy for an RPC layer"
+          - "Plan a rolling upgrade across incompatible protocol versions"
+        checkQuestions:
+          - "Hedged requests cut tail latency. How do you bound the extra load they create?"
+          - "When does a zero-copy format lose end to end to a compact varint format?"
+
+  - id: logs-streams
+    title: "Logs, message queues and stream processing"
+    kind: concept
+    summary: "The replicated append-only log as an integration primitive: partitions, offsets, consumer groups and stateful stream processing."
+    tags: [distributed-systems, streaming, logs, messaging]
+    prereqs: ["replication-consistency"]
+    helpful: ["wal-recovery", "partitioning-sharding"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain partitions, offsets, consumer groups and retention in a log-based broker"
+          - "Contrast a log with a traditional queue on replay, ordering and fan-out"
+          - "Distinguish event time from processing time"
+        checkQuestions:
+          - "What ordering does a partitioned log guarantee, and what does it not?"
+          - "Why can a new consumer replay history from a log but not from a classic queue?"
+      - estHours: 6
+        objectives:
+          - "Choose partition keys and an offset-commit strategy for at-least-once processing"
+          - "Implement idempotent or transactional consumption to get effectively-once results"
+          - "Compute windowed aggregates with watermarks and late data"
+        checkQuestions:
+          - "A consumer crashes after processing a batch but before committing its offset. What happens next?"
+          - "Consumer lag grows steadily. Which three measurements tell you why?"
+      - estHours: 10
+        objectives:
+          - "Analyse in-sync replica rules, acknowledgement settings and data-loss windows"
+          - "Design backpressure, rebalancing and state checkpointing for a stateful stream job"
+          - "Evaluate log compaction and change-data-capture as a system-of-record design"
+        checkQuestions:
+          - "Producers wait for all in-sync replicas, yet acknowledged data is lost. What configuration allows this?"
+          - "How do aligned checkpoint barriers give exactly-once state in a stream processor?"
+
+  - id: distributed-observability
+    title: "Observability: tracing, metrics and tail latency"
+    kind: skill
+    summary: "Using metrics, logs and distributed traces to explain system behaviour, with emphasis on percentiles and tail latency."
+    tags: [distributed-systems, observability, tracing, tail-latency]
+    prereqs: ["distributed-models-failures"]
+    helpful: ["latency-tails", "queueing-theory"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Distinguish metrics, logs and traces by the question each answers"
+          - "Explain trace-context propagation: trace id, span id and parent"
+          - "Explain why averages hide tail latency"
+        checkQuestions:
+          - "Why is a fleet p99 computed by averaging per-host p99 values wrong?"
+          - "What does a span record, and how are spans assembled into a trace?"
+      - estHours: 5
+        objectives:
+          - "Instrument a service with rate, error, duration and saturation metrics using histograms"
+          - "Propagate trace context across RPC and queue boundaries and read the resulting trace"
+          - "Define SLOs and burn-rate alerts from request data"
+        checkQuestions:
+          - "A 99.9% 30-day SLO allows how much downtime, and how fast does a 14.4x burn exhaust it?"
+          - "Histogram bucket edges are 100 ms and 1 s. What can you say about a p99 between them?"
+      - estHours: 8
+        objectives:
+          - "Analyse tail amplification under fan-out and choose hedged or tied requests"
+          - "Design trace sampling (head, tail, exemplars) under cardinality and cost limits"
+          - "Correct for coordinated omission when measuring latency under load"
+        checkQuestions:
+          - "A request calls 50 services, each slow 1% of the time. How often is the request slow?"
+          - "A load generator waits for each response before sending the next. What does it hide?"
+
+  - id: crdts
+    title: "CRDTs and eventual consistency"
+    tier: advanced
+    kind: concept
+    summary: "Replicated data types whose merge is commutative, associative and idempotent, so replicas converge without coordination."
+    tags: [distributed-systems, crdt, eventual-consistency]
+    prereqs: ["replication-consistency", "partial-orders-lattices"]
+    helpful: ["cap-tradeoffs"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain strong eventual consistency and the join-semilattice requirement"
+          - "Describe grow-only and positive-negative counters, last-writer-wins registers and observed-remove sets"
+          - "Contrast state-based and operation-based CRDTs"
+        checkQuestions:
+          - "Why must merge be commutative, associative and idempotent?"
+          - "Why can a set supporting add and remove not merge by plain union?"
+      - estHours: 6
+        objectives:
+          - "Implement a grow-only counter, a positive-negative counter and an observed-remove set"
+          - "Verify merge laws with property-based tests"
+          - "Implement delta-state propagation and measure metadata size"
+        checkQuestions:
+          - "Two replicas hold grow-only counters [3,0,1] and [2,2,1]. What is the merged state and value?"
+          - "Replica A removes x while B concurrently re-adds it in an observed-remove set. What results, and why?"
+      - estHours: 10
+        objectives:
+          - "Analyse tombstone and metadata growth and design safe garbage collection"
+          - "Evaluate sequence CRDTs for collaborative text against operational transformation"
+          - "Identify invariants CRDTs cannot preserve and where coordination is required"
+        checkQuestions:
+          - "Why can no CRDT enforce a non-negative account balance without coordination?"
+          - "Tombstones grow without bound. What must be known before one can be dropped?"
+
+  - id: byzantine-fault-tolerance
+    title: "Byzantine fault tolerance"
+    tier: advanced
+    kind: concept
+    summary: "Reaching agreement when nodes may lie or collude: the 3f+1 bound, quorum certificates and PBFT-style protocols."
+    tags: [distributed-systems, consensus, byzantine]
+    prereqs: ["consensus-raft-paxos"]
+    helpful: ["public-key-crypto"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why 3f+1 replicas are needed to tolerate f Byzantine faults"
+          - "Describe the pre-prepare, prepare and commit phases of PBFT"
+          - "Explain how signatures restrict what a faulty node can claim"
+        checkQuestions:
+          - "Why do three generals with one traitor fail to agree using unsigned messages?"
+          - "What does a quorum of 2f+1 out of 3f+1 guarantee about any two quorums?"
+      - estHours: 6
+        objectives:
+          - "Compute replica counts, quorum sizes and quorum intersection for a given f"
+          - "Trace a PBFT round with an equivocating primary and show how it is detected"
+          - "Estimate message complexity per decision and per view change"
+        checkQuestions:
+          - "For f=2, how many replicas, what quorum size, and how many honest nodes do two quorums share?"
+          - "A primary sends different values to different backups. Which phase catches it, and how?"
+      - estHours: 10
+        objectives:
+          - "Compare PBFT with chained, linear-communication protocols that use aggregate signatures"
+          - "Evaluate when crash-fault tolerance plus checksums suffices instead"
+          - "Analyse the trust model: correlated failures, key compromise and Sybil resistance"
+        checkQuestions:
+          - "Why do most data-center systems run crash-fault consensus despite bit flips and bugs?"
+          - "How does rotating the leader every round change responsiveness and view-change cost?"
+
+  - id: cluster-scheduling
+    title: "Cluster scheduling and resource management"
+    tier: advanced
+    kind: concept
+    summary: "How cluster managers place workloads on machines: bin packing, fairness, preemption, isolation and scheduler architecture."
+    tags: [distributed-systems, scheduling, resource-management]
+    prereqs: ["distributed-models-failures", "cpu-scheduling"]
+    helpful: ["linux-internals", "virtualization-containers"]
+    bridges: ["integer-combinatorial-optimization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain requests, limits and quotas, and how a scheduler filters then scores nodes"
+          - "Contrast monolithic, two-level and shared-state scheduler architectures"
+          - "Describe dominant resource fairness and priority preemption"
+        checkQuestions:
+          - "Why is multi-dimensional bin packing harder than packing on CPU alone?"
+          - "How do a resource request and a resource limit differ at runtime?"
+      - estHours: 6
+        objectives:
+          - "Compute dominant-resource-fair allocations for users with different demand vectors"
+          - "Diagnose pending workloads caused by fragmentation, affinity and quota constraints"
+          - "Configure priority, preemption and disruption budgets for mixed workloads"
+        checkQuestions:
+          - "9 CPUs and 18 GB; A-tasks need (1, 4 GB), B-tasks (3, 1 GB). What does DRF allocate?"
+          - "The cluster is 30% idle yet a large job stays pending. Name three causes."
+      - estHours: 10
+        objectives:
+          - "Evaluate overcommit, bursting and noisy-neighbour isolation trade-offs"
+          - "Design gang scheduling and topology-aware placement for tightly coupled jobs"
+          - "Analyse scheduler throughput and optimistic-concurrency conflicts at scale"
+        checkQuestions:
+          - "Why does a distributed training job need all-or-nothing placement, and what does that cost in utilisation?"
+          - "How much CPU overcommit is safe, and which measurements decide it?"

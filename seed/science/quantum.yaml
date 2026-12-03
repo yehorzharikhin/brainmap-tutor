@@ -1,0 +1,207 @@
+cluster: quantum
+name: "Quantum Physics"
+domain: science
+topics:
+  - id: quantum-phenomena
+    title: "Quantum phenomena: quantization and wave-particle duality"
+    kind: concept
+    summary: "The experiments that broke classical physics and the first rules they forced: quanta, de Broglie waves and uncertainty."
+    tags: [quantum, duality, uncertainty]
+    prereqs: ["oscillations-waves", "electrostatics@1"]
+    helpful: ["optics"]
+    bridges: ["fourier-transform"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe the photoelectric effect and why it contradicts the classical wave picture"
+          - "State E = hf and the de Broglie relation lambda = h/p"
+          - "Explain double-slit interference with single particles"
+        checkQuestions:
+          - "Why does brighter light of low frequency fail to eject electrons while dim UV succeeds?"
+          - "What does the double-slit pattern built one electron at a time tell you about what a particle is?"
+      - estHours: 6
+        objectives:
+          - "Compute photon energy, de Broglie wavelength and stopping potential from given data"
+          - "Use Bohr's model to compute hydrogen spectral lines"
+          - "Apply the Heisenberg relation dx dp >= hbar/2 to estimate confinement energies"
+        checkQuestions:
+          - "Find the de Broglie wavelength of a 100 eV electron and compare with atomic spacing."
+          - "Estimate the ground-state energy of an electron confined in 0.1 nm using uncertainty."
+      - estHours: 9
+        objectives:
+          - "Derive Planck's blackbody law from quantized modes and explain the ultraviolet catastrophe"
+          - "Explain Compton scattering with photon momentum and conservation laws"
+          - "Argue why uncertainty is a feature of waves rather than measurement disturbance alone"
+        checkQuestions:
+          - "Why does equipartition predict infinite blackbody energy and how does quantization cure it?"
+          - "A photon scatters off a free electron at 90 degrees: compute the wavelength shift."
+
+  - id: wavefunctions-schrodinger
+    title: "Wavefunctions and the Schrodinger equation"
+    kind: concept
+    summary: "How a complex wavefunction encodes probabilities and evolves under the Schrodinger equation, solved for wells, barriers and oscillators."
+    tags: [quantum, schrodinger, wavefunction]
+    prereqs: ["quantum-phenomena", "complex-numbers-exponentials", "linear-odes@1"]
+    helpful: ["fourier-transform"]
+    bridges: ["pdes-intro", "fourier-transform"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Interpret |psi|^2 as probability density and state the normalization condition"
+          - "Write the time-independent Schrodinger equation as an eigenvalue problem"
+          - "Describe quantized energy levels in a confining potential"
+        checkQuestions:
+          - "Why must a bound particle's energies be discrete when its wavefunction must fit the well?"
+          - "What does it mean physically for a wavefunction to be zero at a node?"
+      - estHours: 8
+        objectives:
+          - "Solve the infinite square well and compute energies, wavefunctions and expectation values"
+          - "Compute tunnelling probability through a rectangular barrier"
+          - "Solve the harmonic oscillator spectrum using the ladder structure or known results"
+        checkQuestions:
+          - "An electron in a 1 nm infinite well: find the ground-state energy and the n = 1 to 2 photon wavelength."
+          - "How does tunnelling probability scale with barrier width and height, and why does STM exploit it?"
+      - estHours: 12
+        objectives:
+          - "Expand a state in stationary states and evolve it in time"
+          - "Treat scattering states with reflection and transmission coefficients"
+          - "Apply the WKB approximation to estimate tunnelling and bound-state energies"
+        checkQuestions:
+          - "Given psi(x,0) = (psi1 + psi2)/sqrt(2) in a well, describe how the density oscillates and at what frequency."
+          - "Why does a particle above a step still partly reflect, unlike classical expectation?"
+
+  - id: quantum-formalism
+    title: "Operators, measurement and Dirac notation"
+    kind: concept
+    summary: "Quantum states as vectors and observables as Hermitian operators: the linear-algebra framework for measurement, commutators and uncertainty."
+    tags: [quantum, linear-algebra, measurement]
+    prereqs: ["wavefunctions-schrodinger", "diagonalization-spectral"]
+    helpful: ["inner-products-orthogonality"]
+    bridges: ["svd", "eigenvalues-eigenvectors"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "State the postulates: states as vectors, observables as Hermitian operators, measurement as eigenvalue outcomes"
+          - "Use bra-ket notation for inner products and projectors"
+          - "Explain the Born rule and state collapse"
+        checkQuestions:
+          - "Why must operators for measurable quantities be Hermitian?"
+          - "A state is a superposition of two eigenstates: what are the possible measurement results and their probabilities?"
+      - estHours: 8
+        objectives:
+          - "Compute expectation values and measurement probabilities for spin-1/2 states with Pauli matrices"
+          - "Compute commutators and derive the generalized uncertainty relation"
+          - "Evolve states with the unitary time-evolution operator exp(-iHt/hbar)"
+        checkQuestions:
+          - "For spin up along z, find the probabilities of measuring up or down along x."
+          - "Why do non-commuting observables lack simultaneous eigenstates? Show using [x,p] = i hbar."
+      - estHours: 12
+        objectives:
+          - "Describe composite systems with tensor products and identify entangled states"
+          - "Use density matrices to treat mixed states and reduced states"
+          - "Explain the Bell inequality violation and what it rules out"
+        checkQuestions:
+          - "Why does tracing out one half of a Bell pair give a maximally mixed state?"
+          - "What assumptions does the CHSH inequality make, and which one do quantum correlations violate?"
+
+  - id: atoms-spin
+    title: "The hydrogen atom, spin and the periodic table"
+    kind: concept
+    summary: "Solving hydrogen exactly, adding spin and the Pauli principle, and seeing how electron shells explain chemistry."
+    tags: [atoms, spin, orbitals]
+    prereqs: ["quantum-formalism"]
+    helpful: ["atomic-structure-periodicity"]
+    bridges: []
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe hydrogen's quantum numbers n, l, m and the shapes of s and p orbitals"
+          - "State the Pauli exclusion principle and electron spin"
+          - "Explain how shell filling builds the periodic table"
+        checkQuestions:
+          - "Why does the 2s subshell hold 2 electrons while 2p holds 6?"
+          - "Why are noble gases chemically inert in terms of shell filling?"
+      - estHours: 8
+        objectives:
+          - "Compute hydrogen energy levels E_n = -13.6 eV / n^2 and transition wavelengths"
+          - "Add angular momenta to find allowed total J and the degeneracy of states"
+          - "Predict ground-state electron configurations including exceptions like Cr and Cu"
+        checkQuestions:
+          - "Find the wavelength of the n = 3 to 2 transition in hydrogen."
+          - "Why does 4s fill before 3d, and why do Cr and Cu break the naive order?"
+      - estHours: 12
+        objectives:
+          - "Explain fine structure, spin-orbit coupling and the Zeeman effect"
+          - "Use perturbation theory to estimate energy shifts"
+          - "Explain why electron-electron repulsion makes helium unsolvable analytically and how approximations proceed"
+        checkQuestions:
+          - "Estimate the Zeeman splitting of a level in 1 T and the photon frequency involved."
+          - "Why do electrons in multi-electron atoms lose l-degeneracy through screening?"
+
+  - id: quantum-computing
+    title: "Quantum computing basics"
+    kind: concept
+    summary: "Qubits, gates and interference as a computing model, with the algorithms where quantum speedups genuinely appear."
+    tags: [quantum, computing, algorithms]
+    prereqs: ["quantum-formalism@1", "complexity-analysis"]
+    helpful: ["discrete-fourier-transform", "np-completeness"]
+    bridges: ["discrete-fourier-transform", "primality-factoring-algorithms"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe a qubit, superposition, entanglement and measurement"
+          - "Explain gates as unitary matrices, including Hadamard and CNOT"
+          - "State where quantum speedups are known and where they are not"
+        checkQuestions:
+          - "Why does n qubits not simply give you 2^n parallel answers?"
+          - "What does a Hadamard gate do to the state |0>?"
+      - estHours: 9
+        objectives:
+          - "Simulate small circuits by multiplying gate matrices and state vectors"
+          - "Construct a Bell state and run Deutsch-Jozsa or Grover on a toy case"
+          - "Compute Grover's iteration count and success probability for N items"
+        checkQuestions:
+          - "Write the state after H on qubit 1 then CNOT, and give the measurement statistics."
+          - "For N = 1,000,000 items, roughly how many Grover iterations are needed versus classical queries?"
+      - estHours: 14
+        objectives:
+          - "Explain how phase estimation and the quantum Fourier transform underlie Shor's algorithm"
+          - "Reason about noise, decoherence and why error correction needs many physical qubits per logical qubit"
+          - "Place BQP relative to P, NP and what evidence supports quantum advantage"
+        checkQuestions:
+          - "Why does Shor's algorithm threaten RSA but not symmetric ciphers to the same degree?"
+          - "Why can't you copy an unknown qubit, and how does error correction work around it?"
+
+  - id: semiconductor-physics
+    title: "Semiconductor physics"
+    kind: concept
+    summary: "Band theory, doping and the pn junction: the physical origin of diodes, transistors, LEDs and solar cells."
+    tags: [semiconductors, bands, devices]
+    prereqs: ["quantum-phenomena", "diodes-transistors@1"]
+    helpful: ["statistical-mechanics", "atoms-spin"]
+    bridges: ["diodes-transistors", "adc-dac-signal-chain"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain energy bands and the gap, and classify conductors, semiconductors and insulators"
+          - "Describe doping and how n-type and p-type carriers arise"
+          - "Explain how a pn junction forms a depletion region and rectifies"
+        checkQuestions:
+          - "Why does silicon's conductivity rise with temperature while a metal's falls?"
+          - "What exactly are holes, and why model them as positive carriers?"
+      - estHours: 9
+        objectives:
+          - "Compute intrinsic carrier concentration trends and the mass-action law np = ni^2"
+          - "Derive built-in voltage and the Shockley diode equation qualitatively"
+          - "Relate bandgap to LED colour and solar absorption threshold"
+        checkQuestions:
+          - "Silicon with 10^16 cm^-3 donors: estimate electron and hole densities at 300 K (ni about 10^10)."
+          - "A 1.1 eV gap: what longest wavelength can it absorb or emit?"
+      - estHours: 14
+        objectives:
+          - "Explain the MOS capacitor and how gate voltage inverts the channel in a MOSFET"
+          - "Distinguish direct from indirect gap and why that decides LED and laser materials"
+          - "Describe drift, diffusion, recombination and why leakage grows with temperature"
+        checkQuestions:
+          - "Why is silicon a poor light emitter while GaAs is a good one?"
+          - "Why does scaling transistors down raise subthreshold leakage exponentially?"

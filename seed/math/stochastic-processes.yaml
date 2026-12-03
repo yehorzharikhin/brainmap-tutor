@@ -1,0 +1,270 @@
+cluster: stochastic-processes
+name: "Stochastic Processes"
+domain: math
+topics:
+  - id: markov-chains
+    title: "Discrete-time Markov chains"
+    kind: concept
+    summary: "Memoryless state transitions described by a matrix, with classification of states, stationary distributions and convergence."
+    tags: [stochastic, markov, stationary-distribution]
+    prereqs: ["conditional-probability-bayes", "eigenvalues-eigenvectors"]
+    helpful: ["graphs-basics"]
+    bridges: ["mdps-bellman"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a Markov chain, its states and transition matrix"
+          - "Compute n-step transition probabilities by matrix powers"
+          - "Explain the stationary distribution as a long-run fraction of time"
+        checkQuestions:
+          - "A weather chain has sunny-to-sunny 0.8 and rainy-to-rainy 0.6. What is the long-run fraction of sunny days?"
+          - "What does the Markov property say, and what does it rule out?"
+      - estHours: 6
+        objectives:
+          - "Classify states as transient, recurrent, periodic and communicating"
+          - "Solve for stationary distributions using pi P = pi"
+          - "Compute hitting probabilities and expected hitting times with linear systems"
+        checkQuestions:
+          - "When does a chain have a unique stationary distribution, and when does it converge to it?"
+          - "Expected number of steps to leave a set of transient states: how do you set up the equations?"
+      - estHours: 8
+        objectives:
+          - "Relate convergence speed to the second eigenvalue and mixing time"
+          - "Use reversibility and detailed balance to find stationary laws"
+          - "Model a real system (PageRank, caching, queue states) as a chain and analyse it"
+        checkQuestions:
+          - "PageRank adds a damping factor of 0.85. What does it fix about the chain, and how does it affect mixing?"
+          - "Random walk on a graph: show the stationary probability is proportional to degree."
+  - id: random-walks
+    title: "Random walks and gambler's ruin"
+    kind: skill
+    summary: "Walks on the integers and graphs, ruin probabilities, hitting times and the square-root scaling of diffusion."
+    tags: [stochastic, random-walk, ruin]
+    prereqs: ["markov-chains"]
+    helpful: ["recurrence-solving"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe a simple symmetric random walk and its mean and variance after n steps"
+          - "State the gambler's ruin setup"
+          - "Explain why displacement scales as sqrt(n)"
+        checkQuestions:
+          - "After 10,000 fair +-1 steps, what is the typical distance from the start?"
+          - "In a fair game with total capital N, what is your chance of ruin starting from k?"
+      - estHours: 5
+        objectives:
+          - "Solve gambler's ruin for fair and biased walks via recurrence"
+          - "Compute expected duration of a game"
+          - "Use the reflection principle to count paths hitting a level"
+        checkQuestions:
+          - "Win probability 0.48 per bet, start with 50 units, target 100. Estimate the success chance."
+          - "How many length-2n paths return to zero without ever going negative?"
+      - estHours: 7
+        objectives:
+          - "Decide recurrence versus transience of walks in 1, 2 and 3 dimensions"
+          - "Connect walks on graphs to electrical networks and hitting times"
+          - "Apply ruin analysis to risk of ruin in trading or inventory problems"
+        checkQuestions:
+          - "Why is the 2D symmetric walk recurrent but the 3D walk not?"
+          - "A strategy has positive edge but bets a fixed large fraction. Why can ruin probability still be high?"
+  - id: poisson-processes
+    title: "Poisson processes"
+    kind: concept
+    summary: "The standard model for random arrivals in continuous time, linking exponential gaps, Poisson counts and uniform arrival times."
+    tags: [stochastic, poisson, arrivals]
+    prereqs: ["common-distributions", "conditional-expectation"]
+    helpful: ["transformations-order-statistics"]
+    bridges: ["capacity-planning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a Poisson process by counts, independent increments or exponential gaps"
+          - "Compute probabilities of counts in an interval"
+          - "State that arrival gaps are iid exponential"
+        checkQuestions:
+          - "Requests arrive at 20 per second. Probability of zero requests in 100 ms?"
+          - "Why is a Poisson process 'memoryless'?"
+      - estHours: 5
+        objectives:
+          - "Use superposition and thinning to combine and split streams"
+          - "Show that given n arrivals in [0,T], times are iid uniform"
+          - "Compute the distribution of the k-th arrival time"
+        checkQuestions:
+          - "Two independent streams of rate 3 and 5 are merged. Chance the next event is from the first?"
+          - "A bus line has Poisson arrivals at rate 6 per hour. Your expected wait if you arrive at a random time?"
+      - estHours: 7
+        objectives:
+          - "Explain the inspection paradox and compute size-biased waiting times"
+          - "Model nonhomogeneous and compound Poisson processes"
+          - "Test real event data for Poisson behaviour and recognise burstiness"
+        checkQuestions:
+          - "Why does the average gap seen by a random observer exceed the mean gap?"
+          - "Order arrivals cluster in bursts. Which Poisson assumption breaks and what model replaces it?"
+  - id: continuous-time-markov-chains
+    title: "Continuous-time Markov chains"
+    kind: concept
+    summary: "Markov dynamics with exponential holding times, described by a rate matrix, forming the basis of birth-death and queueing models."
+    tags: [stochastic, ctmc, rate-matrix]
+    prereqs: ["markov-chains", "poisson-processes"]
+    helpful: ["systems-odes-phase-plane"]
+    bridges: ["capacity-planning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe holding times and jump probabilities of a CTMC"
+          - "Read a rate diagram and write the generator matrix Q"
+          - "Explain steady state as a balance of flows"
+        checkQuestions:
+          - "A machine is up with failure rate 1/100 per hour and repaired at rate 1/5. Long-run availability?"
+          - "How does a CTMC differ from a discrete chain with a clock?"
+      - estHours: 6
+        objectives:
+          - "Solve pi Q = 0 for finite and birth-death chains"
+          - "Use the forward equation and the matrix exponential for transient behaviour"
+          - "Compute hitting times and absorption probabilities"
+        checkQuestions:
+          - "Birth rate 2, death rate 3 on states 0..5: find the stationary distribution."
+          - "How do you get transition probabilities at time t from Q numerically?"
+      - estHours: 8
+        objectives:
+          - "Uniformise a CTMC to a discrete chain and use it for simulation"
+          - "Use cut equations and reversibility for product-form solutions"
+          - "Model a real system (replication, cache, failure/repair) and extract metrics"
+        checkQuestions:
+          - "How do you simulate a CTMC exactly, and what does uniformisation give you in addition?"
+          - "Three replicas fail at rate a and are repaired one at a time at rate b. Probability all are down in steady state?"
+  - id: queueing-theory
+    title: "Queueing theory"
+    kind: skill
+    summary: "Predicting waiting times and utilisation of systems with random arrivals and service, from Little's law to M/M/1 and beyond."
+    tags: [stochastic, queueing, performance]
+    prereqs: ["continuous-time-markov-chains"]
+    helpful: ["asymptotic-notation"]
+    bridges: ["latency-tails", "capacity-planning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define arrival rate, service rate, utilisation and queue length"
+          - "State Little's law L = lambda W and use it"
+          - "Explain why delays blow up as utilisation approaches 1"
+        checkQuestions:
+          - "A service handles 200 requests/s with 50 in flight on average. What is mean latency?"
+          - "Why does going from 80% to 95% utilisation hurt so much?"
+      - estHours: 6
+        objectives:
+          - "Solve M/M/1 and M/M/c for mean queue length and waiting time"
+          - "Apply the Pollaczek-Khinchine formula for M/G/1"
+          - "Use Erlang-C or Erlang-B for capacity decisions"
+        checkQuestions:
+          - "M/M/1 at 90% utilisation with mean service 10 ms. Mean time in system?"
+          - "Service time CV is 3 rather than 1. How does the M/G/1 mean wait change relative to M/M/1?"
+      - estHours: 8
+        objectives:
+          - "Reason about tail latency, fork-join and load-balanced systems"
+          - "Compare one fast server versus many slow ones and shared versus per-server queues"
+          - "Apply queueing models to size thread pools, buffers and replicas"
+        checkQuestions:
+          - "You split traffic across 10 servers with no shared queue versus one shared queue. Which is better and why?"
+          - "A request fans out to 100 backends and waits for all. How does p99 of the whole relate to p99 of each?"
+  - id: hidden-markov-models
+    title: "Hidden Markov models"
+    kind: skill
+    summary: "A hidden Markov state emitting noisy observations, with forward-backward, Viterbi and Baum-Welch for inference and learning."
+    tags: [stochastic, hmm, inference]
+    prereqs: ["markov-chains", "bayesian-inference"]
+    helpful: ["dynamic-programming"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the HMM structure: hidden states, transitions and emissions"
+          - "Distinguish filtering, smoothing, decoding and learning"
+          - "Give applications such as speech, tagging and regime detection"
+        checkQuestions:
+          - "In a two-regime market model, what are the hidden states and what are the observations?"
+          - "What is the difference between the most likely single state and the most likely state path?"
+      - estHours: 6
+        objectives:
+          - "Run the forward algorithm to compute likelihood and filtered beliefs"
+          - "Decode a path with Viterbi using log probabilities"
+          - "Explain EM updates in Baum-Welch"
+        checkQuestions:
+          - "Give the cost of the forward algorithm for T steps and K states, and why it beats enumeration."
+          - "Why do implementations work in log space or rescale the forward variables?"
+      - estHours: 8
+        objectives:
+          - "Diagnose local optima, state-label switching and model-order choice"
+          - "Extend to continuous emissions and explain the link to Kalman filters"
+          - "Compare HMMs with neural sequence models for a task"
+        checkQuestions:
+          - "Baum-Welch gives different parameters from different random starts. How do you pick and validate a model?"
+          - "How is the Kalman filter the continuous-state analogue of the forward recursion?"
+  - id: martingales
+    title: "Martingales and optional stopping"
+    kind: concept
+    summary: "Fair-game processes with powerful stopping-time theorems, used for hitting probabilities, expected times and concentration."
+    tags: [stochastic, martingales, stopping-times]
+    tier: advanced
+    prereqs: ["conditional-expectation"]
+    helpful: ["random-walks"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a martingale and give examples such as fair-bet wealth"
+          - "State the optional stopping idea and why conditions are needed"
+          - "Explain a stopping time as a rule that cannot see the future"
+        checkQuestions:
+          - "Why is wealth in a fair casino a martingale, and what does that say about betting systems?"
+          - "Is 'stop the first time I am ahead' a valid stopping time? Does the theorem apply?"
+      - estHours: 6
+        objectives:
+          - "Use optional stopping to get gambler's ruin probabilities"
+          - "Construct martingales from random walks (S_n, S_n^2 - n)"
+          - "Apply Doob's inequality and the martingale convergence theorem"
+        checkQuestions:
+          - "Use S_n^2 - n to find the expected exit time of a symmetric walk from (-a, b)."
+          - "Expected flips until HH versus HT in a fair coin: derive both with a martingale or otherwise."
+      - estHours: 8
+        objectives:
+          - "Prove concentration via Azuma-Hoeffding for bounded differences"
+          - "Link martingales to risk-neutral pricing and no-arbitrage"
+          - "Show where optional stopping fails (doubling strategy) and why"
+        checkQuestions:
+          - "A function of n independent inputs changes by at most c if one input changes. Bound its deviation from the mean."
+          - "The doubling strategy wins 1 almost surely in a fair game. Which optional-stopping condition fails?"
+  - id: brownian-motion
+    title: "Brownian motion"
+    kind: concept
+    summary: "The continuous-time limit of random walks: Gaussian increments, nowhere-differentiable paths and the scaling that underlies diffusion models."
+    tags: [stochastic, brownian-motion, diffusion]
+    tier: advanced
+    prereqs: ["random-walks", "multivariate-gaussian", "law-of-large-numbers-clt"]
+    helpful: ["martingales", "fourier-transform"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define Brownian motion by independent Gaussian increments and continuous paths"
+          - "Explain it as a scaled limit of random walks"
+          - "State the sqrt(t) scaling of spread"
+        checkQuestions:
+          - "What are the distribution and variance of B(t) - B(s)?"
+          - "Why is a Brownian path continuous but not differentiable?"
+      - estHours: 6
+        objectives:
+          - "Compute covariances and finite-dimensional distributions"
+          - "Use scaling, time inversion and the reflection principle"
+          - "Compute hitting-time and running-maximum distributions"
+        checkQuestions:
+          - "Cov(B(s), B(t)) for s < t, and the law of B(t) given B(1)=0 (Brownian bridge)?"
+          - "Use reflection to find P(max over [0,T] of B exceeds a)."
+      - estHours: 8
+        objectives:
+          - "State quadratic variation and why it forces new calculus rules"
+          - "Connect Brownian motion to the heat equation and martingales"
+          - "Simulate paths and discretisation error correctly"
+        checkQuestions:
+          - "Why does sum of squared increments over [0,T] converge to T rather than zero?"
+          - "How does the heat equation arise as the transition density of Brownian motion?"

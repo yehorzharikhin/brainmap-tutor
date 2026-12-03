@@ -1,0 +1,208 @@
+cluster: leadership
+name: "Leadership & Management"
+domain: business
+topics:
+  - id: one-on-ones-feedback
+    title: "One-on-ones, feedback and coaching"
+    kind: skill
+    summary: "Running useful one-on-ones and giving specific, timely feedback that changes behaviour without damaging trust."
+    tags: [one-on-ones, feedback, coaching]
+    prereqs: []
+    root: true
+    helpful: ["active-listening", "emotional-regulation"]
+    bridges: ["mentoring", "motivation-behavior"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the purpose and a workable agenda for a weekly one-on-one"
+          - "Distinguish observation, impact and request in a piece of feedback"
+          - "Tell coaching questions from instructions in a sample dialogue"
+        checkQuestions:
+          - "A report says 'nothing to discuss' in every one-on-one. What could be going wrong?"
+          - "Why is 'you need to be more proactive' poor feedback, and what replaces it?"
+      - estHours: 9
+        objectives:
+          - "Run a one-on-one where the report sets the agenda and you track follow-ups"
+          - "Give corrective feedback using a specific observed example within 48 hours"
+          - "Ask coaching questions that lead a report to their own plan instead of handing a solution"
+        checkQuestions:
+          - "An engineer missed a deadline twice. Write the first two sentences you say to them."
+          - "A report asks 'what should I do?' about a design conflict. How do you respond and why?"
+      - estHours: 15
+        objectives:
+          - "Adapt feedback style to the person's experience and motivation while keeping the standard constant"
+          - "Deliver hard feedback to a high performer whose behaviour harms the team"
+          - "Coach a new manager on their first month of one-on-ones with concrete scripts"
+        checkQuestions:
+          - "A senior report reacts defensively to feedback and shuts down. What do you do in the room and afterward?"
+          - "A new manager only discusses status in one-on-ones. What do you observe and suggest?"
+
+  - id: delegation-accountability
+    title: "Delegation and accountability"
+    kind: skill
+    summary: "Handing off outcomes with clear scope, authority and check-ins, and holding people to commitments without micromanaging."
+    tags: [delegation, accountability, ownership]
+    prereqs: ["one-on-ones-feedback"]
+    helpful: ["planning-prioritization", "difficult-conversations"]
+    bridges: ["deep-work", "mechanism-design-auctions"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Differentiate delegating a task from delegating an outcome"
+          - "List what a delegation brief must contain: goal, constraints, authority, deadline, check-ins"
+          - "Recognise under- and over-delegation in a described situation"
+        checkQuestions:
+          - "A founder rewrites everything a new hire produces. What is the cost and what is the root cause?"
+          - "Why does 'just take care of the launch' fail as a handoff?"
+      - estHours: 9
+        objectives:
+          - "Write a delegation brief and agree success criteria with the owner before work starts"
+          - "Set check-in points sized to the owner's experience and the cost of failure"
+          - "Follow up on a missed commitment by asking what happened and what is needed, then agreeing a new date"
+        checkQuestions:
+          - "You delegate a vendor negotiation to a junior. What authority limits do you set and when do you check in?"
+          - "A task owner goes silent two days before the deadline. What do you do?"
+      - estHours: 15
+        objectives:
+          - "Raise a person's autonomy in steps tied to demonstrated judgement"
+          - "Handle delegated work done differently from how you would, separating wrong from different"
+          - "Redesign your own workload by listing what only you can do and delegating the rest"
+        checkQuestions:
+          - "A delegate delivers a result that works but is not how you would do it. How do you decide whether to intervene?"
+          - "You are the bottleneck for 12 decisions a week. Which do you hand off first and with what guardrails?"
+
+  - id: team-execution
+    title: "Running a team: goals, rituals, execution"
+    kind: skill
+    summary: "Setting goals, running a small set of meetings and tracking progress so a team ships predictably."
+    tags: [execution, goals, rituals]
+    prereqs: ["delegation-accountability"]
+    helpful: ["planning-prioritization", "prioritization-roadmaps"]
+    bridges: ["queueing-theory", "habits-systems"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain how goals, weekly rituals and written updates fit together as a system"
+          - "Distinguish an output goal from an outcome goal with an example"
+          - "Identify a meeting with no decision or owner in a described calendar"
+        checkQuestions:
+          - "A team has six recurring meetings and still misses deadlines. What would you examine?"
+          - "Why is 'launch feature X' weaker as a quarterly goal than a measurable change in user behaviour?"
+      - estHours: 10
+        objectives:
+          - "Set quarterly goals with 3 measurable results and an owner each"
+          - "Run a 30-minute weekly meeting that surfaces blockers and ends with named next steps"
+          - "Write a status update that makes slippage visible early with a recovery plan"
+        checkQuestions:
+          - "Halfway through the quarter one result is clearly out of reach. What do you do with the goal and the team?"
+          - "Your weekly meeting is all status reading. Rewrite its agenda."
+      - estHours: 18
+        objectives:
+          - "Tune the cadence for a team's work type, from daily flow to quarterly bets"
+          - "Recover a team that is missing commitments by finding the structural cause rather than pushing harder"
+          - "Teach another lead to remove a ritual that no longer earns its cost"
+        checkQuestions:
+          - "Velocity fell 30% after two people joined. Which causes do you check and in what order?"
+          - "Two teams' goals conflict near quarter end. How do you resolve it and prevent a repeat?"
+
+  - id: difficult-conversations
+    title: "Conflict and difficult conversations"
+    kind: skill
+    summary: "Preparing for and running conversations about performance, conflict or bad news so the issue is resolved and the relationship survives."
+    tags: [conflict, communication, feedback]
+    prereqs: ["one-on-ones-feedback"]
+    helpful: ["negotiation-fundamentals", "emotional-regulation"]
+    bridges: ["emotional-regulation", "normal-form-nash"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Separate facts, interpretation and impact when describing a conflict"
+          - "Name common avoidance and attack patterns in a difficult conversation"
+          - "Identify the real issue behind a surface complaint in a described case"
+        checkQuestions:
+          - "Two engineers each say the other is blocking. What do you want to learn first, and from whom?"
+          - "Why does opening with 'you always' escalate a conversation?"
+      - estHours: 9
+        objectives:
+          - "Prepare a conversation with a goal, an opening statement and the facts you will cite"
+          - "Open with your intent and an observation, then invite their view and listen before proposing"
+          - "Stay on the issue when the other person gets emotional, and agree a concrete next step"
+        checkQuestions:
+          - "You must tell a report they are not being promoted. What are your first three sentences?"
+          - "A colleague responds to feedback by raising your past mistakes. What do you say?"
+      - estHours: 16
+        objectives:
+          - "Mediate a conflict between two reports without taking a side and reach a written agreement"
+          - "Deliver a termination or layoff conversation clearly, humanely and legally safely"
+          - "Debrief a failed conversation, identify what you did and change the approach"
+        checkQuestions:
+          - "Two senior people refuse to work together. What process do you run and what outcomes are acceptable?"
+          - "You are telling someone they are being let go. What do you say, what do you not say, and why?"
+
+  - id: engineering-management
+    title: "Managing engineers and technical projects"
+    kind: skill
+    summary: "Planning and steering technical work, estimating honestly, managing technical debt and growing engineers without writing all the code."
+    tags: [engineering, management, projects]
+    prereqs: ["team-execution"]
+    helpful: ["design-docs", "capacity-planning"]
+    bridges: ["design-docs", "complexity-analysis"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe the manager's role versus the tech lead's and what each decides"
+          - "Explain why estimates are ranges and how scope, risk and dependencies move them"
+          - "Identify technical debt versus a deliberate trade-off in a described codebase decision"
+        checkQuestions:
+          - "A manager keeps taking the hardest tickets. What is the cost to the team?"
+          - "An engineer says a task takes 'two weeks'. What do you ask before accepting that?"
+      - estHours: 12
+        objectives:
+          - "Break a project into milestones with explicit risks and a de-risking order"
+          - "Give a stakeholder an estimate as a range with assumptions and update it when they change"
+          - "Allocate time for debt, incidents and roadmap work with a stated ratio and review it"
+        checkQuestions:
+          - "A deadline is fixed and scope is double what the team can do. What do you bring to the stakeholder?"
+          - "An engineer's code quality is fine but they never finish. How do you find the cause?"
+      - estHours: 20
+        objectives:
+          - "Coach a strong engineer into a tech lead role with staged responsibility"
+          - "Manage a project that is going to miss, communicating early and resetting expectations"
+          - "Judge technical decisions well enough to challenge them without overriding the owner"
+        checkQuestions:
+          - "A tech lead insists on a rewrite. What questions do you ask before approving or declining?"
+          - "Two weeks before a release a serious defect appears. How do you decide to delay, cut or ship?"
+
+  - id: leading-under-uncertainty
+    title: "Leading through crises and uncertainty"
+    kind: skill
+    summary: "Making and communicating decisions with incomplete information during layoffs, outages, runway shocks or market shifts."
+    tags: [crisis, leadership, uncertainty]
+    prereqs: ["team-execution"]
+    helpful: ["decision-frameworks", "difficult-conversations"]
+    bridges: ["decision-frameworks", "forecasting-calibration"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the phases of a crisis response: stabilise, assess, decide, communicate, learn"
+          - "Explain why leaders must communicate with partial information and how to state confidence"
+          - "Identify missing communication in a described incident"
+        checkQuestions:
+          - "A customer's data was exposed. What do you do in the first hour and what do you tell the team?"
+          - "Why can silence during a crisis do more damage than an incomplete update?"
+      - estHours: 9
+        objectives:
+          - "Run an incident or crisis with clear roles, a decision log and a regular update cadence"
+          - "Write a message to the team that states what is known, unknown and the next update time"
+          - "Build a runway scenario table and trigger points for cost cuts before cash is critical"
+        checkQuestions:
+          - "Runway is 7 months and a funding round fell through. What do you do this week, and what do you tell staff?"
+          - "Your team asks if layoffs are coming and you do not know. What do you say?"
+      - estHours: 16
+        objectives:
+          - "Decide between reversible and irreversible options under time pressure and record the reasoning"
+          - "Lead through a layoff while retaining remaining staff's trust and focus"
+          - "Run a blameless review that produces system changes, and coach another leader through one"
+        checkQuestions:
+          - "You can cut 20% across the board or 40% in one area. How do you decide, and how do you explain it?"
+          - "After a crisis morale is low but the numbers are stable. What do you do over the next month?"

@@ -1,0 +1,208 @@
+cluster: personal-investing
+name: "Personal Investing"
+domain: economics
+topics:
+  - id: time-value-of-money
+    title: "Time value of money and compounding"
+    root: true
+    kind: concept
+    summary: "Why a unit of money now is worth more than later, and how to compare cash flows with present and future values."
+    tags: [compounding, present-value, rates]
+    prereqs: []
+    helpful: ["sequences-series"]
+    bridges: ["sequences-series"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Compute future and present value for a single cash flow"
+          - "Explain compounding frequency and the effective annual rate"
+          - "Apply the rule of 72 and say when it is accurate"
+        checkQuestions:
+          - "What is 10,000 worth after 10 years at 6% compounded annually, and monthly?"
+          - "Why does a nominal 12% compounded monthly give an effective rate above 12%?"
+      - estHours: 4
+        objectives:
+          - "Value annuities and perpetuities with closed-form formulas"
+          - "Compute loan payments and the amortization split between interest and principal"
+          - "Solve for the IRR of a cash flow stream numerically"
+        checkQuestions:
+          - "A 300,000 loan at 6% over 30 years with monthly payments: what is the payment and the balance after 10 years?"
+          - "Project costs 100 now and returns 30 per year for 5 years. Find the IRR roughly and when it misleads."
+      - estHours: 7
+        objectives:
+          - "Adjust for inflation and taxes to compare real, after-tax returns"
+          - "Explain NPV versus IRR conflicts and the discount-rate choice"
+          - "Link discounting to bond pricing and continuous compounding"
+        checkQuestions:
+          - "Nominal return 7%, inflation 3%, tax 25% on nominal gains. What is the real after-tax return?"
+          - "Why can IRR give multiple answers for a stream with sign changes?"
+
+  - id: asset-classes
+    title: "Asset classes and how they behave"
+    kind: concept
+    summary: "The main asset classes, what drives their returns and risks, and how they behave across growth, inflation and stress."
+    tags: [assets, stocks, bonds]
+    prereqs: ["time-value-of-money"]
+    helpful: ["gdp-inflation-unemployment", "business-cycles-crises"]
+    bridges: ["history-of-finance"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe equities, government bonds, credit, real assets and cash by cash-flow source"
+          - "Compare long-run historical returns and volatility across classes"
+          - "Explain what drives bond returns versus equity returns"
+        checkQuestions:
+          - "Why do stocks have higher expected returns than bonds, and what do you pay for it?"
+          - "What happens to a long bond when inflation surprises upward?"
+      - estHours: 5
+        objectives:
+          - "Decompose equity return into dividend yield, growth and valuation change"
+          - "Compute a bond's expected return from yield, roll and default losses"
+          - "Read correlation across classes in different regimes and drawdown history"
+        checkQuestions:
+          - "Dividend yield 2%, earnings growth 4%, multiple unchanged. What is the expected return?"
+          - "Stock-bond correlation turned positive in a high-inflation era. Why does that matter for a 60/40 mix?"
+      - estHours: 8
+        objectives:
+          - "Explain real assets, commodities and gold and why they are not simply 'inflation hedges'"
+          - "Separate risk premia from skill and from structural illiquidity compensation"
+          - "Critique return series for survivorship bias and smoothing in private assets"
+        checkQuestions:
+          - "Why do appraisal-based returns understate the volatility of private real estate?"
+          - "Commodities index futures earn more than spot. Explain the sources of roll return."
+
+  - id: index-investing
+    title: "Index investing and costs"
+    kind: concept
+    summary: "Holding broad market-weighted portfolios cheaply, and why fees, taxes and turnover dominate outcomes over decades."
+    tags: [index-funds, fees, passive]
+    prereqs: ["asset-classes"]
+    helpful: []
+    bridges: ["income-taxes"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain market-cap weighting and how an index fund tracks it"
+          - "Compute the effect of a fee on terminal wealth"
+          - "Describe the arithmetic argument that average active returns equal passive minus costs"
+        checkQuestions:
+          - "Why must the average dollar of active management underperform the market after costs?"
+          - "What does a 1% annual fee do to a 30-year investment at 7% gross?"
+      - estHours: 4
+        objectives:
+          - "Compare expense ratio, bid-ask spread, tracking error and tax drag as costs"
+          - "Compute fee drag on 100,000 over 30 years at 7% gross with 0.05% versus 1.0% fees"
+          - "Distinguish ETF and mutual fund structures and their tax implications"
+        checkQuestions:
+          - "Fees 0.05% versus 1.0% on 100,000 over 30 years at 7% gross: what is the terminal difference?"
+          - "A fund has 0.1% expense ratio but 0.3% tracking difference. What could explain it?"
+      - estHours: 7
+        objectives:
+          - "Evaluate persistence of active outperformance using realistic statistics"
+          - "Explain index reconstitution effects, concentration and capacity limits"
+          - "Judge factor-tilted and equal-weight alternatives by cost, turnover and evidence"
+        checkQuestions:
+          - "A manager beats the market by 2% per year with 8% tracking error over 5 years. Is it skill?"
+          - "How does market-cap weighting concentrate risk when a few stocks dominate the index?"
+
+  - id: asset-allocation
+    title: "Asset allocation and rebalancing"
+    kind: skill
+    summary: "Choosing the mix of asset classes for a goal and horizon, and the rules for restoring it as markets drift."
+    tags: [allocation, rebalancing, planning]
+    prereqs: ["index-investing"]
+    helpful: []
+    bridges: ["retirement-accounts", "expected-value-thinking"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain how allocation drives most of a portfolio's risk and return"
+          - "Relate allocation to horizon, goals and ability to bear loss"
+          - "Describe calendar and threshold rebalancing"
+        checkQuestions:
+          - "Why does a 60/40 portfolio drift toward stocks after a bull market?"
+          - "What is the difference between risk tolerance and risk capacity?"
+      - estHours: 5
+        objectives:
+          - "Compute portfolio weights after drift and the trades needed to rebalance"
+          - "Estimate expected return and volatility of an allocation from inputs"
+          - "Compare rebalancing rules on cost, tax and risk control with a simulation"
+        checkQuestions:
+          - "60/40 portfolio; stocks +20%, bonds +2%. What are the new weights and the trades to restore 60/40?"
+          - "Rebalance when drift exceeds 5 percentage points versus annually: what trade-off do you see?"
+      - estHours: 8
+        objectives:
+          - "Evaluate glide paths, liability matching and risk-parity style allocations"
+          - "Incorporate human capital, taxes and account location into allocation"
+          - "Stress test an allocation across historical regimes including inflation shocks"
+        checkQuestions:
+          - "A 30-year-old with stable income and a 60-year-old retiree hold the same mix. What is mismatched and why?"
+          - "Why does rebalancing earn a 'volatility harvest' only when assets mean-revert, and how big is it?"
+
+  - id: equity-valuation
+    title: "Valuing a business: discounted cash flow and multiples"
+    kind: skill
+    summary: "Estimating what a company is worth from future free cash flow and cross-checking with market multiples."
+    tags: [valuation, dcf, multiples]
+    prereqs: ["time-value-of-money", "financial-statements"]
+    helpful: ["financial-ratio-analysis"]
+    bridges: ["competitive-advantage"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define free cash flow and discount it at a required return"
+          - "Explain the terminal value and why it dominates DCF results"
+          - "Interpret P/E, EV/EBITDA and price-to-book as shortcuts"
+        checkQuestions:
+          - "Why does a DCF give a different value if the discount rate moves from 8% to 10%?"
+          - "What does a P/E of 20 imply about growth and required return?"
+      - estHours: 6
+        objectives:
+          - "Build a five-year DCF with Gordon-growth terminal value"
+          - "Compute WACC from cost of equity, cost of debt and capital structure"
+          - "Bridge from enterprise value to equity value per share"
+        checkQuestions:
+          - "FCF 100 growing 3% forever at 9%: what is the value? What if growth is 4%?"
+          - "Terminal value is 75% of your DCF. How do you stress it?"
+      - estHours: 10
+        objectives:
+          - "Perform sensitivity and scenario analysis with a reverse DCF of the market price"
+          - "Adjust for stock-based compensation, leases and one-offs when measuring FCF"
+          - "Compare DCF, residual income and multiples for different business types"
+        checkQuestions:
+          - "A reverse DCF at the current price implies 15 years of 12% growth. What do you conclude?"
+          - "Why are EV/EBITDA comparisons misleading across firms with different capex intensity?"
+
+  - id: behavioral-investing
+    title: "Behavioral traps in investing"
+    kind: concept
+    summary: "Systematic errors such as loss aversion, overconfidence and performance chasing, and the rules and structures that limit them."
+    tags: [behavior, biases, discipline]
+    prereqs: ["asset-classes", "cognitive-biases@1"]
+    helpful: ["forecasting-calibration", "decision-frameworks"]
+    bridges: ["motivation-behavior", "decision-frameworks"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe loss aversion, overconfidence, anchoring and herding in investing"
+          - "Explain how selling after drawdowns locks in loss"
+          - "Recognize performance chasing and recency bias"
+        checkQuestions:
+          - "Why do investors often hold losers and sell winners?"
+          - "How can investors earn less than the funds they invest in?"
+      - estHours: 4
+        objectives:
+          - "Quantify the behavior gap with dollar-weighted versus time-weighted returns"
+          - "Write an investment policy statement with pre-committed rules"
+          - "Use prospect-theory value function shape to explain risky choices"
+        checkQuestions:
+          - "A fund returns 8% time-weighted but investors earned 5% dollar-weighted. Explain how."
+          - "What should an investment policy statement say about a 30% drawdown?"
+      - estHours: 7
+        objectives:
+          - "Evaluate bubbles, narratives and leverage cycles through historical cases"
+          - "Design automation and friction that reduce harmful trading"
+          - "Calibrate own forecasts and keep a decision journal"
+        checkQuestions:
+          - "How would you tell skill from luck after 5 years of returns above the index?"
+          - "A friend brags of a 40% return from a concentrated bet. What questions reveal the real risk taken?"

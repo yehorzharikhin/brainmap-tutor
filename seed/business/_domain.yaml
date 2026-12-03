@@ -1,0 +1,11 @@
+id: business
+name: "Business & Leadership"
+hue: 17
+order: 7
+description: "Building products, leading people and making deals."
+clusters:
+  - startup-fundamentals
+  - product-management
+  - leadership
+  - strategy
+  - negotiation

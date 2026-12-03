@@ -1,0 +1,270 @@
+cluster: fourier-signals
+name: "Fourier Analysis & Signals"
+domain: math
+topics:
+  - id: complex-numbers-exponentials
+    title: "Complex numbers and Euler's formula"
+    kind: concept
+    summary: "Complex arithmetic and the identity e^(i theta) = cos + i sin that turns rotation and oscillation into exponentials."
+    tags: [complex, euler, rotation]
+    prereqs: ["taylor-series@1"]
+    helpful: ["vectors-matrices"]
+    bridges: ["ac-circuits-impedance", "rotation-representations"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Add, multiply and conjugate complex numbers in Cartesian and polar form"
+          - "State Euler's formula and derive it from Taylor series"
+          - "Interpret multiplication as scaling and rotation"
+        checkQuestions:
+          - "Why does multiplying by i rotate a point by 90 degrees?"
+          - "How does Euler's formula give cos and sin as combinations of exponentials?"
+      - estHours: 4
+        objectives:
+          - "Compute powers and roots of complex numbers with De Moivre"
+          - "Find roots of unity and show they sum to zero"
+          - "Express a sinusoid with phase as the real part of a phasor"
+        checkQuestions:
+          - "Find all fifth roots of 1 and explain their geometric arrangement."
+          - "Represent A cos(wt + phi) as a phasor and add two same-frequency sinusoids."
+      - estHours: 5
+        objectives:
+          - "Derive trigonometric identities from Euler's formula"
+          - "Use complex exponentials to evaluate sums and integrals"
+          - "Connect complex multiplication to 2D rotation matrices and quaternions"
+        checkQuestions:
+          - "Derive the angle-addition formulas from e^(i(a+b)) = e^(ia) e^(ib)."
+          - "Evaluate sum of cos(k theta) for k = 0..n-1 using a geometric series."
+  - id: fourier-series
+    title: "Fourier series"
+    kind: concept
+    summary: "Expressing periodic functions as sums of sines and cosines, via orthogonality, with convergence and the Gibbs phenomenon."
+    tags: [fourier, series, orthogonality]
+    prereqs: ["complex-numbers-exponentials", "inner-products-orthogonality", "integration-techniques"]
+    helpful: ["rigorous-convergence"]
+    bridges: ["spectral-estimation", "oscillations-waves"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain building a periodic signal from harmonics"
+          - "State the orthogonality of sines and cosines on a period"
+          - "Read a spectrum of coefficients as the signal's frequency content"
+        checkQuestions:
+          - "What do the Fourier coefficients of a square wave look like, and why only odd harmonics?"
+          - "Why can projection onto orthogonal functions be done independently for each harmonic?"
+      - estHours: 6
+        objectives:
+          - "Compute real and complex Fourier coefficients of simple waveforms"
+          - "Use symmetry (even, odd, half-wave) to simplify the computation"
+          - "Apply Parseval's identity to compute energy and sums"
+        checkQuestions:
+          - "Find the Fourier series of a sawtooth and use Parseval to get the sum of 1/n^2."
+          - "How fast do coefficients decay for a continuous versus a jump-discontinuous function?"
+      - estHours: 8
+        objectives:
+          - "Explain pointwise, L^2 and uniform convergence and the Gibbs overshoot"
+          - "Relate smoothness to coefficient decay rate"
+          - "Differentiate and integrate series term by term, justifying when allowed"
+        checkQuestions:
+          - "Truncating a square wave's series overshoots by about 9%. Does adding more terms remove it?"
+          - "How does coefficient decay predict the smoothness of the signal, and why does it matter for compression?"
+  - id: fourier-transform
+    title: "The Fourier transform"
+    kind: concept
+    summary: "Decomposing non-periodic signals into continuous frequencies, with the properties that make filtering and analysis tractable."
+    tags: [fourier, transform, frequency-domain]
+    prereqs: ["fourier-series"]
+    helpful: ["lebesgue-integral"]
+    bridges: ["spectral-estimation", "optics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the Fourier transform pair and its meaning as frequency content"
+          - "Know the transforms of a Gaussian, a rectangle and an impulse"
+          - "Explain the time-frequency scaling relation"
+        checkQuestions:
+          - "What is the Fourier transform of a short pulse versus a long one, and what does this say about bandwidth?"
+          - "Why is a pure tone a spike in the spectrum?"
+      - estHours: 6
+        objectives:
+          - "Use linearity, shift, modulation and differentiation properties to compute transforms"
+          - "Apply Parseval/Plancherel to relate energy in both domains"
+          - "Interpret magnitude and phase spectra of real signals"
+        checkQuestions:
+          - "A signal is delayed by 3 ms. What happens to its magnitude and phase spectrum?"
+          - "Why does differentiation amplify high frequencies, and what does that mean for noisy data?"
+      - estHours: 8
+        objectives:
+          - "State the uncertainty principle and show the Gaussian is optimal"
+          - "Solve a linear constant-coefficient ODE or PDE using the transform"
+          - "Relate smoothness, decay and the Fourier transform of generalised functions such as the delta"
+        checkQuestions:
+          - "Why can a signal not be both short in time and narrow in frequency? Give the quantitative bound."
+          - "Solve the heat equation on the line with a Gaussian initial condition via the transform."
+  - id: convolution
+    title: "Convolution and linear time-invariant systems"
+    kind: skill
+    summary: "How an LTI system's output is the input convolved with its impulse response, and why that becomes multiplication in frequency."
+    tags: [signals, convolution, lti]
+    prereqs: ["fourier-transform"]
+    helpful: ["laplace-transform"]
+    bridges: ["cnns", "image-filtering-edges"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute a convolution of simple signals graphically (flip, slide, multiply, sum)"
+          - "Define linear and time-invariant and say why they matter"
+          - "State the convolution theorem"
+        checkQuestions:
+          - "Convolve a length-3 box with a length-3 box. What shape results?"
+          - "Why does knowing the impulse response determine the output for every input?"
+      - estHours: 5
+        objectives:
+          - "Compute discrete convolutions and their output length"
+          - "Use the frequency response to find steady-state sinusoidal output"
+          - "Distinguish convolution from correlation and from cross-correlation"
+        checkQuestions:
+          - "A moving average of length 5 filters a signal. What is its frequency response and what does it do to noise?"
+          - "How do you find where a known pattern occurs in a long signal using correlation?"
+      - estHours: 8
+        objectives:
+          - "Implement fast convolution through FFT and choose between direct and FFT methods"
+          - "Handle boundary effects and overlap-add / overlap-save"
+          - "Relate convolution to polynomial multiplication and to blurring in images"
+        checkQuestions:
+          - "At what kernel length does FFT convolution beat direct convolution, and what drives that crossover?"
+          - "Why is multiplying two degree-n polynomials a convolution of coefficients, and how does the FFT speed it?"
+  - id: discrete-fourier-transform
+    title: "The discrete Fourier transform and the FFT"
+    kind: skill
+    summary: "The finite-sample Fourier transform and the O(n log n) FFT that makes spectral analysis and fast convolution practical."
+    tags: [fourier, dft, fft]
+    prereqs: ["fourier-series"]
+    helpful: ["divide-and-conquer"]
+    bridges: ["spectral-estimation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define the DFT and interpret bin k as frequency k fs / N"
+          - "Explain periodic extension and why the DFT sees a repeating signal"
+          - "Describe the FFT as divide and conquer on even and odd samples"
+        checkQuestions:
+          - "A 1,024-sample capture at 48 kHz: what is the bin spacing and the highest representable frequency?"
+          - "How does the FFT reduce O(n^2) to O(n log n)?"
+      - estHours: 6
+        objectives:
+          - "Compute a small DFT by hand and use symmetry for real input"
+          - "Explain spectral leakage and apply windows"
+          - "Use zero padding correctly: interpolation, not extra resolution"
+        checkQuestions:
+          - "A sine at a frequency between bins smears across bins. Why, and how does a Hann window trade resolution for leakage?"
+          - "Does zero padding to 4N improve your ability to separate two close tones? Why or why not?"
+      - estHours: 8
+        objectives:
+          - "Implement an iterative radix-2 FFT with bit reversal"
+          - "Use the FFT for circular versus linear convolution and for real-input tricks"
+          - "Explain Bluestein and mixed-radix handling for non-power-of-two sizes"
+        checkQuestions:
+          - "Write the butterfly structure of an in-place radix-2 FFT and the cost in complex multiplies."
+          - "How do you get a linear convolution of lengths m and n from circular FFT convolution?"
+  - id: sampling-aliasing
+    title: "Sampling, aliasing and the Nyquist limit"
+    kind: concept
+    summary: "What is lost and what is preserved when a continuous signal is sampled, and how aliasing corrupts undersampled data."
+    tags: [signals, sampling, aliasing]
+    prereqs: ["fourier-transform", "discrete-fourier-transform"]
+    helpful: ["convolution"]
+    bridges: ["adc-dac-signal-chain", "image-formation-cameras"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the Nyquist rate and sampling theorem"
+          - "Explain aliasing with a rotating-wheel or folded-frequency picture"
+          - "Describe why an anti-aliasing filter precedes the ADC"
+        checkQuestions:
+          - "A 7 kHz tone is sampled at 10 kHz. At what frequency does it appear?"
+          - "Why is a wagon wheel seen turning backwards on film?"
+      - estHours: 5
+        objectives:
+          - "Derive spectral replication from sampling as multiplication by an impulse train"
+          - "Choose a sampling rate and filter order for a given band and attenuation"
+          - "Apply decimation and interpolation with proper filtering"
+        checkQuestions:
+          - "You downsample by 4 without a low-pass filter. What happens to content above the new Nyquist?"
+          - "Bandpass signal occupies 100-110 MHz. What is the minimum sampling rate, and why can it be below 220 MHz?"
+      - estHours: 7
+        objectives:
+          - "Analyse reconstruction with sinc interpolation and practical zero-order hold"
+          - "Quantify the effect of clock jitter and quantisation noise on SNR"
+          - "Detect aliasing in measured data and in image processing"
+        checkQuestions:
+          - "How much jitter can a 100 MHz tone tolerate for 12-bit performance?"
+          - "A downscaled image shows moire patterns. What caused it and how do renderers prevent it?"
+  - id: complex-analysis-essentials
+    title: "Complex analysis essentials: contours and residues"
+    kind: concept
+    summary: "Analytic functions, contour integrals and the residue theorem, as a tool for hard integrals, transforms and stability analysis."
+    tags: [complex-analysis, residues, contours]
+    tier: advanced
+    prereqs: ["complex-numbers-exponentials", "vector-calculus"]
+    helpful: ["taylor-series"]
+    bridges: ["frequency-domain-stability", "z-transform"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain complex differentiability and the Cauchy-Riemann equations"
+          - "Evaluate a contour integral along a simple path"
+          - "State Cauchy's theorem and what analyticity buys"
+        checkQuestions:
+          - "Why is f(z) = conjugate of z not analytic anywhere?"
+          - "What is the integral of 1/z around the unit circle, and why is it not zero?"
+      - estHours: 7
+        objectives:
+          - "Compute residues at simple and higher-order poles"
+          - "Evaluate real integrals using semicircle contours and Jordan's lemma"
+          - "Use Laurent series to classify singularities"
+        checkQuestions:
+          - "Evaluate the integral of 1/(1+x^2) over the real line using residues."
+          - "Find the residue of e^z / z^3 at 0 and say how it feeds the contour integral."
+      - estHours: 9
+        objectives:
+          - "Apply the argument principle to count zeros and poles, as in the Nyquist criterion"
+          - "Invert Laplace and z-transforms via residues"
+          - "Explain analytic continuation and branch cuts"
+        checkQuestions:
+          - "How does the argument principle underlie the Nyquist stability test?"
+          - "Why does log(z) need a branch cut and what does that imply for integrals around it?"
+  - id: wavelets-time-frequency
+    title: "Time-frequency analysis and wavelets"
+    kind: concept
+    summary: "Localising frequency content in time with windowed transforms and wavelets, trading resolution between the two domains."
+    tags: [signals, wavelets, time-frequency]
+    tier: advanced
+    prereqs: ["fourier-transform"]
+    helpful: ["sampling-aliasing"]
+    bridges: ["spectral-estimation", "image-filtering-edges"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why the Fourier transform loses when a frequency occurs"
+          - "Describe the short-time Fourier transform and the spectrogram"
+          - "State the resolution trade-off imposed by the uncertainty principle"
+        checkQuestions:
+          - "A chirp and its time-reverse have the same Fourier magnitude. How does a spectrogram tell them apart?"
+          - "Why can't one window length give both fine time and fine frequency resolution?"
+      - estHours: 6
+        objectives:
+          - "Compute a spectrogram with chosen window length and overlap"
+          - "Describe wavelets as scaled and shifted templates with multiresolution"
+          - "Compute a Haar wavelet decomposition of a short signal"
+        checkQuestions:
+          - "Choose window length for a 20 Hz tone to be resolved from 25 Hz at fs = 1 kHz."
+          - "Do a two-level Haar transform of [4, 2, 6, 8] and interpret the coefficients."
+      - estHours: 8
+        objectives:
+          - "Compare Gabor, continuous wavelet and discrete wavelet transforms by use case"
+          - "Explain why wavelets give sparse representations of piecewise-smooth signals"
+          - "Apply wavelet thresholding to denoising or compression"
+        checkQuestions:
+          - "Why do wavelets compress images with edges better than a global DCT, and where does JPEG 2000 use them?"
+          - "How would you detect a transient click in a vibration signal, and with which transform?"

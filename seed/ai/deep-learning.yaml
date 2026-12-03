@@ -1,0 +1,411 @@
+cluster: deep-learning
+name: "Deep Learning"
+domain: ai
+topics:
+  - id: neural-networks-backprop
+    title: "Neural networks and backpropagation"
+    kind: concept
+    summary: "Layered differentiable functions trained by propagating gradients backward with the chain rule, the basis of all deep learning."
+    tags: [deep-learning, backprop, mlp]
+    prereqs: ["supervised-learning", "matrix-calculus@1", "gradient-descent"]
+    helpful: ["multivariable-derivatives"]
+    bridges: ["automatic-differentiation"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe a multilayer perceptron as alternating affine maps and nonlinearities"
+          - "Explain backpropagation as reuse of intermediate gradients via the chain rule"
+          - "Explain why a nonlinearity is needed between layers"
+        checkQuestions:
+          - "Why do two stacked linear layers without an activation collapse to one?"
+          - "What does the backward pass store from the forward pass, and why?"
+      - estHours: 8
+        objectives:
+          - "Derive gradients of a two-layer MLP with softmax cross-entropy in matrix form, with shapes"
+          - "Implement forward and backward passes in NumPy and check them with finite differences"
+          - "Compare ReLU, GELU and tanh by gradient behaviour"
+        checkQuestions:
+          - "Batch B=64, layers 784-256-10. Give the shape of every weight gradient and activation you store."
+          - "Your finite-difference check disagrees with backprop by 1e-2 relative. List likely causes."
+      - estHours: 14
+        objectives:
+          - "Analyse vanishing and exploding gradients through the product of layer Jacobians"
+          - "Estimate FLOPs and activation memory for forward and backward of a given network"
+          - "Explain universal approximation and why depth is more parameter-efficient than width"
+        checkQuestions:
+          - "Roughly how many FLOPs is the backward pass relative to the forward pass, and why?"
+          - "A 50-layer plain tanh net does not train. Explain with Jacobian norms and give two remedies."
+
+  - id: tensors-autograd
+    title: "Tensors, broadcasting and autograd frameworks"
+    kind: skill
+    summary: "How tensor libraries represent data with shapes and strides, broadcast operations, and build a graph for reverse-mode differentiation."
+    tags: [deep-learning, frameworks, tensors, autograd]
+    prereqs: ["neural-networks-backprop", "automatic-differentiation@1"]
+    helpful: ["cpu-caches"]
+    bridges: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Apply broadcasting rules to predict result shapes"
+          - "Explain a tensor as storage plus shape, strides and offset"
+          - "Describe how a framework records operations to compute gradients later"
+        checkQuestions:
+          - "What shape does (8,1,5) + (3,1) broadcast to?"
+          - "Why can transposing a tensor be free, and when is a copy forced?"
+      - estHours: 5
+        objectives:
+          - "Write batched code with einsum and matmul and confirm shapes without loops"
+          - "Build a tiny scalar reverse-mode autograd engine with a topological backward pass"
+          - "Locate and fix silent broadcasting bugs and in-place modification errors"
+        checkQuestions:
+          - "A loss of shape (B,1) minus targets of shape (B,) gives what, and why is it a bug?"
+          - "Why does in-place modification of a tensor needed for backward raise an error?"
+      - estHours: 10
+        objectives:
+          - "Write a custom autograd function with correct backward including double-backward concerns"
+          - "Predict memory use from the saved-tensor graph and reduce it with detach or no-grad scopes"
+          - "Reason about views, contiguity and their effect on kernel performance"
+        checkQuestions:
+          - "Accumulating a loss across steps without detach makes memory grow each iteration. Why?"
+          - "Implement the backward of y = softmax(x) as a vector-Jacobian product without forming the Jacobian."
+
+  - id: optimizers-schedules
+    title: "Optimizers and learning-rate schedules"
+    kind: concept
+    summary: "How SGD with momentum, Adam and AdamW update parameters, and how warmup and decay schedules govern stable large-scale training."
+    tags: [deep-learning, optimization, training]
+    prereqs: ["neural-networks-backprop", "stochastic-gradient-methods"]
+    helpful: ["newton-quasi-newton"]
+    bridges: ["nonconvex-landscapes"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe SGD, momentum and Adam updates and what each state variable holds"
+          - "Explain why the learning rate is the most sensitive hyperparameter"
+          - "Describe warmup and cosine decay"
+        checkQuestions:
+          - "What does Adam's second-moment estimate do to the effective step of a parameter with large gradients?"
+          - "Why use a learning-rate warmup at the start of training?"
+      - estHours: 5
+        objectives:
+          - "Implement Adam with bias correction and decoupled weight decay"
+          - "Compute optimizer state memory per parameter for SGD, Adam and Adam in mixed precision"
+          - "Choose batch size and scale the learning rate with it (linear, square-root rules)"
+        checkQuestions:
+          - "A 7B-parameter model trained with Adam in fp32 states: how many bytes of optimizer state, roughly?"
+          - "Batch size goes from 256 to 4096. How do you adjust the learning rate and warmup, and where does the rule break?"
+      - estHours: 10
+        objectives:
+          - "Explain the critical batch size and the compute-versus-steps trade-off"
+          - "Diagnose loss spikes through Adam epsilon, beta2 and gradient clipping"
+          - "Compare Adam, Lion, Shampoo-style and second-order methods by cost and benefit"
+        checkQuestions:
+          - "Loss spikes every few thousand steps at long context. What do you inspect first, and what do you change?"
+          - "Why is L2 regularization inside Adam different from AdamW, and which do you want?"
+
+  - id: initialization-normalization
+    title: "Initialization and normalization"
+    kind: concept
+    summary: "Keeping activation and gradient scales stable across depth through variance-preserving initialization and normalization layers."
+    tags: [deep-learning, initialization, normalization, training]
+    prereqs: ["neural-networks-backprop"]
+    helpful: ["expectation-variance"]
+    bridges: ["conditioning-stability"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why all-zero or too-large initialization breaks training"
+          - "Describe what batch norm and layer norm normalize over"
+          - "State the purpose of residual connections for gradient flow"
+        checkQuestions:
+          - "What goes wrong if every weight starts at the same value?"
+          - "Why do transformers use layer norm rather than batch norm?"
+      - estHours: 5
+        objectives:
+          - "Derive Xavier and He initialization from the requirement of preserved variance"
+          - "Implement batch norm forward and backward, with train/eval statistics handled correctly"
+          - "Place normalization (pre-norm vs post-norm) and justify the choice for deep stacks"
+        checkQuestions:
+          - "For a ReLU layer with fan-in 512, what weight variance keeps activation variance constant?"
+          - "A model works in training and fails in eval with batch norm. List two causes."
+      - estHours: 9
+        objectives:
+          - "Explain RMSNorm, group norm and weight normalization and when each is used"
+          - "Analyse residual-stream variance growth and the need for depth-dependent scaling"
+          - "Explain how normalization changes the effective learning rate of weights"
+        checkQuestions:
+          - "Why does pre-norm train more stably than post-norm at 100 layers, and what does it cost?"
+          - "With batch size 2 per device, what is wrong with batch norm and what do you use?"
+
+  - id: dl-regularization
+    title: "Regularization in deep networks"
+    kind: concept
+    summary: "Techniques such as weight decay, dropout, augmentation and early stopping that control generalization of heavily overparameterized models."
+    tags: [deep-learning, regularization, generalization]
+    prereqs: ["bias-variance-regularization", "neural-networks-backprop"]
+    helpful: ["training-debugging"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe dropout, weight decay, data augmentation and early stopping"
+          - "Explain how each reduces overfitting"
+          - "Recognise overfitting from loss curves"
+        checkQuestions:
+          - "Why is dropout turned off at inference, and what rescaling keeps outputs consistent?"
+          - "Give two augmentations for images and say which invariance each encodes."
+      - estHours: 5
+        objectives:
+          - "Implement inverted dropout and verify expected activations match"
+          - "Combine augmentation, label smoothing and mixup in a training pipeline and ablate each"
+          - "Tune weight decay together with learning rate and report interaction effects"
+        checkQuestions:
+          - "Dropout p=0.5 on a layer of 1,024 units: expected active units, and the scaling at train time?"
+          - "Validation loss rises while accuracy still rises. Is that overfitting? Explain with calibration."
+      - estHours: 9
+        objectives:
+          - "Explain implicit regularization of SGD and the flat-minima argument, including its caveats"
+          - "Decide when regularization is unnecessary because data is large enough"
+          - "Design an augmentation policy for a new modality and test it for label-preserving behaviour"
+        checkQuestions:
+          - "Why can large-batch training generalize worse, and what restores it?"
+          - "Your LLM pretraining run sees each token once. Which regularizers still matter, and which do not?"
+
+  - id: cnns
+    title: "Convolutional networks"
+    kind: concept
+    summary: "Networks built from weight-shared local filters that exploit translation structure in images, and the design rules for their depth and cost."
+    tags: [deep-learning, vision, convolution]
+    prereqs: ["neural-networks-backprop", "convolution@1"]
+    helpful: ["image-filtering-edges"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain local connectivity, weight sharing and pooling"
+          - "Compute output size for a given kernel, stride and padding"
+          - "Describe how receptive field grows with depth"
+        checkQuestions:
+          - "Why does a conv layer have far fewer parameters than a dense layer on the same input?"
+          - "What invariance or equivariance does convolution give you, and what does pooling add?"
+      - estHours: 6
+        objectives:
+          - "Count parameters and FLOPs for a conv layer (including channels) by hand"
+          - "Implement a conv layer via im2col plus matmul and compare with a direct loop"
+          - "Build a ResNet block and explain how the skip connection helps optimization"
+        checkQuestions:
+          - "Input 224x224x64, 3x3 conv to 128 channels, stride 1, same padding. Parameters and multiply-adds?"
+          - "Why replace a 5x5 conv with two 3x3 convs? Compare receptive field and cost."
+      - estHours: 10
+        objectives:
+          - "Compare depthwise-separable, grouped and dilated convolutions on cost and capacity"
+          - "Analyse the effective receptive field and why it is smaller than the theoretical one"
+          - "Choose a backbone for a latency budget using FLOPs, memory traffic and arithmetic intensity"
+        checkQuestions:
+          - "A depthwise-separable conv cuts FLOPs 8x but runs only 2x faster on GPU. Why?"
+          - "How does BatchNorm folding into conv weights work at inference time, and what must hold?"
+
+  - id: sequence-models-rnns
+    title: "Recurrent networks and sequence modeling"
+    kind: concept
+    summary: "Models that carry a hidden state across time steps, their gradient pathologies, and the gating that partly fixes them."
+    tags: [deep-learning, sequences, rnn]
+    prereqs: ["neural-networks-backprop"]
+    helpful: ["dl-regularization"]
+    bridges: ["hidden-markov-models"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe an RNN unrolled over time with shared weights"
+          - "Explain what LSTM and GRU gates add"
+          - "Explain why sequential recurrence limits parallelism"
+        checkQuestions:
+          - "Why can an RNN process variable-length input, and what is its main memory limitation?"
+          - "What does the forget gate do to a stored value over many steps?"
+      - estHours: 6
+        objectives:
+          - "Implement backpropagation through time and truncated BPTT"
+          - "Show how repeated multiplication by the recurrent matrix causes vanishing or exploding gradients"
+          - "Build a sequence-to-sequence model with padding and masking handled correctly"
+        checkQuestions:
+          - "Recurrent matrix has spectral radius 0.9. What happens to a gradient 100 steps back?"
+          - "A batch is padded to length 200 but most sequences have length 20. How do you avoid wasted compute and wrong loss?"
+      - estHours: 9
+        objectives:
+          - "Compare RNNs with attention models on parallelism, memory per step and long-range recall"
+          - "Explain linear recurrences and state-space layers as parallelizable via scan"
+          - "Decide when an RNN or state-space model is the right choice, for example streaming inference"
+        checkQuestions:
+          - "Why does an RNN decode at constant memory per token while a transformer does not?"
+          - "A linear recurrence h_t = A h_{t-1} + B x_t can train in parallel. Show how, and state the cost."
+
+  - id: embeddings
+    title: "Embeddings and representation learning"
+    kind: concept
+    summary: "Mapping discrete or high-dimensional inputs to dense learned vectors whose geometry encodes similarity, and how they are trained and used."
+    tags: [deep-learning, embeddings, representation]
+    prereqs: ["neural-networks-backprop", "dimensionality-reduction@1"]
+    helpful: ["tensors-autograd"]
+    bridges: ["inner-products-orthogonality"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain an embedding table as a learned lookup from id to vector"
+          - "Describe how similarity is measured with dot product or cosine"
+          - "Describe word2vec-style training from context"
+        checkQuestions:
+          - "Why is an embedding lookup equivalent to multiplying a one-hot vector by a matrix, and why is lookup cheaper?"
+          - "When should you prefer cosine similarity over a raw dot product?"
+      - estHours: 5
+        objectives:
+          - "Implement skip-gram with negative sampling and inspect nearest neighbours"
+          - "Compute memory for an embedding table and shard or hash it when too large"
+          - "Train a two-tower model with in-batch negatives and a contrastive loss"
+        checkQuestions:
+          - "A vocabulary of 10M items at dimension 256 in fp32: table size, and how does the gradient update touch it?"
+          - "With in-batch negatives and popular items, what bias appears and how do you correct it?"
+      - estHours: 9
+        objectives:
+          - "Explain anisotropy, hubness and dimensional collapse in embedding spaces"
+          - "Evaluate embeddings with intrinsic probes and downstream tasks, and know which to trust"
+          - "Design index-friendly embeddings, considering dimension, normalization and quantization"
+        checkQuestions:
+          - "Nearest neighbours in your embedding space are dominated by a few hub items. Why, and what do you do?"
+          - "Cutting embedding dimension from 1024 to 256 keeps 98% of recall. How would you decide whether it is safe?"
+
+  - id: training-debugging
+    title: "Debugging and tuning training runs"
+    kind: skill
+    summary: "A systematic method for finding why a model fails to learn, from data bugs to optimization and scale instabilities."
+    tags: [deep-learning, debugging, training, practice]
+    prereqs: ["optimizers-schedules", "initialization-normalization"]
+    helpful: ["experiment-tracking"]
+    bridges: ["benchmarking-methodology"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "List a checklist of sanity tests: overfit one batch, check initial loss, check labels"
+          - "Recognise typical failure curves: flat loss, NaN, divergence, overfit"
+          - "Explain why simplest-model-first debugging is faster"
+        checkQuestions:
+          - "For 1000-class cross-entropy, what should the loss be at initialization, and what if it is not?"
+          - "Why try to overfit a single batch before anything else?"
+      - estHours: 5
+        objectives:
+          - "Trace a NaN to its source using hooks, gradient norms and anomaly detection"
+          - "Verify the data pipeline by visualizing inputs and labels after all transforms"
+          - "Run a learning-rate range test and a coarse-to-fine hyperparameter search"
+        checkQuestions:
+          - "Loss plateaus at ln(10) for a 10-class problem. Give three candidate causes in order of likelihood."
+          - "Gradient norm jumps 100x before a divergence. What do you log, and what do you change?"
+      - estHours: 9
+        objectives:
+          - "Separate bugs from hyperparameter issues using controlled single-change experiments"
+          - "Plan a tuning budget with random search and scaling-law style extrapolation"
+          - "Detect subtle bugs: train/eval mode, shuffled labels, off-by-one shifts, dtype overflow"
+        checkQuestions:
+          - "A reproduction of a paper gets 3 points lower. How do you organize the search for the gap?"
+          - "Training is fine at 1B tokens, then slowly worsens. What data, numerics and optimizer causes do you test?"
+
+  - id: vae-gan
+    title: "Variational autoencoders and GANs"
+    kind: concept
+    summary: "Two generative-model families: latent-variable models trained on the ELBO, and adversarial games between generator and discriminator."
+    tags: [deep-learning, generative, latent-variable]
+    tier: advanced
+    prereqs: ["neural-networks-backprop", "kl-divergence-mutual-information"]
+    helpful: ["bayesian-inference"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe an autoencoder and what the latent code holds"
+          - "Explain the VAE objective as reconstruction plus a KL regularizer"
+          - "Explain the generator and discriminator game in a GAN"
+        checkQuestions:
+          - "Why can a plain autoencoder not be sampled from, while a VAE can?"
+          - "What does the discriminator in a GAN provide to the generator?"
+      - estHours: 8
+        objectives:
+          - "Derive the ELBO and implement the reparameterization trick"
+          - "Implement a small VAE and check the KL term and sample quality"
+          - "Implement a GAN with a stabilized loss and monitor for mode collapse"
+        checkQuestions:
+          - "Why does sampling z directly block gradients, and how does z = mu + sigma*eps fix it?"
+          - "The VAE KL term goes to zero and outputs ignore the code. What is it called, and what helps?"
+      - estHours: 14
+        objectives:
+          - "Explain the gap between ELBO and log-likelihood and its effect on blurry samples"
+          - "Analyse GAN instability: vanishing gradients, mode collapse, Wasserstein and gradient penalty remedies"
+          - "Compare VAE, GAN, autoregressive and diffusion models on likelihood, sample quality and speed"
+        checkQuestions:
+          - "Why are VAE samples blurrier than GAN samples under a Gaussian decoder?"
+          - "Derive why the original GAN loss gives a vanishing gradient when supports are disjoint."
+
+  - id: diffusion-models
+    title: "Diffusion models"
+    kind: concept
+    summary: "Generative models that learn to reverse a gradual noising process, the dominant approach for images, audio and video."
+    tags: [deep-learning, generative, diffusion]
+    tier: advanced
+    prereqs: ["vae-gan"]
+    helpful: ["multivariate-gaussian", "brownian-motion"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe the forward noising process and the learned reverse denoising process"
+          - "Explain the training task: predict the noise added to a sample"
+          - "Explain why sampling takes many network evaluations"
+        checkQuestions:
+          - "Why is it easy to produce a noisy sample at any step t directly from x_0?"
+          - "What does classifier-free guidance trade off?"
+      - estHours: 9
+        objectives:
+          - "Derive the closed form x_t = sqrt(a_t) x_0 + sqrt(1-a_t) eps and the epsilon-prediction loss"
+          - "Implement DDPM training and ancestral sampling on a small dataset"
+          - "Use a deterministic sampler (DDIM-style) to cut steps from 1000 to about 50"
+        checkQuestions:
+          - "Write the training loss and say what the network input and target are at one step."
+          - "Sampling with 1000 steps takes a UNet pass each. How do you reduce cost 20x and what do you lose?"
+      - estHours: 15
+        objectives:
+          - "Connect diffusion to score matching and the reverse-time SDE and probability-flow ODE"
+          - "Compare noise, v and x0 parameterizations and their effect on stability"
+          - "Explain latent diffusion and distillation as ways to cut compute"
+        checkQuestions:
+          - "Show that the optimal noise predictor is proportional to the score of the noised density."
+          - "Why do pixel-space diffusion models at high resolution cost so much, and what does a latent autoencoder change?"
+
+  - id: self-supervised-learning
+    title: "Self-supervised and contrastive learning"
+    kind: concept
+    summary: "Learning general representations from unlabelled data by predicting masked parts or contrasting views, the basis of foundation models."
+    tags: [deep-learning, self-supervised, contrastive, representation]
+    tier: advanced
+    prereqs: ["embeddings"]
+    helpful: ["vae-gan"]
+    bridges: ["kl-divergence-mutual-information"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a pretext task and give examples: masked prediction, next token, contrastive views"
+          - "Explain why self-supervision removes the label bottleneck"
+          - "Describe how pretrained representations are evaluated by linear probing"
+        checkQuestions:
+          - "Why does a contrastive loss need negatives, or something that plays their role?"
+          - "What is a linear probe measuring?"
+      - estHours: 8
+        objectives:
+          - "Implement InfoNCE with in-batch negatives and temperature, with correct shapes"
+          - "Design augmentations for a contrastive pair and ablate their effect"
+          - "Implement masked-autoencoding or next-token pretraining at small scale"
+        checkQuestions:
+          - "Batch of 256 pairs: size of the similarity matrix, number of negatives per anchor, and the role of temperature?"
+          - "Without negatives, how do BYOL-style methods avoid collapsing to a constant?"
+      - estHours: 14
+        objectives:
+          - "Relate InfoNCE to a lower bound on mutual information and discuss its looseness"
+          - "Compare contrastive, masked, and joint-embedding predictive methods on compute and transfer"
+          - "Diagnose representation collapse and dimensional collapse with spectrum analysis"
+        checkQuestions:
+          - "The embedding covariance spectrum of your model has 20 of 512 dominant directions. What is happening and how do you fix it?"
+          - "Why does bigger batch size help contrastive learning, and how do memory banks or momentum encoders substitute?"

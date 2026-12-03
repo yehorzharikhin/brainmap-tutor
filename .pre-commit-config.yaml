@@ -1,0 +1,28 @@
+# Privacy and secret guards for the public repo.
+# Install once per clone:  pre-commit install
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (secrets)
+        entry: gitleaks git --pre-commit --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: personal-markers
+        name: personal markers (staged content)
+        entry: scripts/check-personal-markers.sh --staged
+        language: script
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: personal-markers-message
+        name: personal markers (commit message)
+        entry: scripts/check-personal-markers.sh --message
+        language: script
+        stages: [commit-msg]

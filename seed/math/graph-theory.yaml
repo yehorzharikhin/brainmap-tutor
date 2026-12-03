@@ -1,0 +1,331 @@
+cluster: graph-theory
+name: "Graph Theory"
+domain: math
+topics:
+  - id: graphs-basics
+    title: "Graphs, trees and basic properties"
+    kind: concept
+    summary: "Vertices, edges, degrees, paths, cycles and trees: the shared vocabulary for modelling pairwise relationships."
+    tags: [graphs, trees, basics]
+    prereqs: ["sets-functions-relations"]
+    helpful: ["induction-recursion"]
+    bridges: ["graph-traversal", "network-layers-packets"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define graphs, directed graphs, degree, paths, cycles and connectivity"
+          - "State the handshake lemma"
+          - "Characterise trees by n-1 edges and acyclicity"
+        checkQuestions:
+          - "Can a graph have degree sequence (3,3,3,1)? Why or why not?"
+          - "Why does a tree on n vertices have exactly n-1 edges?"
+      - estHours: 5
+        objectives:
+          - "Prove basic facts by induction on vertices or edges"
+          - "Choose adjacency list, matrix or edge list based on size and density"
+          - "Count paths via powers of the adjacency matrix"
+        checkQuestions:
+          - "A graph has 10^5 vertices and 3*10^5 edges. Compare memory for matrix versus list."
+          - "What does entry (i,j) of A^k count, and how would you use it for triangles?"
+      - estHours: 7
+        objectives:
+          - "Prove that a graph is bipartite iff it has no odd cycle"
+          - "Use extremal arguments, such as Turan-type bounds, for edge counts"
+          - "Model real problems (dependencies, networks, states) as graphs and pick the right variant"
+        checkQuestions:
+          - "Prove that a graph is bipartite if and only if it has no odd cycle."
+          - "What is the maximum number of edges in a triangle-free graph on n vertices, and what graph attains it?"
+  - id: connectivity-cuts
+    title: "Connectivity, bridges and articulation points"
+    kind: concept
+    summary: "How robustly a graph holds together: components, bridges, cut vertices and biconnected components found with a single DFS."
+    tags: [graphs, connectivity, bridges]
+    prereqs: ["graphs-basics"]
+    bridges: ["distributed-models-failures", "datacenter-networks"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Identify connected components and define bridges and cut vertices"
+          - "Define k-vertex and k-edge connectivity"
+          - "Explain why removing a bridge increases the number of components"
+        checkQuestions:
+          - "Find the bridges and cut vertices of a small graph with two triangles joined by a path."
+          - "Is a cycle 2-connected? Is a tree?"
+      - estHours: 5
+        objectives:
+          - "Compute low-link values with DFS to find bridges and articulation points in O(V+E)"
+          - "Build biconnected components and the block-cut tree"
+          - "Handle multi-edges and root special cases correctly"
+        checkQuestions:
+          - "In DFS, when is a non-root vertex v an articulation point in terms of low[child] and tin[v]?"
+          - "Why does the DFS root need a separate rule, and what is it?"
+      - estHours: 8
+        objectives:
+          - "State Menger's theorem relating connectivity to disjoint paths"
+          - "Use 2-edge-connected component contraction to turn graphs into trees"
+          - "Maintain connectivity under edge insertions or deletions (offline) with DSU or divide-and-conquer"
+        checkQuestions:
+          - "How many edges are needed at least to make a tree 2-edge-connected by adding edges, in terms of leaves?"
+          - "How do you answer connectivity queries under edge deletions offline in O(log^2) amortised time?"
+  - id: trees-spanning
+    title: "Spanning trees and tree properties"
+    kind: concept
+    summary: "Trees as minimal connected graphs, with spanning-tree counting, cycle and cut properties, and Prufer encodings."
+    tags: [graphs, spanning-trees, counting]
+    prereqs: ["graphs-basics"]
+    helpful: ["determinants"]
+    bridges: ["mst-union-find", "ip-routing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a spanning tree and show that every connected graph has one"
+          - "State the cycle and cut properties for minimum spanning trees"
+          - "Compute tree centre, diameter and leaves count"
+        checkQuestions:
+          - "Why must the lightest edge of a cut belong to some MST?"
+          - "How do you find the diameter of a tree with two traversals?"
+      - estHours: 5
+        objectives:
+          - "Use Cayley's formula n^(n-2) and Prufer sequences"
+          - "Count spanning trees of a graph with the matrix-tree theorem"
+          - "Prove properties of trees by leaf removal"
+        checkQuestions:
+          - "Convert the Prufer sequence (3,3,1) to its labelled tree on 5 vertices."
+          - "Count the spanning trees of K_{2,3} using the Laplacian."
+      - estHours: 8
+        objectives:
+          - "Reason about uniqueness of the MST under distinct weights and about all-MST structure with ties"
+          - "Apply tree isomorphism and centroid ideas"
+          - "Relate spanning trees to matroids and the greedy algorithm"
+        checkQuestions:
+          - "Why does greedy work on any matroid and fail for general independence systems?"
+          - "How does a uniform random spanning tree relate to the random walk, via Wilson's algorithm?"
+  - id: dag-orders
+    title: "DAGs and topological structure"
+    kind: concept
+    summary: "Directed acyclic graphs as the model of dependencies, with topological orders, longest paths and condensation of cyclic graphs."
+    tags: [graphs, dag, topological-order]
+    prereqs: ["graphs-basics", "partial-orders-lattices@1"]
+    bridges: ["ir-ssa", "cluster-scheduling"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define a DAG and its topological orderings"
+          - "Show that a directed graph has a topological order iff it is acyclic"
+          - "Run Kahn's algorithm on a small graph"
+        checkQuestions:
+          - "How many topological orders can a DAG have at most and at least?"
+          - "How does Kahn's algorithm detect a cycle?"
+      - estHours: 5
+        objectives:
+          - "Compute topological order by DFS finishing times in O(V+E)"
+          - "Find longest and shortest paths in a DAG with DP in topological order"
+          - "Count paths in a DAG"
+        checkQuestions:
+          - "How do you find the critical path of a project DAG and its length in linear time?"
+          - "Count the paths from s to t in a DAG with 10^5 nodes modulo a prime."
+      - estHours: 7
+        objectives:
+          - "Use the condensation DAG of strongly connected components"
+          - "Compute transitive reduction and closure and their cost"
+          - "Link DAG width to Dilworth's theorem and chain decompositions"
+        checkQuestions:
+          - "Compute the minimum number of chains covering a DAG's vertices via bipartite matching and explain why."
+          - "Why does the transitive closure of a DAG with n nodes cost about n*m/64 using bitsets?"
+  - id: euler-hamilton
+    title: "Eulerian and Hamiltonian paths"
+    kind: concept
+    summary: "Walks covering every edge (easy, by degree parity) versus every vertex (NP-hard), with practical constructions."
+    tags: [graphs, euler, hamilton]
+    prereqs: ["graphs-basics"]
+    bridges: ["np-completeness", "string-algorithms"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the degree conditions for Eulerian circuits and paths"
+          - "Explain the difference between visiting every edge and every vertex"
+          - "Find an Euler circuit in a small graph by hand"
+        checkQuestions:
+          - "Why is the Konigsberg bridge walk impossible?"
+          - "Which complete graphs K_n have an Euler circuit?"
+      - estHours: 5
+        objectives:
+          - "Implement Hierholzer's algorithm in O(E)"
+          - "Handle directed graphs with in/out degree balance"
+          - "Solve Hamiltonian path on small graphs with bitmask DP in O(2^n n^2)"
+        checkQuestions:
+          - "Describe Hierholzer's algorithm and why it yields a valid circuit."
+          - "How would you find a shortest string containing all given k-mers using an Euler path on a de Bruijn graph?"
+      - estHours: 8
+        objectives:
+          - "Use Dirac and Ore conditions for Hamiltonian cycles"
+          - "Apply Gray codes and de Bruijn sequences as Hamiltonian/Eulerian constructions"
+          - "Reduce Hamiltonian cycle to TSP and understand the NP-completeness consequences"
+        checkQuestions:
+          - "Construct a de Bruijn sequence of order 3 over binary alphabet using an Euler circuit."
+          - "A graph with min degree n/2 on n vertices is Hamiltonian. Sketch why."
+  - id: matchings
+    title: "Matchings and Hall's theorem"
+    kind: concept
+    summary: "Pairing vertices along edges, with Hall's condition for perfect matchings in bipartite graphs and Konig's duality with vertex cover."
+    tags: [graphs, matching, hall]
+    prereqs: ["graphs-basics"]
+    bridges: ["matching-algorithms"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define matching, maximum matching and perfect matching"
+          - "State Hall's condition for bipartite graphs"
+          - "Find an augmenting path in a small example"
+        checkQuestions:
+          - "Why does a bipartite graph where some 3 left vertices have only 2 neighbours total have no perfect matching?"
+          - "What is an augmenting path and what happens when you flip it?"
+      - estHours: 6
+        objectives:
+          - "State and use Konig's theorem: max matching equals min vertex cover in bipartite graphs"
+          - "Derive maximum independent set and minimum path cover from matchings"
+          - "Prove Hall's theorem by induction"
+        checkQuestions:
+          - "Given a bipartite graph with max matching 5 on 9+9 vertices, how large is the max independent set?"
+          - "How do you compute a minimum path cover of a DAG using bipartite matching?"
+      - estHours: 9
+        objectives:
+          - "State Tutte's theorem for general graphs and the Gallai-Edmonds structure"
+          - "Understand stable matching and its guarantees (Gale-Shapley)"
+          - "Use deficiency version of Hall for max matching size"
+        checkQuestions:
+          - "Show that the proposing side in Gale-Shapley gets its best possible stable partner."
+          - "Why can odd components break a perfect matching in a general but not a bipartite graph?"
+  - id: flows-cuts-theory
+    title: "The max-flow min-cut theorem"
+    kind: concept
+    summary: "The theory that maximum flow equals minimum cut capacity, and the many combinatorial results derived from it."
+    tags: [graphs, flows, cuts]
+    prereqs: ["graphs-basics"]
+    helpful: ["connectivity-cuts"]
+    bridges: ["network-flow-algorithms"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define flow, capacity, conservation and s-t cut"
+          - "State the max-flow min-cut theorem"
+          - "Find a max flow and a matching min cut in a small network"
+        checkQuestions:
+          - "Why can the flow value never exceed the capacity of any cut?"
+          - "In the residual graph, how do you read off the min cut after a max flow?"
+      - estHours: 6
+        objectives:
+          - "Prove the theorem through the residual graph and augmenting paths"
+          - "Model bipartite matching, edge-disjoint paths and project selection as flows"
+          - "Handle vertex capacities and lower bounds by graph transformations"
+        checkQuestions:
+          - "Model the project-selection problem (profits and prerequisites) as a min cut."
+          - "How do you count edge-disjoint s-t paths and why does Menger follow?"
+      - estHours: 9
+        objectives:
+          - "Show integrality: integer capacities imply an integer max flow"
+          - "Connect max-flow min-cut to LP duality"
+          - "Apply cut-based reductions such as image segmentation and min-cost problems"
+        checkQuestions:
+          - "Write max-flow as an LP, identify its dual and show that it describes min cut."
+          - "How does a binary labelling energy with pairwise submodular terms become an s-t cut?"
+  - id: planarity-coloring
+    title: "Planarity and graph coloring"
+    kind: concept
+    summary: "Graphs drawable without crossings and assignments of colours to vertices, with Euler's formula and the four colour theorem."
+    tags: [graphs, planarity, coloring]
+    prereqs: ["graphs-basics"]
+    bridges: ["pcb-design", "np-completeness"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State Euler's formula V-E+F=2 for connected planar graphs"
+          - "Define chromatic number and colour small graphs"
+          - "Recognise K5 and K3,3 as non-planar"
+        checkQuestions:
+          - "Why does a simple planar graph have at most 3V-6 edges?"
+          - "What is the chromatic number of an odd cycle and of a bipartite graph?"
+      - estHours: 5
+        objectives:
+          - "Prove that planar graphs are 5-colourable"
+          - "Bound the chromatic number by maximum degree + 1 with greedy colouring and understand Brooks' theorem"
+          - "Apply colouring to scheduling and register allocation"
+        checkQuestions:
+          - "Use 3V-6 to show that K5 is not planar."
+          - "How does register allocation map to graph colouring and why is it done with heuristics?"
+      - estHours: 8
+        objectives:
+          - "State Kuratowski's and Wagner's characterisations of planarity"
+          - "Explain NP-hardness of 3-colouring and the complexity of deciding 2-colourability"
+          - "Use dual graphs and edge colouring (Vizing) in applications"
+        checkQuestions:
+          - "Why is deciding 2-colourability linear but 3-colourability NP-complete?"
+          - "What does Vizing's theorem guarantee about edge colouring, and how do timetabling problems use it?"
+  - id: random-graphs
+    title: "Random graphs"
+    tier: advanced
+    kind: concept
+    summary: "Erdos-Renyi graphs and their phase transitions: how connectivity, giant components and subgraph thresholds emerge from edge probability."
+    tags: [graphs, random-graphs, thresholds]
+    prereqs: ["graphs-basics", "probabilistic-method"]
+    helpful: ["concentration-inequalities"]
+    bridges: ["network-effects-platforms", "datacenter-networks"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define G(n,p) and compute expected degree and edge count"
+          - "Describe the giant component emerging near p = 1/n"
+          - "Explain that connectivity appears near p = ln n / n"
+        checkQuestions:
+          - "In G(n,p) with p = c/n, what is the expected degree and what happens for c below and above 1?"
+          - "Why does an isolated vertex appear with non-trivial probability when p = ln n / n?"
+      - estHours: 8
+        objectives:
+          - "Compute expectations of subgraph counts such as triangles"
+          - "Apply first and second moment methods to threshold results"
+          - "Describe the degree distribution (Poisson) and how it differs from scale-free networks"
+        checkQuestions:
+          - "Compute the expected number of triangles in G(n,p) and say when it tends to zero."
+          - "Why does a preferential-attachment graph have heavy-tailed degrees while G(n,p) does not?"
+      - estHours: 12
+        objectives:
+          - "Analyse branching process approximations of component exploration"
+          - "Use concentration bounds for the chromatic number and independence number"
+          - "Relate random regular graphs to expanders and network design"
+        checkQuestions:
+          - "Show with a branching process why the survival probability is positive iff the mean offspring exceeds 1."
+          - "Why are random regular graphs good expanders, and how does it help in design of data-centre topologies?"
+  - id: spectral-graph-theory
+    title: "Spectral graph theory"
+    tier: advanced
+    kind: concept
+    summary: "Reading graph structure from eigenvalues of the adjacency and Laplacian matrices: connectivity, expansion, clustering and random-walk mixing."
+    tags: [graphs, spectral, laplacian]
+    prereqs: ["graphs-basics", "diagonalization-spectral"]
+    helpful: ["markov-chains"]
+    bridges: ["clustering-mixtures", "dimensionality-reduction"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Define adjacency and Laplacian matrices"
+          - "Explain that the Laplacian is positive semidefinite and its zero eigenvalues count components"
+          - "Interpret the Fiedler value as a connectivity measure"
+        checkQuestions:
+          - "Why does the Laplacian of a graph with 3 connected components have a 3-dimensional null space?"
+          - "What does a small second-smallest Laplacian eigenvalue say about a graph?"
+      - estHours: 8
+        objectives:
+          - "Compute Laplacian eigenvalues of paths, cycles and complete graphs"
+          - "Apply spectral clustering with the Fiedler vector"
+          - "Relate the quadratic form x^T L x to the sum of squared differences across edges"
+        checkQuestions:
+          - "Show x^T L x = sum over edges of (x_i - x_j)^2 and use it to prove L is PSD."
+          - "Describe the steps of spectral clustering into two groups, and its cost for a sparse graph of 10^6 nodes."
+      - estHours: 12
+        objectives:
+          - "State Cheeger's inequality connecting the spectral gap and conductance"
+          - "Relate the spectral gap of a random walk to mixing time"
+          - "Explain Ramanujan graphs and expander mixing lemma at the idea level"
+        checkQuestions:
+          - "How does Cheeger's inequality justify spectral partitioning with provable quality?"
+          - "A regular graph has normalised second eigenvalue 0.9. About how many steps does a lazy random walk need to mix to 1% accuracy?"

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Brain</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash: the mode, the palette, the animated
+      // scene and its motion level (ADR 0026; the same rule as lib/themes.ts sceneFor). `ready` is
+      // lib/themes.ts SCENES_READY: only built scenes are drawn.
+      try {
+        var d = document.documentElement, s = localStorage, ready = [];
+        var t = s.getItem('brain.theme');
+        if (t === 'light' || t === 'dark') d.dataset.theme = t;
+        var p = s.getItem('brain.palette');
+        if (p === 'graphite' || p === 'earth') d.dataset.palette = p;
+        if (s.getItem('brain.animated') === '1' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          var l = d.dataset.theme === 'light';
+          var c = { graphite: l ? 'sea' : 'mirrors', earth: l ? 'grass' : 'wood' }[p] || (l ? 'paper' : 'space');
+          if (ready.indexOf(c) >= 0) {
+            d.dataset.scene = c;
+            d.dataset.motion = s.getItem('brain.motion') === 'low' ? 'low' : 'high';
+          }
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

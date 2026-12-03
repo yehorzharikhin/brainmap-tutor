@@ -1,0 +1,378 @@
+cluster: ml-fundamentals
+name: "ML Fundamentals"
+domain: ai
+topics:
+  - id: supervised-learning
+    title: "The supervised learning setup and generalization"
+    kind: concept
+    summary: "Learning a predictor from labelled data by minimizing empirical risk, and why low training loss does not imply low test loss."
+    tags: [ml, generalization, risk]
+    prereqs: ["linear-regression@1", "expectation-variance"]
+    helpful: ["point-estimation-mle"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "State the setup: data distribution, hypothesis class, loss, empirical versus true risk"
+          - "Distinguish regression from classification and train, validation and test sets"
+          - "Recognise overfitting from a train/test loss curve"
+        checkQuestions:
+          - "Why can a model with zero training error still be useless on new data?"
+          - "What is the difference between a parameter and a hyperparameter?"
+      - estHours: 5
+        objectives:
+          - "Implement empirical risk minimization for a linear model with a chosen loss"
+          - "Derive squared loss and cross-entropy as negative log-likelihoods"
+          - "Build a leak-free train/validation/test split, including grouped and time-ordered data"
+        checkQuestions:
+          - "You fit a degree-15 polynomial to 20 points. Training MSE is near 0. What do you expect on test, and why?"
+          - "Features were standardized on the full dataset before splitting. What leaks, and how large can the effect be?"
+      - estHours: 10
+        objectives:
+          - "Decompose test error into approximation, estimation and irreducible parts for a given setting"
+          - "Analyse the effect of distribution shift on the empirical-risk guarantee"
+          - "Design a protocol that keeps a test set honest across many model iterations"
+        checkQuestions:
+          - "You tried 200 configurations against one validation set of 1,000 examples. How optimistic is the best score, roughly?"
+          - "Training data comes from last year, deployment from next quarter. What breaks in the ERM argument, and what do you measure?"
+
+  - id: bias-variance-regularization
+    title: "Bias-variance, overfitting and regularization"
+    kind: concept
+    summary: "How model capacity trades systematic error against sensitivity to the sample, and how penalties and constraints control it."
+    tags: [ml, regularization, generalization]
+    prereqs: ["supervised-learning"]
+    helpful: ["gradient-descent"]
+    bridges: ["bayesian-inference"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain bias and variance with a fit-the-same-model-on-many-samples picture"
+          - "Describe how L1 and L2 penalties shrink weights"
+          - "Read a validation curve to choose between underfit and overfit regimes"
+        checkQuestions:
+          - "A model has low training error and high validation error. Is the problem bias or variance, and what do you try?"
+          - "Why does adding more training data help variance but not bias?"
+      - estHours: 5
+        objectives:
+          - "Derive the bias-variance decomposition of expected squared error"
+          - "Derive the ridge closed form and its shrinkage in the SVD basis"
+          - "Choose the regularization strength by cross-validation and justify the search scale"
+        checkQuestions:
+          - "Ridge with lambda=1 on features with singular values 10 and 0.1: how much is each direction shrunk?"
+          - "Why does L1 give exact zeros while L2 does not? Use the geometry of the constraint set."
+      - estHours: 10
+        objectives:
+          - "Interpret L2 as a Gaussian prior and L1 as a Laplace prior and state where the analogy fails"
+          - "Explain double descent and why classical U-shaped intuition is incomplete"
+          - "Select among early stopping, weight decay, dropout and data augmentation for a given regime"
+        checkQuestions:
+          - "An interpolating model with more parameters than samples generalizes well. How is that consistent with bias-variance?"
+          - "When are weight decay and L2 penalty not equivalent, and why does it matter for Adam?"
+
+  - id: model-evaluation
+    title: "Evaluation, validation and metrics"
+    kind: skill
+    summary: "Choosing metrics, splits and uncertainty estimates so that reported performance predicts behaviour in deployment."
+    tags: [ml, evaluation, metrics]
+    prereqs: ["supervised-learning"]
+    helpful: ["confidence-intervals", "bootstrap-resampling"]
+    bridges: ["experimental-design-ab"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Compute accuracy, precision, recall and F1 from a confusion matrix"
+          - "Explain k-fold cross-validation and why a separate test set is still needed"
+          - "Explain why accuracy misleads on imbalanced classes"
+        checkQuestions:
+          - "A fraud detector is 99.5% accurate and fraud is 0.5% of cases. Is that good?"
+          - "What does ROC AUC measure, in words?"
+      - estHours: 5
+        objectives:
+          - "Compute ROC and precision-recall curves from scored predictions and choose an operating threshold"
+          - "Implement stratified, grouped and time-series cross-validation correctly"
+          - "Attach bootstrap confidence intervals to a metric"
+        checkQuestions:
+          - "Positives are 1 in 1,000. Why is PR-AUC more informative than ROC-AUC here? Give numbers."
+          - "Patients appear several times in the data. How do you split, and what happens if you do not?"
+      - estHours: 10
+        objectives:
+          - "Assess calibration with reliability diagrams and fix it with temperature or isotonic scaling"
+          - "Design an offline metric that tracks a business outcome and check the correlation online"
+          - "Detect label noise and test-set reuse as sources of metric inflation"
+        checkQuestions:
+          - "Model A beats B by 0.4 points AUC on 5,000 test rows. How do you decide whether it is real?"
+          - "Offline metric improved, online A/B was flat. List three causes and how to tell them apart."
+
+  - id: linear-classifiers
+    title: "Linear classifiers and logistic regression in practice"
+    kind: skill
+    summary: "Fitting and diagnosing linear decision boundaries with logistic loss, regularization and sensible feature scaling at scale."
+    tags: [ml, classification, logistic-regression]
+    prereqs: ["supervised-learning", "glm-logistic@1"]
+    helpful: ["gradient-descent"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain the sigmoid, log-odds and the decision boundary as a hyperplane"
+          - "Compare logistic regression, the perceptron and linear discriminant analysis"
+          - "Interpret a coefficient as a change in log-odds"
+        checkQuestions:
+          - "Why is logistic loss preferred over squared error for classification?"
+          - "What does it mean for data to be linearly separable, and what then happens to unregularized logistic regression?"
+      - estHours: 5
+        objectives:
+          - "Derive the logistic loss gradient and Hessian and implement Newton/IRLS and SGD versions"
+          - "Extend to multiclass with softmax and verify the gradient numerically"
+          - "Handle class imbalance with weights or threshold shift and measure the effect"
+        checkQuestions:
+          - "Write the gradient of softmax cross-entropy with respect to the logits for one example."
+          - "Training diverges to huge weights on separable data. Why, and what are two fixes?"
+      - estHours: 10
+        objectives:
+          - "Diagnose ill-conditioning from unscaled or collinear features and its effect on convergence"
+          - "Train sparse high-dimensional linear models (hashing, 10^7 features) within a memory budget"
+          - "Evaluate when a linear model plus good features beats a deep model"
+        checkQuestions:
+          - "Features range over 1e-3 and 1e6. What happens to gradient descent, and what is the cheapest fix?"
+          - "Ad-click data has 10^8 sparse features and 10^10 rows. Design the training setup and memory layout."
+
+  - id: trees-ensembles
+    title: "Decision trees, random forests and boosting"
+    kind: concept
+    summary: "Greedy tree growing, variance reduction by bagging and bias reduction by boosting, the strongest default for tabular data."
+    tags: [ml, trees, boosting, tabular]
+    prereqs: ["supervised-learning"]
+    helpful: ["model-evaluation"]
+    bridges: ["entropy"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe how a tree picks splits with Gini impurity or entropy"
+          - "Explain bagging and why random forests decorrelate trees"
+          - "Explain boosting as fitting residuals sequentially"
+        checkQuestions:
+          - "Why does averaging many deep trees reduce variance but a single deep tree overfits?"
+          - "What is the difference between bagging and boosting in what each reduces?"
+      - estHours: 6
+        objectives:
+          - "Implement greedy split search on a sorted feature in O(n log n) and explain histogram binning"
+          - "Derive gradient boosting as functional gradient descent with a second-order leaf weight"
+          - "Tune depth, learning rate, subsampling and number of rounds using early stopping"
+        checkQuestions:
+          - "For squared loss, what does each boosting round fit? What changes for logistic loss?"
+          - "A GBDT overfits with 2,000 rounds at learning rate 0.3. Which three knobs do you change, and why?"
+      - estHours: 12
+        objectives:
+          - "Compare impurity-based importance, permutation importance and SHAP, and state each one's bias"
+          - "Explain how histogram methods, missing-value routing and categorical handling cut cost"
+          - "Decide between a GBDT and a neural net for a given tabular dataset"
+        checkQuestions:
+          - "A high-cardinality ID feature tops the impurity importance list. Why, and how do you verify it?"
+          - "Estimate training cost of 500 trees, 256 bins, 100 features, 10M rows. Where does the time go?"
+
+  - id: clustering-mixtures
+    title: "Clustering and mixture models"
+    kind: concept
+    summary: "Grouping unlabelled data with k-means, hierarchical methods and Gaussian mixtures fitted by expectation-maximization."
+    tags: [ml, unsupervised, em]
+    prereqs: ["supervised-learning", "multivariate-gaussian@1"]
+    helpful: ["point-estimation-mle"]
+    bridges: ["hidden-markov-models"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe k-means as alternating assignment and centroid update"
+          - "Distinguish hard clustering from soft mixture-model responsibilities"
+          - "Name when k-means fails: non-convex clusters, unequal variance, scale mismatch"
+        checkQuestions:
+          - "Why does k-means depend on the random initialization, and how does k-means++ help?"
+          - "Why must you scale features before running k-means?"
+      - estHours: 5
+        objectives:
+          - "Implement k-means and show the objective never increases"
+          - "Derive the E-step and M-step for a Gaussian mixture"
+          - "Pick the number of clusters with BIC, silhouette or stability and compare them"
+        checkQuestions:
+          - "In a GMM, what are the responsibilities and how do they update the means?"
+          - "A component collapses onto one point and likelihood goes to infinity. Why, and how do you prevent it?"
+      - estHours: 9
+        objectives:
+          - "Prove that EM monotonically increases the likelihood using the ELBO view"
+          - "Relate k-means to the zero-variance limit of a spherical GMM"
+          - "Choose between k-means, GMM, DBSCAN and spectral clustering for a described dataset"
+        checkQuestions:
+          - "Why is EM only guaranteed to reach a local optimum, and what does that imply for restarts?"
+          - "Cluster 50M embeddings of dimension 768 into 10,000 groups. Which algorithm and what is its cost per iteration?"
+
+  - id: dimensionality-reduction
+    title: "Dimensionality reduction: PCA and friends"
+    kind: concept
+    summary: "Compressing high-dimensional data to a few informative directions using PCA, and nonlinear methods for visualization."
+    tags: [ml, pca, unsupervised]
+    prereqs: ["svd", "supervised-learning"]
+    helpful: ["eigenvalues-eigenvectors"]
+    bridges: ["spectral-graph-theory"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain PCA as projecting onto directions of maximum variance"
+          - "Read an explained-variance curve to pick a number of components"
+          - "Explain why t-SNE and UMAP plots must not be over-interpreted"
+        checkQuestions:
+          - "Why must data be centered before PCA?"
+          - "Does a distant cluster position in a t-SNE plot tell you the clusters are far apart?"
+      - estHours: 4
+        objectives:
+          - "Compute PCA via SVD of the centered data matrix and via the covariance eigendecomposition"
+          - "Reconstruct data from k components and compute the reconstruction error from discarded singular values"
+          - "Use randomized SVD for a matrix too large for a full decomposition"
+        checkQuestions:
+          - "X is 100,000 by 2,000. Which is cheaper, SVD of X or eigendecomposition of X^T X, and what is the numerical caveat?"
+          - "Singular values are 10, 5, 1, 0.5. What fraction of variance do the first two components keep?"
+      - estHours: 8
+        objectives:
+          - "Relate PCA to a linear autoencoder and to probabilistic PCA"
+          - "Analyse when PCA hurts supervised performance because variance is not signal"
+          - "Compare PCA, random projection, kernel PCA and UMAP on a task with stated criteria"
+        checkQuestions:
+          - "The top PC of your features is dominated by one noisy sensor with large scale. What went wrong?"
+          - "By what factor does a random projection to k dimensions preserve pairwise distances, and how large must k be for 10^6 points?"
+
+  - id: feature-pipelines
+    title: "Feature engineering and data pipelines"
+    kind: skill
+    summary: "Turning raw records into model inputs reproducibly, without leakage and with identical logic at training and serving time."
+    tags: [ml, features, data, mlops]
+    prereqs: ["model-evaluation"]
+    helpful: ["descriptive-stats-eda"]
+    bridges: ["distributed-observability"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Encode categorical, numeric, text and timestamp fields appropriately"
+          - "Explain data leakage with a concrete example"
+          - "Describe why preprocessing statistics must come from the training split only"
+        checkQuestions:
+          - "Why is one-hot encoding of a 1M-value ID column a problem?"
+          - "Give an example of a feature that leaks the label."
+      - estHours: 5
+        objectives:
+          - "Build a pipeline object that fits transforms on train and applies them unchanged to test"
+          - "Implement target encoding with out-of-fold statistics and show the leakage without it"
+          - "Handle missing values, outliers and skew, and measure each choice on validation"
+        checkQuestions:
+          - "Target-mean encoding gives a suspiciously great validation score. What is wrong and how do you fix it?"
+          - "How do you build point-in-time-correct features from a table of events with timestamps?"
+      - estHours: 9
+        objectives:
+          - "Design a feature store contract that guarantees offline/online parity"
+          - "Detect training-serving skew and drift with population-stability or similar statistics"
+          - "Trade feature freshness against cost and latency for a streaming use case"
+        checkQuestions:
+          - "A feature is computed in SQL offline and in Python online. List four ways they diverge and how you catch each."
+          - "Rolling 30-day aggregates must be served at 5 ms. What do you precompute, what do you compute on request?"
+
+  - id: svm-kernels
+    title: "Support vector machines and kernel methods"
+    kind: concept
+    summary: "Maximum-margin classifiers and the kernel trick, which turns linear methods into nonlinear ones through inner products alone."
+    tags: [ml, svm, kernels, duality]
+    tier: advanced
+    prereqs: ["linear-classifiers", "kkt-lagrangian-duality"]
+    helpful: ["positive-definite-quadratic-forms"]
+    bridges: ["quadratic-programming"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the margin and support vectors geometrically"
+          - "Explain the kernel trick as computing inner products in a feature space implicitly"
+          - "Describe the role of the soft-margin parameter C"
+        checkQuestions:
+          - "Why do only the support vectors determine the decision boundary?"
+          - "What does an RBF kernel's width parameter control?"
+      - estHours: 8
+        objectives:
+          - "Derive the hard-margin dual from the primal using Lagrangian duality"
+          - "Write the soft-margin objective as hinge loss plus L2 penalty and train it by subgradient descent"
+          - "Verify that a candidate function is a valid kernel via positive semidefiniteness"
+        checkQuestions:
+          - "From the dual, which multipliers are nonzero, and how is the bias recovered?"
+          - "Training a kernel SVM on 2M points is infeasible. Why, in terms of memory and time, and what do you use instead?"
+      - estHours: 14
+        objectives:
+          - "Explain the representer theorem and apply it to kernel ridge regression"
+          - "Approximate kernels with random Fourier features or Nystrom and quantify the error"
+          - "Relate infinite-width neural networks to kernel regression"
+        checkQuestions:
+          - "Kernel ridge regression on n=50,000 points: cost of fit and of predict? How do random features change that?"
+          - "State the representer theorem and why it makes infinite-dimensional feature spaces tractable."
+
+  - id: graphical-models
+    title: "Probabilistic graphical models"
+    kind: concept
+    summary: "Encoding joint distributions with directed and undirected graphs so that conditional independence gives tractable inference."
+    tags: [ml, probabilistic, inference]
+    tier: advanced
+    prereqs: ["bayesian-inference", "supervised-learning"]
+    helpful: ["conditional-probability-bayes"]
+    bridges: ["hidden-markov-models"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Read a Bayesian network and list its conditional independences"
+          - "Distinguish directed models from undirected Markov random fields"
+          - "Explain why the factorization saves parameters"
+        checkQuestions:
+          - "A joint over 30 binary variables has 2^30 entries. How does a chain-structured network reduce this?"
+          - "What does d-separation tell you, in plain terms?"
+      - estHours: 9
+        objectives:
+          - "Apply d-separation to decide conditional independence on a given graph"
+          - "Run variable elimination and sum-product message passing on a tree"
+          - "Learn the parameters of a discrete network from complete data by counting"
+        checkQuestions:
+          - "Run variable elimination on a 5-node chain. What is the cost compared to brute-force enumeration?"
+          - "Two parents share an observed child. Why does conditioning make them dependent (explaining away)?"
+      - estHours: 16
+        objectives:
+          - "Relate inference cost to treewidth and the junction-tree construction"
+          - "Choose between loopy belief propagation, variational inference and sampling for a loopy graph"
+          - "Fit a model with latent variables using EM and identify non-identifiability"
+        checkQuestions:
+          - "A 100x100 grid MRF: why is exact inference intractable, and what do you use instead?"
+          - "How do HMMs, Kalman filters and Bayes filters fit under one graphical-model view?"
+
+  - id: learning-theory
+    title: "Statistical learning theory: PAC and VC dimension"
+    kind: concept
+    summary: "Sample-complexity guarantees that bound generalization gap by hypothesis-class complexity, and what they do and do not explain."
+    tags: [ml, theory, generalization]
+    tier: advanced
+    prereqs: ["bias-variance-regularization", "concentration-inequalities"]
+    helpful: ["model-evaluation"]
+    bridges: ["probabilistic-method"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State the PAC learning framework: accuracy epsilon, confidence delta, sample complexity"
+          - "Explain shattering and VC dimension with intervals or halfspaces"
+          - "Explain why finite classes generalize via a union bound"
+        checkQuestions:
+          - "What is the VC dimension of linear classifiers in R^d, and what does it say about needed samples?"
+          - "Why does generalization need a restricted hypothesis class?"
+      - estHours: 10
+        objectives:
+          - "Derive the finite-class generalization bound from Hoeffding plus a union bound"
+          - "Compute the VC dimension of a simple class such as axis-aligned rectangles"
+          - "Compute an empirical Rademacher complexity for a bounded linear class"
+        checkQuestions:
+          - "Finite class of size 2^20, epsilon=0.05, delta=0.01. How many samples does the bound require?"
+          - "Why does the bound grow with log of the class size rather than the size itself?"
+      - estHours: 18
+        objectives:
+          - "Prove the fundamental theorem: finite VC dimension iff PAC learnable"
+          - "Explain why uniform-convergence bounds are vacuous for overparameterized networks"
+          - "Compare VC, Rademacher, PAC-Bayes and stability-based bounds on what they capture"
+        checkQuestions:
+          - "A network with 10^8 parameters fits 10^6 samples and generalizes. Why do VC bounds say nothing, and what might?"
+          - "State the no-free-lunch theorem and what assumption escapes it."

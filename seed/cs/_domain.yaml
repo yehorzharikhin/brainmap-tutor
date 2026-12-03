@@ -1,0 +1,17 @@
+id: cs
+name: "Computer Science"
+hue: 214
+order: 2
+description: "How computation works, from algorithms down to the hardware."
+clusters:
+  - algorithms-ds
+  - operating-systems
+  - computer-architecture
+  - concurrency
+  - networking
+  - distributed-systems
+  - databases
+  - compilers-pl
+  - performance-engineering
+  - security
+  - formal-methods

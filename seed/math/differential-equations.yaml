@@ -1,0 +1,203 @@
+cluster: differential-equations
+name: "Differential Equations"
+domain: math
+topics:
+  - id: first-order-odes
+    title: "First-order ODEs"
+    kind: skill
+    summary: "Solving and qualitatively reading equations y' = f(t,y): separable, linear and exact forms, slope fields and equilibria."
+    tags: [ode, first-order, modeling]
+    prereqs: ["integration-techniques"]
+    helpful: ["derivatives"]
+    bridges: ["circuit-transients", "chemical-kinetics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Read a slope field and sketch solution curves"
+          - "Solve separable equations by integrating both sides"
+          - "Model exponential growth, decay and Newton cooling with ODEs"
+        checkQuestions:
+          - "A cup cools at a rate proportional to the temperature difference. Write and solve the ODE."
+          - "How do you tell from y' = y(1-y) where solutions head, without solving it?"
+      - estHours: 5
+        objectives:
+          - "Solve linear first-order ODEs with an integrating factor"
+          - "Check exactness and solve exact equations"
+          - "Classify equilibria of autonomous equations as stable or unstable"
+        checkQuestions:
+          - "Solve y' + 2y = e^(-t) with y(0)=1."
+          - "Logistic growth with rate r and capacity K: find the closed form and the fastest-growth point."
+      - estHours: 6
+        objectives:
+          - "State existence and uniqueness and show how solutions can fail to be unique or blow up"
+          - "Use substitutions to reduce Bernoulli and homogeneous equations"
+          - "Compare analytic solutions with Euler's method and its error"
+        checkQuestions:
+          - "y' = y^2 with y(0)=1 blows up in finite time. Find when, and why uniqueness theorems are only local."
+          - "y' = sqrt(|y|), y(0)=0 has multiple solutions. Which hypothesis fails?"
+  - id: linear-odes
+    title: "Linear ODEs with constant coefficients"
+    kind: skill
+    summary: "Solving higher-order linear equations via characteristic roots, with the oscillator and resonance as the central examples."
+    tags: [ode, linear, oscillators]
+    prereqs: ["first-order-odes"]
+    helpful: ["complex-numbers-exponentials"]
+    bridges: ["oscillations-waves", "pid-control"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write the characteristic equation of a constant-coefficient ODE"
+          - "Classify roots into exponential, oscillatory and growing or decaying behaviour"
+          - "Describe the mass-spring-damper system as a second-order ODE"
+        checkQuestions:
+          - "For y'' + 4y' + 13y = 0, what are the roots and what does the solution look like?"
+          - "How does the sign of the real part of a root control long-run behaviour?"
+      - estHours: 6
+        objectives:
+          - "Solve homogeneous equations with distinct, repeated and complex roots"
+          - "Find particular solutions by undetermined coefficients"
+          - "Classify underdamped, critically damped and overdamped motion"
+        checkQuestions:
+          - "Solve y'' + y = cos(t) and explain why the amplitude grows."
+          - "A system has damping ratio 0.1. What does the step response look like and how long does it ring?"
+      - estHours: 8
+        objectives:
+          - "Use variation of parameters for general forcing"
+          - "Analyse resonance and frequency response of a driven oscillator"
+          - "Convert a higher-order ODE to a first-order system"
+        checkQuestions:
+          - "A driven oscillator with light damping is forced near its natural frequency. What happens to amplitude and phase?"
+          - "Rewrite y''' + 2y'' - y = 0 as a first-order system and relate its eigenvalues to the roots."
+  - id: systems-odes-phase-plane
+    title: "Linear systems and phase portraits"
+    kind: concept
+    summary: "Solving x' = Ax with eigenvalues and eigenvectors, and classifying equilibria by the shape of trajectories in the plane."
+    tags: [ode, linear-systems, phase-plane]
+    prereqs: ["linear-odes", "eigenvalues-eigenvectors"]
+    helpful: ["diagonalization-spectral"]
+    bridges: ["state-space-control"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write coupled equations as x' = Ax"
+          - "Relate eigenvalues of A to growth, decay and rotation"
+          - "Sketch trajectories near a node or saddle"
+        checkQuestions:
+          - "A has eigenvalues -1 and 2. Describe the phase portrait and which direction attracts."
+          - "What does a complex pair with negative real part look like in the plane?"
+      - estHours: 6
+        objectives:
+          - "Solve x' = Ax by eigen-decomposition, including complex eigenvalues"
+          - "Classify equilibria using trace and determinant"
+          - "Use the matrix exponential for the solution and the repeated-eigenvalue case"
+        checkQuestions:
+          - "For trace -3 and determinant 2, what type of equilibrium is it?"
+          - "Compute e^(At)x0 for a diagonalisable 2x2 A of your choice and interpret each term."
+      - estHours: 8
+        objectives:
+          - "Handle nonhomogeneous systems with forcing via variation of parameters"
+          - "Explain stiffness as widely separated eigenvalues and its numerical consequence"
+          - "Link the solution to the controllability and modal view of a system"
+        checkQuestions:
+          - "Eigenvalues -1 and -1000: what limits an explicit solver's step size, and what to use instead?"
+          - "Why does a system with a Jordan block grow like t e^(lambda t) at a repeated eigenvalue?"
+  - id: stability-nonlinear-dynamics
+    title: "Stability, linearization and nonlinear dynamics"
+    kind: concept
+    summary: "Deciding whether nonlinear systems settle, oscillate or run away using linearisation, Lyapunov functions and bifurcations."
+    tags: [ode, stability, nonlinear]
+    prereqs: ["systems-odes-phase-plane"]
+    helpful: ["multivariable-derivatives"]
+    bridges: ["nonlinear-control", "systems-thinking"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define stable, asymptotically stable and unstable equilibria"
+          - "Linearise a nonlinear system about an equilibrium using the Jacobian"
+          - "Recognise limit cycles and chaos as nonlinear phenomena"
+        checkQuestions:
+          - "A pendulum has two equilibria. Which is stable and what does linearisation say at each?"
+          - "Why can linear systems not have an isolated limit cycle?"
+      - estHours: 6
+        objectives:
+          - "Classify equilibria of 2D nonlinear systems from the Jacobian eigenvalues"
+          - "Construct a Lyapunov function for a simple system"
+          - "Identify bifurcations such as saddle-node and Hopf in a parameterised model"
+        checkQuestions:
+          - "For the predator-prey system, find the equilibria and the stability of the interior one."
+          - "A parameter crossing zero changes equilibria from 2 to 0. What bifurcation is it?"
+      - estHours: 9
+        objectives:
+          - "State when linearisation is inconclusive (centres, zero eigenvalues)"
+          - "Use LaSalle's principle and Poincare-Bendixson for qualitative conclusions"
+          - "Reason about sensitivity and Lyapunov exponents in chaotic systems"
+        checkQuestions:
+          - "Jacobian has eigenvalues +-i at the origin. Why does linearisation not settle stability?"
+          - "A feedback loop with delay starts oscillating as gain rises. Which bifurcation is behind it?"
+  - id: laplace-transform
+    title: "The Laplace transform"
+    kind: skill
+    summary: "Turning linear ODEs into algebra in the s-domain, with transfer functions, poles and step responses as the payoff."
+    tags: [ode, laplace, transfer-functions]
+    prereqs: ["linear-odes"]
+    helpful: ["complex-numbers-exponentials"]
+    bridges: ["feedback-transfer-functions", "z-transform"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the transform of exponentials, polynomials and sinusoids"
+          - "Use the derivative rule to turn an ODE into an algebraic equation"
+          - "Explain poles as the exponents in the time response"
+        checkQuestions:
+          - "Transform y' + 3y = 0, y(0)=2 and solve for Y(s)."
+          - "What does a pole at s = -5 mean for the time response?"
+      - estHours: 5
+        objectives:
+          - "Invert transforms by partial fractions and tables"
+          - "Solve initial value problems with discontinuous forcing via shifting"
+          - "Derive the transfer function and the step response of a second-order system"
+        checkQuestions:
+          - "Invert 1/(s^2 + 3s + 2) and interpret each term."
+          - "The unit step response of 1/(s^2+2*0.2*s+1): estimate overshoot and settling behaviour."
+      - estHours: 7
+        objectives:
+          - "Use final- and initial-value theorems and know their limits"
+          - "Relate convolution in time to multiplication in s"
+          - "Connect pole locations to stability and to the Fourier response on the imaginary axis"
+        checkQuestions:
+          - "Why is it unsafe to apply the final value theorem to a system with poles on the imaginary axis?"
+          - "How does the impulse response of an LTI system connect to its transfer function?"
+  - id: pdes-intro
+    title: "Introduction to PDEs: heat, wave and Laplace equations"
+    kind: concept
+    summary: "The three prototype PDEs, their physical meaning, and separation of variables with Fourier series as the solution method."
+    tags: [pde, heat-equation, separation-of-variables]
+    tier: advanced
+    prereqs: ["linear-odes", "multivariable-derivatives", "fourier-series"]
+    helpful: ["vector-calculus"]
+    bridges: ["heat-transfer", "maxwell-equations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write the heat, wave and Laplace equations and say what each models"
+          - "Classify them as parabolic, hyperbolic and elliptic by behaviour"
+          - "Explain boundary and initial conditions and why they are needed"
+        checkQuestions:
+          - "Why does the heat equation smooth data while the wave equation transports it?"
+          - "What boundary condition models an insulated rod end?"
+      - estHours: 7
+        objectives:
+          - "Solve the 1D heat equation on a bar by separation of variables"
+          - "Expand initial data in a Fourier sine series and read off decay rates"
+          - "Solve the wave equation on a string and interpret normal modes"
+        checkQuestions:
+          - "A bar of length L starts at temperature profile sin(3 pi x / L). How does it evolve?"
+          - "Which Fourier mode of the heat equation decays fastest and what does that say about sharp features?"
+      - estHours: 10
+        objectives:
+          - "Use d'Alembert's solution and characteristics for the wave equation"
+          - "State the maximum principle and uniqueness for Laplace and heat problems"
+          - "Discretise the heat equation and derive the stability condition of explicit schemes"
+        checkQuestions:
+          - "For explicit finite differences on u_t = u_xx with step dx, why is dt limited to about dx^2/2?"
+          - "Why is Laplace's equation ill-posed as an initial-value problem but well-posed with boundary data?"

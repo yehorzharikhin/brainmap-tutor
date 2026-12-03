@@ -1,0 +1,30 @@
+name: Something broke
+description: Brain did something it should not, or did not do something it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks! Please leave out your notes, chats, keys and anything from `private/`."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Settings → Help → Copy diagnostics, pasted here (version, system, AI; none of your data).
+      render: text
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Your AI
+      options: [Claude subscription, ChatGPT (Codex), Cursor, Anthropic API key, OpenAI key or compatible, Local model, Not connected]
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: A screenshot (optional)
+      description: Only if it shows nothing private.

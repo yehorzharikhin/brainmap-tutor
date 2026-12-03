@@ -1,0 +1,209 @@
+cluster: decision-making
+name: "Decision Making & Probabilistic Thinking"
+domain: human
+topics:
+  - id: cognitive-biases
+    title: "Cognitive biases and heuristics"
+    kind: concept
+    summary: "The systematic errors in judgment that heuristics produce, and which debiasing habits actually work in practice."
+    tags: [biases, heuristics, judgment]
+    prereqs: []
+    root: true
+    helpful: ["metacognition"]
+    bridges: ["behavioral-investing", "hypothesis-testing"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe anchoring, availability, confirmation, sunk cost and overconfidence with an example each"
+          - "Explain why heuristics are usually efficient and where they fail"
+          - "Identify the bias at work in a short decision scenario"
+        checkQuestions:
+          - "A manager keeps funding a project because of past spending. Which bias is it, and what question breaks it?"
+          - "After one vivid outage the team wants to rebuild everything. Which bias is likely at work?"
+      - estHours: 8
+        objectives:
+          - "Keep a decision journal with the decision, reasoning, confidence and expected outcome"
+          - "Apply a debiasing step, such as considering the opposite or an outside view, to a live decision"
+          - "Audit one past decision for which biases plausibly influenced it"
+        checkQuestions:
+          - "You are 90% sure a hire will work out after one great interview. What check do you apply?"
+          - "A team estimate is 6 weeks. What does the outside view of past similar projects add?"
+      - estHours: 14
+        objectives:
+          - "Design a group process that reduces bias, such as independent estimates before discussion"
+          - "Distinguish bias from reasonable behaviour under incentives and incomplete information"
+          - "Teach a colleague to spot a bias in their own reasoning without triggering defensiveness"
+        checkQuestions:
+          - "Why does telling people about biases rarely fix them, and what does work?"
+          - "A senior person anchors a meeting with a number. How do you restructure the discussion?"
+
+  - id: expected-value-thinking
+    title: "Expected-value thinking"
+    kind: skill
+    summary: "Evaluating choices by probabilities and payoffs, including variance and ruin, rather than by the best or the most likely single outcome."
+    tags: [expected-value, risk, decisions]
+    prereqs: ["expectation-variance@1"]
+    helpful: ["cognitive-biases"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute the expected value of a decision with two to four outcomes"
+          - "Explain why EV can mislead when a loss is unrecoverable"
+          - "Identify missing outcomes or probabilities in a described decision"
+        checkQuestions:
+          - "A bet pays 3x with 40% chance and loses all otherwise. Is it worth taking, and what else do you need to know?"
+          - "Why does a 1% chance of ruin change how you read an EV calculation?"
+      - estHours: 8
+        objectives:
+          - "Build a decision tree for a real choice with estimated probabilities and payoffs in the same units"
+          - "Test the sensitivity of the answer to the least certain probability"
+          - "Include option value and information value, such as a cheap test before committing"
+        checkQuestions:
+          - "Two options have equal EV but one has a 10% chance of bankruptcy. Which do you choose and why?"
+          - "Your EV flips sign if a probability changes from 30% to 40%. What do you do next?"
+      - estHours: 14
+        objectives:
+          - "Decide when to use EV and when to limit worst-case loss as the primary constraint"
+          - "Estimate probabilities from base rates and adjust, instead of from intuition"
+          - "Explain an EV-based decision to a risk-averse stakeholder without hiding assumptions"
+        checkQuestions:
+          - "You face many repeated small bets and one huge one. How does your EV rule differ for each?"
+          - "A stakeholder rejects a positive-EV bet. How do you tell whether they are wrong or you missed a cost?"
+
+  - id: bayesian-updating-practice
+    title: "Bayesian updating in everyday reasoning"
+    kind: skill
+    summary: "Revising beliefs in proportion to the strength of evidence using priors, likelihood ratios and base rates in real judgments."
+    tags: [bayes, evidence, beliefs]
+    prereqs: ["expected-value-thinking", "conditional-probability-bayes@1"]
+    helpful: ["forecasting-calibration"]
+    bridges: ["bayesian-inference"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the odds form of Bayes' rule: prior odds times likelihood ratio"
+          - "Explain base-rate neglect with a screening-test example"
+          - "Say whether given evidence should raise or lower a belief, and roughly how much"
+        checkQuestions:
+          - "A test is 90% sensitive with a 5% false positive rate for a condition affecting 1%. What does a positive mean?"
+          - "Why is a surprising claim from a reliable source not automatically true?"
+      - estHours: 8
+        objectives:
+          - "Update a numeric belief in several steps using likelihood ratios on evidence of different strength"
+          - "Estimate a prior from a reference class before looking at case details"
+          - "Check whether two pieces of evidence are independent before multiplying their ratios"
+        checkQuestions:
+          - "You think a deal closes with 30% probability. The buyer asks for a contract draft, which happens in 70% of closed and 20% of lost deals. What now?"
+          - "Three references praise a candidate but all came from the same source. How much does that count?"
+      - estHours: 14
+        objectives:
+          - "Apply updating to a messy real decision and record prior, evidence and posterior"
+          - "Resist over-updating on single vivid data points and under-updating on slow trends"
+          - "Teach the method on a workplace example using natural frequencies"
+        checkQuestions:
+          - "A metric moves 5% after a change. How do you decide how much to update your belief that the change worked?"
+          - "Evidence keeps arriving that fits two hypotheses equally. What do you look for next?"
+
+  - id: forecasting-calibration
+    title: "Forecasting and calibration"
+    kind: skill
+    summary: "Making explicit probability forecasts, scoring them, and improving calibration with base rates and reviews."
+    tags: [forecasting, calibration, probability]
+    prereqs: ["bayesian-updating-practice"]
+    helpful: ["metacognition", "systems-thinking"]
+    bridges: ["probability-spaces"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define calibration and resolution with an example of each"
+          - "Explain Brier score and what a calibration curve shows"
+          - "State a forecast as a number with a resolution date and criterion"
+        checkQuestions:
+          - "Someone says events they rate at 90% happen 65% of the time. What is wrong and how do you fix it?"
+          - "Why is 'likely' a poor forecast?"
+      - estHours: 12
+        objectives:
+          - "Make and log 50 forecasts with probabilities, dates and clear resolution criteria"
+          - "Compute your Brier score and a calibration table and identify where you overreach"
+          - "Break a vague question into sub-questions and combine base rates and specifics"
+        checkQuestions:
+          - "Your 80% bucket resolves true 60% of the time. What do you change in your next 20 forecasts?"
+          - "Forecast whether a project ships by quarter end: how do you start and what do you adjust?"
+      - estHours: 20
+        objectives:
+          - "Aggregate several forecasters' estimates and explain why the average often beats most individuals"
+          - "Update forecasts steadily as evidence arrives and avoid dramatic swings"
+          - "Run a forecasting practice for a team and use scores to change decisions"
+        checkQuestions:
+          - "Two colleagues give 20% and 60% for the same event. How do you combine them and what do you ask them?"
+          - "A forecast of 5% happens. Was it wrong? How do you tell?"
+
+  - id: decision-frameworks
+    title: "Decision frameworks: reversibility, regret, pre-mortems"
+    kind: skill
+    summary: "Matching decision effort to stakes and reversibility, and using pre-mortems and regret tests to catch problems before committing."
+    tags: [frameworks, pre-mortem, reversibility]
+    prereqs: ["expected-value-thinking", "cognitive-biases"]
+    helpful: ["systems-thinking", "forecasting-calibration"]
+    bridges: ["leading-under-uncertainty"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish one-way and two-way door decisions and the process each deserves"
+          - "Describe a pre-mortem and a regret-minimisation test"
+          - "Classify a given decision by reversibility and stakes"
+        checkQuestions:
+          - "Should a team spend a week debating a reversible tooling choice? Why or why not?"
+          - "What does a pre-mortem do that a risk list often does not?"
+      - estHours: 8
+        objectives:
+          - "Run a pre-mortem for a project: imagine failure, list causes and rank them"
+          - "Write a decision memo with options, criteria, risks, reversibility and a review date"
+          - "Set a decision deadline and a default so decisions are not delayed by waiting for certainty"
+        checkQuestions:
+          - "You are about to sign a two-year lease. What reversibility questions do you ask?"
+          - "In a pre-mortem nobody names a risk about the founder. How do you surface it?"
+      - estHours: 14
+        objectives:
+          - "Convert an irreversible decision into staged, reversible steps where possible"
+          - "Decide who decides and how, such as consent, advice or consensus, for a given type of choice"
+          - "Review past decisions separately from their outcomes and revise your process"
+        checkQuestions:
+          - "A decision is partly irreversible. How do you create a cheaper version that gives information first?"
+          - "A good decision had a bad outcome. What did you check to decide the process was sound?"
+
+  - id: systems-thinking
+    title: "Systems thinking and feedback loops"
+    kind: concept
+    summary: "Seeing behaviour as the product of stocks, flows, feedback loops and delays, and predicting second-order effects of interventions."
+    tags: [systems, feedback, delays]
+    prereqs: []
+    root: true
+    helpful: ["cognitive-biases"]
+    bridges: ["feedback-transfer-functions", "stability-nonlinear-dynamics"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Distinguish reinforcing from balancing loops and give an organisational example of each"
+          - "Explain how delays cause oscillation and overshoot"
+          - "Draw a simple causal loop diagram for a described problem"
+        checkQuestions:
+          - "A team adds people to fix lateness and quality falls, which causes more lateness. Identify the loop."
+          - "Why does adjusting a thermostat with a long delay make a room overshoot?"
+      - estHours: 9
+        objectives:
+          - "Model a real situation with stocks, flows and loops and mark where delays sit"
+          - "Predict a second-order effect of a proposed policy and test it against evidence"
+          - "Find a high-leverage point in a system, such as a rule or information flow, rather than pushing harder"
+        checkQuestions:
+          - "A support team gets faster at closing tickets and complaints rise. What loop might explain it?"
+          - "A bonus on bug counts closed leads to what behaviour, and how do you redesign it?"
+      - estHours: 16
+        objectives:
+          - "Simulate a feedback model in a spreadsheet or code and compare interventions"
+          - "Diagnose recurring problems as structure rather than individuals and propose a structural fix"
+          - "Teach a team to map its own system and identify the loop behind a chronic problem"
+        checkQuestions:
+          - "A fix works for two months then the problem returns. What systems pattern is this, and what do you look for?"
+          - "How would you decide whether a metric target will create a harmful balancing loop?"

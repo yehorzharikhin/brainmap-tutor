@@ -1,0 +1,731 @@
+cluster: algorithms-ds
+name: "Algorithms & Data Structures"
+domain: cs
+topics:
+  - id: complexity-analysis
+    title: "Complexity analysis and amortization"
+    kind: concept
+    summary: "Worst-case, expected and amortized cost analysis, and how model-level bounds translate into running time on real machines."
+    tags: [complexity, amortized-analysis, analysis]
+    prereqs: ["asymptotic-notation"]
+    helpful: ["recurrence-solving"]
+    levels:
+      - estHours: 1
+        objectives:
+          - "Distinguish worst-case, average-case, expected and amortized bounds for one operation"
+          - "Explain why vector push_back is amortized O(1) under geometric growth"
+          - "Estimate from n and an operation count whether a solution fits a time limit"
+        checkQuestions:
+          - "Why does growing a dynamic array by a fixed increment instead of a factor break amortized O(1)?"
+          - "How does an amortized bound differ from an average-case bound?"
+      - estHours: 4
+        objectives:
+          - "Prove amortized bounds with the aggregate, accounting and potential methods"
+          - "Analyse nested loops whose inner work sums harmonically or geometrically"
+          - "Account for constant factors: memory accesses, cache misses and branch behaviour"
+        checkQuestions:
+          - "Give a potential function for a table that doubles when full and halves at quarter load."
+          - "An inner loop runs j = i, 2i, 3i, ... up to n for every i. Total work?"
+      - estHours: 6
+        objectives:
+          - "Decide when an amortized guarantee is unacceptable and deamortize the structure"
+          - "Analyse persistent or adversarially driven use where amortization arguments fail"
+          - "Relate RAM-model bounds to measured performance on real hardware"
+        checkQuestions:
+          - "Why does an amortized structure lose its bound once made persistent? Give a concrete case."
+          - "Design a hash-table resize that never stalls a latency-critical thread for O(n)."
+
+  - id: arrays-hashing
+    title: "Arrays, hashing and hash tables"
+    kind: concept
+    summary: "Contiguous arrays and hash tables: collision strategies, load factors, hash quality and the array idioms that replace nested loops."
+    tags: [hashing, arrays, data-structures]
+    prereqs: ["complexity-analysis"]
+    helpful: ["cpu-caches"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Compare open addressing and separate chaining in memory layout and probe cost"
+          - "Explain load factor and how it drives expected probe length"
+          - "Recognise prefix sums, two pointers and hash lookups as replacements for nested loops"
+        checkQuestions:
+          - "Why can a hash table degrade to O(n) per operation, and who can force that?"
+          - "What does a tombstone represent in an open-addressing table, and why is it needed?"
+      - estHours: 5
+        objectives:
+          - "Implement a linear-probing table with deletion, resizing and a mixing 64-bit hash"
+          - "Solve subarray-sum and distinct-count problems with prefix sums plus hashing"
+          - "Defend against adversarial collisions with randomized or keyed hash functions"
+        checkQuestions:
+          - "An identity-hashed unordered_map is attacked with multiples of one prime. Explain the mechanism and the fix."
+          - "Count subarrays with sum k in O(n). What must the map contain before the loop starts?"
+      - estHours: 8
+        objectives:
+          - "Compare Robin Hood, Swiss-table and cuckoo designs on probe variance and cache behaviour"
+          - "Choose between sorted vector, flat hash map and node-based map for a workload"
+          - "Bound expected and high-probability chain lengths under universal hashing"
+        checkQuestions:
+          - "Why does linear probing beat chaining in practice despite worse probe counts at high load?"
+          - "Design a fixed-capacity hash map for a hot path: no allocation, bounded worst-case probes."
+
+  - id: sorting-selection
+    title: "Sorting, selection and lower bounds"
+    kind: concept
+    summary: "Comparison and non-comparison sorts, linear-time selection, and the lower bounds that say when you cannot do better."
+    tags: [sorting, selection, lower-bounds]
+    prereqs: ["complexity-analysis", "recurrence-solving"]
+    bridges: ["entropy"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Compare quicksort, mergesort and heapsort on stability, extra memory and worst case"
+          - "Explain the decision-tree argument for the n log n comparison lower bound"
+          - "Recognise when counting or radix sort beats comparison sorting"
+        checkQuestions:
+          - "Why can no comparison sort use fewer than log2(n!) comparisons in the worst case?"
+          - "What does stability mean, and where does it matter for multi-key sorting?"
+      - estHours: 5
+        objectives:
+          - "Implement quickselect and an introsort-style quicksort with three-way partitioning"
+          - "State what std::sort, std::stable_sort and std::nth_element guarantee"
+          - "Write strict-weak-ordering comparators and diagnose broken ones"
+        checkQuestions:
+          - "A comparator uses <= instead of <. What can std::sort do, and why?"
+          - "Top k of n via nth_element then sorting the prefix: what is the total complexity?"
+      - estHours: 8
+        objectives:
+          - "Analyse median-of-medians, introselect and pattern-defeating quicksort trade-offs"
+          - "Design sorts for nearly sorted, low-cardinality or large-record inputs"
+          - "Apply adversary and information-theoretic lower-bound arguments to new problems"
+        checkQuestions:
+          - "Why does radix sort on 64-bit keys lose to std::sort below some n? What sets the crossover?"
+          - "How many comparisons find both the minimum and maximum of n items, and why is that optimal?"
+
+  - id: binary-search-technique
+    title: "Binary search and parametric search"
+    kind: skill
+    summary: "Binary search over indices, answers and real values using monotone predicates, written so it never loops forever or overflows."
+    tags: [binary-search, monotonicity, search]
+    prereqs: ["complexity-analysis"]
+    bridges: ["root-finding"]
+    levels:
+      - estHours: 1
+        objectives:
+          - "State the loop invariant of a half-open binary search"
+          - "Recognise monotone predicates that allow binary search on the answer"
+          - "Distinguish lower_bound from upper_bound semantics"
+        checkQuestions:
+          - "What property must a predicate have for binary search on the answer to be valid?"
+          - "On a sorted array with duplicates, what do lower_bound and upper_bound each return?"
+      - estHours: 4
+        objectives:
+          - "Implement first-true search without overflow or infinite loops"
+          - "Solve minimise-the-maximum problems by searching the answer with a greedy check"
+          - "Run fixed-iteration binary and ternary search on real-valued domains"
+        checkQuestions:
+          - "The loop assigns lo = mid. Which midpoint rounding avoids an infinite loop, and why?"
+          - "Split an array into k contiguous parts minimising the largest sum. Give the check and complexity."
+      - estHours: 6
+        objectives:
+          - "Apply parallel binary search and binary lifting over implicit monotone structures"
+          - "Compare branchless and Eytzinger-layout search against std::lower_bound"
+          - "Prove monotonicity before searching and detect predicates that only look monotone"
+        checkQuestions:
+          - "Why can a branchy binary search beat a branchless one once the array exceeds the cache?"
+          - "Each of q queries asks for the earliest update after which a condition holds. Outline an offline method."
+
+  - id: stacks-queues-deques
+    title: "Stacks, queues and monotonic structures"
+    kind: concept
+    summary: "Stacks, queues and deques, plus monotonic variants that answer nearest-smaller and sliding-window queries in linear time."
+    tags: [stack, queue, monotonic-stack]
+    prereqs: ["arrays-hashing"]
+    levels:
+      - estHours: 1
+        objectives:
+          - "Explain how a monotonic stack answers next-greater-element queries in linear time"
+          - "Describe ring-buffer and two-stack implementations of a queue"
+          - "Recognise sliding-window extremum problems solvable with a monotonic deque"
+        checkQuestions:
+          - "Why is a monotonic stack O(n) overall although one step may pop many elements?"
+          - "How do two stacks simulate a queue with amortized O(1) operations?"
+      - estHours: 4
+        objectives:
+          - "Implement sliding-window minimum with a monotonic deque"
+          - "Compute largest rectangle in a histogram and sum of subarray minimums"
+          - "Build a queue with O(1) amortized aggregate for non-invertible operations"
+        checkQuestions:
+          - "In sum of subarray minimums, how do you break ties so equal values are not double counted?"
+          - "Maintain the gcd of a sliding window with amortized O(1) gcd calls per step. How?"
+      - estHours: 6
+        objectives:
+          - "Reduce 2D and tree problems to monotonic-stack subproblems"
+          - "Relate monotonic stacks to Cartesian trees and all-nearest-smaller-values"
+          - "Design bounded queues with index masking and justify wraparound correctness"
+        checkQuestions:
+          - "Find the largest all-ones rectangle in an n by m binary matrix in O(nm)."
+          - "A ring buffer keeps free-running unsigned indices masked on access. Why must capacity be a power of two?"
+
+  - id: heaps-priority-queues
+    title: "Heaps and priority queues"
+    kind: concept
+    summary: "Binary and d-ary heaps as priority queues: implicit layout, heapify, decrease-key workarounds and when a heap is the wrong tool."
+    tags: [heap, priority-queue, data-structures]
+    prereqs: ["arrays-hashing"]
+    levels:
+      - estHours: 1
+        objectives:
+          - "Describe the implicit array layout of a binary heap and its invariant"
+          - "Explain sift-up and sift-down and their costs"
+          - "Recognise top-k, k-way merge and event simulation as heap problems"
+        checkQuestions:
+          - "Why is building a heap bottom-up O(n) rather than O(n log n)?"
+          - "Why does a binary heap not support fast search for an arbitrary key?"
+      - estHours: 4
+        objectives:
+          - "Implement an indexed heap with decrease-key via a position array"
+          - "Maintain a running median with two heaps and lazy deletion"
+          - "Use std::priority_queue correctly: comparator direction, no decrease-key, no iteration"
+        checkQuestions:
+          - "std::priority_queue lacks decrease-key. How does Dijkstra stay correct, and how large can the heap grow?"
+          - "Maintain the median of a sliding window of size k. Which structure, and what cost per step?"
+      - estHours: 6
+        objectives:
+          - "Compare binary, d-ary, pairing and Fibonacci heaps on real workloads"
+          - "Design a timer queue: heap versus timing wheel versus calendar queue"
+          - "Analyse the cache behaviour of heap layouts and choose the arity accordingly"
+        checkQuestions:
+          - "Why does a 4-ary heap often outperform a binary heap despite more comparisons per sift-down?"
+          - "Fibonacci heaps give O(1) decrease-key. Why are they almost never used in production Dijkstra?"
+
+  - id: balanced-trees
+    title: "Balanced search trees"
+    kind: concept
+    summary: "Self-balancing ordered structures (red-black, AVL, treap, B-tree), their invariants, augmentations and real-world cost."
+    tags: [trees, ordered-map, data-structures]
+    prereqs: ["binary-search-technique"]
+    helpful: ["cpu-caches"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain why an unbalanced BST degrades and how rotations restore balance"
+          - "State the invariants of red-black trees, AVL trees and treaps"
+          - "Explain why B-trees use nodes with high fan-out"
+        checkQuestions:
+          - "What height bound does the red-black invariant guarantee, and why?"
+          - "Which operations does an ordered map support that a hash map cannot?"
+      - estHours: 6
+        objectives:
+          - "Implement a treap with split and merge, including implicit keys"
+          - "Augment a tree with subtree sizes to answer rank and k-th queries"
+          - "Use std::set and std::map idioms: member lower_bound, hints, node extraction"
+        checkQuestions:
+          - "Why is std::lower_bound on a std::set O(n) while the member function is O(log n)?"
+          - "Reverse a subarray in O(log n) with an implicit treap. Which lazy tag, and how is it pushed?"
+      - estHours: 10
+        objectives:
+          - "Compare red-black, AVL, B-tree, skip list and splay tree for a given workload"
+          - "Design augmented trees such as interval and order-statistic trees with correct invariants"
+          - "Explain why B-tree maps beat node-based red-black trees on modern hardware"
+        checkQuestions:
+          - "Which augmentations survive rotations? State the condition the stored value must satisfy."
+          - "An in-memory ordered index needs fast range scans and inserts. Red-black tree or B+tree, and why?"
+
+  - id: graph-traversal
+    title: "Graph traversal: BFS, DFS and applications"
+    kind: concept
+    summary: "BFS and DFS as the base of graph algorithms: unweighted shortest paths, components, topological order and cycle detection."
+    tags: [graphs, bfs, dfs]
+    prereqs: ["graphs-basics", "stacks-queues-deques"]
+    helpful: ["dag-orders"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Contrast BFS and DFS in visiting order, memory use and what each computes"
+          - "Explain why BFS gives shortest paths in unweighted graphs"
+          - "Recognise components, bipartiteness, cycle detection and topological order as traversal tasks"
+        checkQuestions:
+          - "Why does DFS not give shortest paths even in an unweighted graph?"
+          - "How do DFS entry and exit times characterise ancestor relationships?"
+      - estHours: 5
+        objectives:
+          - "Implement iterative DFS, multi-source BFS and 0-1 BFS"
+          - "Compute a topological order with Kahn's algorithm and detect cycles by colouring"
+          - "Traverse implicit graphs: grids, state spaces and bitmask states"
+        checkQuestions:
+          - "Recursive DFS crashes on a path of 10^6 nodes. Why, and how do you rewrite it?"
+          - "Edges weigh 0 or 1. Give an O(V+E) shortest-path method and argue its correctness."
+      - estHours: 8
+        objectives:
+          - "Classify tree, back, forward and cross edges and use them in proofs"
+          - "Model problems as graphs over layered or product state spaces"
+          - "Choose an adjacency representation (CSR, lists, matrix) for cache efficiency"
+        checkQuestions:
+          - "Shortest path where at most k edges may be traversed for free. How do you model the states?"
+          - "Why does a CSR adjacency layout traverse large graphs several times faster than vector-of-vectors?"
+
+  - id: shortest-paths
+    title: "Shortest paths: Dijkstra, Bellman-Ford, Floyd-Warshall"
+    kind: concept
+    summary: "Single-source and all-pairs shortest paths under different weight assumptions, with negative cycles, potentials and state-space modelling."
+    tags: [graphs, shortest-paths, dijkstra]
+    prereqs: ["graph-traversal", "heaps-priority-queues"]
+    helpful: ["dynamic-programming"]
+    bridges: ["motion-planning"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain edge relaxation and why Dijkstra requires non-negative weights"
+          - "State when to use Dijkstra, Bellman-Ford or Floyd-Warshall, with complexities"
+          - "Explain how a negative cycle makes shortest paths undefined"
+        checkQuestions:
+          - "Give a small graph with a negative edge on which Dijkstra returns a wrong distance."
+          - "Why do V-1 rounds of Bellman-Ford suffice when no negative cycle exists?"
+      - estHours: 6
+        objectives:
+          - "Implement Dijkstra with lazy deletion and reconstruct paths"
+          - "Detect and extract a negative cycle with Bellman-Ford"
+          - "Solve difference-constraint systems and all-pairs problems with Floyd-Warshall"
+        checkQuestions:
+          - "In Floyd-Warshall, why must the intermediate vertex be the outermost loop?"
+          - "Dijkstra omits the stale-entry check on pop. What does the worst-case running time become?"
+      - estHours: 10
+        objectives:
+          - "Apply potentials: Johnson's reweighting, A* heuristics and reduced costs"
+          - "Model state-augmented, constrained and k-shortest path variants"
+          - "Explain why SPFA is worst-case O(VE) and how adversarial tests defeat it"
+        checkQuestions:
+          - "What condition on an A* heuristic guarantees each node is expanded at most once, and why?"
+          - "On a dense graph, why does an O(V^2) array-scan Dijkstra beat the binary-heap version?"
+
+  - id: mst-union-find
+    title: "Minimum spanning trees and union-find"
+    kind: concept
+    summary: "Kruskal, Prim and Boruvka for minimum spanning trees, and the disjoint-set structure with its near-constant amortized cost."
+    tags: [graphs, mst, union-find]
+    prereqs: ["graph-traversal", "trees-spanning"]
+    helpful: ["greedy-exchange"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "State the cut and cycle properties that justify MST algorithms"
+          - "Explain Kruskal's and Prim's algorithms and when each is preferable"
+          - "Describe union by size and path compression"
+        checkQuestions:
+          - "Why is the lightest edge crossing any cut safe to add to an MST?"
+          - "What bound does union-find reach with both optimisations, and what is alpha?"
+      - estHours: 5
+        objectives:
+          - "Implement union-find with path compression and union by size"
+          - "Implement Kruskal and heap-based Prim and test whether the MST is unique"
+          - "Maintain extra data in a DSU: parity, weight to root, component aggregates"
+        checkQuestions:
+          - "Check bipartiteness online as edges arrive using union-find. What is stored per node?"
+          - "Edges are only deleted, with connectivity queries in between. How do you answer offline?"
+      - estHours: 8
+        objectives:
+          - "Use rollback DSU for offline dynamic connectivity over a segment tree of time"
+          - "Apply Kruskal reconstruction trees and Boruvka steps to bottleneck-path queries"
+          - "Explain why path compression is incompatible with rollback and what bound remains"
+        checkQuestions:
+          - "Answer minimum-bottleneck-edge queries between node pairs. Give two approaches and their costs."
+          - "A complete graph has edge weights given by a function of the endpoints. Which MST algorithm, and why?"
+
+  - id: dynamic-programming
+    title: "Dynamic programming fundamentals"
+    kind: skill
+    summary: "Solving problems by defining states and transitions over overlapping subproblems: the standard forms and how to design a state."
+    tags: [dynamic-programming, recursion, optimization]
+    prereqs: ["induction-recursion", "complexity-analysis"]
+    helpful: ["dag-orders"]
+    bridges: ["mdps-bellman", "hidden-markov-models"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain optimal substructure and overlapping subproblems on a worked example"
+          - "Define a DP by state, transition, base case and evaluation order"
+          - "Recognise knapsack, LIS, LCS and edit distance as standard forms"
+        checkQuestions:
+          - "Why does 0/1 knapsack iterate capacity downward in the one-dimensional table?"
+          - "What makes a recursively defined problem unsuitable for DP?"
+      - estHours: 8
+        objectives:
+          - "Implement top-down and bottom-up DP with rolling arrays and path reconstruction"
+          - "Solve standard interval, digit, bitmask and tree DP problems"
+          - "Bound complexity as states times transitions before writing code"
+        checkQuestions:
+          - "LIS in O(n log n): what does the auxiliary array store, and is it an actual subsequence?"
+          - "Count numbers up to N whose digit sum is divisible by k. Define the state precisely."
+      - estHours: 12
+        objectives:
+          - "Redesign states to cut dimensions: swap value and index, use profiles or exchange arguments"
+          - "Convert between counting, optimisation and expected-value formulations"
+          - "Detect cyclic dependencies between states and resolve them"
+        checkQuestions:
+          - "Knapsack with n = 100, weights up to 10^9 and values up to 100. What is the state?"
+          - "An expected-value DP has states that depend on themselves. Give two ways to solve it."
+
+  - id: greedy-exchange
+    title: "Greedy algorithms and exchange arguments"
+    kind: concept
+    summary: "Greedy choices justified by exchange and stays-ahead arguments, and how to tell a correct greedy from a plausible wrong one."
+    tags: [greedy, proofs, scheduling]
+    prereqs: ["sorting-selection", "pigeonhole-invariants"]
+    helpful: ["heaps-priority-queues"]
+    bridges: ["source-coding"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain the exchange argument and the greedy-stays-ahead proof pattern"
+          - "Recognise interval scheduling, Huffman coding and fractional knapsack as greedy"
+          - "Construct a counterexample to a plausible but wrong greedy"
+        checkQuestions:
+          - "Why does always taking the earliest-finishing interval maximise the number of disjoint intervals?"
+          - "Show that greedy by value density fails for 0/1 knapsack."
+      - estHours: 5
+        objectives:
+          - "Derive sort orders from pairwise exchange comparisons and verify transitivity"
+          - "Implement deadline scheduling with a heap"
+          - "Stress-test a greedy against brute force before trusting it"
+        checkQuestions:
+          - "Jobs have duration t and weight w. Which order minimises weighted completion time? Prove it."
+          - "Unit jobs have deadlines and profits. Maximise total profit in O(n log n)."
+      - estHours: 8
+        objectives:
+          - "Apply regret greedy with undoable choices and relate it to min-cost flow"
+          - "Identify matroid structure that justifies greedy on weighted independent sets"
+          - "Decide between greedy, DP and flow when a greedy proof resists"
+        checkQuestions:
+          - "A comparator derived by exchange is not transitive. What breaks, and how do you detect it?"
+          - "Pick k pairwise non-adjacent array elements with maximum sum. How does greedy with undo work?"
+
+  - id: divide-and-conquer
+    title: "Divide and conquer"
+    kind: concept
+    summary: "Splitting a problem, solving parts recursively and combining: from merge sort and closest pair to offline CDQ techniques."
+    tags: [divide-and-conquer, recursion, offline]
+    prereqs: ["recurrence-solving", "sorting-selection"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe the split, solve and combine structure and derive its recurrence"
+          - "Explain inversion counting by merge sort and Karatsuba multiplication"
+          - "Recognise when the combine step dominates the running time"
+        checkQuestions:
+          - "How does merge sort count inversions without extra asymptotic cost?"
+          - "Why does Karatsuba need three recursive multiplications instead of four?"
+      - estHours: 5
+        objectives:
+          - "Implement closest pair of points in O(n log n)"
+          - "Apply CDQ divide and conquer to offline three-dimensional dominance counting"
+          - "Solve all-subarray counting problems by splitting at the midpoint"
+        checkQuestions:
+          - "In closest pair, why does each strip point compare against only a constant number of others?"
+          - "Count index pairs dominated in all three coordinates. Outline CDQ and give its complexity."
+      - estHours: 8
+        objectives:
+          - "Choose between D&C, sweep line and data-structure solutions for offline problems"
+          - "Design D&C over time, value ranges or tree centroids"
+          - "Tune recursion cutoffs and explain the cache-oblivious benefit of recursive layouts"
+        checkQuestions:
+          - "Why does recursive matrix multiplication with a base-case cutoff beat the triple loop on large inputs?"
+          - "Sum max times min over all subarrays by D&C. What is maintained across the midpoint?"
+
+  - id: string-algorithms
+    title: "String matching: KMP, Z-function, hashing"
+    kind: concept
+    summary: "Linear-time pattern matching with prefix and Z functions, and polynomial hashing with its collision and anti-hash pitfalls."
+    tags: [strings, pattern-matching, hashing]
+    prereqs: ["arrays-hashing"]
+    helpful: ["modular-arithmetic"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Define the prefix function and Z-function and what each entry means"
+          - "Explain how KMP avoids re-scanning the text after a mismatch"
+          - "Describe polynomial rolling hashes and their collision risk"
+        checkQuestions:
+          - "What does the last prefix-function value tell you about a string's borders?"
+          - "Why is comparing two substring hashes only probabilistically correct?"
+      - estHours: 5
+        objectives:
+          - "Implement prefix function, Z-function and O(1) substring hashing"
+          - "Find all occurrences, the smallest period and the longest border of a string"
+          - "Pick modulus and base so hashes resist birthday and anti-hash attacks"
+        checkQuestions:
+          - "Hashing 10^6 distinct substrings modulo a 32-bit prime: estimate the collision count and fix it."
+          - "Derive a string's smallest period from its prefix function. When is the string not a whole repetition?"
+      - estHours: 8
+        objectives:
+          - "Combine hashing with binary search for LCP and O(log n) lexicographic comparison"
+          - "Compare KMP, Z, hashing and suffix structures for a given matching task"
+          - "Explain why overflow hashing modulo 2^64 is broken by Thue-Morse strings"
+        checkQuestions:
+          - "Find the longest palindromic substring three ways. Give each complexity and failure mode."
+          - "Why does Manacher's algorithm run in linear time? State the invariant it maintains."
+
+  - id: tries-suffix-structures
+    title: "Tries, suffix arrays and suffix automata"
+    kind: concept
+    summary: "Tries, suffix arrays with LCP, and suffix automata: indexes that answer substring queries on a text efficiently."
+    tags: [strings, suffix-array, trie]
+    prereqs: ["string-algorithms"]
+    helpful: []
+    bridges: ["genomics-sequencing"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe a trie and its memory versus speed trade-offs"
+          - "Define suffix array and LCP array and the queries they answer"
+          - "Explain what the states of a suffix automaton represent"
+        checkQuestions:
+          - "How does a binary trie answer maximum-XOR-with-x queries?"
+          - "How do the suffix array and LCP array together count distinct substrings?"
+      - estHours: 8
+        objectives:
+          - "Implement a suffix array by prefix doubling and the LCP array by Kasai's algorithm"
+          - "Implement an array-based trie and a binary trie with deletions"
+          - "Answer pattern-occurrence queries by binary search on the suffix array"
+        checkQuestions:
+          - "Kasai's algorithm computes LCP in O(n). Which quantity drops by at most one per step?"
+          - "Find the longest common substring of two strings with a suffix array."
+      - estHours: 12
+        objectives:
+          - "Choose between suffix array, suffix automaton and suffix tree for a problem"
+          - "Combine LCP with range-minimum queries and monotonic stacks for substring statistics"
+          - "Explain the suffix automaton's linear size bound and its link tree"
+        checkQuestions:
+          - "Find the k-th lexicographically smallest distinct substring. Which structure and what preprocessing?"
+          - "Why does a suffix automaton of a length-n string have at most 2n-1 states?"
+
+  - id: network-flow-algorithms
+    title: "Max-flow and min-cost-flow algorithms"
+    kind: concept
+    summary: "Augmenting-path and blocking-flow algorithms for max-flow, min-cost flow with potentials, and how to model problems as networks."
+    tags: [graphs, network-flow, min-cut]
+    prereqs: ["flows-cuts-theory", "shortest-paths"]
+    bridges: ["lp-duality"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain residual graphs, augmenting paths and reverse edges"
+          - "State the complexities of Edmonds-Karp, Dinic and push-relabel"
+          - "Recognise problems reducible to max-flow or min-cut"
+        checkQuestions:
+          - "Why are reverse edges necessary for an augmenting-path method to reach the optimum?"
+          - "How do you read a minimum cut off the final residual graph?"
+      - estHours: 8
+        objectives:
+          - "Implement Dinic with a level graph and current-arc pointers"
+          - "Implement min-cost flow with potentials and Dijkstra"
+          - "Model vertex capacities, lower bounds and project selection as flow networks"
+        checkQuestions:
+          - "Dinic without the current-arc optimisation: what happens to the complexity, and why?"
+          - "Model projects with profits and prerequisite costs as a min cut. What does each edge mean?"
+      - estHours: 12
+        objectives:
+          - "Prove Dinic's O(E sqrt V) bound on unit networks and exploit it"
+          - "Handle negative costs, negative cycles and circulations with demands"
+          - "Choose between flow, matching, greedy and LP formulations of a model"
+        checkQuestions:
+          - "Why do potentials keep reduced costs non-negative after every augmentation?"
+          - "A min-cut model penalises two items landing on different sides. Which pairwise terms are representable?"
+
+  - id: matching-algorithms
+    title: "Bipartite matching algorithms"
+    kind: concept
+    summary: "Kuhn, Hopcroft-Karp and the Hungarian algorithm, with Konig and Dilworth as tools for covers, antichains and assignments."
+    tags: [graphs, matching, assignment]
+    prereqs: ["matchings", "network-flow-algorithms@1"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain augmenting paths and Berge's theorem for matchings"
+          - "State Konig's theorem linking maximum matching and minimum vertex cover"
+          - "Recognise assignment, path-cover and domino-tiling problems as matching"
+        checkQuestions:
+          - "Why does a matching with no augmenting path have maximum size?"
+          - "How does minimum path cover of a DAG reduce to bipartite matching?"
+      - estHours: 6
+        objectives:
+          - "Implement Kuhn's algorithm and Hopcroft-Karp"
+          - "Implement the Hungarian algorithm in O(n^3) with potentials"
+          - "Recover a minimum vertex cover and maximum independent set from a matching"
+        checkQuestions:
+          - "After a maximum matching, which alternating search yields a minimum vertex cover?"
+          - "What does one Hopcroft-Karp phase do, and why are O(sqrt V) phases enough?"
+      - estHours: 10
+        objectives:
+          - "Apply Dilworth's theorem and Hall's condition when designing solutions"
+          - "Compare Hungarian, min-cost flow and auction methods for assignment problems"
+          - "Recognise when general matching is required and what the blossom algorithm costs"
+        checkQuestions:
+          - "Largest antichain in a partial order on 500 elements: what do you compute, and why is it correct?"
+          - "An assignment problem has 50 workers and 10^5 jobs. Which algorithm, and what complexity?"
+
+  - id: computational-geometry
+    title: "Computational geometry basics"
+    kind: concept
+    summary: "Orientation predicates, intersections, polygons and convex hulls, done robustly with integers wherever possible."
+    tags: [geometry, convex-hull, robustness]
+    prereqs: ["sorting-selection", "vectors-matrices"]
+    helpful: ["floating-point"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Use cross and dot products for orientation, area and angle tests"
+          - "Explain why integer predicates are preferred over floating-point ones"
+          - "Describe convex hulls and the sweep-line paradigm"
+        checkQuestions:
+          - "How does the sign of a cross product tell which side of a line a point is on?"
+          - "Why is comparing slopes by division a bad idea?"
+      - estHours: 6
+        objectives:
+          - "Implement segment intersection, point-in-polygon and polygon area robustly"
+          - "Implement monotone-chain convex hull with explicit handling of collinear points"
+          - "Sort points by polar angle without atan2, using half-planes and cross products"
+        checkQuestions:
+          - "Coordinates reach 10^9 in absolute value. Does the orientation test fit in 64 bits? Show the bound."
+          - "Monotone chain pops on cross < 0 versus cross <= 0. How does the resulting hull differ?"
+      - estHours: 10
+        objectives:
+          - "Choose an epsilon strategy or exact arithmetic for a predicate and justify it"
+          - "Handle collinear, coincident and touching degeneracies systematically"
+          - "Apply rotating calipers and sweep line to distance and intersection problems"
+        checkQuestions:
+          - "How does an epsilon comparison break transitivity, and what bug does that cause in sorting?"
+          - "Decide whether any two of n segments intersect in O(n log n). What does the sweep status hold?"
+
+  - id: np-completeness
+    title: "NP-completeness and reductions"
+    kind: concept
+    summary: "The classes P and NP, polynomial reductions, and the practical skill of recognising a hard problem and its tractable special cases."
+    tags: [complexity-theory, np-hard, reductions]
+    prereqs: ["complexity-analysis", "logic-proofs"]
+    bridges: ["integer-combinatorial-optimization"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define P, NP, NP-hard and NP-complete in terms of verifiers and reductions"
+          - "Explain the direction of a polynomial reduction and what it proves"
+          - "Name canonical NP-complete problems: SAT, 3-SAT, clique, vertex cover, subset sum"
+        checkQuestions:
+          - "To prove X is NP-hard, do you reduce X to SAT or SAT to X, and why?"
+          - "Why is subset sum NP-complete although it has an O(nW) dynamic program?"
+      - estHours: 6
+        objectives:
+          - "Construct reductions among 3-SAT, independent set, vertex cover and Hamiltonian cycle"
+          - "Distinguish weak from strong NP-hardness and pseudo-polynomial algorithms"
+          - "Infer intended exponential approaches from constraints: bitmask DP, meet-in-the-middle"
+        checkQuestions:
+          - "Reduce 3-SAT to independent set. What are the vertices, the edges and the target size?"
+          - "Subset sum with n = 40 and values up to 10^15. Which technique, and what complexity?"
+      - estHours: 10
+        objectives:
+          - "Identify tractable special cases: 2-SAT, bipartite graphs, bounded treewidth"
+          - "Explain fixed-parameter tractability and kernelisation for vertex cover"
+          - "Judge whether a real problem needs exact, approximate or heuristic treatment"
+        checkQuestions:
+          - "Vertex cover is NP-hard yet solvable for k = 20 on huge graphs. Give the algorithm and bound."
+          - "Why is 2-SAT polynomial while 3-SAT is NP-complete? Point to the structural difference."
+
+  - id: approximation-randomized
+    title: "Approximation and randomized algorithms"
+    kind: concept
+    summary: "Algorithms with provable approximation ratios, and randomized algorithms analysed by expectation and tail bounds."
+    tags: [approximation, randomized-algorithms, probability]
+    prereqs: ["np-completeness", "expectation-variance"]
+    helpful: ["concentration-inequalities"]
+    bridges: ["probabilistic-method", "linear-programming"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define approximation ratio, PTAS and FPTAS"
+          - "Distinguish Las Vegas from Monte Carlo algorithms"
+          - "Explain the 2-approximation for vertex cover via a maximal matching"
+        checkQuestions:
+          - "How does a randomized algorithm's expected running time differ from average-case running time?"
+          - "Why does repeating a one-sided Monte Carlo algorithm reduce its error exponentially?"
+      - estHours: 6
+        objectives:
+          - "Analyse randomized quicksort, reservoir sampling and Freivalds' check"
+          - "Derive greedy set cover's logarithmic ratio and the knapsack FPTAS"
+          - "Use fingerprinting and random sampling with a stated error probability"
+        checkQuestions:
+          - "Verify a matrix product AB = C faster than multiplying. What is the error bound per trial?"
+          - "Sample one item uniformly from a stream of unknown length and prove uniformity."
+      - estHours: 10
+        objectives:
+          - "Design LP-rounding and local-search approximations and bound their ratios"
+          - "Derandomize with conditional expectations or limited independence"
+          - "Seed and structure randomized code so adversaries cannot target it"
+        checkQuestions:
+          - "A random assignment satisfies 7/8 of MAX-3SAT clauses in expectation. How do you make it deterministic?"
+          - "Why is a fixed RNG seed risky in a hackable contest solution, and what replaces it?"
+
+  - id: probabilistic-data-structures
+    title: "Probabilistic data structures: Bloom filters, HyperLogLog, count-min"
+    kind: concept
+    summary: "Sketches that trade exactness for space: membership, cardinality and frequency estimation with quantified error."
+    tags: [sketches, bloom-filter, streaming]
+    prereqs: ["arrays-hashing", "concentration-inequalities@1"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain how a Bloom filter trades false positives for space"
+          - "Describe what HyperLogLog and count-min sketch estimate and how they err"
+          - "Recognise workloads where an approximate answer is acceptable"
+        checkQuestions:
+          - "Why can a Bloom filter return false positives but never false negatives?"
+          - "Does a count-min sketch overestimate, underestimate or both? Why?"
+      - estHours: 5
+        objectives:
+          - "Size a Bloom filter: bits per key and hash count for a target false-positive rate"
+          - "Implement count-min and HyperLogLog and verify the error empirically"
+          - "Derive k hash functions cheaply from two by double hashing"
+        checkQuestions:
+          - "How many bits per key and how many hash functions give a 1% false-positive rate?"
+          - "HyperLogLog with 2^14 six-bit registers: what are the standard error and the memory use?"
+      - estHours: 8
+        objectives:
+          - "Compare Bloom, blocked Bloom, cuckoo and xor filters on space, speed and deletion"
+          - "Design mergeable sketches for distributed aggregation"
+          - "Reason about adversarial inputs and hash quality for sketches"
+        checkQuestions:
+          - "Why is a blocked Bloom filter faster yet less accurate at the same size?"
+          - "Deletion is required at about 10 bits per key, 1% error. Which filter, and how does it fail?"
+
+  - id: cache-aware-algorithms
+    title: "Cache-aware and external-memory algorithms"
+    tier: advanced
+    kind: concept
+    summary: "Algorithms analysed by block transfers rather than operations: blocking, B-trees, multiway merge and cache-oblivious layouts."
+    tags: [cache, external-memory, performance]
+    prereqs: ["sorting-selection", "cpu-caches"]
+    helpful: ["balanced-trees", "page-tables-tlb"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the external-memory model and its parameters N, M and B"
+          - "Explain why B-trees and multiway merge sort match the model's lower bounds"
+          - "Distinguish cache-aware from cache-oblivious algorithms"
+        checkQuestions:
+          - "What do scanning and sorting N items cost in block transfers in the external-memory model?"
+          - "Why does binary search on a huge sorted array incur roughly one miss per step?"
+      - estHours: 8
+        objectives:
+          - "Implement loop blocking for matrix multiplication and measure miss rates"
+          - "Lay out a static search tree in Eytzinger or van Emde Boas order"
+          - "Implement external k-way merge sort under a memory bound"
+        checkQuestions:
+          - "Sort 100 GiB with 1 GiB of RAM. How many passes over the data, and what limits fan-in?"
+          - "Choose a block size for blocked matrix multiply of doubles with a 32 KiB L1. Show the reasoning."
+      - estHours: 12
+        objectives:
+          - "Analyse cache-oblivious algorithms under the tall-cache assumption"
+          - "Account for TLB reach, prefetchers and associativity conflicts in layout decisions"
+          - "Design an index layout for a read-heavy lookup table and justify the node size"
+        checkQuestions:
+          - "Why can one radix-partition pass into 2^16 buckets run slower than two passes of 2^8?"
+          - "Why does an Eytzinger layout make prefetching effective where sorted-array binary search does not?"

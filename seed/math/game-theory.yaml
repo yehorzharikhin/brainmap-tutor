@@ -1,0 +1,205 @@
+cluster: game-theory
+name: "Game Theory"
+domain: math
+topics:
+  - id: normal-form-nash
+    title: "Normal-form games and Nash equilibrium"
+    kind: concept
+    summary: "Simultaneous-move games, dominance and best responses, and Nash equilibria in pure and mixed strategies."
+    tags: [game-theory, nash, strategy]
+    prereqs: ["expectation-variance"]
+    helpful: ["convex-sets-functions"]
+    bridges: ["market-structures", "evolutionary-game-theory"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Write a two-player game as a payoff matrix"
+          - "Find dominated strategies and iterate their elimination"
+          - "Define Nash equilibrium as mutual best responses"
+        checkQuestions:
+          - "In the prisoner's dilemma, why is defection dominant and yet both end up worse off?"
+          - "How do you check a strategy pair is a Nash equilibrium without enumerating all deviations?"
+      - estHours: 6
+        objectives:
+          - "Find pure equilibria by best-response underlining"
+          - "Compute mixed equilibria using the indifference principle"
+          - "Analyse coordination, anti-coordination and chicken games"
+        checkQuestions:
+          - "Matching pennies: find the mixed equilibrium and explain why no pure one exists."
+          - "In a 2x2 game with two pure equilibria, why is there also a mixed one, and is it stable?"
+      - estHours: 8
+        objectives:
+          - "State Nash's existence theorem and the fixed-point idea behind it"
+          - "Discuss equilibrium selection, correlated equilibrium and price of anarchy"
+          - "Model a real strategic situation (congestion, pricing, bidding) and solve it"
+        checkQuestions:
+          - "Two firms choose quantities with linear demand: find the Cournot equilibrium and compare with monopoly output."
+          - "Why can selfish routing be worse than coordinated routing, as in Braess's paradox?"
+  - id: zero-sum-minimax
+    title: "Zero-sum games and the minimax theorem"
+    kind: concept
+    summary: "Strictly competitive games where the value is well defined, solved by linear programming, and the logic of mixed strategies."
+    tags: [game-theory, minimax, lp]
+    prereqs: ["normal-form-nash", "lp-duality"]
+    helpful: ["gradient-descent"]
+    bridges: ["bandits-exploration"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define zero-sum games, security levels and saddle points"
+          - "State the minimax theorem and the idea of game value"
+          - "Explain why mixing makes a strategy unexploitable"
+        checkQuestions:
+          - "Rock-paper-scissors: what is the value and the optimal strategy, and why?"
+          - "When does a zero-sum matrix game have a pure saddle point?"
+      - estHours: 6
+        objectives:
+          - "Solve 2xn games graphically and larger games by LP"
+          - "Derive the LP and its dual from the max-min formulation"
+          - "Remove dominated rows and columns to simplify"
+        checkQuestions:
+          - "Solve the game with payoffs [[3,-1],[-2,4]] for the row player's optimal mix and the value."
+          - "How is the column player's LP the dual of the row player's, and what does that prove?"
+      - estHours: 8
+        objectives:
+          - "Compute approximate equilibria with fictitious play or multiplicative weights"
+          - "Apply the idea to poker abstractions, adversarial training and robust optimisation"
+          - "Explain why the theorem fails for general-sum or nonconvex games"
+        checkQuestions:
+          - "Why does the average play of regret-minimising players converge to equilibrium in zero-sum games but not generally?"
+          - "How does a GAN's minimax objective differ from the classic theorem's assumptions?"
+  - id: extensive-form-games
+    title: "Extensive-form games and backward induction"
+    kind: skill
+    summary: "Sequential games as trees with information sets, solved by backward induction and subgame-perfect equilibrium."
+    tags: [game-theory, sequential, backward-induction]
+    prereqs: ["normal-form-nash"]
+    helpful: ["graph-traversal"]
+    bridges: ["negotiation-fundamentals"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Draw a game tree with moves, payoffs and information sets"
+          - "Solve a perfect-information game by backward induction"
+          - "Convert an extensive form to normal form"
+        checkQuestions:
+          - "In an ultimatum game with a 100-unit pie, what does backward induction predict, and what do people do?"
+          - "How does an information set express hidden moves?"
+      - estHours: 6
+        objectives:
+          - "Identify subgame-perfect equilibria and non-credible threats"
+          - "Solve entry-deterrence and bargaining models"
+          - "Handle chance moves and compute expected payoffs"
+        checkQuestions:
+          - "An incumbent threatens a price war if a rival enters. Why might the threat be non-credible?"
+          - "Rubinstein-style alternating offers with discounting: who has the advantage and why?"
+      - estHours: 8
+        objectives:
+          - "Use behavioural strategies and Kuhn's theorem for imperfect recall-free games"
+          - "Analyse commitment and first-mover advantage"
+          - "Solve a game by minimax with alpha-beta and relate it to equilibrium concepts"
+        checkQuestions:
+          - "When does moving first help, and when does it hurt?"
+          - "How is alpha-beta search on a game tree the same computation as backward induction, and what does it prune?"
+  - id: repeated-games
+    title: "Repeated games and cooperation"
+    kind: concept
+    summary: "How repetition sustains cooperation through reputation and punishment, with the folk theorem and discount factors."
+    tags: [game-theory, repeated-games, cooperation]
+    tier: advanced
+    prereqs: ["extensive-form-games"]
+    helpful: ["markov-chains"]
+    bridges: ["evolutionary-game-theory"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain why repetition can change equilibria of the one-shot game"
+          - "Describe grim trigger and tit-for-tat strategies"
+          - "Contrast finitely and infinitely repeated play"
+        checkQuestions:
+          - "Why does backward induction destroy cooperation in a known finite repeated dilemma?"
+          - "What does the discount factor represent economically?"
+      - estHours: 6
+        objectives:
+          - "Compute the discount threshold sustaining cooperation under grim trigger"
+          - "Analyse a repeated Cournot or Bertrand collusion scenario"
+          - "State the folk theorem informally"
+        checkQuestions:
+          - "Payoffs T=5, R=3, P=1, S=0: for what discount factor does grim trigger sustain cooperation?"
+          - "Why is collusion harder with many firms or noisy monitoring?"
+      - estHours: 8
+        objectives:
+          - "Discuss imperfect monitoring, forgiving strategies and renegotiation"
+          - "Relate repeated games to reputation and evolutionary tournaments"
+          - "Evaluate an exchange or marketplace design for sustainable cooperation"
+        checkQuestions:
+          - "With noisy observations, why is tit-for-tat prone to feuds and what does generous tit-for-tat fix?"
+          - "How do rating systems in a marketplace implement a repeated-game punishment?"
+  - id: bayesian-games
+    title: "Games of incomplete information"
+    kind: concept
+    summary: "Games where players hold private information, modelled with types and beliefs, and solved as Bayesian Nash equilibria."
+    tags: [game-theory, incomplete-information, bayes]
+    tier: advanced
+    prereqs: ["normal-form-nash", "conditional-probability-bayes"]
+    helpful: ["extensive-form-games"]
+    bridges: ["information-economics"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define types, priors and strategies as functions of type"
+          - "Explain Bayesian Nash equilibrium as best responses in expectation"
+          - "Give examples such as sealed-bid auctions and poker"
+        checkQuestions:
+          - "What does a player's strategy look like when it depends on a private valuation?"
+          - "Why must a player's belief about others' types be common knowledge in the model?"
+      - estHours: 6
+        objectives:
+          - "Solve a two-player first-price auction with uniform valuations"
+          - "Compute Bayesian equilibria of a simple entry or cost-uncertainty game"
+          - "Update beliefs from observed actions in signalling games"
+        checkQuestions:
+          - "Two bidders with values uniform on [0,1] in a first-price auction: show bidding half your value is an equilibrium."
+          - "A seller's price signals quality. Describe a separating versus a pooling equilibrium."
+      - estHours: 8
+        objectives:
+          - "Define perfect Bayesian equilibrium and the role of off-path beliefs"
+          - "Analyse the winner's curse and information cascades"
+          - "Model adverse selection in a market as a Bayesian game"
+        checkQuestions:
+          - "Why do naive bidders in a common-value auction lose money, and how should they shade?"
+          - "In the lemons market, why does the market unravel and what mechanism can rescue it?"
+  - id: mechanism-design-auctions
+    title: "Auctions and mechanism design"
+    kind: concept
+    summary: "Designing rules so that self-interested agents reveal information, with auction formats, revenue equivalence and truthful mechanisms."
+    tags: [game-theory, auctions, mechanism-design]
+    tier: advanced
+    prereqs: ["bayesian-games"]
+    helpful: ["lp-duality"]
+    bridges: ["information-economics", "network-effects-platforms"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe first-price, second-price, English and Dutch auctions"
+          - "Explain why bidding your value is dominant in a second-price auction"
+          - "Define incentive compatibility and individual rationality"
+        checkQuestions:
+          - "Why is truthful bidding optimal in a Vickrey auction, even if others bid strangely?"
+          - "What does it mean for a mechanism to be incentive compatible?"
+      - estHours: 7
+        objectives:
+          - "State revenue equivalence and compute expected revenue in simple auctions"
+          - "Derive the optimal reserve price for uniform values"
+          - "Describe the VCG mechanism and its payments"
+        checkQuestions:
+          - "Two bidders with uniform values: expected revenue of a second-price auction, and what reserve raises it?"
+          - "In VCG for k identical items, what does a winner pay?"
+      - estHours: 9
+        objectives:
+          - "Use the revelation principle to restrict attention to truthful mechanisms"
+          - "Apply Myerson's optimal auction and virtual values"
+          - "Analyse ad auctions, spectrum auctions and market design trade-offs"
+        checkQuestions:
+          - "Why do search engines use generalised second-price auctions rather than VCG, and is truth-telling still an equilibrium?"
+          - "Revenue-optimal auctions can allocate to a non-highest bidder. Why?"

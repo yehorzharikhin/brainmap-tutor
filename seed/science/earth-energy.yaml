@@ -1,0 +1,208 @@
+cluster: earth-energy
+name: "Earth, Climate & Energy"
+domain: science
+topics:
+  - id: earth-systems
+    title: "Earth systems: plate tectonics, oceans, atmosphere"
+    kind: concept
+    summary: "How the solid Earth, oceans and atmosphere interact over timescales from days to millions of years, with the scales and fluxes involved."
+    tags: [earth-science, tectonics, oceans]
+    root: true
+    prereqs: []
+    helpful: ["newtonian-mechanics"]
+    bridges: ["systems-thinking"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe Earth's layers and the plate-tectonic cycle"
+          - "Describe atmospheric layers and global circulation cells"
+          - "Describe ocean circulation: wind-driven gyres and thermohaline flow"
+        checkQuestions:
+          - "Why do earthquakes and volcanoes cluster along plate boundaries?"
+          - "Why does warm air rise near the equator and what does that drive?"
+      - estHours: 7
+        objectives:
+          - "Compute plate speed from geologic age and distance (cm per year scale)"
+          - "Explain the Coriolis effect on winds and ocean currents"
+          - "Describe carbon and water cycles with reservoirs and fluxes"
+        checkQuestions:
+          - "A seamount chain stretches 3,000 km over 30 Myr: speed of the plate?"
+          - "Why do Northern Hemisphere cyclones rotate counterclockwise?"
+      - estHours: 10
+        objectives:
+          - "Analyse the energy balance and reservoir residence time (stock divided by flux)"
+          - "Explain how the long-term carbon-silicate cycle regulates climate"
+          - "Describe ENSO and other coupled ocean-atmosphere oscillations"
+        checkQuestions:
+          - "Ocean holds 1.4e18 m^3 of water with a river flux of 4e13 m^3/yr: residence time?"
+          - "How does silicate weathering act as a negative feedback over millions of years?"
+
+  - id: climate-greenhouse
+    title: "The climate system and the greenhouse effect"
+    kind: concept
+    summary: "Radiative balance, greenhouse absorption and feedbacks that set Earth's temperature and its sensitivity to CO2."
+    tags: [climate, radiation, greenhouse]
+    prereqs: ["earth-systems", "first-law-thermodynamics@1"]
+    helpful: ["heat-transfer"]
+    bridges: ["feedback-transfer-functions", "growth-productivity"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain the greenhouse effect as absorption and re-emission of infrared by gases"
+          - "Describe the main greenhouse gases and their sources"
+          - "Distinguish weather from climate"
+        checkQuestions:
+          - "Why do greenhouse gases warm the surface without trapping heat like a closed window?"
+          - "Why is CO2 a long-lived driver while water vapour is a feedback?"
+      - estHours: 7
+        objectives:
+          - "Compute Earth's equilibrium temperature from solar flux, albedo and Stefan-Boltzmann"
+          - "Compute radiative forcing from CO2 (about 5.35 ln(C/C0) W/m^2) and warming per doubling"
+          - "Describe feedbacks: water vapour, ice-albedo, clouds and lapse rate"
+        checkQuestions:
+          - "S = 1361 W/m^2, albedo 0.3: find the effective temperature and compare with the observed 288 K."
+          - "Forcing for doubling CO2, with sensitivity 0.8 K per W/m^2: equilibrium warming?"
+      - estHours: 10
+        objectives:
+          - "Build a one-layer atmosphere energy model and derive its surface temperature"
+          - "Explain transient versus equilibrium response and ocean heat uptake with a two-box model"
+          - "Compare climate sensitivity evidence from paleoclimate, models and observation"
+        checkQuestions:
+          - "Derive the surface temperature of a single fully absorbing atmospheric layer and compare with data."
+          - "Why does committed warming lag emissions by decades?"
+
+  - id: energy-sources-conversion
+    title: "Energy sources and conversion"
+    kind: concept
+    summary: "Orders of magnitude for energy density, power and conversion efficiency across fuels, electricity and storage, and where energy actually goes."
+    tags: [energy, efficiency, orders-of-magnitude]
+    prereqs: ["first-law-thermodynamics@1"]
+    helpful: ["heat-engines-cycles", "work-energy-momentum"]
+    bridges: ["capacity-planning"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compare energy densities of fuels, batteries and food in MJ/kg"
+          - "Distinguish primary energy, final energy and useful work"
+          - "Describe how fossil, nuclear, hydro, wind and solar generate electricity"
+        checkQuestions:
+          - "Why is petrol about 50 times more energy dense than a lithium-ion cell by mass?"
+          - "Why is only a third of fuel energy in a thermal power plant turned into electricity?"
+      - estHours: 6
+        objectives:
+          - "Convert among joules, kWh, W and boe, and estimate per-capita power use (about 2-3 kW)"
+          - "Compute capacity factor, energy yield and cost per kWh for a generator"
+          - "Compute well-to-wheel efficiency chains"
+        checkQuestions:
+          - "A 1 GW plant at 90% capacity factor: annual energy in TWh?"
+          - "Compare energy per km of an EV (about 0.15 kWh) with a petrol car at 6 L/100 km."
+      - estHours: 9
+        objectives:
+          - "Compute EROI and levelised cost and explain what each captures"
+          - "Do a national or household energy balance and identify the biggest leverage points"
+          - "Evaluate technologies against power density per land area"
+        checkQuestions:
+          - "Solar at 5-10 W/m^2 average: land area to supply 1 kW per person?"
+          - "Why can lower EROI technologies still be worthwhile and when do they fail?"
+
+  - id: power-grid
+    title: "The electric grid"
+    kind: concept
+    summary: "How generation, transmission and demand are balanced in real time: AC power, frequency control, losses and the challenges of variable supply."
+    tags: [grid, ac-power, transmission]
+    prereqs: ["energy-sources-conversion", "ac-circuits-impedance@1"]
+    helpful: ["magnetism-induction", "feedback-transfer-functions"]
+    bridges: ["power-electronics-motor-drivers", "queueing-theory"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe generation, transmission, distribution and consumption stages"
+          - "Explain why long-distance transmission uses high voltage"
+          - "Explain why supply must match demand instantly"
+        checkQuestions:
+          - "Why does raising voltage by 10 times cut resistive loss by 100 times for the same power?"
+          - "What happens to grid frequency when load exceeds generation?"
+      - estHours: 7
+        objectives:
+          - "Compute real, reactive and apparent power and power factor"
+          - "Compute line losses I^2 R and voltage drop in a feeder"
+          - "Describe three-phase power and why it is used"
+        checkQuestions:
+          - "1 MW at power factor 0.8: apparent power and current at 11 kV three-phase?"
+          - "Why is the power in a balanced three-phase system constant in time?"
+      - estHours: 10
+        objectives:
+          - "Explain inertia, frequency response and primary, secondary control with swing-equation reasoning"
+          - "Analyse the duck curve, dispatch merit order and capacity versus energy markets"
+          - "Explain HVDC, grid-forming inverters and stability limits with high renewable share"
+        checkQuestions:
+          - "A 1 GW loss in a 50 GW system with 5 s inertia: initial rate of frequency change?"
+          - "Why does low system inertia make frequency control harder and how can batteries help?"
+
+  - id: renewables-storage
+    title: "Solar, wind and storage"
+    kind: concept
+    summary: "The physics and economics of solar, wind and storage technologies, and how to size a system to meet demand reliably."
+    tags: [solar, wind, storage]
+    prereqs: ["energy-sources-conversion", "battery-chemistry@1"]
+    helpful: ["power-grid", "semiconductor-physics"]
+    bridges: ["monte-carlo-methods"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain how photovoltaic cells convert sunlight and what limits efficiency"
+          - "Explain wind turbine power as one half rho A v^3 and the Betz limit"
+          - "Describe storage types: batteries, pumped hydro, thermal and hydrogen"
+        checkQuestions:
+          - "Why does doubling wind speed give eight times the power?"
+          - "Why is solar output zero at night and how does storage cope?"
+      - estHours: 8
+        objectives:
+          - "Compute PV yield from irradiance, area, efficiency and performance ratio"
+          - "Compute turbine output with rotor area, air density and capacity factor"
+          - "Size battery storage for a given daily load and autonomy"
+        checkQuestions:
+          - "10 kW array in a 4.5 sun-hour location at 80% performance ratio: daily kWh?"
+          - "A 100 m diameter rotor at 12 m/s and Cp 0.4: power output?"
+      - estHours: 12
+        objectives:
+          - "Analyse intermittency with time-series and correlation between sites and sources"
+          - "Compare storage technologies by round-trip efficiency, duration, cost per kWh and per kW"
+          - "Design a hybrid system minimising cost under reliability constraints"
+        checkQuestions:
+          - "Why does overbuilding generation plus short storage lower costs versus covering the last few percent?"
+          - "How would you size seasonal storage for a winter-peaking demand and what dominates its cost?"
+
+  - id: nuclear-energy
+    title: "Nuclear fission and fusion"
+    kind: concept
+    summary: "Nuclear binding energy, chain reactions in fission reactors and the conditions fusion requires, with safety, waste and economic trade-offs."
+    tags: [nuclear, fission, fusion]
+    prereqs: ["energy-sources-conversion"]
+    helpful: ["special-relativity", "chemical-kinetics"]
+    bridges: []
+    levels:
+      - estHours: 3
+        objectives:
+          - "Explain binding energy per nucleon and why both fission and fusion release energy"
+          - "Describe a fission chain reaction, moderator and control rods"
+          - "Describe radioactive decay and half-life"
+        checkQuestions:
+          - "Why does splitting a heavy nucleus and fusing light nuclei both release energy?"
+          - "What does a control rod do to a chain reaction?"
+      - estHours: 8
+        objectives:
+          - "Compute energy released from mass defect using E = mc^2 (about 200 MeV per U-235 fission)"
+          - "Compute decay activity and remaining fraction from half-life"
+          - "Explain the multiplication factor k and criticality"
+        checkQuestions:
+          - "Energy from fully fissioning 1 kg of U-235 versus burning 1 kg of coal?"
+          - "A waste isotope has a half-life of 30 years: fraction left after 300 years?"
+      - estHours: 12
+        objectives:
+          - "Compare reactor types (PWR, BWR, CANDU, fast, small modular) and safety design"
+          - "Explain the Lawson criterion and what magnetic and inertial confinement must achieve"
+          - "Evaluate waste, proliferation, cost and decay-heat management trade-offs"
+        checkQuestions:
+          - "Why does a reactor still need cooling after shutdown and how much heat is it initially?"
+          - "Why does fusion need roughly 100 million degrees and sustained density-time product?"

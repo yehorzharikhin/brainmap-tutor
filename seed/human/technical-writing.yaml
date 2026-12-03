@@ -1,0 +1,174 @@
+cluster: technical-writing
+name: "Technical Writing"
+domain: human
+topics:
+  - id: clear-writing
+    title: "Clear writing principles"
+    kind: skill
+    summary: "Writing for a defined reader with the point first, concrete words, short sentences and a structure the reader can scan."
+    tags: [writing, clarity, structure]
+    prereqs: []
+    root: true
+    helpful: ["editing-revision", "talk-structure"]
+    bridges: ["logic-argumentation", "specs-shipping"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the reader, purpose and one main point of a piece before drafting"
+          - "Apply principles: point first, active voice, concrete nouns, cut hedges"
+          - "Identify unclear sentences and buried points in a sample document"
+        checkQuestions:
+          - "An email has five paragraphs and the request is in the last line. What do you change?"
+          - "Why does 'It was decided that the process be changed' hide information?"
+      - estHours: 8
+        objectives:
+          - "Rewrite a 500-word document to half its length without losing content"
+          - "Structure a document with a summary, headings and lists so it can be scanned in 30 seconds"
+          - "Replace vague terms with specific numbers, names and examples"
+        checkQuestions:
+          - "A status update says 'good progress on several items'. Rewrite it for a busy executive."
+          - "How do you decide what to cut when a draft is too long?"
+      - estHours: 14
+        objectives:
+          - "Adapt tone and detail to different readers, such as peers, executives and customers, for the same facts"
+          - "Write a difficult message, such as a delay or a refusal, that is clear and respectful"
+          - "Give a writer feedback on structure and clarity with concrete rewrites"
+        checkQuestions:
+          - "You must tell a customer a promised feature is cancelled. What do you write first and why?"
+          - "A colleague's writing is accurate but exhausting. What three changes do you suggest?"
+
+  - id: design-docs
+    title: "Design docs and RFCs"
+    kind: skill
+    summary: "Writing a proposal that frames the problem, compares options with trade-offs and gets a decision from reviewers efficiently."
+    tags: [design-docs, rfc, engineering]
+    prereqs: ["clear-writing"]
+    helpful: ["strategy-frameworks", "engineering-management"]
+    bridges: ["specs-shipping"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "List the sections of a design doc: context, goals and non-goals, options, recommendation, risks"
+          - "Explain why alternatives considered and non-goals prevent wasted review"
+          - "Find the missing trade-off or unsupported claim in a sample doc"
+        checkQuestions:
+          - "A design doc presents one solution with no alternatives. What will reviewers ask?"
+          - "What does a non-goals section prevent?"
+      - estHours: 10
+        objectives:
+          - "Write a 2-4 page design doc with goals, two real alternatives, a recommendation and a rollout plan"
+          - "Quantify trade-offs, such as cost, latency and complexity, rather than using adjectives"
+          - "Run a review: collect comments, resolve each and record decisions and open questions"
+        checkQuestions:
+          - "A reviewer says 'why not just use X?' where X is sensible. How should the doc have handled it?"
+          - "Review comments pile up with no decision. How do you close it out?"
+      - estHours: 16
+        objectives:
+          - "Scale the doc to the decision's stakes, from a one-pager to a full RFC with sign-offs"
+          - "Handle a disagreement between senior reviewers in the document process and reach a decision"
+          - "Keep design docs useful after approval by updating them and linking to outcomes"
+        checkQuestions:
+          - "How do you decide whether a change needs a design doc, a short note or only a ticket?"
+          - "Two senior engineers favour different designs. What does the author do?"
+
+  - id: documentation-tutorials
+    title: "Documentation and tutorials"
+    kind: skill
+    summary: "Writing tutorials, how-to guides, reference and explanation for the right reader so users can succeed without asking."
+    tags: [documentation, tutorials, onboarding]
+    prereqs: ["clear-writing"]
+    helpful: ["explaining-mental-models", "ux-fundamentals"]
+    bridges: ["ux-fundamentals"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish tutorial, how-to, reference and explanation documents and their readers"
+          - "Explain why a quickstart must work copy-paste on a clean machine"
+          - "Identify what a sample README is missing for a new user"
+        checkQuestions:
+          - "A page mixes a step-by-step setup, API tables and design rationale. What is the cost to readers?"
+          - "Why do tutorials fail when they skip a step that the author finds obvious?"
+      - estHours: 9
+        objectives:
+          - "Write a tutorial that a newcomer completes in 15 minutes with a visible result"
+          - "Test the tutorial by watching someone follow it and log where they stall"
+          - "Document an API function with signature, purpose, parameters, errors and one example"
+        checkQuestions:
+          - "Two testers fail at step four of your tutorial. What do you do?"
+          - "How do you document a behaviour that surprises users?"
+      - estHours: 15
+        objectives:
+          - "Organise documentation for a project so users find answers by task and by reference"
+          - "Keep docs correct by tying checks to code, such as doc tests and CI links"
+          - "Triage support questions into doc fixes and measure whether they decline"
+        checkQuestions:
+          - "Users keep asking the same question that docs already answer. What do you investigate?"
+          - "How do you keep documentation from drifting after each release?"
+
+  - id: research-papers
+    title: "Reading and writing research papers"
+    kind: skill
+    summary: "Extracting claims and evidence from papers efficiently, judging their reliability, and structuring your own write-up so results are credible."
+    tags: [papers, research, reading]
+    prereqs: ["clear-writing"]
+    helpful: ["hypothesis-testing", "knowledge-management"]
+    bridges: ["philosophy-of-science", "llm-evaluation"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Read a paper in passes: abstract and figures, then method, then details"
+          - "Identify the paper's claim, the evidence offered and the main limitation"
+          - "Distinguish a baseline comparison that is fair from one that is not"
+        checkQuestions:
+          - "You have 20 minutes with a paper. What do you read first and what do you decide?"
+          - "A paper reports a 2% gain over a baseline tuned less carefully. What do you ask?"
+      - estHours: 10
+        objectives:
+          - "Summarise five papers in a standard note: question, method, result, limits, relevance"
+          - "Reproduce a key result or find why you cannot, and note the differences"
+          - "Write a paper section, such as related work or results, that states claims with matching evidence"
+        checkQuestions:
+          - "Results in a paper look too good. Which checks do you run first?"
+          - "How do you structure a results section so every claim points to a table or figure?"
+      - estHours: 18
+        objectives:
+          - "Write a full paper or technical report with a clear contribution statement, honest limitations and ablations"
+          - "Respond to reviewer criticism with evidence and revisions rather than defence"
+          - "Review another paper with a structured critique covering claims, evidence and reproducibility"
+        checkQuestions:
+          - "A reviewer says your contribution is incremental. How do you respond and what do you change in the paper?"
+          - "How do you decide which experiments are essential and which to leave out?"
+
+  - id: editing-revision
+    title: "Editing and revision"
+    kind: skill
+    summary: "Revising a draft in passes, from structure to sentences, and using cuts, reordering and outside readers to improve it."
+    tags: [editing, revision, drafting]
+    prereqs: ["clear-writing"]
+    helpful: ["deliberate-practice", "knowledge-management"]
+    bridges: ["compiler-optimizations"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe passes of revision: structure, paragraphs, sentences, words and proof"
+          - "Explain why drafting and editing should be separate steps"
+          - "Identify structural issues, such as repetition and misplaced sections, in a draft"
+        checkQuestions:
+          - "You polish sentences in a draft whose structure is wrong. What is the cost?"
+          - "Why does reading your draft aloud find problems that silent reading misses?"
+      - estHours: 8
+        objectives:
+          - "Edit a 1,000-word draft in three passes and cut at least 20% of it"
+          - "Create a reverse outline of a draft to check that each paragraph has one point"
+          - "Find and fix your own recurring errors using a personal checklist"
+        checkQuestions:
+          - "A draft has good content but feels long. Which passes do you do and in what order?"
+          - "How do you decide whether a paragraph belongs?"
+      - estHours: 14
+        objectives:
+          - "Give an editor's feedback that prioritises the major problems over minor ones"
+          - "Revise from a reader's confusion by asking where they stopped and why"
+          - "Edit under time pressure, choosing the highest-value changes in 30 minutes"
+        checkQuestions:
+          - "You have 30 minutes before a document goes to executives. What do you change first?"
+          - "A reviewer returns 80 comments. How do you triage and respond?"

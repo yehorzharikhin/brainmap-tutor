@@ -1,0 +1,370 @@
+cluster: robotics-fundamentals
+name: "Robotics Fundamentals"
+domain: engineering
+topics:
+  - id: rigid-body-transforms
+    title: "Coordinate frames and rigid-body transforms"
+    kind: concept
+    summary: "Describing where things are with frames and SE(3) transforms, and composing them without sign or order mistakes."
+    tags: [frames, transforms, geometry]
+    prereqs: ["vectors-matrices", "linear-maps@1"]
+    helpful: ["determinants"]
+    bridges: ["image-formation-cameras"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Explain what a frame is and what T_ab means as a map between frames"
+          - "Distinguish passive (change of coordinates) from active (moving a point) interpretation"
+          - "Apply a 4x4 homogeneous transform to a point and to a direction vector"
+        checkQuestions:
+          - "Why do points and free vectors transform differently under a homogeneous transform?"
+          - "Given T_world_robot and a point in the robot frame, how do you get its world coordinates?"
+      - estHours: 4
+        objectives:
+          - "Compose and invert transforms chains such as world, base, arm, camera, target"
+          - "Write the inverse of an SE(3) transform without a general matrix inverse"
+          - "Implement a transform tree lookup (like tf) with explicit frame naming conventions"
+        checkQuestions:
+          - "A camera is mounted 0.2 m forward and pitched 15 degrees down. How do you build T_base_cam and use it to project a lidar point?"
+          - "Your robot drives mirrored left/right. Which transform convention error produces that, and how do you find it?"
+      - estHours: 7
+        objectives:
+          - "Design a frame tree for a multi-sensor robot with static, slowly varying and moving frames"
+          - "Propagate pose uncertainty through composition and explain why it grows with chain length"
+          - "Debug frame inconsistencies using loop closure of known transform chains"
+        checkQuestions:
+          - "Sensor data arrives 80 ms late. How should a transform lookup at the measurement timestamp differ from 'latest'?"
+          - "Two nodes disagree on odom-to-map after relocalization. How do you structure frames so jumps do not hit the controller?"
+  - id: rotation-representations
+    title: "Rotation representations: matrices, Euler angles, quaternions"
+    kind: concept
+    summary: "Compare rotation matrices, Euler angles, axis-angle and quaternions, and know which to use for storage, interpolation and estimation."
+    tags: [rotations, quaternions, geometry]
+    prereqs: ["rigid-body-transforms"]
+    helpful: ["determinants"]
+    bridges: ["lie-groups-rotations"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "State the properties of a rotation matrix: orthonormal, determinant +1"
+          - "Explain gimbal lock with a concrete configuration"
+          - "Convert between axis-angle and a unit quaternion"
+        checkQuestions:
+          - "Why is a rotation matrix redundant with nine numbers for three degrees of freedom?"
+          - "At what pitch does a ZYX Euler parametrization lose a degree of freedom, and why?"
+      - estHours: 4
+        objectives:
+          - "Convert among matrix, quaternion and Euler forms, handling sign ambiguity q versus -q"
+          - "Rotate a vector with a quaternion and compose rotations via Hamilton product"
+          - "Interpolate orientations with slerp and know when nlerp suffices"
+        checkQuestions:
+          - "Your orientation filter integrates a gyro into a quaternion. What must you do each step, and why?"
+          - "Hamilton versus JPL quaternion convention: how can mixing them silently break a filter?"
+      - estHours: 7
+        objectives:
+          - "Choose a representation for storage, control, filtering and optimization and justify each"
+          - "Derive the small-angle error-state parametrization used in error-state filters"
+          - "Detect and repair accumulated numerical drift in rotation matrices"
+        checkQuestions:
+          - "Why do estimators carry a 3-vector rotation error rather than perturbing four quaternion components?"
+          - "After 10^6 incremental updates a matrix has det 1.003. What does this break, and how do you renormalize properly?"
+  - id: forward-kinematics
+    title: "Forward kinematics"
+    kind: skill
+    summary: "Computing end-effector pose from joint values by chaining joint transforms, using DH parameters or product of exponentials."
+    tags: [manipulators, kinematics, transforms]
+    prereqs: ["rigid-body-transforms"]
+    helpful: ["rotation-representations"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Describe a serial arm as a chain of joints and links with one frame per joint"
+          - "Compute end-effector position of a planar two-link arm"
+          - "Distinguish revolute and prismatic joints in the transform they contribute"
+        checkQuestions:
+          - "For a planar 2-link arm with lengths 0.4 and 0.3, where is the tip at q = (90, -90) degrees?"
+          - "Why is forward kinematics unique while the inverse generally is not?"
+      - estHours: 4
+        objectives:
+          - "Assign DH frames for a 6-DOF arm and write the per-joint transform"
+          - "Implement FK in code from a URDF-style joint description"
+          - "Verify an FK model against measured poses at several configurations"
+        checkQuestions:
+          - "Your FK is off by 8 mm only when joint 3 is bent. What parameter errors would you suspect?"
+          - "Classic versus modified DH conventions: how do you spot a mismatch with a vendor spec?"
+      - estHours: 7
+        objectives:
+          - "Use product of exponentials with screw axes and explain its advantage over DH"
+          - "Model mimic joints, closed chains and offsets in a URDF correctly"
+          - "Estimate kinematic calibration parameters from measured end-effector poses"
+        checkQuestions:
+          - "How would you calibrate link lengths and joint zero offsets with a tracker, and what limits observability?"
+          - "A parallel mechanism has closed loops. Why does the serial FK recipe fail, and what replaces it?"
+  - id: mobile-robot-models
+    title: "Mobile robot models: differential drive and Ackermann"
+    kind: concept
+    summary: "Kinematic models of wheeled platforms, their nonholonomic constraints and how wheel odometry integrates into a pose."
+    tags: [mobile-robots, kinematics, odometry]
+    prereqs: ["rigid-body-transforms", "first-order-odes@1"]
+    helpful: ["numerical-ode"]
+    bridges: ["stability-nonlinear-dynamics"]
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Write the unicycle model x', y', theta' in terms of v and omega"
+          - "Explain the no-side-slip nonholonomic constraint"
+          - "Map wheel speeds to (v, omega) for a differential drive"
+        checkQuestions:
+          - "Why can a car-like robot reach any pose but not move directly sideways?"
+          - "Left wheel 0.5 m/s, right 0.7 m/s, track width 0.4 m. What are v and omega?"
+      - estHours: 4
+        objectives:
+          - "Integrate wheel encoder ticks into pose using exact arc motion, not just Euler steps"
+          - "Compute Ackermann steering angle for a given turning radius and wheelbase"
+          - "Estimate odometry error growth from wheel radius and track-width errors"
+        checkQuestions:
+          - "A 1% wheel radius mismatch between left and right wheels: what heading drift after 20 m straight?"
+          - "Bicycle model with wheelbase 0.5 m: what steering angle gives a 2 m turning radius?"
+      - estHours: 7
+        objectives:
+          - "Model slip, skid steer and tire compliance and state where kinematic models break"
+          - "Derive odometry covariance propagation for a differential drive"
+          - "Choose a model fidelity for a planner, a controller and a state estimator separately"
+        checkQuestions:
+          - "A skid-steer robot's turn rate is 40% below commanded. How do you model and identify the effective track width?"
+          - "At what speed and curvature does the kinematic bicycle model stop being adequate, and what do you add?"
+  - id: motion-planning
+    title: "Motion planning: A*, RRT, PRM"
+    kind: skill
+    summary: "Finding collision-free paths in configuration space using grid search and sampling-based planners, and knowing their trade-offs."
+    tags: [planning, search, configuration-space]
+    prereqs: ["shortest-paths", "rigid-body-transforms"]
+    helpful: ["computational-geometry"]
+    bridges: ["mdps-bellman"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define configuration space and explain how obstacles map into it"
+          - "Run A* by hand on a small grid with an admissible heuristic"
+          - "Describe how RRT grows a tree toward random samples"
+        checkQuestions:
+          - "Why does planning for a 6-DOF arm not work well on a uniform grid?"
+          - "What does it mean for a heuristic to be admissible, and what happens if it is not?"
+      - estHours: 6
+        objectives:
+          - "Implement A* on an occupancy grid with inflated obstacles for the robot footprint"
+          - "Implement RRT and RRT* and compare path cost versus planning time"
+          - "Smooth and shortcut a raw sampled path while keeping it collision-free"
+        checkQuestions:
+          - "Your A* path hugs walls and clips corners. What did you get wrong about footprint and inflation?"
+          - "RRT finds paths fast but they are jagged and vary run to run. What do you change and what does it cost?"
+      - estHours: 10
+        objectives:
+          - "Plan under kinodynamic and nonholonomic constraints (lattice planners, kinodynamic RRT)"
+          - "Choose between search, sampling and optimization planners for a given problem"
+          - "Handle narrow passages, replanning in dynamic scenes and anytime behavior"
+        checkQuestions:
+          - "A narrow doorway makes PRM fail 90% of the time. Which sampling changes help?"
+          - "Replanning at 10 Hz makes the path flip between two homotopy classes. How do you stop the oscillation?"
+  - id: ros2-architecture
+    title: "ROS 2 architecture: nodes, topics, quality of service"
+    kind: skill
+    summary: "How ROS 2 structures a robot as nodes over DDS, and how QoS, executors and message design affect latency and reliability."
+    tags: [ros2, middleware, dds]
+    prereqs: ["processes-threads", "rpc-serialization@1"]
+    helpful: []
+    bridges: ["message-passing-models"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain nodes, topics, services, actions and parameters and when each is appropriate"
+          - "Run a publisher and subscriber and inspect them with CLI tools"
+          - "Describe what DDS discovery does and how nodes find each other"
+        checkQuestions:
+          - "When would you use an action instead of a service call?"
+          - "What happens to a late-joining subscriber that missed earlier messages, by default?"
+      - estHours: 6
+        objectives:
+          - "Select QoS (reliability, durability, history, deadline) for sensors, commands and maps"
+          - "Write a C++ node with timers and callbacks and configure executors and callback groups"
+          - "Use launch files, parameters and lifecycle nodes to bring a system up deterministically"
+        checkQuestions:
+          - "A best-effort lidar subscriber gets no data from a reliable publisher. Why, and what is the fix?"
+          - "A slow callback starves a control timer in a single-threaded executor. How do you restructure it?"
+      - estHours: 9
+        objectives:
+          - "Reduce latency with intra-process communication and loaned messages"
+          - "Diagnose discovery storms, multi-machine DDS config and message drops under load"
+          - "Design package, interface and node boundaries for testability and replay with bags"
+        checkQuestions:
+          - "A 30 Hz point cloud over Wi-Fi stutters. Walk through where you measure and what you change."
+          - "How do you guarantee a hard-real-time control loop is not disturbed by ROS 2 traffic on the same machine?"
+  - id: autonomy-stack
+    title: "The autonomy stack: perception, planning, control"
+    kind: concept
+    summary: "How sensing, state estimation, planning and control layers fit together, where interfaces and rates differ, and where systems usually fail."
+    tags: [architecture, autonomy, systems]
+    prereqs: ["ros2-architecture", "mobile-robot-models"]
+    helpful: []
+    bridges: []
+    levels:
+      - estHours: 1.5
+        objectives:
+          - "Name the layers of an autonomy stack and what each consumes and produces"
+          - "Explain why layers run at different rates"
+          - "Trace one sensor reading through to a motor command"
+        checkQuestions:
+          - "Why is the planner usually slower than the controller, and what bridges the gap?"
+          - "What is the difference between localization and mapping, and why do robots need both?"
+      - estHours: 4
+        objectives:
+          - "Define interfaces between perception, planning and control with explicit frames, timestamps and covariances"
+          - "Build a minimal navigate-to-goal stack on a simulated mobile robot"
+          - "Add watchdogs and degraded modes for stale sensor data"
+        checkQuestions:
+          - "The robot oscillates near the goal. Which layer do you suspect first and which signals do you plot?"
+          - "Perception outputs arrive 150 ms old. Where in the stack do you compensate?"
+      - estHours: 8
+        objectives:
+          - "Compare modular stacks to end-to-end learned policies on verifiability and failure modes"
+          - "Allocate a latency and compute budget across the stack for a target speed"
+          - "Design fault containment so a perception failure cannot produce an unsafe command"
+        checkQuestions:
+          - "At 3 m/s with 200 ms end-to-end latency, how far does the robot travel blind, and how does it set perception range?"
+          - "How would you shadow-test a new planner on a fleet without risking unsafe behavior?"
+  - id: inverse-kinematics
+    title: "Inverse kinematics and Jacobians"
+    kind: skill
+    tier: advanced
+    summary: "Solving for joint values that achieve a target pose, using analytic solutions and Jacobian-based iteration, and handling singularities."
+    tags: [manipulators, jacobian, kinematics]
+    prereqs: ["forward-kinematics", "multivariable-derivatives"]
+    helpful: ["svd"]
+    bridges: ["least-squares"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define the manipulator Jacobian as the map from joint rates to end-effector twist"
+          - "Solve IK of a planar two-link arm analytically, including elbow-up and elbow-down"
+          - "Recognize a singular configuration geometrically"
+        checkQuestions:
+          - "Why are there generally multiple IK solutions, and how does a planner pick one?"
+          - "What happens to the Jacobian when the arm is fully stretched?"
+      - estHours: 6
+        objectives:
+          - "Compute a geometric Jacobian for a 6-DOF arm in code and check it by finite differences"
+          - "Implement damped least squares IK with joint limits"
+          - "Resolve redundancy with a nullspace secondary objective"
+        checkQuestions:
+          - "Pseudoinverse IK makes joints spike near a singularity. How does damping fix it and what do you lose?"
+          - "A 7-DOF arm must reach a pose while staying away from joint limits. How is the nullspace term built?"
+      - estHours: 10
+        objectives:
+          - "Analyze manipulability and condition number to plan around singularities"
+          - "Formulate IK as a constrained QP with velocity, limit and collision constraints"
+          - "Handle orientation error properly using rotation-vector or quaternion error rather than Euler differences"
+        checkQuestions:
+          - "How do you tell from singular values of J which Cartesian direction is lost at a singularity?"
+          - "IK converges to a pose in 40 iterations but jumps between solutions frame to frame. What is wrong in your design?"
+  - id: robot-dynamics
+    title: "Robot dynamics"
+    kind: concept
+    tier: advanced
+    summary: "Equations of motion for manipulators and mobile bases, covering inertia, Coriolis and gravity terms, and what they imply for control."
+    tags: [dynamics, manipulators, lagrangian]
+    prereqs: ["forward-kinematics", "newtonian-mechanics"]
+    helpful: ["numerical-ode", "lagrangian-mechanics"]
+    bridges: ["rotational-dynamics"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State the form M(q) q'' + C(q,q') q' + g(q) = tau and name each term"
+          - "Derive the dynamics of a single pendulum link from Newton or Lagrange"
+          - "Explain why joint inertia depends on configuration"
+        checkQuestions:
+          - "Why does the torque to hold an extended arm exceed that for a folded arm?"
+          - "What physical effect does the Coriolis term capture at high joint speeds?"
+      - estHours: 8
+        objectives:
+          - "Derive the two-link arm equations via the Euler-Lagrange method"
+          - "Implement computed torque (inverse dynamics) control in simulation"
+          - "Identify friction and inertial parameters from data using a regressor form"
+        checkQuestions:
+          - "Computed torque tracks well in simulation but oscillates on hardware. What model errors do you suspect?"
+          - "Why is the dynamics linear in the inertial parameters, and how does that enable identification?"
+      - estHours: 12
+        objectives:
+          - "Use recursive Newton-Euler for efficient inverse dynamics and articulated-body algorithms for forward"
+          - "Handle contact, floating bases and underactuation in the dynamic model"
+          - "Assess when gravity compensation plus PD is enough versus full model-based control"
+        checkQuestions:
+          - "Why is RNEA O(n) while naive Lagrangian derivation is not, and why does it matter at 1 kHz?"
+          - "A legged robot's base is not fixed. How do the equations of motion change and what new constraints appear?"
+  - id: trajectory-optimization
+    title: "Trajectory generation and optimization"
+    kind: skill
+    tier: advanced
+    summary: "Producing time-parametrized, dynamically feasible trajectories with polynomials, splines and optimization under constraints."
+    tags: [trajectory, optimization, planning]
+    prereqs: ["motion-planning", "quadratic-programming@1"]
+    helpful: ["interpolation-approximation"]
+    bridges: ["constrained-optimization-methods"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Distinguish a path from a trajectory"
+          - "Build a cubic or quintic polynomial between two states with boundary conditions"
+          - "Explain why continuity of velocity and acceleration matters for actuators"
+        checkQuestions:
+          - "Why does a trapezoidal velocity profile excite structural vibration more than an S-curve?"
+          - "How many boundary conditions fix a quintic, and which ones do you specify?"
+      - estHours: 6
+        objectives:
+          - "Fit minimum-snap or spline trajectories through waypoints as a QP"
+          - "Time-scale a geometric path to respect velocity and acceleration limits"
+          - "Add obstacle constraints with corridors or penalty terms and solve with a standard solver"
+        checkQuestions:
+          - "Your minimum-snap trajectory overshoots between close waypoints. Which formulation fix would you apply?"
+          - "How do you pick segment durations, and what happens if you pick them badly?"
+      - estHours: 10
+        objectives:
+          - "Formulate direct collocation or shooting for nonlinear dynamics"
+          - "Warm-start and rely on receding-horizon replanning to meet real-time budgets"
+          - "Diagnose infeasibility, local minima and poor scaling in a trajectory NLP"
+        checkQuestions:
+          - "The solver reports infeasible when the goal is slightly moved. How do you debug which constraints conflict?"
+          - "Why feed the optimized trajectory to a tracking controller rather than open loop, and what is the interface?"
+  - id: manipulation-grasping
+    title: "Manipulation and grasping basics"
+    kind: concept
+    tier: advanced
+    summary: "How robots grasp and move objects: contact models, force closure, grasp planning and compliant interaction."
+    tags: [manipulation, grasping, contact]
+    prereqs: ["inverse-kinematics"]
+    helpful: []
+    bridges: ["object-detection"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Describe grippers and end-effector types and their trade-offs"
+          - "Explain friction cones and what a frictional point contact can resist"
+          - "State what force closure means in plain terms"
+        checkQuestions:
+          - "Why do two opposing parallel-jaw contacts hold a flat object but not a sphere-shaped one reliably?"
+          - "What does friction coefficient 0.5 imply for the cone half-angle?"
+      - estHours: 7
+        objectives:
+          - "Build a grasp quality check from the wrench space for a simple object"
+          - "Execute a pick pipeline: perceive pose, plan approach, grasp, lift, verify"
+          - "Add compliance (impedance or force limit) for insertion and contact tasks"
+        checkQuestions:
+          - "The object slips on lift even though the grasp looks good. List measurable causes."
+          - "Pose estimate error is 4 mm and the peg clearance is 1 mm. How do you still insert it?"
+      - estHours: 11
+        objectives:
+          - "Compare analytic grasp planning with learned grasp prediction on robustness and data needs"
+          - "Design for uncertainty using funnels, compliance and tactile feedback"
+          - "Plan multi-step manipulation with regrasps and placements"
+        checkQuestions:
+          - "How do you decide between more perception accuracy and more mechanical compliance for a task?"
+          - "A learned grasp planner works in the lab but fails on glossy parts. What do you check first?"

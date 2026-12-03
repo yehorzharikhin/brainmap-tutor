@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "takenAt": "2026-01-15T10:00:00.000Z",
+ "mastery": [
+  { "topicId": "a", "level": 2, "evidence": "verified", "confidence": 0.8, "fsrs": { "stability": 12.5, "difficulty": 4.2, "lastReview": "2026-01-14T09:00:00.000Z", "due": "2026-01-27T09:00:00.000Z", "reps": 3, "lapses": 0 }, "updatedAt": "2026-01-14T09:00:00.000Z" },
+  { "topicId": "own-x", "level": 1, "evidence": "self", "confidence": 0.5, "fsrs": null, "updatedAt": "2026-01-13T09:00:00.000Z" },
+  { "topicId": "gone-topic", "level": 3, "evidence": "self", "confidence": 0.5, "fsrs": null, "updatedAt": "2026-01-13T09:00:00.000Z" }
+ ],
+ "sessions": [
+  { "id": "s1", "topicId": "a", "type": "learn", "startedAt": "2026-01-14T08:30:00.000Z", "endedAt": "2026-01-14T09:00:00.000Z", "minutes": 30, "levelBefore": 1, "levelAfter": 2, "result": "passed", "summary": "Worked through examples.", "payload": null }
+ ],
+ "misconceptions": [
+  { "id": "m1", "topicId": "a", "text": "Confused A with B.", "createdAt": "2026-01-14T09:00:00.000Z", "resolvedAt": null }
+ ],
+ "goals": [
+  { "id": "reach-c", "title": "Reach C", "targetTopics": { "c": 2 }, "deadline": null, "priority": 0.9, "active": true, "sort": 0 }
+ ],
+ "profile": { "learningStyle": ["examples first"], "learnedPreferences": [], "preferences": { "tutorModel": "sonnet" }, "weights": { "goal": 3, "unlock": 1, "interest": 1.5, "bridge": 0.6, "variety": 1, "cost": 0.12, "skip": 2.5 }, "timeMultipliers": {}, "dailyXpGoal": 20 },
+ "inbox": [
+  { "id": "i1", "text": "Look into topic D later", "source": "capture", "topicGuess": "d", "createdAt": "2026-01-14T10:00:00.000Z", "status": "open" }
+ ],
+ "resources": [],
+ "ownTopics": [
+  { "id": "own-x", "title": "Own X", "clusterId": "m1", "summary": "A topic the learner added.", "kind": "concept", "tier": "core", "levels": [
+    { "estHours": 1, "objectives": ["One", "Two", "Three"], "checkQuestions": ["Q1", "Q2"] },
+    { "estHours": 2, "objectives": ["One", "Two", "Three"], "checkQuestions": ["Q1", "Q2"] },
+    { "estHours": 3, "objectives": ["One", "Two", "Three"], "checkQuestions": ["Q1", "Q2"] }
+  ], "tags": [], "interestWeight": 0.5, "createdBy": "user", "sort": 0, "createdAt": "2026-01-12T09:00:00.000Z", "project": null, "edited": false }
+ ],
+ "editedTopics": [
+  { "id": "d", "title": "D renamed", "interestWeight": 0.9 }
+ ],
+ "ownEdges": [
+  { "id": 7, "fromId": "a", "toId": "own-x", "type": "prereq", "requiredLevel": null, "targetLevel": 1, "createdBy": "user" },
+  { "id": 8, "fromId": "a", "toId": "gone-topic", "type": "helpful", "requiredLevel": null, "targetLevel": 0, "createdBy": "user" }
+ ],
+ "seedRemoved": [],
+ "layout": [
+  { "topicId": "a", "x": 10, "y": 20, "pinned": true }
+ ],
+ "regions": [
+  { "id": "m1", "x": 100, "y": -50 }
+ ]
+}

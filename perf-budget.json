@@ -1,0 +1,11 @@
+{
+  "bundleJsKb": 240,
+  "bundleCssKb": 34,
+  "lazyChunkKb": 130,
+  "serverStartMs": 3700,
+  "todayMs": 300,
+  "mapMs": 1150,
+  "fpsIdle": 48,
+  "fpsZoom": 48,
+  "fpsDrag": 48
+}

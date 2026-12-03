@@ -1,0 +1,423 @@
+cluster: linear-algebra
+name: "Linear Algebra"
+domain: math
+topics:
+  - id: vectors-matrices
+    title: "Vectors, matrices and linear systems"
+    root: true
+    kind: concept
+    summary: "Vectors, matrix multiplication and systems Ax=b, the working language of graphics, ML and numerical computing."
+    tags: [linear-algebra, matrices, systems]
+    prereqs: []
+    bridges: ["tensors-autograd", "rigid-body-transforms"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Perform vector addition, dot products and matrix-vector and matrix-matrix products"
+          - "Read Ax as a combination of the columns of A"
+          - "Write a system of linear equations in matrix form"
+        checkQuestions:
+          - "Multiply a 2x3 matrix by a 3x2 matrix; what are the output dimensions and why is the order important?"
+          - "Why is matrix multiplication associative but not commutative? Give a 2x2 counterexample."
+      - estHours: 6
+        objectives:
+          - "Compute transposes and inverses of small matrices and state when an inverse exists"
+          - "Count the cost of matrix products and choose the cheapest parenthesisation of a chain"
+          - "Decide whether a system has zero, one or infinitely many solutions"
+        checkQuestions:
+          - "For A (10x100), B (100x5), C (5x50), which order of ABC is cheapest and how many multiplications?"
+          - "Prove (AB)^-1 = B^-1 A^-1 and say what it needs."
+      - estHours: 8
+        objectives:
+          - "Use block-matrix formulas and the row-versus-column pictures fluently"
+          - "Explain matrix multiplication as composition of linear maps and as a sum of outer products"
+          - "Reason about structured matrices (sparse, banded, permutation, triangular) and their storage and cost"
+        checkQuestions:
+          - "Write AB as a sum of rank-one matrices and say why this view matters for low-rank approximation."
+          - "How do you multiply two 10^5 x 10^5 sparse matrices with 10 nonzeros per row without building dense ones?"
+  - id: gaussian-elimination
+    title: "Gaussian elimination and LU decomposition"
+    kind: skill
+    summary: "Row reduction to solve systems, find rank and invert matrices; LU factorisation turns repeated solves into cheap triangular substitutions."
+    tags: [linear-algebra, elimination, lu]
+    prereqs: ["vectors-matrices"]
+    helpful: ["floating-point"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Row-reduce an augmented matrix to echelon form by hand"
+          - "Identify pivots, free variables and the solution set"
+          - "Perform back substitution on a triangular system"
+        checkQuestions:
+          - "Reduce a 3x3 system and say how you tell from the pivots whether the solution is unique."
+          - "What does a row of zeros with a nonzero right-hand side tell you?"
+      - estHours: 6
+        objectives:
+          - "Compute the LU factorisation of a matrix and use it to solve Ax=b"
+          - "Add partial pivoting and write PA=LU"
+          - "State the O(n^3) operation count and the O(n^2) cost of each extra solve"
+        checkQuestions:
+          - "You must solve Ax=b for 1000 different b with the same 500x500 A. What do you do and what does it cost?"
+          - "Why does elimination on [[0,1],[1,1]] fail without row exchange?"
+      - estHours: 8
+        objectives:
+          - "Implement elimination with a pivoting strategy and justify it"
+          - "Exploit banded or sparse structure to cut the cost and fill-in"
+          - "Relate elimination to matrix factorisations and determinants"
+        checkQuestions:
+          - "Elimination on a tridiagonal n x n system: what is the cost and why does no fill-in occur?"
+          - "Construct a matrix where growth factor under partial pivoting is 2^(n-1). Why is it rare in practice?"
+  - id: vector-spaces
+    title: "Vector spaces, bases and dimension"
+    kind: concept
+    summary: "Span, independence, bases and dimension: the structural language that explains solvability, rank and coordinates."
+    tags: [linear-algebra, basis, dimension]
+    prereqs: ["vectors-matrices"]
+    helpful: ["gaussian-elimination", "sets-functions-relations"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Test whether a set of vectors is linearly independent or spans a space"
+          - "Define a subspace and give examples such as column space and null space"
+          - "Explain dimension as the size of any basis"
+        checkQuestions:
+          - "Are (1,2,3), (2,1,0), (4,5,6) independent? Show how you decide."
+          - "Why can't 4 vectors in R^3 be linearly independent?"
+      - estHours: 6
+        objectives:
+          - "Find bases for the column space, row space and null space of a matrix"
+          - "State and use the rank-nullity theorem"
+          - "Change coordinates between bases"
+        checkQuestions:
+          - "A 5x8 matrix has rank 3. What are the dimensions of its four fundamental subspaces?"
+          - "Express (3,4) in the basis (1,1), (1,-1)."
+      - estHours: 9
+        objectives:
+          - "Work in abstract vector spaces such as polynomials, matrices and functions"
+          - "Prove that every independent set extends to a basis and that dimension is well defined"
+          - "Use vector spaces over other fields to count or characterise combinatorial objects"
+        checkQuestions:
+          - "What is the dimension of the space of real polynomials of degree at most n and of n x n symmetric matrices?"
+          - "Show that the vectors (1,x,x^2,...) of real functions are independent. What does it say about dimension of function spaces?"
+  - id: linear-maps
+    title: "Linear maps, kernel and image"
+    kind: concept
+    summary: "Linear transformations as matrices in a chosen basis, with kernel and image capturing what is lost and what is reachable."
+    tags: [linear-algebra, transformations, kernel]
+    prereqs: ["vector-spaces"]
+    bridges: ["forward-kinematics"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Decide whether a map is linear and write its matrix from the images of basis vectors"
+          - "Describe rotation, scaling, projection and shear as matrices"
+          - "Define kernel and image and relate them to injectivity and surjectivity"
+        checkQuestions:
+          - "What is the matrix of rotation by 90 degrees in the plane, and what is its kernel?"
+          - "A map has a nonzero kernel. What does it say about invertibility?"
+      - estHours: 6
+        objectives:
+          - "Compute the matrix of a map under a change of basis (P^-1 A P)"
+          - "Use rank-nullity to count dimensions of kernel and image"
+          - "Compose maps and read the product matrix"
+        checkQuestions:
+          - "Differentiation on polynomials of degree at most 3: write its matrix in the monomial basis and find its kernel."
+          - "If T: R^7 to R^4 is onto, what is the dimension of its kernel?"
+      - estHours: 8
+        objectives:
+          - "Characterise similar matrices as one map in different bases and find similarity invariants"
+          - "Use dual spaces and the transpose map conceptually"
+          - "Choose a basis that makes a given map simple"
+        checkQuestions:
+          - "Which properties of a matrix survive a change of basis, and which do not? Give three each."
+          - "Why do the row space and the kernel of A sit orthogonally in R^n?"
+  - id: determinants
+    title: "Determinants"
+    kind: concept
+    summary: "A single number measuring signed volume scaling and invertibility, with cofactor, elimination and multiplicativity views."
+    tags: [linear-algebra, determinant, volume]
+    prereqs: ["gaussian-elimination"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Compute 2x2 and 3x3 determinants and interpret them as area and volume scaling"
+          - "State that det(A)=0 exactly when A is singular"
+          - "Apply the effect of row swaps, scaling and row addition on the determinant"
+        checkQuestions:
+          - "A map has determinant -3. What does it do to areas and to orientation?"
+          - "How does swapping two rows change the determinant and why?"
+      - estHours: 5
+        objectives:
+          - "Compute determinants by elimination in O(n^3) rather than by cofactor expansion"
+          - "Use det(AB)=det(A)det(B) and det(A^T)=det(A)"
+          - "Apply Cramer's rule and the adjugate formula, knowing their cost"
+        checkQuestions:
+          - "Why is cofactor expansion on a 20x20 matrix infeasible, and what do you do instead?"
+          - "If A is 4x4 with det 5, what is det(2A) and det(A^-1)?"
+      - estHours: 8
+        objectives:
+          - "Derive the determinant from its axioms (multilinear, alternating, det I=1)"
+          - "Use determinants for counting, such as the matrix-tree theorem"
+          - "Compute determinants modulo a prime and explain pitfalls with large values"
+        checkQuestions:
+          - "Count spanning trees of K4 with the matrix-tree theorem and check against Cayley's formula."
+          - "How do you compute the determinant of an integer matrix modulo 998244353 and what if a pivot is zero mod p?"
+  - id: inner-products-orthogonality
+    title: "Inner products, orthogonality and projections"
+    kind: concept
+    summary: "Length, angle and projection in vector spaces, giving orthogonal bases, Gram-Schmidt and the geometry behind best approximation."
+    tags: [linear-algebra, orthogonality, projection]
+    prereqs: ["vector-spaces"]
+    bridges: ["dimensionality-reduction"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Compute dot products, norms and angles and apply Cauchy-Schwarz"
+          - "Project a vector onto a line and onto a subspace with an orthonormal basis"
+          - "Recognise orthogonal matrices as length-preserving"
+        checkQuestions:
+          - "Project (3,4) onto the direction (1,1) and interpret the leftover vector."
+          - "Why must the columns of an orthogonal matrix be orthonormal?"
+      - estHours: 6
+        objectives:
+          - "Run Gram-Schmidt to build an orthonormal basis and obtain a QR factorisation"
+          - "Compute the projection matrix P=A(A^T A)^-1 A^T and verify its properties"
+          - "Use inner products on function spaces, such as polynomials"
+        checkQuestions:
+          - "Why is P^2=P and P=P^T for an orthogonal projection, and what are its eigenvalues?"
+          - "Why does classical Gram-Schmidt lose orthogonality in floating point, and what is the fix?"
+      - estHours: 8
+        objectives:
+          - "Prove the best-approximation property of orthogonal projection"
+          - "Work with orthogonal polynomials and Fourier bases as orthogonal expansions"
+          - "Use orthogonal complements to decompose spaces and solve constraint problems"
+        checkQuestions:
+          - "Show that the projection of b onto a subspace is the unique closest point."
+          - "Find the best degree-1 approximation of x^2 on [0,1] in the L2 inner product."
+  - id: eigenvalues-eigenvectors
+    title: "Eigenvalues and eigenvectors"
+    kind: concept
+    summary: "Directions a matrix only stretches, found from the characteristic polynomial; they govern iteration, stability and long-run behaviour."
+    tags: [linear-algebra, eigenvalues, dynamics]
+    prereqs: ["determinants", "linear-maps"]
+    helpful: ["induction-recursion"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Define eigenvalues and eigenvectors and compute them for a 2x2 matrix"
+          - "Relate trace and determinant to the sum and product of eigenvalues"
+          - "Explain what repeated application of a matrix does along eigenvectors"
+        checkQuestions:
+          - "Find the eigenvalues of [[2,1],[1,2]] and describe what the matrix does geometrically."
+          - "What does an eigenvalue of 0 tell you about the matrix?"
+      - estHours: 6
+        objectives:
+          - "Find eigenvalues through the characteristic polynomial and eigenvectors through null spaces"
+          - "Compute matrix powers A^k via eigendecomposition"
+          - "Solve a linear recurrence such as Fibonacci by a matrix eigen-analysis"
+        checkQuestions:
+          - "Use the matrix [[1,1],[1,0]] to derive Binet's formula and say which eigenvalue dominates."
+          - "A has eigenvalues 0.9 and 1.2. What happens to A^k x for generic x as k grows?"
+      - estHours: 9
+        objectives:
+          - "Distinguish algebraic from geometric multiplicity and recognise defective matrices"
+          - "Apply Perron-Frobenius ideas to non-negative matrices"
+          - "Explain why eigenvalues are sensitive for non-normal matrices"
+        checkQuestions:
+          - "Why is [[1,1],[0,1]] not diagonalisable, and what happens to its powers?"
+          - "Why does a stochastic matrix always have eigenvalue 1 and what do the others say about mixing speed?"
+  - id: diagonalization-spectral
+    title: "Diagonalization and the spectral theorem"
+    kind: concept
+    summary: "Real symmetric matrices have orthonormal eigenbases; diagonalising decouples a problem into independent scalar ones."
+    tags: [linear-algebra, spectral, symmetric]
+    prereqs: ["eigenvalues-eigenvectors", "inner-products-orthogonality"]
+    bridges: ["dimensionality-reduction", "oscillations-waves"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State when a matrix is diagonalisable and write A=PDP^-1"
+          - "State the spectral theorem for real symmetric matrices"
+          - "Use diagonalisation to compute functions such as A^k and e^A"
+        checkQuestions:
+          - "Why are eigenvectors of a symmetric matrix for distinct eigenvalues automatically orthogonal?"
+          - "How does diagonalisation reduce computing A^100 to scalar work?"
+      - estHours: 6
+        objectives:
+          - "Orthogonally diagonalise a small symmetric matrix by hand"
+          - "Express a symmetric matrix as a sum of eigenvalue-weighted projections"
+          - "Apply the Rayleigh quotient to bound eigenvalues"
+        checkQuestions:
+          - "Diagonalise [[2,1],[1,2]] orthogonally and write it as a sum of two projections."
+          - "Why is the maximum of x^T A x over unit vectors the largest eigenvalue?"
+      - estHours: 9
+        objectives:
+          - "Prove the spectral theorem for the real symmetric case"
+          - "Extend to normal and Hermitian matrices over the complex numbers"
+          - "Apply simultaneous diagonalisation of commuting matrices"
+        checkQuestions:
+          - "Why do commuting symmetric matrices share an eigenbasis, and what use is that?"
+          - "Give a diagonalisable matrix that is not normal and say which spectral properties fail."
+  - id: svd
+    title: "Singular value decomposition"
+    kind: concept
+    summary: "Every matrix factors as rotation, stretch, rotation; singular values give rank, conditioning and optimal low-rank approximation."
+    tags: [linear-algebra, svd, low-rank]
+    prereqs: ["diagonalization-spectral"]
+    bridges: ["dimensionality-reduction", "embeddings"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Describe A=U S V^T geometrically as rotate, scale, rotate"
+          - "Relate singular values to the eigenvalues of A^T A"
+          - "State that the rank equals the number of nonzero singular values"
+        checkQuestions:
+          - "What shape does a linear map send the unit circle to, and how do singular values describe it?"
+          - "How do the singular values of A relate to the eigenvalues of A^T A?"
+      - estHours: 6
+        objectives:
+          - "Compute the SVD of a small matrix by hand"
+          - "Apply the Eckart-Young theorem for the best rank-k approximation"
+          - "Use the pseudoinverse to solve least squares for rank-deficient problems"
+        checkQuestions:
+          - "A 1000x500 matrix keeps 95% of its energy in 20 singular values. How much storage does a rank-20 approximation need?"
+          - "Compute the pseudoinverse of a diagonal matrix with entries 3 and 0."
+      - estHours: 9
+        objectives:
+          - "Prove existence of the SVD and the Eckart-Young optimality"
+          - "Use the condition number sigma_max/sigma_min to reason about solution sensitivity"
+          - "Apply truncated SVD for denoising, PCA and latent semantic structure"
+        checkQuestions:
+          - "Show that the spectral norm of A is sigma_1 and the Frobenius norm is sqrt of the sum of sigma_i^2."
+          - "How is PCA of centred data X related to the SVD of X, and why prefer the SVD numerically?"
+  - id: least-squares
+    title: "Least squares and QR"
+    kind: skill
+    summary: "Fitting overdetermined systems by minimising residual norm, via normal equations or numerically safer QR."
+    tags: [linear-algebra, least-squares, qr]
+    prereqs: ["inner-products-orthogonality", "gaussian-elimination"]
+    helpful: ["svd"]
+    bridges: []
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain least squares as projecting b onto the column space of A"
+          - "Write the normal equations A^T A x = A^T b"
+          - "Fit a line to a handful of points by hand"
+        checkQuestions:
+          - "Why is the residual of a least-squares fit orthogonal to every column of A?"
+          - "Fit y=a+bx through (0,1), (1,2), (2,2) and report the residual."
+      - estHours: 6
+        objectives:
+          - "Solve least squares via QR (Householder) and compare with normal equations"
+          - "Handle rank-deficient problems with SVD or regularisation"
+          - "Add weights or ridge terms and see how the solution changes"
+        checkQuestions:
+          - "The condition number of A is 10^5. What is the conditioning of the normal equations and why does it matter in double precision?"
+          - "Write the ridge solution and say what it does to small singular directions."
+      - estHours: 8
+        objectives:
+          - "Derive the sensitivity of the least-squares solution to perturbations in A and b"
+          - "Update a fit incrementally (recursive least squares) or for streaming data"
+          - "Choose between QR, Cholesky on normal equations, SVD and iterative methods for given size and conditioning"
+        checkQuestions:
+          - "You have 10^7 rows and 50 columns. Which factorisation do you use and what do you store?"
+          - "Why can adding a nearly collinear feature make coefficients explode while predictions stay fine?"
+  - id: positive-definite-quadratic-forms
+    title: "Positive definite matrices and quadratic forms"
+    kind: concept
+    summary: "Symmetric matrices whose quadratic form is positive: the structure behind covariances, convexity, Hessians and Cholesky."
+    tags: [linear-algebra, quadratic-forms, definiteness]
+    prereqs: ["diagonalization-spectral"]
+    bridges: []
+    levels:
+      - estHours: 2
+        objectives:
+          - "Define positive definite and semidefinite matrices via x^T A x"
+          - "Relate definiteness to the sign of eigenvalues"
+          - "Visualise a quadratic form as an ellipsoid or saddle"
+        checkQuestions:
+          - "Is [[2,3],[3,2]] positive definite? Explain with eigenvalues."
+          - "What do the level sets of x^T A x look like when A is positive definite?"
+      - estHours: 5
+        objectives:
+          - "Test definiteness with Sylvester's criterion and with Cholesky"
+          - "Compute a Cholesky factorisation and use it to solve systems"
+          - "Complete the square to diagonalise a quadratic form"
+        checkQuestions:
+          - "Find Cholesky of [[4,2],[2,3]] and say why it costs about half of LU."
+          - "Why can a Cholesky failure act as a definiteness test?"
+      - estHours: 8
+        objectives:
+          - "Connect Hessian definiteness to local minima and convexity"
+          - "Characterise covariance matrices as exactly the positive semidefinite ones"
+          - "Use the Schur complement and Loewner order in derivations"
+        checkQuestions:
+          - "Why is every covariance matrix PSD, and when is it singular?"
+          - "Use the Schur complement to show that a block matrix is PD iff A and its Schur complement are."
+  - id: matrix-calculus
+    title: "Matrix calculus"
+    kind: skill
+    summary: "Differentiating scalar and matrix expressions with respect to vectors and matrices, the toolkit for deriving gradients by hand."
+    tags: [linear-algebra, calculus, gradients]
+    prereqs: ["multivariable-derivatives", "linear-maps"]
+    helpful: ["positive-definite-quadratic-forms"]
+    bridges: ["neural-networks-backprop", "tensors-autograd"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State gradients of a^T x, x^T A x and ||x||^2"
+          - "Track shapes of gradients and Jacobians so results are dimensionally consistent"
+          - "Differentiate a simple linear-regression loss"
+        checkQuestions:
+          - "What is the gradient of x^T A x when A is not symmetric?"
+          - "Derive the normal equations from the gradient of ||Ax-b||^2."
+      - estHours: 6
+        objectives:
+          - "Apply the chain rule to compositions using the differential notation df = tr(G^T dX)"
+          - "Derive gradients of a linear layer with softmax cross-entropy loss"
+          - "Use identities for derivatives of the trace, determinant and inverse"
+        checkQuestions:
+          - "Derive d log det X = tr(X^-1 dX) and the gradient with respect to X."
+          - "For y=Wx, loss L: what are dL/dW and dL/dx given dL/dy, and what are their shapes?"
+      - estHours: 8
+        objectives:
+          - "Derive backprop through batch norm or attention by matrix calculus"
+          - "Compute Hessian-vector products without forming the Hessian"
+          - "Verify analytic gradients numerically with finite differences"
+        checkQuestions:
+          - "How do you check a hand-derived gradient with finite differences and what step size and tolerance do you use?"
+          - "Compute the gradient of tr(A X B X^T) with respect to X."
+  - id: linear-algebra-finite-fields
+    title: "Linear algebra over finite fields and XOR bases"
+    kind: skill
+    summary: "Gaussian elimination over GF(2) and GF(p): XOR bases, bitset elimination and counting tricks used heavily in contests and coding theory."
+    tags: [linear-algebra, gf2, xor-basis]
+    prereqs: ["gaussian-elimination", "modular-arithmetic"]
+    helpful: ["finite-fields", "boolean-algebra"]
+    bridges: ["sat-smt-solvers"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain why linear algebra works over any field, including GF(2)"
+          - "Perform Gaussian elimination on small systems modulo 2"
+          - "Describe the XOR basis of a set of integers"
+        checkQuestions:
+          - "Why is addition over GF(2) the same as XOR, and what does independence mean there?"
+          - "Is 5 in the span of {3, 6} under XOR?"
+      - estHours: 6
+        objectives:
+          - "Insert numbers into a linear XOR basis and query the maximum achievable XOR"
+          - "Solve systems over GF(2) with bitset elimination in O(n^3/64)"
+          - "Solve systems modulo a prime using modular inverses"
+        checkQuestions:
+          - "Given 10^5 numbers up to 2^30, how do you find the maximum subset XOR and the number of distinct subset XORs?"
+          - "A light-toggling grid puzzle is a GF(2) system. How many solutions if rank is r with n unknowns?"
+      - estHours: 8
+        objectives:
+          - "Count solutions and kernel size via rank in finite fields"
+          - "Use XOR bases for k-th smallest subset XOR and for offline queries over ranges"
+          - "Apply GF(2) linear algebra to parity-check codes and hashing arguments"
+        checkQuestions:
+          - "How do you find the k-th smallest XOR value in a span in O(log) after reducing the basis?"
+          - "How does a parity-check matrix over GF(2) detect and correct a single-bit error?"

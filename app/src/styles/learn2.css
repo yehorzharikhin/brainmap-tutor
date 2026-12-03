@@ -1,0 +1,1521 @@
+/*
+ * 6B-3: Today (goal strip, search, courses with exams, review sheet), Learn
+ * (side panels with their own buttons, the walk, chips, code, notes export),
+ * Where to start. Loaded after map.css.
+ */
+
+/* ---------- Today: time against the goal ---------- */
+
+.tdy-goal {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.8fr;
+  align-items: end;
+  gap: var(--s-5);
+}
+
+.tdy-goal-big {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.tdy-goal-big small {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.tdy-goal-word {
+  margin: 6px 0 0;
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+.tdy-goal-word .mono {
+  margin-left: 4px;
+  font-size: 11px;
+}
+
+/* Today's minutes as a line that fills toward the goal. */
+.tdy-goal-line {
+  position: relative;
+  display: block;
+  height: 1px;
+  margin-top: 6px;
+  background: var(--rule);
+}
+
+.tdy-goal-line b {
+  position: absolute;
+  inset: -1px auto -1px 0;
+  background: var(--ink);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.tdy-goal-line b[data-met] {
+  background: var(--ready);
+}
+
+/* S-174: the streak opens the last five weeks as a calendar. */
+.tdy-goal {
+  position: relative;
+}
+
+.tdy-goal-streak {
+  display: grid;
+  justify-items: start;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tdy-goal-streak:hover .tdy-goal-word,
+.tdy-goal-streak[aria-expanded='true'] .tdy-goal-word {
+  color: var(--ink);
+}
+
+/* The streak has no goal line (6 px + 1 px) and its word a dotted rule: made up here, so the three numbers and
+   the three words each stand on one line. */
+.tdy-goal-streak .tdy-goal-word {
+  margin-top: 13px;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  border-bottom: 1px dotted var(--ink-4);
+}
+
+.tdy-cal {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, 12px);
+  gap: 6px;
+  justify-content: end;
+  justify-items: center;
+}
+
+.tdy-cal b {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* A day: a dot; some time: a small square; the goal met: a filled square. */
+.tdy-cal > span {
+  width: 4px;
+  height: 4px;
+  margin: 4px;
+  background: var(--ink-3);
+}
+
+.tdy-cal > span[data-some] {
+  width: 8px;
+  height: 8px;
+  margin: 2px;
+  background: var(--ink-3);
+}
+
+.tdy-cal > span[data-met] {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  background: var(--ready);
+}
+
+.tdy-cal > span[data-today] {
+  outline: 1px solid var(--ink-2);
+  outline-offset: 3px;
+}
+
+/* S-179: a foundation shows the step it needs, in level marks. */
+.tdy-found .tdy-list li {
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.tdy-found .tdy-list .link {
+  min-width: 0;
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.tdy-found .tdy-list .link:hover {
+  text-decoration: underline;
+}
+
+.tdy-need {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+}
+
+/* The last seven days as bars; the hairline across them is the daily goal. */
+.tdy-week {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 4px;
+  height: 34px;
+}
+
+.tdy-week span {
+  background: var(--ink-2);
+}
+
+.tdy-week span[data-met] {
+  background: var(--ink);
+}
+
+.tdy-week span[data-none] {
+  height: 1px !important;
+  background: var(--ink-4);
+}
+
+.tdy-week-goal {
+  position: absolute;
+  inset: auto 0 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Today: the pick, a couple more, the rest by search ---------- */
+
+.tdy-facts .level-mark {
+  color: var(--ink-2);
+}
+
+.tdy-facts .icon-button {
+  width: 22px;
+  height: 22px;
+}
+
+.route {
+  margin: var(--s-5) 0 var(--s-2);
+}
+
+.tdy-walk .icon {
+  margin-right: 8px;
+  vertical-align: -2px;
+  color: var(--ink-3);
+}
+
+.tdy-walk .mono {
+  margin: 0 var(--s-3) 0 var(--s-2);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.tdy-session .text-button {
+  margin-left: var(--s-4);
+}
+
+
+
+
+
+
+
+
+
+.reviews-due {
+  margin: var(--s-6) 0 0;
+}
+
+.reviews-due .mono {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* ---------- Today: courses with their exams ---------- */
+
+.tdy-courses .tdy-list li {
+  display: grid;
+  gap: 4px;
+}
+
+.tdy-course,
+.tdy-exam {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.tdy-course .link {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.tdy-course .mono,
+.tdy-exam .mono {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.tdy-exam {
+  padding-left: 12px;
+  border-left: 1px solid var(--rule);
+  color: var(--ink-2);
+}
+
+.tdy-exam > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.tdy-add {
+  margin-top: var(--s-3);
+  color: var(--ink-2);
+}
+
+.tdy-block:first-of-type {
+  margin-top: var(--s-6);
+}
+
+/* Progress by region: one hairline, Mastered darkest. */
+.tdy-bar i[data-step='3'] {
+  background: var(--ink);
+}
+
+.tdy-bar i[data-step='2'] {
+  background: var(--ink-2);
+}
+
+.tdy-bar i[data-step='1'] {
+  background: var(--ink-3);
+}
+
+/* ---------- Review topics ---------- */
+
+.review-sheet {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(70vh, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.review-head h2 {
+  margin: 0;
+  font-size: var(--t-lead);
+}
+
+.review-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.review-list li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-small);
+}
+
+.review-list li:first-child {
+  border-top: 0;
+}
+
+.review-title {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: var(--t-body);
+}
+
+.review-title:hover {
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+
+.review-where,
+.review-recall {
+  color: var(--ink-3);
+}
+
+.review-recall {
+  font-size: 11px;
+}
+
+.review-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+}
+
+/* ---------- Learn: three panes, each side with its own button ---------- */
+
+.learn {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.learn[data-left] {
+  /* S-233: as wide as the right panel's default, so a typical topic's name (about 35 letters) and its date share one line. */
+  grid-template-columns: 320px minmax(0, 1fr);
+}
+
+.learn[data-right] {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.learn[data-left][data-right] {
+  grid-template-columns: 320px minmax(0, 1fr) 320px;
+}
+
+.learn-threads[hidden],
+.learn-aside[hidden] {
+  display: none;
+}
+
+.learn-main {
+  position: relative;
+}
+
+/* The conversation keeps a reading column and sits in the middle of whatever room it has. */
+.learn-head,
+.learn-column,
+.learn .composer,
+.walk {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+  padding-inline: var(--s-6);
+}
+
+.learn-head {
+  align-items: center;
+  gap: var(--s-4);
+  border-bottom: 0;
+}
+
+.learn-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.learn-aside-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.learn-aside-h .icon-button {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+
+/* The place to tap is 24 px, the mark stays 22. */
+.learn-aside-h .icon-button::before,
+.walk .icon-button::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+}
+
+/* The level you have, and a thin line to the next one. */
+.learn-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--s-1);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.learn-sub:hover,
+.learn-sub[aria-expanded='true'] {
+  color: var(--ink);
+}
+
+.learn-sub-line {
+  position: relative;
+  width: 72px;
+  height: 1px;
+  background: var(--rule);
+}
+
+.learn-sub-line b {
+  position: absolute;
+  inset: -1px auto -1px 0;
+  background: var(--ink);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.learn-sub-next {
+  color: var(--ink-3);
+}
+
+.learn-sub-next .mono {
+  margin-left: 6px;
+  font-size: 11px;
+}
+
+.learn-level-choices {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding-inline: var(--s-6);
+  grid-template-columns: repeat(4, 96px);
+}
+
+/* The walk: where you are in it, and Next. */
+.walk {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-block: 6px;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.walk-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.walk-dots {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.walk-dots button {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 18px;
+}
+
+.walk-dots button::after {
+  content: '';
+  position: absolute;
+  inset: 5px 4px;
+  border: 1px solid var(--ink-3);
+  border-radius: 50%;
+}
+
+.walk-dots button[data-done]::after {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.walk-dots button[data-here]::after {
+  inset: 3px 2px;
+  border-color: var(--ink);
+}
+
+.walk-dots button:hover::after {
+  border-color: var(--ink);
+}
+
+/* A taller place to tap than the dot's own 18 px; the dots stand too close to widen it. */
+.walk-dots button::before {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+
+.walk-count {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.walk-next {
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.walk .icon-button {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+
+/* Say what you want to learn. */
+.learn-start {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-5);
+  width: 100%;
+  max-width: 640px;
+  margin: 14vh auto 0;
+  padding-inline: var(--s-6);
+}
+
+.learn-start h1 {
+  margin: 0;
+}
+
+.learn-start form {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  width: 100%;
+  border-bottom: 1px solid var(--rule);
+}
+
+.learn-start form:focus-within {
+  border-bottom-color: var(--ink);
+}
+
+.learn-start input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-lead);
+}
+
+.learn-start input:focus {
+  outline: none;
+}
+
+.learn-start-none {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.learn-start-none .text-button {
+  margin-left: var(--s-4);
+}
+
+/* Starters: one button, the other ways as words on a line. */
+.starters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px var(--s-5);
+  margin-top: var(--s-4);
+}
+
+.starters-note {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+/* Chips under a reply: a topic to add, or where to go next. */
+.msg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: var(--s-3) 0 0;
+}
+
+.msg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px 3px 7px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font-size: var(--t-micro);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.msg-chip:hover,
+.msg-chip:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.composer-actions .icon-button {
+  width: 30px;
+  height: 30px;
+  color: var(--ink-2);
+}
+
+/* Whether a visual helped is asked quietly: the line shows when the visual is pointed at, or once answered. */
+.vz-verdict {
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+figure:hover .vz-verdict,
+.vz:hover .vz-verdict,
+.vz-verdict:hover,
+.vz-verdict:focus-within,
+.vz-verdict:has([aria-pressed='true']) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .vz-verdict {
+    opacity: 1;
+  }
+}
+
+/* On Learn a toast stands at the top, clear of the message field. */
+.app[data-screen='learn'] .toast {
+  top: calc(var(--bar-h) + 10px);
+  bottom: auto;
+}
+
+/* ---------- code ---------- */
+
+.rich-md pre.code {
+  position: relative;
+  margin: 0 0 1em;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px 4px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+.code-copy {
+  padding: 2px 4px;
+  color: var(--ink-2);
+  font: inherit;
+}
+
+.code-copy:hover {
+  color: var(--ink);
+}
+
+.rich-md pre.code code {
+  display: block;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+  tab-size: 2;
+}
+
+/* One ink in four strengths, and a warm tone for what is written out (strings, numbers). */
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: var(--ink-3);
+}
+
+.hljs-keyword,
+.hljs-built_in,
+.hljs-type,
+.hljs-selector-tag,
+.hljs-literal {
+  font-weight: 600;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-name {
+  text-decoration: underline 1px var(--ink-4);
+  text-underline-offset: 3px;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-number,
+.hljs-symbol,
+.hljs-attr {
+  color: color-mix(in srgb, var(--ink) 58%, var(--accent));
+}
+
+.hljs-params,
+.hljs-variable,
+.hljs-property {
+  color: var(--ink-2);
+}
+
+/* ---------- notes: export ---------- */
+
+.learn-notes-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.learn-note-title {
+  display: none;
+}
+
+@media print {
+  body[data-print='note'] .app > *:not(main),
+  body[data-print='note'] .learn > *:not(.learn-aside),
+  body[data-print='note'] .learn-aside > *:not(.learn-notes),
+  body[data-print='note'] .learn-notes > .learn-aside-h,
+  body[data-print='note'] .toast {
+    display: none !important;
+  }
+
+  body[data-print='note'],
+  body[data-print='note'] .app,
+  body[data-print='note'] .learn,
+  body[data-print='note'] .learn-aside {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body[data-print='note'] .learn-aside {
+    padding: 0;
+  }
+
+  body[data-print='note'] .learn-note-title {
+    display: block;
+    margin: 0 0 16px;
+    font-size: 22px;
+  }
+
+  body[data-print='note'] .learn-note .rich-md {
+    font-size: 12pt;
+    color: #000;
+  }
+}
+
+/* ---------- Where to start ---------- */
+
+.start-here .panel-tools {
+  gap: var(--s-4);
+}
+
+.panel.proposal.start-here[data-entry='card'] .start-foot {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--s-5);
+}
+
+.panel.proposal.start-here[data-entry='card'] .start-foot > * {
+  width: auto;
+  margin: 0;
+}
+
+/* Start, then its few other actions as icons on the right (S-186 review). */
+.panel.proposal.start-here[data-entry='card'] .start-foot .start-icons {
+  display: flex;
+  gap: var(--s-1);
+  margin-left: auto;
+}
+
+/* ---------- a course's materials and exam prep (in My courses) ---------- */
+
+.exam-prepare {
+  font-size: var(--t-micro);
+  white-space: nowrap;
+}
+
+.course-materials {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+}
+
+.course-materials li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.material-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+}
+
+.material-tools .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.material-tools .mono {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+/* S-184: drop files anywhere on a course's materials. */
+.course-materials-box[data-over] {
+  outline: 1px dashed var(--ink-2);
+  outline-offset: 4px;
+}
+
+.course-materials-box .token-field {
+  margin-top: 6px;
+}
+
+.material-add {
+  grid-template-columns: 1fr auto;
+}
+
+.material-add textarea {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+/* ---------- after the first design review (6B-3) ---------- */
+
+/* One content column on Today: rows start and end where the title and the search line do. */
+.tdy-row {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.tdy-row:hover,
+.tdy-row:focus-within {
+  background: none;
+}
+
+.tdy-row:hover .tdy-row-title,
+.tdy-row:focus-within .tdy-row-title {
+  text-decoration: underline 1px var(--ink-3);
+  text-underline-offset: 4px;
+}
+
+/* The session in the top bar ends with a small stop beside it. */
+.bar-session-end {
+  width: 22px;
+  height: 22px;
+  margin-left: -14px;
+  opacity: 0.55;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.bar-session:hover + .bar-session-end,
+.bar-session-end:hover,
+.bar-session-end:focus-visible {
+  opacity: 1;
+}
+
+/* A note's code never runs past the panel. */
+.learn-aside-block,
+.learn-note,
+.learn-note-print {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.learn-note .rich-md pre.code {
+  max-width: 100%;
+}
+
+.learn-note .rich-md pre.code code {
+  font-size: 12px;
+}
+
+/* Section words in My courses read like Today's: sentence case. */
+.course-h {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--t-micro);
+}
+
+/* ---------- after the second design review (6B-3) ---------- */
+
+.start-list li:last-child .start-item {
+  border-bottom: 0;
+}
+
+/* Learn: the panel buttons sit in the gutter, so the title starts where the text does. */
+.learn-head {
+  position: relative;
+}
+
+.learn-head > .icon-button:first-child {
+  position: absolute;
+  top: calc(var(--s-5) + 4px);
+  left: 0;
+}
+
+/* A block of Today that stays folded until asked for: its name is an action, with the leader every word action has
+   (.text-button), so it does not read as a heading over an empty section. The heading keeps its own type and height,
+   and no underline when pointed at: under the name and its smaller count it would be two lines at two heights. */
+.tdy-fold {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding-block: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.tdy-fold:hover {
+  color: var(--ink);
+}
+
+.tdy-list[hidden] {
+  display: none;
+}
+
+/* Copy comes with the pointer; the language stays. */
+.code-copy {
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+pre.code:hover .code-copy,
+.code-copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .code-copy {
+    opacity: 1;
+  }
+}
+
+.walk-stop {
+  color: var(--ink-3);
+}
+
+.mm-label {
+  color: var(--ink-3);
+}
+
+.mm-row .level-mark,
+.mm-here .level-mark {
+  color: var(--ink);
+}
+
+/* ---------- 6B-4: feedback, what's new, the tour ---------- */
+
+.feedback {
+  width: min(92vw, 540px);
+}
+
+.feedback textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.feedback textarea:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+
+.feedback-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--s-4);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.feedback-picture {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-picture img {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--rule);
+  object-fit: cover;
+}
+
+.feedback-diag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.feedback-diag input {
+  accent-color: var(--ink);
+}
+
+.feedback-diagnostics {
+  max-height: 180px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  overflow: auto;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--ink-2);
+}
+
+.feedback-note {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.feedback-saved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.feedback-saved .icon {
+  color: var(--ready);
+}
+
+.feedback-path {
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+
+.feedback a.btn {
+  text-decoration: none;
+}
+
+/* What's new: one card in the corner, once. */
+.whats-new {
+  position: fixed;
+  z-index: 40;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  gap: var(--s-3);
+  width: min(380px, calc(100vw - 48px));
+  padding: var(--s-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  animation: card-in 260ms var(--spring);
+}
+
+.whats-new h2 {
+  margin: 0;
+  font-size: var(--t-lead);
+}
+
+.whats-new ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 0 16px;
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.whats-new > .text-button {
+  justify-self: start;
+}
+
+/* The tour: a ring around what is being shown, and a card beside it. */
+.tour-ring {
+  position: fixed;
+  z-index: 60;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  pointer-events: none;
+  transition: var(--dur-slow) var(--ease);
+  transition-property: left, top, width, height, opacity;
+}
+
+.tour {
+  position: fixed;
+  z-index: 61;
+  /* A corner covers least of whatever screen is being shown (the zoom control keeps its column). */
+  right: 72px;
+  bottom: 24px;
+  display: grid;
+  gap: var(--s-2);
+  max-width: calc(100vw - 32px);
+  padding: var(--s-5);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* When what it points at is low on the screen, the card stands in the top right corner instead. */
+.tour[data-at='top'] {
+  top: calc(var(--bar-h) + 16px);
+  right: 24px;
+  bottom: auto;
+}
+
+.tour h2 {
+  margin: 0;
+  font-size: var(--t-lead);
+}
+
+.tour p {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.tour-count {
+  font-size: 11px;
+  color: var(--ink-3) !important;
+}
+
+.tour .review-foot {
+  margin-top: var(--s-3);
+}
+
+.tour-skip {
+  margin-left: auto;
+}
+
+.msg-error .text-button {
+  margin-left: var(--s-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour,
+  .tour-ring,
+  .whats-new {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---------- S-159: contrast ----------
+ * The quiet ink (--ink-3) is under 4.5:1 on the page ground in both themes.
+ * Real text on these rules moves one step up (--ink-2); the token itself is
+ * kept for marks, rules and hints that carry no information alone. */
+.bar-link,
+.tdy-facts .mono,
+.tdy-row-where,
+.tdy-row-step,
+.tdy-goal-word,
+.tdy-goal-word .mono,
+.route-label,
+.tdy small,
+.tdy li > .mono,
+.tdy h2 .mono,
+.composer-missing,
+.connect-choices .model-name,
+.model[role='radio'] .model-name,
+.feedback-note,
+.panel-place,
+.panel-h,
+.panel-h .mono,
+.level-next,
+.step-min,
+.learn-sub-next,
+.learn-sub-next .mono {
+  color: var(--ink-2);
+}
+
+/* The route's two labels are SVG text: their ink is a fill, which the rule above does not reach. */
+.route-label {
+  fill: var(--ink-2);
+}
+
+.bar-link[aria-current='page'] {
+  color: var(--ink);
+}
+
+/* White on the light orange is 3.6:1; dark text on it is well over 4.5:1, as in the dark theme. */
+:root[data-theme='light'] .btn-primary {
+  color: var(--ink);
+}
+
+/* Lime's accent is a dark brown: its own light text, not the ink. */
+:root[data-palette='earth'][data-theme='light'] .btn-primary {
+  color: var(--accent-ink);
+}
+
+/* Reduced motion: base.css already makes every transition and animation last 1 ms; this also stops
+ * looping ones (the draft dot, the building rings) and smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The diagnostics switch reads on one line: the box, then its words. */
+.feedback-diag {
+  flex-direction: row;
+  white-space: nowrap;
+}
+
+.feedback-diag input {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+
+/* An arrow ends at the edge of the point it leads to, so its head is seen. */
+.vz-lab-ring {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* ---------- after the design review (6B-4) ---------- */
+
+.feedback textarea {
+  resize: none;
+}
+
+.feedback-diag {
+  gap: 10px;
+}
+
+.whats-new ul {
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+}
+
+.whats-new li {
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.whats-new li:first-child {
+  border-top: 0;
+}
+
+.vz-lab-goal-word {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.feedback .feedback-note {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* A dialog lays its labels out as a grid; this one is a switch and its word on one line. */
+.feedback .feedback-diag {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+/* The foot of a lab keeps its height whether or not Reset shows. */
+.vz-lab-foot {
+  min-height: 22px;
+}
+
+/* ---------- S-192, S-193: Learn's start box: topics as you type, add what is missing ---------- */
+.learn-start-busy {
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.learn-start-found {
+  display: grid;
+  width: 100%;
+  margin: calc(var(--s-4) * -1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-start-found button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--ink);
+}
+
+.learn-start-found button:hover,
+.learn-start-found button:focus-visible {
+  background: var(--surface);
+}
+
+.learn-start-where {
+  margin-left: auto;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.learn-start-add {
+  color: var(--ink-2) !important;
+}
+
+.learn-start-map {
+  color: var(--ink-2);
+}
+
+/* ---------- after the course and Add review ---------- */
+/* Today: the next exam is a line of its own, in the body face. */
+.tdy-exam-next {
+  margin: 0 0 var(--s-4);
+  font-size: var(--t-small);
+  color: var(--ink);
+}
+
+.tdy-exam-next .mono {
+  font-size: 12px;
+}
+
+/* Prepare waits until a row is pointed at, on Today and in a course's card. */
+.tdy-exam .text-button,
+.exam-list .exam-prepare {
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.tdy-exam:hover .text-button,
+.tdy-exam:focus-within .text-button,
+.exam-list li:hover .exam-prepare,
+.exam-list li:focus-within .exam-prepare {
+  opacity: 1;
+}
+
+/* Nothing points at a row on a touch screen: Prepare is there from the start. */
+@media (hover: none) {
+  .tdy-exam .text-button,
+  .exam-list .exam-prepare {
+    opacity: 1;
+  }
+}
+
+/* A course's card: sections set apart by space, not by rules. */
+.course-detail .course-h {
+  margin-top: 18px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.tdy-exam {
+  border-left: 0;
+  padding-left: 12px;
+}
+
+.tdy-course .link {
+  text-decoration: none;
+}
+
+.tdy-course .link:hover {
+  text-decoration: underline;
+}
+
+/* Add: Suggest sits with the tools, at their far end. */
+.sourcebox-tools .composer-suggest {
+  margin-left: auto;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+/* S-233: the threads keep their room for names: a little less padding on the inner side. */
+.learn-threads {
+  padding-right: var(--s-3);
+  padding-left: var(--s-4);
+}
+
+/* /jury (Phase 9, option 4b): what the next level means here, set quietly under the ways to start: a hairline, a small label, the summary's type. */
+.starters-goal {
+  max-width: 62ch;
+  margin-top: var(--s-7);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+.starters-goal-h {
+  margin: 0 0 var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.starters-goal ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.starters-goal li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--ink-2);
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+
+/* The short rule the ways to start already use (.text-button::before). */
+.starters-goal li::before {
+  content: '';
+  position: absolute;
+  top: 0.75em;
+  left: 0;
+  width: 9px;
+  border-top: 1px solid var(--ink-3);
+}

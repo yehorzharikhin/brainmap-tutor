@@ -1,0 +1,1108 @@
+import { brainTools, cleanSessionPayload, normalizeKind, salvageVisual, LEVEL_NAMES, notOnMap, parseOffMap, parseReplyActions, parseSessionBlocks, parseStepsBlock, parseVisual, resolveTopicRef, runTool, stripReplyBlocks, suitedKinds, askedKinds, visualShapes, VISUAL_SHAPES, type VisualKind, type BrainPort, type ToolDef } from '@brain/core';
+import { renderTopicContext, type TopicContextData } from './context';
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { and, asc, desc, eq, gt, gte, ne, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import type { BrainConfig } from '../config';
+import * as t from '../db/schema';
+import type { Store } from '../store';
+import type { Tutor } from '../tutor';
+import { Keys, type KeyProvider } from './keys';
+import { budgetTokens } from './pricing';
+import { usagePeriods, usageSince } from './usage';
+import { END_MESSAGE, modeById, tutorSystemPrompt, type TutorMode } from './prompt';
+import { VisualPrefs } from '../visual-prefs';
+import { MAX_SOURCE_CHARS } from '../sources';
+import { Steps } from '../steps';
+import { Pages } from '../pages';
+import { modeEffect, type LearningMode } from './learning-mode';
+import { ProviderError, type ChatImage, type ChatTurn, type Delta, type Provider, type ProviderSettings, type ToolSpec } from './types';
+
+/** What the browser receives, one JSON object per line, while a turn runs. */
+/** Something attached to a learner's message in Learn (S-63): a document's text or an image. */
+export const MAX_ATTACHMENTS = 6;
+/** Documents in one message, together: about as much as a first map reads. */
+const MAX_ATTACHED_CHARS = 90_000;
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] as const;
+const IMAGE_EXT: Record<(typeof IMAGE_TYPES)[number], string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
+export const AttachmentSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('text'), name: z.string().min(1).max(200), text: z.string().min(1).max(MAX_SOURCE_CHARS) }),
+  // About 5 MB of image, as base64.
+  z.object({ kind: z.literal('image'), name: z.string().min(1).max(200), mime: z.enum(IMAGE_TYPES), data: z.string().min(8).max(7_000_000).regex(/^[A-Za-z0-9+/=]+$/) }),
+]);
+export type Attachment = z.infer<typeof AttachmentSchema>;
+/** What a message keeps about its attachments, for showing them again. */
+interface AttachmentMeta {
+  kind: 'text' | 'image';
+  name: string;
+  chars?: number;
+  file?: string;
+}
+
+export type TurnEvent =
+  | { type: 'start'; threadId: string; mode: string; model: string; provider: string }
+  | { type: 'text'; text: string }
+  | { type: 'tool'; name: string; phase: 'start' | 'end'; ok?: boolean }
+  | { type: 'done'; messageId: number; tokens: number; costUsd: number | null }
+  | { type: 'budget'; used: number; budget: number }
+  | { type: 'error'; message: string };
+
+export interface AiSettings {
+  provider: string | null;
+  /** Per provider: the chosen models, and the models its endpoint was found to offer (S-108). */
+  models: Record<string, { strong?: string; light?: string; known?: string[] }>;
+  baseUrl: string;
+  /** Daily token budget (input + output, cache reads at a tenth); 0 = none. */
+  dailyBudget: number;
+  /** Providers that passed "Test connection" at least once. */
+  answered?: string[];
+}
+
+export const AiSettingsPatch = z.object({
+  provider: z.string().max(40).nullable().optional(),
+  models: z.record(z.string(), z.object({ strong: z.string().max(80).optional(), light: z.string().max(80).optional(), known: z.array(z.string().max(80)).max(40).optional() })).optional(),
+  baseUrl: z.string().max(300).optional(),
+  dailyBudget: z.number().int().min(0).max(100_000_000).optional(),
+});
+
+/** The whole prompt of "Test connection". */
+const CONNECTION_TEST = 'Connection test from Brain. Reply with the single word: Ready';
+
+/**
+ * S-73, S-282: once a thread's messages pass SUMMARIZE_AFTER characters, all
+ * but the last KEEP_RECENT fold into a summary; until then a turn carries every
+ * message since the last summary, each clipped, so the conversation only
+ * grows and each turn re-reads the last one from the cache.
+ */
+// S-282: high, now that the history is a cached prefix: a summary re-writes the context and the kept messages, a longer history is read back at a tenth of the price.
+const SUMMARIZE_AFTER = 32_000;
+const KEEP_RECENT = 6;
+const HISTORY_CLIP = 1500;
+const TOOL_RESULT_LIMIT = 20_000;
+const KEY_OF: Record<string, KeyProvider> = { anthropic: 'anthropic', openai: 'openai' };
+
+type Inject = (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown) => Promise<{ status: number; data: unknown }>;
+
+/**
+ * The in-app tutor (A18): per-topic threads on the learner's chosen provider,
+ * with the same tools as the MCP server (called in-process through the HTTP
+ * routes, so validation, Undo and the live push are the same), compact
+ * context, cached prompts, summaries of long threads, and a usage ledger.
+ */
+/** A past message as the next turn reads it (S-73): no app blocks, visuals named instead of carried, clipped. */
+function compactMessage(content: string): string {
+  const text = stripReplyBlocks(content).replace(/```visual[^\n]*\n([\s\S]*?)(?:```|$)/g, (_, body: string) => {
+    const kind = /"kind"\s*:\s*"([a-z-]+)"/.exec(body)?.[1] ?? 'visual';
+    const title = /"title"\s*:\s*"([^"]{1,80})"/.exec(body)?.[1];
+    return `[a ${kind} visual${title ? `: ${title}` : ''} was shown here]`;
+  });
+  return text.length > HISTORY_CLIP ? `${text.slice(0, HISTORY_CLIP)}… (cut)` : text;
+}
+
+
+/** S-292: the one-off request that repairs a visual spec. */
+const REPAIR_SYSTEM = 'You fix visual specs for a tutoring app. You get a JSON spec the app could not draw, the reason, and the JSON shapes of the kinds it uses. Answer with the corrected JSON object only: keep its content and intent, change only what the reason and the shapes require (an explorer stage needs title, text and a panel holding a full spec of another kind; a composite needs 2-3 panels). Formulas are arithmetic over the names the spec declares.';
+
+/** 8C: a topic where a derivation is likely to help (its words or its domain). */
+const MATHY = /\b(math|quant|science|ai|formula|equation|derivative|integral|theorem|proof|probabilit|statistic|matrix|matrices|vector|gradient|calculus|algebra|series|transform|regression|estimat|likelihood|entropy|energy|force|rate|law)/i;
+
+/** S-292: a message that asks for the whole idea as one large visual (the explorer). */
+const ASKS_FOR_EXPLORER = /\b(explorer|whole (?:idea|thing|concept|process|of)|big picture|all of it|end to end|step by step from)\b/i;
+
+/** S-282: a learner message reads next turn as it was sent, the app's notes included, so the cached prefix holds. */
+function withNotes(content: string, meta: unknown): string {
+  const notes = (meta as { notes?: unknown } | null)?.notes;
+  return typeof notes === 'string' && notes ? `${content}\n\n${notes}` : content;
+}
+
+/** S-295: how long a deleted chat can still be put back (the toast offers Undo for 6 s). */
+export const HOLD_MS = 5 * 60_000;
+
+export class ChatTutor {
+  readonly keys: Keys;
+  private readonly tools: ToolDef[] = brainTools().filter((d) => d.inApp);
+  private readonly specs: ToolSpec[] = this.tools.map((d) => {
+    const { $schema: _, ...schema } = z.toJSONSchema(z.object(d.shape), { io: 'input', unrepresentable: 'any' }) as Record<string, unknown>;
+    return { name: d.name, description: d.description, inputSchema: schema };
+  });
+  private systemCache: Map<string, string> | null = null;
+  private readonly beats = new Map<string, ReturnType<typeof setInterval>>();
+  private readonly running = new Set<string>();
+
+  constructor(
+    private readonly store: Store,
+    private readonly tutor: Tutor,
+    private readonly config: BrainConfig,
+    readonly providers: Provider[],
+    private readonly inject: Inject,
+  ) {
+    this.keys = new Keys(config);
+    this.visuals = new VisualPrefs(store, tutor);
+    this.steps = new Steps(store);
+    this.pages = new Pages(store);
+  }
+
+  /** A3: verdicts on visuals and what the tutor reads from them. */
+  readonly visuals: VisualPrefs;
+  /** S-126: the steps a level is walked in. */
+  readonly steps: Steps;
+  /** S-230: pages the tutor wrote, kept per topic. */
+  readonly pages: Pages;
+  /** Threads whose visual ratings changed since their context was built; the next turn carries the new guidance. */
+  readonly visualNews = new Set<string>();
+  /** The last visual in a thread that could not be drawn, told to the model on the next turn. */
+  private visualErrors = new Map<string, string>();
+  /** S-288: a thread's summary while it is being written (the evals wait for it, so runs compare). */
+  readonly summarizing = new Map<string, Promise<boolean>>();
+  /** S-295: chats deleted a moment ago, kept only in memory until Undo is no longer offered. */
+  private readonly removed = new Map<string, { thread: typeof t.threads.$inferSelect; messages: Array<typeof t.threadMessages.$inferSelect>; at: number }>();
+  /** Rolls for exploring a less-tried visual kind (A3); replaced in tests. */
+  random: () => number = Math.random;
+
+  get toolNames(): string[] {
+    return this.tools.map((d) => d.name);
+  }
+
+  private get db() {
+    return this.store.db;
+  }
+
+  // ----- settings and providers -----
+
+  settings(): AiSettings {
+    const raw = (this.tutor.profile().preferences as { ai?: Partial<AiSettings> }).ai ?? {};
+    return { provider: raw.provider ?? null, models: raw.models ?? {}, baseUrl: raw.baseUrl ?? '', dailyBudget: raw.dailyBudget ?? 0, answered: raw.answered ?? [] };
+  }
+
+  updateSettings(patch: z.infer<typeof AiSettingsPatch>): AiSettings {
+    const current = this.settings();
+    const next: AiSettings = { ...current, ...patch, models: { ...current.models, ...(patch.models ?? {}) } } as AiSettings;
+    this.tutor.updateSettings({ ai: next } as never);
+    return this.settings();
+  }
+
+  /** Whether this provider has ever answered here: a passed test or any recorded use. Only the subscription needs it. */
+  hasAnswered(providerId: string): boolean {
+    if (!this.providers.find((p) => p.id === providerId)?.subscription) return true;
+    if (this.settings().answered?.includes(providerId)) return true;
+    return this.db.select({ id: t.aiUsage.id }).from(t.aiUsage).where(eq(t.aiUsage.providerId, providerId)).limit(1).all().length > 0;
+  }
+
+  providerSettings(provider: Provider): ProviderSettings {
+    const key = KEY_OF[provider.id];
+    return { apiKey: key ? this.keys.get(key) : undefined, baseUrl: provider.id === 'openai' ? this.settings().baseUrl || undefined : undefined };
+  }
+
+  async providersView() {
+    const settings = this.settings();
+    const list = await Promise.all(
+      this.providers.map(async (p) => {
+        const key = KEY_OF[p.id];
+        const chosen = settings.models[p.id] ?? {};
+        return {
+          id: p.id,
+          label: p.label,
+          blurb: p.blurb,
+          needsKey: p.needsKey,
+          setup: p.subscription?.setup(process.platform) ?? null,
+          keySource: key ? this.keys.source(key) : null,
+          status: await p.status(this.providerSettings(p)).catch(() => ({ ready: false, detail: 'Could not check.' })),
+          models: { strong: chosen.strong ?? p.models.strong, light: chosen.light ?? p.models.light, choices: chosen.known?.length ? chosen.known : p.models.choices },
+        };
+      }),
+    );
+    const active = await this.activeProvider();
+    // Connected means the learner chose a provider and it is set up; until then the app opens "Connect your AI".
+    // The subscription is "found on this computer" long before it is signed in: it counts once it has answered (R2 friction 3).
+    const connected = Boolean(settings.provider && list.find((p) => p.id === settings.provider)?.status.ready && this.hasAnswered(settings.provider));
+    return { providers: list, active: active?.id ?? null, connected, settings, keysFile: this.config.privateDir ? 'private/.env' : '.demo-data/.env' };
+  }
+
+  /**
+   * "Test connection": one tiny request to a provider with its light model,
+   * so the learner sees it work (or why not) before relying on it.
+   */
+  async testConnection(providerId?: string): Promise<{ ok: true; provider: string; model: string; ms: number; reply: string } | { ok: false; provider: string | null; detail: string }> {
+    const provider = providerId ? this.providers.find((p) => p.id === providerId) : await this.activeProvider();
+    if (!provider) return { ok: false, provider: providerId ?? null, detail: 'Choose one of the options first.' };
+    const settings = this.providerSettings(provider);
+    const status = await provider.status(settings).catch(() => ({ ready: false, detail: 'Could not check.' }));
+    if (!status.ready) return { ok: false, provider: provider.id, detail: status.detail };
+    let model = this.modelFor(provider, 'light');
+    const signal = AbortSignal.timeout(90_000);
+    const started = Date.now();
+    let reply = '';
+    // S-108: when the endpoint lists its models and ours is not among them, use the best ones it has.
+    const offered = provider.listModels ? await provider.listModels(settings, AbortSignal.timeout(15_000)).catch(() => []) : [];
+    if (offered.length > 0 && !offered.includes(model)) {
+      const light = offered.find((m) => /mini|nano|small|lite|haiku/i.test(m)) ?? offered[0]!;
+      const current = this.settings().models[provider.id] ?? {};
+      this.updateSettings({ models: { [provider.id]: { strong: offered.includes(current.strong ?? provider.models.strong) ? (current.strong ?? provider.models.strong) : offered[0]!, light, known: offered.slice(0, 12) } } });
+      model = light;
+    } else if (offered.length > 0) {
+      this.updateSettings({ models: { [provider.id]: { ...this.settings().models[provider.id], known: offered.slice(0, 12) } } });
+    }
+    try {
+      for await (const delta of provider.chat(
+        { system: CONNECTION_TEST, context: '', history: [], user: 'Are you there?', model, effort: 'low', tools: [], runTool: async () => ({ ok: false, text: 'No tools here.' }), signal },
+        settings,
+      )) {
+        if (delta.type === 'text') reply += delta.text;
+        if (delta.type === 'usage') this.record(provider.id, delta.model, null, 'test', delta.usage);
+      }
+    } catch (error) {
+      const detail = signal.aborted ? 'No answer within 90 seconds.' : error instanceof Error ? error.message : 'The request failed.';
+      return { ok: false, provider: provider.id, detail };
+    }
+    if (!reply.trim()) return { ok: false, provider: provider.id, detail: 'The model answered with nothing.' };
+    const answered = this.settings().answered ?? [];
+    if (!answered.includes(provider.id)) this.tutor.updateSettings({ ai: { ...this.settings(), answered: [...answered, provider.id] } } as never);
+    return { ok: true, provider: provider.id, model, ms: Date.now() - started, reply: reply.trim().slice(0, 80) };
+  }
+
+  /**
+   * Dictation through the connected provider (S-62). `null` when it has no
+   * speech to text, so the browser falls back to its local model.
+   */
+  async transcribe(wav: Uint8Array): Promise<string | null> {
+    const provider = await this.activeProvider();
+    if (!provider?.transcribe) return null;
+    try {
+      return await provider.transcribe(wav, this.providerSettings(provider), AbortSignal.timeout(60_000));
+    } catch (error) {
+      if (error instanceof ProviderError) return null;
+      throw error;
+    }
+  }
+
+  /** The chosen provider, or the first ready one. */
+  /** S-231: whether the model in use can search the web (and which one it is). */
+  async webAccess(): Promise<{ provider: string | null; browses: boolean }> {
+    const provider = await this.activeProvider();
+    return { provider: provider?.label ?? null, browses: Boolean(provider?.browses) };
+  }
+
+  async activeProvider(): Promise<Provider | null> {
+    const chosen = this.providers.find((p) => p.id === this.settings().provider);
+    if (chosen) return chosen;
+    for (const p of this.providers) {
+      if ((await p.status(this.providerSettings(p)).catch(() => ({ ready: false }))).ready) return p;
+    }
+    return null;
+  }
+
+  modelFor(provider: Provider, tier: 'strong' | 'light' | 'cheap'): string {
+    const chosen = this.settings().models[provider.id] ?? {};
+    // S-282: the cheap model only while the learner keeps the default light one (an endpoint of their own may not have it).
+    if (tier === 'cheap') return chosen.light ?? provider.models.cheap ?? provider.models.light;
+    return (tier === 'strong' ? chosen.strong : chosen.light) ?? provider.models[tier];
+  }
+
+  // ----- usage -----
+
+  usedToday(now = new Date()): number {
+    const day = now.toLocaleDateString('en-CA');
+    const rows = this.db.select().from(t.aiUsage).where(eq(t.aiUsage.day, day)).all();
+    return rows.reduce((sum, r) => sum + budgetTokens(r), 0);
+  }
+
+  usage(now = new Date()) {
+    const since = new Date(now.getTime() - 6 * 86_400_000).toLocaleDateString('en-CA');
+    const ledger = this.db.select().from(t.aiUsage).where(gte(t.aiUsage.day, [since, usageSince(now)].sort()[0]!)).all();
+    const rows = ledger.filter((r) => r.day >= since);
+    const days = new Map<string, { day: string; tokens: number; costUsd: number; calls: number }>();
+    for (const r of rows) {
+      const d = days.get(r.day) ?? { day: r.day, tokens: 0, costUsd: 0, calls: 0 };
+      d.tokens += budgetTokens(r);
+      d.costUsd += r.costUsd ?? 0;
+      d.calls += 1;
+      days.set(r.day, d);
+    }
+    const today = now.toLocaleDateString('en-CA');
+    const plans = new Set(this.providers.filter((p) => p.subscription).map((p) => p.id));
+    return {
+      today: days.get(today) ?? { day: today, tokens: 0, costUsd: 0, calls: 0 },
+      week: [...days.values()].sort((a, b) => a.day.localeCompare(b.day)),
+      budget: this.settings().dailyBudget,
+      // S-195: today, this week and this month, tokens in and out and what they cost.
+      periods: usagePeriods(ledger, now, (id) => plans.has(id)),
+    };
+  }
+
+  // ----- threads -----
+
+  threads() {
+    const rows = this.db
+      .select({ thread: t.threads, title: t.topics.title, level: t.mastery.level })
+      .from(t.threads)
+      .leftJoin(t.topics, eq(t.topics.id, t.threads.topicId))
+      .leftJoin(t.mastery, eq(t.mastery.topicId, t.threads.topicId))
+      .orderBy(desc(t.threads.updatedAt))
+      .all();
+    // A thread that was only opened, never used, stays out of the list.
+    const used = new Set(this.db.selectDistinct({ id: t.threadMessages.threadId }).from(t.threadMessages).all().map((r) => r.id));
+    return rows.filter(({ thread }) => used.has(thread.id)).map(({ thread, title, level }) => {
+      const last = this.db
+        .select()
+        .from(t.threadMessages)
+        .where(and(eq(t.threadMessages.threadId, thread.id), eq(t.threadMessages.role, 'assistant')))
+        .orderBy(desc(t.threadMessages.id))
+        .limit(1)
+        .get();
+      return { id: thread.id, topicId: thread.topicId, title: title ?? thread.topicId, level: level ?? 0, mode: thread.mode, updatedAt: thread.updatedAt, preview: last ? preview(last.content) : '' };
+    });
+  }
+
+  thread(id: string) {
+    const thread = this.db.select().from(t.threads).where(eq(t.threads.id, id)).get();
+    if (!thread) return null;
+    const messages = this.db
+      .select()
+      .from(t.threadMessages)
+      .where(eq(t.threadMessages.threadId, id))
+      .orderBy(asc(t.threadMessages.id))
+      .all()
+      .filter((m) => !(m.meta as { hidden?: boolean } | null)?.hidden)
+      .map((m) => ({ id: m.id, role: m.role, content: m.content, meta: m.meta ?? {}, createdAt: m.createdAt }));
+    const topic = this.db.select({ title: t.topics.title }).from(t.topics).where(eq(t.topics.id, thread.topicId)).get();
+    return { id: thread.id, topicId: thread.topicId, title: topic?.title ?? thread.topicId, mode: thread.mode, targetLevel: thread.targetLevel, providerId: thread.providerId, running: this.running.has(id), messages };
+  }
+
+  /** The topic's thread, created when missing. One thread per topic keeps a topic's story in one place. */
+  openThread(topicId: string, now = new Date()): string {
+    const existing = this.db.select({ id: t.threads.id }).from(t.threads).where(eq(t.threads.topicId, topicId)).get();
+    if (existing) return existing.id;
+    if (!this.db.select({ id: t.topics.id }).from(t.topics).where(eq(t.topics.id, topicId)).get()) throw new ProviderError(`No topic ${topicId}.`);
+    const id = `th-${topicId}-${now.getTime().toString(36)}`;
+    const iso = now.toISOString();
+    this.db.insert(t.threads).values({ id, topicId, mode: 'learn', providerId: '', createdAt: iso, updatedAt: iso }).run();
+    return id;
+  }
+
+  /**
+   * S-295: deletes a chat, the thread row and its messages only (sessions, levels, steps, notes, pages and visual
+   * verdicts stay). What was removed is held in memory for `HOLD_MS`, so the toast's Undo can put it back.
+   */
+  removeThread(id: string, now = Date.now()): 'missing' | 'running' | 'ok' {
+    const thread = this.db.select().from(t.threads).where(eq(t.threads.id, id)).get();
+    if (!thread) return 'missing';
+    if (this.running.has(id)) return 'running';
+    const messages = this.db.select().from(t.threadMessages).where(eq(t.threadMessages.threadId, id)).orderBy(asc(t.threadMessages.id)).all();
+    this.db.transaction((tx) => {
+      tx.delete(t.threadMessages).where(eq(t.threadMessages.threadId, id)).run();
+      tx.delete(t.threads).where(eq(t.threads.id, id)).run();
+    });
+    this.visualNews.delete(id);
+    this.visualErrors.delete(id);
+    this.prune(now);
+    this.removed.set(id, { thread, messages, at: now });
+    return 'ok';
+  }
+
+  /** Puts a chat deleted in the last `HOLD_MS` back as it was. A new chat on the same topic that is still empty gives way. */
+  restoreThread(id: string, now = Date.now()): 'gone' | 'taken' | 'ok' {
+    this.prune(now);
+    const held = this.removed.get(id);
+    if (!held) return 'gone';
+    const other = this.db.select({ id: t.threads.id }).from(t.threads).where(eq(t.threads.topicId, held.thread.topicId)).get();
+    if (other && this.db.select({ id: t.threadMessages.id }).from(t.threadMessages).where(eq(t.threadMessages.threadId, other.id)).limit(1).get()) return 'taken';
+    this.db.transaction((tx) => {
+      if (other) tx.delete(t.threads).where(eq(t.threads.id, other.id)).run();
+      tx.insert(t.threads).values(held.thread).run();
+      for (const message of held.messages) tx.insert(t.threadMessages).values(message).run();
+    });
+    this.removed.delete(id);
+    return 'ok';
+  }
+
+  private prune(now: number): void {
+    for (const [id, held] of this.removed) if (now - held.at > HOLD_MS) this.removed.delete(id);
+  }
+
+  private add(threadId: string, role: 'user' | 'assistant' | 'event', content: string, meta: Record<string, unknown> = {}): number {
+    const iso = new Date().toISOString();
+    const row = this.db.insert(t.threadMessages).values({ threadId, role, content, meta, createdAt: iso }).returning({ id: t.threadMessages.id }).get();
+    this.db.update(t.threads).set({ updatedAt: iso }).where(eq(t.threads.id, threadId)).run();
+    return row.id;
+  }
+
+  // ----- context -----
+
+  private system(session?: string): string {
+    // Read once per process (one per learning mode, S-282, S-292): the skill file changes only between releases, and a stable prompt is what makes caching work.
+    const mode = this.learningModeId();
+    // S-293: one prompt per learning mode and session mode (a quiz's prompt has no learning-session or steps sections).
+    const key = `${mode}:${session ?? ''}`;
+    this.systemCache ??= new Map();
+    if (!this.systemCache.has(key)) this.systemCache.set(key, tutorSystemPrompt(this.config.repoRoot, this.config.dataDir, mode, session));
+    return this.systemCache.get(key)!;
+  }
+
+  /** Compact context (S-73): this topic as short lines, its cluster, recent learning elsewhere (threads share memory), and the shapes of the visuals that suit it. */
+  async buildContext(topicId: string, now = new Date()): Promise<string> {
+    const res = await this.inject('GET', `/api/topics/${encodeURIComponent(topicId)}/context`);
+    if (res.status !== 200) throw new ProviderError(`Could not read topic ${topicId}.`);
+    const data = res.data as TopicContextData;
+    const recent = this.db
+      .select({ topicId: t.sessions.topicId, title: t.topics.title, type: t.sessions.type, at: t.sessions.startedAt, levelAfter: t.sessions.levelAfter, summary: t.sessions.summary })
+      .from(t.sessions)
+      .leftJoin(t.topics, eq(t.topics.id, t.sessions.topicId))
+      .where(and(ne(t.sessions.topicId, topicId), sql`${t.sessions.summary} is not null`))
+      .orderBy(desc(t.sessions.startedAt))
+      .limit(3)
+      .all();
+    // A25: the courses this topic is part of; their materials are read on demand.
+    const courseList = ((await this.inject('GET', '/api/courses')).data as { title: string; topicIds: string[]; materials: { name: string }[]; exams?: { title: string; date: string | null; topicIds: string[] }[] }[] | null) ?? [];
+    const inCourses = courseList.filter((c) => c.topicIds.includes(topicId));
+    const courses = inCourses.length
+      ? `Part of the learner's course${inCourses.length > 1 ? 's' : ''} ${inCourses.map((c) => `"${c.title}" (materials: ${c.materials.map((m) => m.name).join(', ') || 'none'})`).join(' and ')}. When the course's framing, notation or exercises matter, read them with get_course_materials and teach to the course.${(() => {
+          // S-142: the exams this topic is in, so the tutor teaches to what will be asked.
+          const exams = inCourses.flatMap((c) => (c.exams ?? []).filter((e) => e.topicIds.includes(topicId)).map((e) => `"${e.title}"${e.date ? ` on ${e.date}` : ''}`));
+          return exams.length ? ` This topic is in the exam${exams.length > 1 ? 's' : ''} ${exams.join(' and ')}: favour exam-style problems${exams.length > 1 ? ', and when you mention an exam, name every one it is in' : ''}.` : '';
+        })()}`
+      : '';
+    const graph = this.store.graph();
+    const state = this.store.state();
+    const siblings = graph.topics
+      .filter((x) => x.clusterId === data.topic.clusterId && x.id !== topicId)
+      .map((x) => ({ topicId: x.id, title: x.title, level: state.mastery.get(x.id)?.level ?? 0 }));
+    const domainId = this.store.index().domainOf.get(topicId) ?? null;
+    const ranked = this.visuals.ranking(domainId).kinds.filter((k) => k.score > 0.2).map((k) => k.kind);
+    const suited = suitedKinds(`${data.topic.title} ${data.topic.summary ?? ''} ${data.cluster?.name ?? ''}`, ranked, this.learningMode().shapes);
+    // S-292: Max learning asks for an explorer when a level hangs together, so its shape must be at hand (without it, stages came without their panel).
+    // 8C (S-297, S-298): the big picture and the contrast carry the owner's teaching principles on any topic; a derivation where the topic is mathematical.
+    const topicText = `${data.topic.title} ${data.topic.summary ?? ''} ${data.cluster?.name ?? ''} ${domainId ?? ''}`;
+    const always: VisualKind[] = ['concept-map', 'contrast', ...(MATHY.test(topicText) ? (['derivation'] as VisualKind[]) : [])];
+    const base = [...new Set([...always, ...suited.filter((k) => !always.includes(k))])];
+    const kinds: VisualKind[] = this.learningModeId() === 'max' ? [...base, 'explorer'] : base;
+    const stepLines = this.steps.forTutor(topicId);
+    return (stepLines ? (ctx: string) => `${ctx}\n\n${stepLines}` : (ctx: string) => ctx)(renderTopicContext(data, {
+      today: now.toLocaleDateString('en-CA'),
+      siblings,
+      courses,
+      recentElsewhere: recent.map((s) => `- ${s.at.slice(0, 10)} ${s.title ?? s.topicId} (${s.topicId}) ${s.type}${s.levelAfter != null ? ` → ${LEVEL_NAMES[s.levelAfter]}` : ''}: ${(s.summary ?? '').slice(0, 200)}`),
+      visual: kinds.length ? `${this.visuals.guidance(topicId)}\n\n${visualShapes(kinds)}` : this.visuals.guidance(topicId),
+    }));
+  }
+
+  /**
+   * S-152: a topic the map lacks is offered once. Names offered before are
+   * left out, unless the learner's own message asks to add something.
+   */
+  private notOfferedBefore(names: string[], said: string): string[] {
+    if (names.length === 0) return names;
+    const before = new Set(((this.tutor.appSetting('offmapOffered') as string[] | undefined) ?? []).map((n) => n.toLowerCase()));
+    const asked = /\b(add|map)\b/i.test(said.replace(/\[Note from the app[\s\S]*$/, ''));
+    const fresh = asked ? names : names.filter((n) => !before.has(n.trim().toLowerCase()));
+    const next = [...before, ...fresh.map((n) => n.trim().toLowerCase())];
+    if (next.length !== before.size) this.tutor.setAppSetting('offmapOffered', [...new Set(next)].slice(-300));
+    return fresh;
+  }
+
+  /** S-157: the learner's learning mode (Settings), as what it changes. */
+  private learningMode() {
+    return modeEffect(this.learningModeId());
+  }
+
+  learningModeId(): LearningMode {
+    const id = (this.tutor.appSetting('app') as { learningMode?: string } | undefined)?.learningMode;
+    return id === 'efficient' || id === 'max' ? id : 'balanced';
+  }
+
+  // ----- a turn -----
+
+  private port(threadId: string): BrainPort {
+    const call = async <T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> => {
+      const res = await this.inject(method, path, body ?? (method === 'GET' ? undefined : {}));
+      if (res.status >= 400) throw new Error((res.data as { error?: string } | null)?.error ?? `Brain answered ${res.status} for ${path}.`);
+      return res.data as T;
+    };
+    return {
+      get: (path) => call('GET', path),
+      post: (path, body) => call('POST', path, body),
+      put: (path, body) => call('PUT', path, body),
+      watch: (sessionId) => {
+        clearInterval(this.beats.get(threadId));
+        // Stops by itself once the session is over (recorded, ended in the app, or reaped).
+        const beat = () =>
+          void this.inject('POST', '/api/sessions/beat', { sessionId })
+            .then((res) => (res.data as { open?: boolean } | null)?.open === false && this.unbeat(threadId, timer))
+            .catch(() => {});
+        const timer: ReturnType<typeof setInterval> = setInterval(beat, 8000);
+        beat();
+        timer.unref?.();
+        this.beats.set(threadId, timer);
+        // A session left open in the app ends after half an hour without a turn.
+        setTimeout(() => this.unbeat(threadId, timer), 30 * 60_000).unref?.();
+      },
+      unwatch: () => this.unbeat(threadId),
+    };
+  }
+
+  private unbeat(threadId: string, only?: ReturnType<typeof setInterval>): void {
+    const timer = this.beats.get(threadId);
+    if (!timer || (only && timer !== only)) return;
+    clearInterval(timer);
+    this.beats.delete(threadId);
+  }
+
+  private history(threadId: string, after: number, exclude: number): ChatTurn[] {
+    return this.db
+      .select()
+      .from(t.threadMessages)
+      .where(and(eq(t.threadMessages.threadId, threadId), gt(t.threadMessages.id, after)))
+      .orderBy(asc(t.threadMessages.id))
+      .all()
+      .filter((m) => m.id !== exclude && (m.role === 'user' || m.role === 'assistant') && m.content.trim())
+      .map((m) => ({ role: m.role as 'user' | 'assistant', content: withNotes(compactMessage(m.content), m.meta) }));
+  }
+
+  /**
+   * Runs one turn: a new session (mode) or a learner message. Emits events as
+   * they happen; resolves when the reply is stored.
+   */
+  async turn(threadId: string, input: { text?: string; mode?: string; target?: number; end?: boolean; confirm?: boolean; attachments?: Attachment[] }, emit: (e: TurnEvent) => void, signal: AbortSignal): Promise<void> {
+    let thread = this.db.select().from(t.threads).where(eq(t.threads.id, threadId)).get();
+    if (!thread) return emit({ type: 'error', message: 'No such thread.' });
+    if (this.running.has(threadId)) return emit({ type: 'error', message: 'The tutor is still answering in this thread.' });
+    const provider = await this.activeProvider();
+    if (!provider) return emit({ type: 'error', message: 'Connect a model in Settings first.' });
+
+    const budget = this.settings().dailyBudget;
+    const used = this.usedToday();
+    if (budget > 0 && used >= budget && !input.confirm) return emit({ type: 'budget', used, budget });
+
+    const mode: TutorMode | undefined = input.mode ? modeById(input.mode) : modeById(thread.mode);
+    if (input.mode && !mode) return emit({ type: 'error', message: `Unknown mode ${input.mode}.` });
+    const level = this.db.select({ level: t.mastery.level }).from(t.mastery).where(eq(t.mastery.topicId, thread.topicId)).get()?.level ?? 0;
+    const topic = this.db.select({ title: t.topics.title }).from(t.topics).where(eq(t.topics.id, thread.topicId)).get();
+
+    this.running.add(threadId);
+    try {
+      // A provider change mid-thread cannot resume the other provider's conversation; the history is replayed as text instead.
+      const switched = thread.providerId !== provider.id;
+      let freshContext = false;
+      if (input.mode || !thread.context || switched) {
+        const context = await this.buildContext(thread.topicId);
+        freshContext = true;
+        this.db
+          .update(t.threads)
+          .set({ context, mode: mode?.id ?? thread.mode, targetLevel: input.mode ? (input.target ?? null) : thread.targetLevel, providerId: provider.id, ...(switched ? { externalId: null } : {}) })
+          .where(eq(t.threads.id, threadId))
+          .run();
+        thread = this.db.select().from(t.threads).where(eq(t.threads.id, threadId)).get()!;
+      }
+
+      // S-282: the app's notes are kept with the learner's message, so the next turn reads it back exactly as it was sent.
+      const notes = this.turnNotes(threadId, thread.topicId, freshContext, thread.mode === 'learn' || thread.mode === 'relearn', input.text);
+      const noted = notes ? { notes } : {};
+      let userText: string;
+      let userId: number;
+      let images: ChatImage[] = [];
+      let shown: { key: string; kind: string }[] = [];
+      if (input.mode && mode) {
+        const target = input.target ?? undefined;
+        this.add(threadId, 'event', `${mode.label}${target ? ` · ${LEVEL_NAMES[target]}` : ''}`, { mode: mode.id, target: target ?? null });
+        userText = mode.kickoff({ title: topic?.title ?? thread.topicId, level }, target);
+        userId = this.add(threadId, 'user', userText, { hidden: true, ...noted });
+      } else if (input.end) {
+        userText = END_MESSAGE;
+        userId = this.add(threadId, 'user', userText, { hidden: true, end: true, ...noted });
+      } else {
+        const typed = (input.text ?? '').trim();
+        const attached = input.attachments ?? [];
+        if (!typed && !attached.length) return emit({ type: 'error', message: 'Nothing to send.' });
+        // A23: how the learner moved on from the visuals in the last reply.
+        shown = this.lastReplyVisuals(threadId);
+        for (const v of shown) {
+          const use = this.visuals.useOf(v.key);
+          this.visuals.signal({ key: v.key, kind: v.kind, topicId: thread.topicId, threadId, followup: typed.includes('?'), skipped: !use || (use.viewMs < 3000 && use.interactions === 0) });
+        }
+        const message = this.withAttachments(typed, attached);
+        userText = message.content;
+        images = message.images;
+        userId = this.add(threadId, 'user', userText, { ...message.meta, ...noted });
+      }
+
+      // S-157: the learning mode may run every turn on the light model, or every turn on the strong one.
+      const tier = this.learningMode().tier(mode?.tier ?? 'strong');
+      const model = this.modelFor(provider, tier);
+      emit({ type: 'start', threadId, mode: thread.mode, model, provider: provider.id });
+      const port = this.port(threadId);
+      // S-73: the app opens the session itself (no start_session round trip for the model).
+      if (input.mode && mode) await this.openSession(thread.topicId, mode, input.target, port);
+
+      const resume = provider.keepsHistory && thread.externalId ? thread.externalId : null;
+      const history = resume ? [] : this.history(threadId, thread.summarizedUpTo, userId);
+      const context = thread.context ?? '';
+      const said = withNotes(userText, noted);
+      // A resumed Claude Code session keeps its first system prompt; a refreshed context travels with the message instead.
+      const user = resume && freshContext ? `${context}\n\n---\n\n${said}` : said;
+
+      let text = '';
+      const tools: { name: string; ok: boolean }[] = [];
+      let tokens = 0;
+      let costUsd: number | null = null;
+      // Developer mode (S-77) shows each turn's tokens by kind and its duration.
+      const usage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0, ms: 0 };
+      const started = Date.now();
+      let failure: string | null = null;
+      try {
+        for await (const delta of provider.chat(
+          {
+            system: this.system(thread.mode),
+            context,
+            thread: true,
+            ...(thread.summary ? { summary: thread.summary } : {}),
+            history,
+            user,
+            ...(images.length ? { images } : {}),
+            model,
+            effort: 'low',
+            tools: input.end ? [] : this.lookups(thread.topicId),
+            runTool: (name, args) => this.callTool(name, args, port),
+            externalId: resume,
+            signal,
+          },
+          this.providerSettings(provider),
+        )) {
+          this.handle(delta, threadId, provider, tier, emit, { sessionMode: thread.mode, started }, (d) => {
+            if (d.type === 'text') text += d.text;
+            if (d.type === 'tool' && d.phase === 'end') tools.push({ name: d.name, ok: d.ok !== false });
+            if (d.type === 'usage') {
+              tokens += budgetTokens(d.usage);
+              costUsd = d.usage.costUsd;
+              usage.input += d.usage.inputTokens;
+              usage.cacheRead += d.usage.cacheReadTokens;
+              usage.cacheWrite += d.usage.cacheWriteTokens;
+              usage.output += d.usage.outputTokens;
+            }
+          });
+        }
+      } catch (error) {
+        failure = error instanceof ProviderError ? error.message : `The tutor stopped: ${(error as Error).message}`;
+      }
+      if (signal.aborted && !failure) failure = 'Stopped.';
+      // S-230: a page the reply wrote is kept with the topic; the reply keeps a reference to it.
+      if (!failure) text = this.pages.extract(text, thread.topicId);
+      // S-292: a visual that does not validate gets one repair round, then its valid parts; the learner never sees an error or raw JSON.
+      if (!failure) text = await this.repairVisuals(text, provider, threadId, thread.mode, emit, tools);
+      // S-72: topics the reply names that the map lacks, offered under it as "Add to map".
+      const offMap = mode?.tier === 'light' ? [] : this.notOfferedBefore(notOnMap(parseOffMap(text), this.store.graph()), userText);
+      // S-73: what the reply writes back (known topics, a preference, the next topic; the session and note when it ends).
+      const wrote = failure ? { next: null } : await this.applyBlocks(text, thread.topicId, thread.mode, Boolean(input.end), port, emit, tools);
+      usage.ms = Date.now() - started;
+      const messageId = text.trim() || failure ? this.add(threadId, 'assistant', text, { model, provider: provider.id, tools, tokens, costUsd, usage, ...(offMap.length ? { offMap } : {}), ...(wrote.next ? { next: wrote.next } : {}), ...(failure ? { error: failure } : {}) }) : 0;
+      this.checkVisuals(threadId, text);
+      // A23: the reply's first words say how the answer to the last visual's question went.
+      const answer = shown.length && !failure ? answerOutcome(text) : null;
+      if (answer) for (const v of shown) this.visuals.signal({ key: v.key, kind: v.kind, topicId: thread.topicId, threadId, nextAnswer: answer });
+      if (failure) emit({ type: 'error', message: failure });
+      else emit({ type: 'done', messageId, tokens, costUsd });
+      if (!provider.keepsHistory && !failure && !input.end) {
+        const pending = this.maybeSummarize(threadId, provider).catch(() => false);
+        this.summarizing.set(threadId, pending);
+        void pending.finally(() => this.summarizing.get(threadId) === pending && this.summarizing.delete(threadId));
+      }
+      // A provider whose tools run in another process (Claude Code over MCP) leaves the session to us between turns.
+      await this.keepAlive(threadId, thread.topicId, port);
+    } finally {
+      this.running.delete(threadId);
+    }
+  }
+
+  private get attachDir(): string {
+    return join(dirname(this.config.dbPath), 'attachments');
+  }
+
+  /**
+   * A learner's message with what they attached (S-63). Documents become text
+   * the model reads in this turn and in the history after it; images go to the
+   * model with this turn and are kept as files, so the thread can show them
+   * again; later turns carry only a line naming them.
+   */
+  private withAttachments(typed: string, attached: Attachment[]): { content: string; meta?: Record<string, unknown>; images: ChatImage[] } {
+    if (!attached.length) return { content: typed, images: [] };
+    const parts = [typed || '(See what I attached.)'];
+    const kept: AttachmentMeta[] = [];
+    const images: ChatImage[] = [];
+    let room = MAX_ATTACHED_CHARS;
+    for (const a of attached) {
+      if (a.kind === 'text') {
+        const text = a.text.slice(0, Math.max(0, room));
+        room -= text.length;
+        const cut = text.length < a.text.length ? ' (cut short: too long to send whole)' : '';
+        parts.push(text ? `[Attached document: ${a.name}${cut}]\n${text}\n[End of ${a.name}]` : `[Attached document: ${a.name}, left out: the message was already too long]`);
+        kept.push({ kind: 'text', name: a.name, chars: text.length });
+      } else {
+        if (!existsSync(this.attachDir)) mkdirSync(this.attachDir, { recursive: true });
+        const file = `${randomUUID()}.${IMAGE_EXT[a.mime]}`;
+        writeFileSync(join(this.attachDir, file), Buffer.from(a.data, 'base64'));
+        images.push({ mime: a.mime, data: a.data });
+        parts.push(`[Attached image: ${a.name}]`);
+        kept.push({ kind: 'image', name: a.name, file });
+      }
+    }
+    return { content: parts.join('\n\n'), meta: { text: typed, attachments: kept }, images };
+  }
+
+  /** An attached image by its file name, for the thread view. */
+  attachment(file: string): { mime: string; data: Buffer } | null {
+    const m = /^[0-9a-f-]{36}\.(png|jpg|gif|webp)$/.exec(file);
+    if (!m) return null;
+    const path = join(this.attachDir, file);
+    if (!existsSync(path)) return null;
+    const mime = { png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' }[m[1] as 'png'];
+    return { mime, data: readFileSync(path) };
+  }
+
+  /**
+   * Quiet notes from the app that ride along with the learner's message (never
+   * stored in the thread): a visual that failed to draw, ratings given since
+   * the context was built, and now and then a less-tried visual kind to use if
+   * it fits (A3).
+   */
+  private turnNotes(threadId: string, topicId: string, freshContext: boolean, learning = false, typed = ''): string {
+    const notes: string[] = [];
+    // S-292: an explorer asked for where its shape is not in the context.
+    if (this.learningModeId() !== 'max' && ASKS_FOR_EXPLORER.test(typed)) notes.push(`The learner asks for the whole idea at once; the explorer's shape: ${visualShapes(['explorer'])}`);
+    // 8C: a kind asked for by name travels with its shape (the context holds only a few).
+    const asked = askedKinds(typed);
+    if (asked.length) notes.push(`If you draw it: ${visualShapes(asked)}`);
+    // S-126: the context was built when the thread started; where the learner stands in the steps travels with each message.
+    const progress = learning && !freshContext ? this.steps.progress(topicId) : null;
+    if (progress?.next) notes.push(`Steps: ${progress.done} of ${progress.total} done; now step ${progress.next.position}, "${progress.next.title}".`);
+    const failed = this.visualErrors.get(threadId);
+    if (failed) notes.push(`Your last visual could not be drawn (${failed}); follow the visual format exactly.`);
+    this.visualErrors.delete(threadId);
+    if (this.visualNews.delete(threadId) && !freshContext) {
+      const guidance = this.visuals.guidance(topicId);
+      if (guidance) notes.push(guidance);
+    }
+    // S-157: how rich to be, said with each message so the cached prompt never changes.
+    const rich = this.learningMode().note;
+    if (rich) notes.push(rich);
+    const explore = this.learningMode() === modeEffect('efficient') ? null : this.visuals.exploration(topicId, this.random());
+    if (explore) notes.push(`If a visual fits this reply, try the kind ${explore}: the learner has rated it less, and it helps to learn what works.`);
+    return notes.length ? `[Note from the app, not from the learner: ${notes.join(' ')}]` : '';
+  }
+
+  /** The visuals in the thread's last tutor reply, by the key the app rates and reports them with (A23). */
+  private lastReplyVisuals(threadId: string): { key: string; kind: string }[] {
+    const last = this.db
+      .select({ id: t.threadMessages.id, role: t.threadMessages.role, content: t.threadMessages.content })
+      .from(t.threadMessages)
+      .where(and(eq(t.threadMessages.threadId, threadId), ne(t.threadMessages.role, 'event')))
+      .orderBy(desc(t.threadMessages.id))
+      .limit(1)
+      .get();
+    if (!last || last.role !== 'assistant') return [];
+    const out: { key: string; kind: string }[] = [];
+    let i = 0;
+    for (const m of last.content.matchAll(/```visual[^\n]*\n([\s\S]*?)```/g)) {
+      const parsed = parseVisual(m[1]!.trim());
+      if (parsed.ok) out.push({ key: `${last.id}:${i}`, kind: parsed.spec.kind });
+      i++;
+    }
+    return out;
+  }
+
+  /**
+   * S-292: each visual in a reply that does not validate goes back to the
+   * model once with its errors and the shapes it needs; a repaired spec takes
+   * its place. If the repair fails too, the parts that validate are kept
+   * (`salvageVisual`), or the block is left out; the next turn is told.
+   */
+  private async repairVisuals(text: string, provider: Provider, threadId: string, sessionMode: string, emit: (e: TurnEvent) => void, steps: { name: string; ok: boolean }[]): Promise<string> {
+    const blocks = [...text.matchAll(/```visual([^\n]*)\n([\s\S]*?)```/g)].filter((m) => !parseVisual(m[2]!.trim()).ok);
+    if (!blocks.length) return text;
+    let out = text;
+    for (const m of blocks) {
+      const body = m[2]!.trim();
+      const error = (parseVisual(body) as { error: string }).error;
+      emit({ type: 'tool', name: 'repair_visual', phase: 'start' });
+      let fixed: string | null = null;
+      try {
+        const kinds = [...new Set([...body.matchAll(/"(?:kind|type)"\s*:\s*"([a-z0-9-]+)"/gi)].map((k) => normalizeKind({ kind: k[1] }) as { kind: string }).map((k) => k.kind))].filter((k): k is VisualKind => k in VISUAL_SHAPES);
+        let reply = '';
+        const started = Date.now();
+        for await (const delta of provider.chat(
+          {
+            system: REPAIR_SYSTEM,
+            context: '',
+            history: [],
+            user: `The app could not draw this visual: ${error}.\n\n${kinds.length ? visualShapes(kinds) : ''}\n\nThe spec:\n${body}`,
+            model: this.modelFor(provider, 'light'),
+            effort: 'low',
+            tools: [],
+            runTool: async () => ({ ok: false, text: 'No tools here.' }),
+            signal: AbortSignal.timeout(120_000),
+          },
+          this.providerSettings(provider),
+        )) {
+          if (delta.type === 'text') reply += delta.text;
+          if (delta.type === 'usage') this.record(provider.id, delta.model, threadId, 'repair', delta.usage, { sessionMode, ms: Date.now() - started });
+        }
+        const json = /\{[\s\S]*\}/.exec(reply.replace(/```(?:json|visual)?/g, ''))?.[0] ?? '';
+        if (parseVisual(json).ok) fixed = json;
+      } catch {
+        // the parts that can be drawn, below
+      }
+      if (!fixed) {
+        const salvaged = salvageVisual(body);
+        fixed = salvaged ? JSON.stringify(salvaged.spec) : null;
+        this.visualErrors.set(threadId, error);
+      }
+      emit({ type: 'tool', name: 'repair_visual', phase: 'end', ok: Boolean(fixed) });
+      steps.push({ name: 'repair_visual', ok: Boolean(fixed) });
+      out = out.replace(m[0], fixed ? `\`\`\`visual${m[1]}\n${fixed}\n\`\`\`` : '');
+    }
+    return out;
+  }
+
+  /** Remembers the first visual in a reply that does not parse, for the next turn. */
+  private checkVisuals(threadId: string, text: string): void {
+    for (const m of text.matchAll(/```visual[^\n]*\n([\s\S]*?)```/g)) {
+      const parsed = parseVisual(m[1]!.trim());
+      if (!parsed.ok) {
+        // S-73: the shapes are not all in the prompt any more, so the note carries the one that failed.
+        const kind = /"kind"\s*:\s*"([^"]+)"/.exec(m[1]!)?.[1] as VisualKind | undefined;
+        this.visualErrors.set(threadId, kind && VISUAL_SHAPES[kind] ? `${parsed.error}. ${visualShapes([kind])}` : parsed.error);
+        return;
+      }
+    }
+  }
+
+  /** Tools offered to the model in a turn (S-73): none, except reading a course's materials on a course topic. */
+  private lookups(topicId: string): ToolSpec[] {
+    const inCourse = this.db.select({ id: t.courseTopics.courseId }).from(t.courseTopics).where(eq(t.courseTopics.topicId, topicId)).get();
+    return inCourse ? this.specs.filter((s) => s.name === 'get_course_materials') : [];
+  }
+
+  private async openSession(topicId: string, mode: TutorMode, target: number | undefined, port: BrainPort): Promise<void> {
+    const type = mode.id === 'quiz' ? 'quiz' : mode.id === 'review' || mode.id === 'practice' ? 'review' : 'learn';
+    const started = await this.callTool('start_session', { topicId, type, ...(target ? { targetLevel: target } : {}) }, port);
+    if (!started.ok) throw new ProviderError(started.text);
+  }
+
+  /** Applies the reply's blocks through the same tool definitions (validation, Undo, live push) and reports each as a tool step. */
+  private async applyBlocks(
+    text: string,
+    topicId: string,
+    mode: string,
+    ending: boolean,
+    port: BrainPort,
+    emit: (e: TurnEvent) => void,
+    steps: { name: string; ok: boolean }[],
+  ): Promise<{ next: { topicId: string; title: string } | null }> {
+    const run = async (name: string, args: unknown) => {
+      emit({ type: 'tool', name, phase: 'start' });
+      const result = await this.callTool(name, args, port);
+      emit({ type: 'tool', name, phase: 'end', ok: result.ok });
+      steps.push({ name, ok: result.ok });
+      return result;
+    };
+    const graph = this.store.graph();
+    let next: { topicId: string; title: string } | null = null;
+    // On the end turn the result goes through the session block only (a repeated brain block would save things twice).
+    const actions = ending ? null : parseReplyActions(text);
+    if (actions) {
+      const entries = actions.known.map((k) => ({ topicId: resolveTopicRef(k.topic, graph), level: k.level })).filter((e): e is { topicId: string; level: 0 | 1 | 2 | 3 } => Boolean(e.topicId));
+      if (entries.length) await run('rate_topics', { entries, evidence: 'self', where: 'what you said you know' });
+      if (actions.remember) await run('save_feedback', { text: actions.remember });
+      const id = actions.next ? resolveTopicRef(actions.next, graph) : null;
+      if (id && id !== topicId) next = { topicId: id, title: graph.topics.find((x) => x.id === id)!.title };
+    }
+    // S-126: the tutor's plan for the level (once), and the step the learner has just shown.
+    if (!ending && (mode === 'learn' || mode === 'relearn')) {
+      const toward = this.steps.progress(topicId)?.level;
+      const plan = toward ? parseStepsBlock(text) : null;
+      if (plan && toward) {
+        const res = await this.inject('PUT', `/api/topics/${encodeURIComponent(topicId)}/steps/${toward}`, { steps: plan });
+        if ((res.data as { planned?: boolean } | null)?.planned) steps.push({ name: 'plan_steps', ok: true });
+      }
+      if (actions?.step) {
+        const res = await this.inject('POST', `/api/topics/${encodeURIComponent(topicId)}/steps/reached`, { position: actions.step });
+        emit({ type: 'tool', name: 'step_done', phase: 'end', ok: res.status === 200 });
+        steps.push({ name: 'step_done', ok: res.status === 200 });
+      }
+    }
+    const { session, note } = parseSessionBlocks(text);
+    if (session || ending) {
+      const level = this.db.select({ level: t.mastery.level }).from(t.mastery).where(eq(t.mastery.topicId, topicId)).get()?.level ?? 0;
+      const type = mode === 'quiz' ? 'quiz' : mode === 'review' || mode === 'practice' ? 'review' : 'learn';
+      const given = cleanSessionPayload(session, (ref) => resolveTopicRef(ref, graph));
+      // The topic is always this thread's; a missing level keeps the current one.
+      const recorded = await run('record_session', { type, levelAfter: level, ...given, topicId });
+      if (!recorded.ok) await run('record_session', { topicId, type, levelAfter: given.levelAfter ?? level, ...(typeof given.summary === 'string' ? { summary: given.summary } : {}) });
+    }
+    if (note) await run('save_note', { topicId, markdown: note });
+    return { next };
+  }
+
+  /** Keeps beating for this topic's open session, so the app shows it as in progress between turns. */
+  private async keepAlive(threadId: string, topicId: string, port: BrainPort): Promise<void> {
+    if (this.beats.has(threadId)) return;
+    const res = await this.inject('GET', '/api/sessions/open').catch(() => null);
+    const open = (res?.data as { session?: { id: string; topicId: string } | null } | null)?.session;
+    if (open && open.topicId === topicId) port.watch?.(open.id);
+  }
+
+  private handle(delta: Delta, threadId: string, provider: Provider, tier: string, emit: (e: TurnEvent) => void, turn: { sessionMode: string; started: number }, collect: (d: Delta) => void): void {
+    collect(delta);
+    if (delta.type === 'text') emit({ type: 'text', text: delta.text });
+    else if (delta.type === 'tool') emit({ type: 'tool', name: delta.name, phase: delta.phase, ok: delta.ok });
+    else if (delta.type === 'external') this.db.update(t.threads).set({ externalId: delta.id }).where(eq(t.threads.id, threadId)).run();
+    else if (delta.type === 'usage') this.record(provider.id, delta.model, threadId, tier === 'strong' ? 'teach' : 'light', delta.usage, { sessionMode: turn.sessionMode, ms: Date.now() - turn.started });
+  }
+
+  /** S-280: every model call is one ledger row: tokens by kind, model, provider, purpose, learning mode, session mode and duration. */
+  private record(providerId: string, model: string, threadId: string | null, purpose: string, u: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number; costUsd: number | null }, extra: { sessionMode?: string | null; ms?: number } = {}): void {
+    const now = new Date();
+    this.db
+      .insert(t.aiUsage)
+      .values({ at: now.toISOString(), day: now.toLocaleDateString('en-CA'), providerId, model, threadId, purpose, inputTokens: u.inputTokens, outputTokens: u.outputTokens, cacheReadTokens: u.cacheReadTokens, cacheWriteTokens: u.cacheWriteTokens, costUsd: u.costUsd, learningMode: this.learningModeId(), sessionMode: extra.sessionMode ?? null, ms: extra.ms ?? null })
+      .run();
+  }
+
+  private async callTool(name: string, args: unknown, port: BrainPort): Promise<{ ok: boolean; text: string }> {
+    const def = this.tools.find((d) => d.name === name);
+    if (!def) return { ok: false, text: `There is no tool called ${name}.` };
+    try {
+      const result = await runTool(def, args, port);
+      const text = typeof result === 'string' ? result : JSON.stringify(result);
+      return { ok: true, text: text.length > TOOL_RESULT_LIMIT ? `${text.slice(0, TOOL_RESULT_LIMIT)}… (cut)` : text };
+    } catch (error) {
+      return { ok: false, text: (error as Error).message };
+    }
+  }
+
+  /** Folds older messages into a short summary once a thread is long, using the light model; the recent messages stay verbatim. */
+  async maybeSummarize(threadId: string, provider: Provider): Promise<boolean> {
+    const thread = this.db.select().from(t.threads).where(eq(t.threads.id, threadId)).get();
+    if (!thread) return false;
+    const rows = this.db
+      .select()
+      .from(t.threadMessages)
+      .where(and(eq(t.threadMessages.threadId, threadId), gt(t.threadMessages.id, thread.summarizedUpTo)))
+      .orderBy(asc(t.threadMessages.id))
+      .all()
+      .filter((m) => m.role !== 'event');
+    const size = rows.reduce((n, m) => n + m.content.length, 0);
+    if (size < SUMMARIZE_AFTER || rows.length <= KEEP_RECENT) return false;
+    const old = rows.slice(0, rows.length - KEEP_RECENT);
+    const transcript = old.map((m) => `${m.role === 'user' ? 'Learner' : 'Tutor'}: ${m.content}`).join('\n\n');
+    const model = this.modelFor(provider, 'cheap');
+    let summary = '';
+    const started = Date.now();
+    for await (const delta of provider.chat(
+      {
+        system: 'You compress tutoring transcripts. Write at most 12 short lines: what was taught, what the learner got right, where they broke and which misconceptions came up, any level reached, and where the session stopped. Plain text; LaTeX for formulas.',
+        context: thread.summary ? `Summary so far:\n${thread.summary}` : 'No earlier summary.',
+        history: [],
+        user: transcript,
+        model,
+        effort: 'low',
+        tools: [],
+        runTool: async () => ({ ok: false, text: 'No tools here.' }),
+        signal: AbortSignal.timeout(120_000),
+      },
+      this.providerSettings(provider),
+    )) {
+      if (delta.type === 'text') summary += delta.text;
+      if (delta.type === 'usage') this.record(provider.id, delta.model, threadId, 'summary', delta.usage, { sessionMode: thread.mode, ms: Date.now() - started });
+    }
+    if (!summary.trim()) return false;
+    this.db.update(t.threads).set({ summary: summary.trim(), summarizedUpTo: old[old.length - 1]!.id }).where(eq(t.threads.id, threadId)).run();
+    return true;
+  }
+
+  /**
+   * One request without tools or a thread (map drafts, summaries): the active
+   * provider, the chosen tier's model, usage recorded under `purpose`.
+   * Streams text through `onText`; throws `ProviderError` when there is no
+   * model or it fails; refuses past the daily budget unless `confirm`.
+   */
+  async complete(input: { system: string; context?: string; user: string; images?: ChatImage[]; tier: 'strong' | 'light'; purpose: string; signal: AbortSignal; confirm?: boolean; web?: boolean; onStart?(info: { provider: string; model: string }): void; onText?(text: string): void }): Promise<{ text: string; tokens: number; costUsd: number | null; sources: string[] }> {
+    const provider = await this.activeProvider();
+    if (!provider) throw new ProviderError('Connect a model in Settings first.');
+    const budget = this.settings().dailyBudget;
+    const used = this.usedToday();
+    if (budget > 0 && used >= budget && !input.confirm) throw new BudgetError(used, budget);
+    const model = this.modelFor(provider, input.tier);
+    input.onStart?.({ provider: provider.id, model });
+    let text = '';
+    let tokens = 0;
+    let costUsd: number | null = null;
+    const sources: string[] = [];
+    const started = Date.now();
+    for await (const delta of provider.chat(
+      {
+        system: input.system,
+        context: input.context ?? '',
+        history: [],
+        user: input.user,
+        ...(input.images?.length ? { images: input.images } : {}),
+        model,
+        effort: input.tier === 'strong' ? 'medium' : 'low',
+        tools: [],
+        runTool: async () => ({ ok: false, text: 'No tools here.' }),
+        ...(input.web && provider.browses ? { web: true } : {}),
+        signal: input.signal,
+      },
+      this.providerSettings(provider),
+    )) {
+      if (delta.type === 'text') {
+        text += delta.text;
+        input.onText?.(delta.text);
+      }
+      if (delta.type === 'usage') {
+        this.record(provider.id, delta.model, null, input.purpose, delta.usage, { ms: Date.now() - started });
+        tokens += budgetTokens(delta.usage);
+        costUsd = (costUsd ?? 0) + (delta.usage.costUsd ?? 0);
+      }
+      if (delta.type === 'source') sources.push(delta.url);
+    }
+    return { text, tokens, costUsd, sources };
+  }
+
+  stop(): void {
+    for (const timer of this.beats.values()) clearInterval(timer);
+    this.beats.clear();
+  }
+}
+
+/** The daily token budget is used up; the caller asks the learner before going on. */
+export class BudgetError extends Error {
+  constructor(
+    readonly used: number,
+    readonly budget: number,
+  ) {
+    super('Today\'s token budget is used up.');
+  }
+}
+
+function preview(markdown: string): string {
+  return markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\$\$[\s\S]*?\$\$/g, ' … ')
+    .replace(/^\s*(?:[-+]|\d+\.)\s+/gm, '')
+    .replace(/[*_`#>$]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 110);
+}
+
+/**
+ * A23: how the learner's answer went, from the first words of the tutor's
+ * feedback ("Right…", "Not quite…"); null when the reply does not open with a
+ * verdict. Counted, not interpreted: no model call.
+ */
+export function answerOutcome(reply: string): 'right' | 'wrong' | null {
+  const start = reply.replace(/^[\s*_#>]+/, '').slice(0, 40).toLowerCase();
+  if (/^(not quite|not yet|no[,.!\s]|close[,.!\s]|almost|incorrect|wrong|careful|that's not|that is not)/.test(start)) return 'wrong';
+  if (/^(right|correct|yes[,.!\s]|exactly|spot on|that's right|that is right|good[,.!\s]|nice[,.!\s]|well done)/.test(start)) return 'right';
+  return null;
+}

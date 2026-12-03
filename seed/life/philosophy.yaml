@@ -1,0 +1,245 @@
+cluster: philosophy
+name: "Philosophy"
+domain: life
+topics:
+  - id: logic-argumentation
+    title: "Arguments, validity and fallacies"
+    root: true
+    kind: skill
+    summary: "How to reconstruct an argument, test validity and soundness, and spot common fallacies in real discourse."
+    tags: [logic, argument, fallacies]
+    prereqs: []
+    helpful: ["logic-proofs"]
+    bridges: ["logic-proofs", "cognitive-biases"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Identify premises and conclusion in a short passage"
+          - "Distinguish validity from soundness and deductive from inductive arguments"
+          - "Name common fallacies such as ad hominem, straw man, false dilemma and equivocation"
+        checkQuestions:
+          - "Can a valid argument have a false conclusion? Give an example and explain."
+          - "Why does 'everyone believes it' fail as support for a claim?"
+      - estHours: 7
+        objectives:
+          - "Reconstruct a paragraph from an op-ed into a numbered premise-conclusion form"
+          - "Test deductive validity with counterexamples and simple forms such as modus ponens and tollens"
+          - "Identify hidden premises and assess whether an argument's weakest link is strong enough"
+        checkQuestions:
+          - "Reconstruct 'if the policy worked, crime would have fallen; crime fell, so it worked'. Is it valid?"
+          - "A speaker attacks an extreme version of your view. How do you respond precisely?"
+      - estHours: 10
+        objectives:
+          - "Evaluate a long argument by mapping its structure and rating the strength of each support"
+          - "Distinguish fallacies from legitimate arguments that look similar, such as appeals to authority"
+          - "Construct a strong argument for a position you reject, then critique it"
+        checkQuestions:
+          - "When is an appeal to authority reasonable and when is it a fallacy? Give examples."
+          - "Steelman the argument against your view on a contested issue in two minutes."
+
+  - id: epistemology
+    title: "Epistemology: knowledge and justification"
+    kind: concept
+    summary: "What it means to know something, how beliefs are justified, and how skepticism, rationalism and empiricism answer the question."
+    tags: [epistemology, knowledge, justification]
+    prereqs: ["logic-argumentation"]
+    helpful: ["bayesian-updating-practice"]
+    bridges: ["bayesian-updating-practice", "bayesian-inference"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the justified-true-belief account of knowledge"
+          - "Explain a Gettier case and why it troubles that account"
+          - "Contrast rationalism and empiricism and name the main skeptical challenges"
+        checkQuestions:
+          - "Describe a case where someone has a true, justified belief but we hesitate to say they know. Why?"
+          - "What does it mean that a belief is justified, and who decides?"
+      - estHours: 8
+        objectives:
+          - "Compare foundationalism, coherentism and reliabilism on a concrete belief"
+          - "Evaluate a skeptical argument, such as the brain-in-a-vat, and identify a premise to resist"
+          - "Distinguish a priori from a posteriori knowledge with examples"
+        checkQuestions:
+          - "How do foundationalists and coherentists differ on what justifies your belief that you have hands?"
+          - "A skeptic argues that you cannot rule out dreaming. Which premise would you challenge and why?"
+      - estHours: 12
+        objectives:
+          - "Apply epistemology to practical cases: testimony, expert disagreement, evidence under uncertainty"
+          - "Relate formal approaches such as Bayesian credence to traditional accounts of justification"
+          - "Write a 600-word argument defending a position on a debated epistemic question"
+        checkQuestions:
+          - "Two experts disagree on a topic you cannot assess. What epistemic principles guide your response?"
+          - "How does a probabilistic view of belief change what 'knowing' might mean?"
+
+  - id: ethics
+    title: "Ethics: the major frameworks"
+    kind: concept
+    summary: "The main ethical theories, consequentialism, deontology, virtue ethics and contractualism, and how they handle hard cases."
+    tags: [ethics, moral-theory, applied-ethics]
+    prereqs: ["logic-argumentation"]
+    helpful: ["decision-frameworks"]
+    bridges: ["decision-frameworks", "normal-form-nash"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "State the core idea of utilitarianism, Kantian ethics, virtue ethics and contractualism"
+          - "Distinguish normative ethics from metaethics and applied ethics"
+          - "Explain the trolley problem and what it is meant to test"
+        checkQuestions:
+          - "Why might a consequentialist and a deontologist disagree about lying to a murderer at the door?"
+          - "What does it mean to say virtue ethics focuses on character rather than acts?"
+      - estHours: 8
+        objectives:
+          - "Apply each framework to a concrete dilemma and state what each recommends"
+          - "Identify standard objections to each theory, such as demandingness and rigidity"
+          - "Distinguish the moral status of acts, omissions, intentions and outcomes in an example"
+        checkQuestions:
+          - "A company can save 100 jobs by quietly polluting a river. Walk through what each framework says."
+          - "What is the demandingness objection to utilitarianism and how might a utilitarian reply?"
+      - estHours: 12
+        objectives:
+          - "Argue a position on an applied question, such as animal ethics or effective giving, with counter-arguments"
+          - "Compare moral uncertainty approaches and explain how to act when frameworks conflict"
+          - "Lead a discussion of a case without imposing your own view"
+        checkQuestions:
+          - "You are 60% sure of a theory that recommends A and 40% of one that recommends B. How do you decide?"
+          - "Present a hard case to a group and describe how you would draw out the strongest views on each side."
+
+  - id: practical-philosophy
+    title: "Practical philosophy: Stoicism and meaning"
+    kind: concept
+    summary: "How Stoic, existential and related traditions frame control, emotion, death and purpose, and how their exercises apply to daily life."
+    tags: [stoicism, meaning, practice]
+    prereqs: ["ethics"]
+    helpful: ["emotional-regulation"]
+    bridges: ["decision-frameworks", "deliberate-practice"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Explain the Stoic dichotomy of control and the view of emotions as judgements"
+          - "Outline existentialist ideas of freedom, responsibility and constructing meaning"
+          - "Name three practices: negative visualisation, reflection and the view from above"
+        checkQuestions:
+          - "What is within your control in losing a job interview, according to the Stoics?"
+          - "How does the existentialist claim that existence precedes essence affect how to think about choice?"
+      - estHours: 6
+        objectives:
+          - "Keep a two-week journal applying a Stoic exercise and note what changed"
+          - "Distinguish useful applications of Stoicism from caricatures such as emotional suppression"
+          - "Compare Stoic, Epicurean and existentialist advice on a specific difficulty such as grief or failure"
+        checkQuestions:
+          - "A deadline slips for reasons outside your control. How would a Stoic frame your response, concretely?"
+          - "Why is Stoicism not the same as repressing emotions?"
+      - estHours: 10
+        objectives:
+          - "Critique a practical philosophy for what it assumes and where it fails"
+          - "Build a personal framework for decisions, with principles tested against cases"
+          - "Explain a tradition's practical exercises to someone sceptical of philosophy"
+        checkQuestions:
+          - "Where does the dichotomy of control break down, for instance in activism or illness?"
+          - "Explain to a sceptic one Stoic exercise and what evidence would show it helps."
+
+  - id: philosophy-of-science
+    title: "Philosophy of science"
+    tier: advanced
+    kind: concept
+    summary: "What distinguishes science from non-science, how theories are confirmed or falsified, and how explanation, realism and paradigm change are debated."
+    tags: [science, falsification, realism]
+    prereqs: ["epistemology"]
+    helpful: ["history-of-science", "hypothesis-testing"]
+    bridges: ["hypothesis-testing", "causal-inference-basics"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain Popper's falsifiability and its limits"
+          - "Describe inductive confirmation and the problem of induction"
+          - "Define Kuhn's paradigm shifts and normal science"
+        checkQuestions:
+          - "Why is 'all swans are white' falsifiable but a vague horoscope not?"
+          - "What does Kuhn mean by incommensurable paradigms, and why is it controversial?"
+      - estHours: 9
+        objectives:
+          - "Assess whether a given claim is testable and what would count as disconfirming evidence"
+          - "Compare realism and instrumentalism on unobservable entities"
+          - "Explain the Duhem-Quine problem with an example"
+        checkQuestions:
+          - "An experiment contradicts a theory. Why can the theory be defended by changing auxiliary assumptions, and when is that fair?"
+          - "Should we believe in electrons because they predict outcomes? Argue both realist and instrumentalist sides."
+      - estHours: 14
+        objectives:
+          - "Evaluate a contested scientific field, such as nutrition or psychology, using philosophical criteria"
+          - "Relate statistical practice and replication crises to accounts of confirmation"
+          - "Write a 800-word critical essay on a question in philosophy of science"
+        checkQuestions:
+          - "How do Bayesian and falsificationist views differ on what a failed replication should do to belief?"
+          - "How would you decide whether a research programme is progressing or degenerating?"
+
+  - id: philosophy-of-mind
+    title: "Philosophy of mind and artificial intelligence"
+    tier: advanced
+    kind: concept
+    summary: "The mind-body problem, consciousness, intentionality and personal identity, and what they imply for whether machines can think or be conscious."
+    tags: [mind, consciousness, ai]
+    prereqs: ["epistemology"]
+    helpful: ["brain-systems", "neural-networks-backprop"]
+    bridges: ["brain-systems", "computational-neuroscience"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "State dualism, physicalism and functionalism"
+          - "Explain the hard problem of consciousness and the explanatory gap"
+          - "Describe the Turing test and Searle's Chinese room"
+        checkQuestions:
+          - "Why does explaining brain function not obviously explain subjective experience?"
+          - "What is the point of the Chinese room and what is the standard reply?"
+      - estHours: 9
+        objectives:
+          - "Compare identity theory, functionalism and illusionism on a case such as pain"
+          - "Evaluate arguments about multiple realisability and what they imply for machine minds"
+          - "Distinguish intelligence, understanding and consciousness in discussions of AI"
+        checkQuestions:
+          - "If an octopus and a human both feel pain with different brains, what does that say about identity theory?"
+          - "A language model gives fluent answers. What further evidence would bear on whether it understands?"
+      - estHours: 14
+        objectives:
+          - "Assess claims about AI consciousness or moral status using philosophical and empirical criteria"
+          - "Analyse personal identity puzzles such as teletransportation and what they imply for copied minds"
+          - "Write a 800-word argument on whether a system with given properties should count as conscious"
+        checkQuestions:
+          - "What properties would make you take a system's claim to be conscious seriously, and why?"
+          - "If your mind could be copied, which copy is you? Defend an answer and name its costs."
+
+  - id: political-philosophy
+    title: "Political philosophy"
+    tier: advanced
+    kind: concept
+    summary: "The foundations of authority, liberty, justice and distribution in major traditions, and how they bear on institutions and policy."
+    tags: [politics, justice, liberty]
+    prereqs: ["ethics"]
+    helpful: ["twentieth-century-history", "normal-form-nash"]
+    bridges: ["mechanism-design-auctions", "fiscal-policy-debt"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Explain social contract theory and why states are said to need justification"
+          - "Contrast negative and positive liberty"
+          - "Summarise the main positions on distributive justice: libertarian, utilitarian, Rawlsian"
+        checkQuestions:
+          - "Why might a person rationally accept state authority even without having consented?"
+          - "What is the difference between being free from interference and being free to act?"
+      - estHours: 9
+        objectives:
+          - "Apply Rawls's original position to a policy and say what it recommends"
+          - "Evaluate a libertarian objection to redistribution and a reply"
+          - "Analyse a concrete case such as free speech limits using more than one tradition"
+        checkQuestions:
+          - "Behind a veil of ignorance, would you choose a health system funded by taxes? Argue each side."
+          - "Should a democracy tolerate groups who would abolish it? Reason through two traditions."
+      - estHours: 14
+        objectives:
+          - "Compare democratic theories: aggregative, deliberative and epistemic"
+          - "Connect political theory to institutional design and incentives"
+          - "Write an 800-word argument on a contested political question with objections addressed"
+        checkQuestions:
+          - "Why might majority rule fail to track the common good, and what institutions address this?"
+          - "How would a mechanism-design view change a debate about voting systems?"

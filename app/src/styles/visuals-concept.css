@@ -1,0 +1,819 @@
+/* ---------- Visuals III (8C, S-298): concept map, contrast, derivation ----------
+   Ink on the page, like the other kinds: thin lines, sans labels, the serif for
+   what is read as a sentence. The accent marks one thing only ("you are here",
+   the rows that are the real difference). Loaded after visuals.css. */
+
+/* ===== Concept map: one joined comb =====
+   Everything hangs from trunks at the left of each column (design review 8C):
+   the root's stem, one bar across the columns, each branch's trunk, and the
+   spine of its tree; the way from the root to "you are here" is one unbroken
+   line in the accent. */
+
+.vz-cm {
+  container-type: inline-size;
+  display: grid;
+  gap: 0;
+  --cm-gap: 22px;
+  --cm-x: var(--s-3);
+  --cm-line: var(--line-strong);
+}
+
+.vz-cm-root {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  padding-bottom: calc(var(--cm-gap) / 2);
+}
+
+/* The root's stem, down to the bar. */
+.vz-cm-root::after {
+  content: '';
+  position: absolute;
+  left: var(--cm-x);
+  bottom: 0;
+  height: calc(var(--cm-gap) / 2);
+  border-left: 1px solid var(--cm-line);
+}
+
+.vz-cm-root .vz-cm-chip {
+  padding: var(--s-2) var(--s-4);
+  font-size: var(--t-lead);
+  font-weight: 600;
+  max-width: 40ch;
+}
+
+.vz-cm-branches {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: calc(var(--cm-gap) / 2) 0 0;
+  list-style: none;
+}
+
+.vz-cm-branches[data-count='2'] { --cols: 2; }
+.vz-cm-branches[data-count='3'] { --cols: 3; }
+.vz-cm-branches[data-count='4'] { --cols: 4; }
+
+.vz-cm-branch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  animation: vz-cm-in var(--dur-slow) var(--ease) both;
+}
+
+/* Each branch's trunk, from the bar down to its head. */
+.vz-cm-branch::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--cm-gap) / -2);
+  left: var(--cm-x);
+  height: calc(var(--cm-gap) / 2);
+  border-left: 1px solid var(--cm-line);
+}
+
+/* The bar: from the previous column's trunk to this one. */
+.vz-cm-branch + .vz-cm-branch::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--cm-gap) / -2);
+  left: calc(-100% - var(--s-4) + var(--cm-x));
+  width: calc(100% + var(--s-4));
+  border-top: 1px solid var(--cm-line);
+}
+
+.vz-cm-branch > .vz-cm-chip {
+  font-weight: 600;
+}
+
+/* A branch's link label sits beside its trunk. */
+.vz-cm-branch > .vz-cm-rel {
+  position: relative;
+  align-self: stretch;
+  margin: 0;
+  padding: 0 0 2px calc(var(--cm-x) + var(--s-2));
+}
+
+.vz-cm-branch > .vz-cm-rel::before {
+  content: '';
+  position: absolute;
+  left: var(--cm-x);
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--cm-line);
+}
+
+/* Under a branch: an indented tree, each node on an elbow from its siblings' spine. */
+.vz-cm-tree {
+  width: 100%;
+  margin: var(--s-2) 0 0;
+  padding: 0 0 0 var(--cm-x);
+  list-style: none;
+}
+
+.vz-cm-tree li {
+  position: relative;
+  padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  animation: vz-cm-in var(--dur-slow) var(--ease) both;
+}
+
+.vz-cm-tree li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--cm-line);
+}
+
+.vz-cm-tree li:last-child::before {
+  bottom: auto;
+  height: 1.35em;
+}
+
+/* The spine reaches up to the chip it hangs from. */
+.vz-cm-tree > li:first-child::before {
+  top: calc(-1 * var(--s-2));
+}
+
+.vz-cm-tree > li:only-child::before {
+  height: calc(1.35em + var(--s-2));
+}
+
+.vz-cm-tree li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.35em;
+  width: calc(var(--s-4) - 4px);
+  border-top: 1px solid var(--cm-line);
+}
+
+/* A deeper node's link label runs in its line, before the chip. */
+.vz-cm-tree .vz-cm-rel {
+  display: inline;
+  margin-right: var(--s-1);
+}
+
+/* The way from the root to "you are here": one unbroken line in the accent. */
+.vz-cm:has([data-here]) .vz-cm-root::after,
+.vz-cm-branch[data-path]::before,
+.vz-cm-branch[data-path] > .vz-cm-rel::before,
+.vz-cm-branch[data-path]::after,
+.vz-cm-branch:has(~ .vz-cm-branch[data-path])::after,
+.vz-cm-tree li:has(~ li[data-path])::before {
+  border-color: var(--accent);
+}
+
+/* On the path, the elbow is an L: down the spine to the node, no further. */
+.vz-cm-tree li[data-path]::after {
+  top: 0;
+  height: calc(1.35em + 1px);
+  border-top: 0;
+  border-left: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+}
+
+.vz-cm-tree > li[data-path]:first-child::after {
+  top: calc(-1 * var(--s-2));
+  height: calc(1.35em + 1px + var(--s-2));
+}
+
+.vz-cm-chip {
+  display: inline-grid;
+  gap: 1px;
+  max-width: 100%;
+  padding: 3px var(--s-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-small);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.vz-cm-chip:hover {
+  border-color: var(--ink-2);
+}
+
+.vz-cm-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.vz-cm-chip[data-chosen] {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+/* Examples are bare leaves (Novak's own convention): no box, quieter ink. */
+.vz-cm-chip[data-example] {
+  border-color: transparent;
+  background: transparent;
+  padding-left: 0;
+  color: var(--ink-2);
+}
+
+.vz-cm-chip[data-example]:is(:hover, [data-chosen]) {
+  box-shadow: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 3px;
+}
+
+/* Done: a soft fill and a tick. Not reached yet (when the map has a "here"): outline only. */
+.vz-cm-chip[data-done] {
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
+}
+
+.vz-cm-chip[data-done] .vz-cm-label::after {
+  content: ' ✓';
+  color: var(--ink-3);
+}
+
+.vz-cm-chip[data-todo]:not([data-example]) {
+  background: transparent;
+}
+
+.vz-cm-chip[data-path]:not([data-example]) {
+  border-color: var(--accent);
+}
+
+/* You are here: a crisp ring and a word, never the colour alone. */
+.vz-cm-chip[data-here] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.vz-cm-chip[data-here][data-chosen] {
+  box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 1px var(--accent);
+}
+
+.vz-cm-here {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--accent);
+}
+
+.vz-cm-rel {
+  display: block;
+  font-size: var(--t-micro);
+  font-style: italic;
+  color: var(--ink-3);
+}
+
+.vz-cm-note {
+  min-height: 1.5em;
+  margin: var(--s-4) 0 0;
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.vz-cm-note b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.vz-cm-hint {
+  color: var(--ink-3);
+}
+
+.vz-cm-link i {
+  color: var(--ink-3);
+}
+
+@keyframes vz-cm-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* A narrow column, or more than four branches: the same tree as one indented outline. */
+@container (max-width: 520px) {
+  .vz-cm-branches {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
+    padding-left: var(--s-3);
+  }
+  .vz-cm-branch::before,
+  .vz-cm-branch::after,
+  .vz-cm-branch > .vz-cm-rel::before,
+  .vz-cm-root::after {
+    display: none;
+  }
+  .vz-cm-branch > .vz-cm-rel {
+    padding-left: 0;
+  }
+}
+
+.vz-cm[data-wide] .vz-cm-branches {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.vz-cm[data-wide] .vz-cm-branch::before,
+.vz-cm[data-wide] .vz-cm-branch::after,
+.vz-cm[data-wide] .vz-cm-branch > .vz-cm-rel::before {
+  display: none;
+}
+
+/* ===== Contrast: two sides in the same words ===== */
+
+.vz-ct {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.vz-ct-trap {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-left: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  font-family: var(--font-read);
+  font-size: var(--t-body);
+  color: var(--ink);
+}
+
+.vz-ct-trap-word {
+  margin-right: var(--s-1);
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.vz-ct-grid {
+  display: grid;
+}
+
+.vz-ct-row {
+  display: grid;
+  grid-template-columns: minmax(88px, 0.55fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-small);
+  line-height: 1.45;
+}
+
+.vz-ct-head {
+  align-items: start;
+  padding-bottom: var(--s-3);
+  border-top: 0;
+}
+
+.vz-ct-side {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.vz-ct-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* A is a filled square, B a hollow one: told apart by shape, not hue. */
+.vz-ct-mark {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink);
+}
+
+[data-side='a'] > .vz-ct-name .vz-ct-mark,
+.vz-ct-choice[data-side='a'] .vz-ct-mark {
+  background: var(--ink);
+}
+
+.vz-ct-tex {
+  font-size: 1.05em;
+  color: var(--ink);
+}
+
+.vz-ct-sidenote {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.vz-ct-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: var(--s-3) var(--s-5);
+  padding: var(--s-2) 0 var(--s-3);
+}
+
+.vz-ct-picture {
+  min-width: 0;
+}
+
+.vz-ct-picture-name {
+  margin-bottom: var(--s-1);
+  font-size: var(--t-small);
+}
+
+[data-side='a'] > .vz-ct-picture-name .vz-ct-mark {
+  background: var(--ink);
+}
+
+.vz-ct-aspect {
+  padding-left: var(--s-3);
+  color: var(--ink-2);
+}
+
+.vz-ct-cell {
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* The real difference: a mark in the accent before the aspect, the words in full ink. */
+.vz-ct-row[data-key] .vz-ct-aspect {
+  position: relative;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.vz-ct-row[data-key] .vz-ct-aspect::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  bottom: 0.15em;
+  border-left: 3px solid var(--accent);
+}
+
+.vz-ct-row[data-quiet] .vz-ct-cell {
+  color: var(--ink-2);
+}
+
+.vz-ct-filter {
+  align-self: end;
+  font-size: var(--t-micro);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.vz-ct-head > :first-child {
+  display: flex;
+  align-items: flex-end;
+  padding-left: var(--s-3);
+}
+
+.vz-ct-check {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.vz-ct-count {
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+.vz-ct-case {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--t-lead);
+  color: var(--ink);
+}
+
+.vz-ct-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.vz-ct-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-small);
+  cursor: pointer;
+}
+
+.vz-ct-choice:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.vz-ct-choice:disabled {
+  cursor: default;
+}
+
+.vz-ct-choice[data-right] {
+  border-color: var(--ready);
+  box-shadow: inset 0 0 0 1px var(--ready);
+}
+
+.vz-ct-choice[data-picked]:not([data-right]) {
+  border-color: var(--missing);
+  text-decoration: line-through;
+  text-decoration-color: var(--missing);
+}
+
+.vz-ct-why {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.vz-ct-why b {
+  color: var(--ink);
+}
+
+.vz-ct-next {
+  justify-self: start;
+  font-size: var(--t-small);
+}
+
+.vz-ct-score {
+  margin: 0;
+  font-size: var(--t-small);
+}
+
+.vz-ct-takeaway {
+  margin: 0;
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-read);
+  font-size: var(--t-body);
+  color: var(--ink);
+}
+
+/* A narrow column: each row becomes a small card, the aspect as its heading, the two sides beside each other. */
+@container (max-width: 520px) {
+  .vz-ct-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-1) var(--s-3);
+  }
+  .vz-ct-aspect,
+  .vz-ct-head > :first-child {
+    grid-column: 1 / -1;
+  }
+  .vz-ct-head > :first-child:empty {
+    display: none;
+  }
+}
+
+/* ===== Derivation: one line at a time, the same quantity coloured alike =====
+   The key's colour is on the glyphs (3Blue1Brown's coloured terms), with a
+   light tint and an underline of its own style, so colour is never the only
+   cue. Okabe-Ito hues, darker in light themes and lighter in dark ones. */
+
+.vz-dv {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-3);
+  --dk-a: #00639c;
+  --dk-b: #855300;
+  --dk-c: #a63a12;
+  --dk-d: #006d50;
+}
+
+[data-theme='dark'] .vz-dv {
+  --dk-a: #6cbcf0;
+  --dk-b: #f0c05a;
+  --dk-c: #f2875a;
+  --dk-d: #4fd1a5;
+}
+
+.vz-dv .dk-a { --dk: var(--dk-a); }
+.vz-dv .dk-b { --dk: var(--dk-b); }
+.vz-dv .dk-c { --dk: var(--dk-c); }
+.vz-dv .dk-d { --dk: var(--dk-d); }
+
+.vz-dv :is(.dk-a, .dk-b, .dk-c, .dk-d) {
+  position: relative;
+  display: inline-block;
+  padding: 0 1px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dk) 10%, transparent);
+  color: var(--dk);
+}
+
+/* The underline is drawn below the glyphs at a fixed distance, so it never touches or crosses them. */
+.vz-dv :is(.dk-a, .dk-b, .dk-c, .dk-d)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  border-bottom: 1px solid var(--dk);
+}
+
+.vz-dv .dk-b::after { border-bottom-style: dashed; }
+.vz-dv .dk-c::after { border-bottom-style: dotted; border-bottom-width: 2px; }
+.vz-dv .dk-d::after { border-bottom: 3px double var(--dk); }
+
+.vz-dv-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+}
+
+/* The legend: the meaning, in the key's colour and underline. */
+.vz-dv-key {
+  line-height: 1.7;
+}
+
+.vz-dv-lines {
+  display: grid;
+  grid-template-columns: fit-content(64%) minmax(130px, 1fr);
+  column-gap: var(--s-5);
+  row-gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vz-dv-lines li {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0;
+  animation: vz-dv-in var(--dur-slow) var(--ease) both;
+}
+
+/* Every line's width, unseen, so the reasons' column does not step right when a wider line arrives. */
+.vz-dv-lines li.vz-dv-sizer {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  animation: none;
+}
+
+.vz-dv-math .katex-display {
+  margin: 0;
+  text-align: left;
+}
+
+.vz-dv-math .katex-display > .katex {
+  text-align: left;
+}
+
+.vz-dv-math {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  color: var(--ink);
+}
+
+/* While a line's terms glide in from the line above, nothing may clip them; the rest of the line comes in by its ink. */
+.vz-dv-lines li[data-glide] {
+  animation: none;
+}
+
+.vz-dv-lines li[data-glide] .vz-dv-math {
+  overflow: visible;
+}
+
+.vz-dv-lines li[data-glide] :is(.vz-dv-math .katex, .vz-dv-why) {
+  animation: vz-dv-ink var(--dur-slow) var(--ease) both;
+}
+
+/* Lines already passed: their ink quieter, their keys still in colour. */
+.vz-dv .vz-dv-lines li:not([data-now]) .vz-dv-math .katex {
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
+}
+
+.vz-dv .vz-dv-lines li:not([data-now]) :is(.dk-a, .dk-b, .dk-c, .dk-d) {
+  color: color-mix(in srgb, var(--dk) 80%, transparent);
+}
+
+.vz-dv-why {
+  margin: 0;
+  font-size: var(--t-small);
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.vz-dv .vz-dv-why .katex {
+  color: inherit;
+  font-size: 1em;
+}
+
+.vz-dv-lines li:not([data-now]) .vz-dv-why {
+  color: var(--ink-3);
+}
+
+.vz-dv-ask {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.vz-dv-q {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--t-body);
+  color: var(--ink);
+}
+
+.vz-dv-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.vz-dv-choice {
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-small);
+  cursor: pointer;
+}
+
+.vz-dv-choice:hover {
+  border-color: var(--ink);
+}
+
+.vz-dv-verdict {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.vz-dv-verdict[data-right] {
+  color: var(--ink);
+}
+
+.vz-dv-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.vz-dv-all {
+  margin-left: auto;
+}
+
+@keyframes vz-dv-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes vz-dv-ink {
+  from {
+    color: transparent;
+  }
+}
+
+/* A narrow column: the reason under its line. */
+@container (max-width: 520px) {
+  .vz-dv-lines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-cm-branch,
+  .vz-cm-tree li,
+  .vz-dv-lines li {
+    animation: none;
+  }
+}

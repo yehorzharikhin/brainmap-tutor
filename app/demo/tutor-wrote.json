@@ -1,0 +1,1011 @@
+{
+ "concept-map": [
+  {
+   "topic": "conditional-probability-bayes",
+   "ask": "Before we go on, can you show me the big picture of this whole topic as a map?",
+   "spec": {
+    "kind": "concept-map",
+    "title": "Conditional probability and Bayes' rule",
+    "root": {
+     "label": "Updating beliefs with evidence",
+     "note": "Condition on what you learned, then renormalise"
+    },
+    "nodes": [
+     {
+      "id": "core",
+      "parent": "root",
+      "label": "Core tools",
+      "rel": "built on"
+     },
+     {
+      "id": "cp",
+      "parent": "core",
+      "label": "Restrict the sample space"
+     },
+     {
+      "id": "bayes",
+      "parent": "core",
+      "label": "Bayes' rule"
+     },
+     {
+      "id": "total",
+      "parent": "core",
+      "label": "Total probability"
+     },
+     {
+      "id": "gen",
+      "parent": "root",
+      "label": "General case",
+      "rel": "extended to"
+     },
+     {
+      "id": "multi",
+      "parent": "gen",
+      "label": "Several hypotheses"
+     },
+     {
+      "id": "seq",
+      "parent": "gen",
+      "label": "Sequential evidence"
+     },
+     {
+      "id": "odds",
+      "parent": "gen",
+      "label": "Odds and likelihood ratios"
+     },
+     {
+      "id": "ci",
+      "parent": "gen",
+      "label": "Conditional independence"
+     },
+     {
+      "id": "traps",
+      "parent": "root",
+      "label": "Traps",
+      "rel": "where it goes wrong"
+     },
+     {
+      "id": "base",
+      "parent": "traps",
+      "label": "Base-rate neglect"
+     },
+     {
+      "id": "wrong",
+      "parent": "traps",
+      "label": "P(A|B) vs P(B|A)"
+     },
+     {
+      "id": "sel",
+      "parent": "traps",
+      "label": "Selection effects"
+     },
+     {
+      "id": "apps",
+      "parent": "root",
+      "label": "Where it is used",
+      "rel": "seen in"
+     },
+     {
+      "id": "test",
+      "parent": "apps",
+      "label": "A medical test",
+      "example": true
+     },
+     {
+      "id": "spam",
+      "parent": "apps",
+      "label": "A spam filter",
+      "example": true
+     },
+     {
+      "id": "tue",
+      "parent": "apps",
+      "label": "Boy born on a Tuesday",
+      "example": true
+     }
+    ],
+    "links": [
+     {
+      "from": "tue",
+      "to": "sel",
+      "label": "is a case of"
+     },
+     {
+      "from": "spam",
+      "to": "bayes",
+      "label": "uses"
+     }
+    ],
+    "here": "sel",
+    "done": [
+     "cp",
+     "bayes",
+     "total",
+     "multi",
+     "seq",
+     "base",
+     "wrong"
+    ]
+   }
+  },
+  {
+   "topic": "virtual-memory",
+   "ask": "I am lost in the details. Show me how all of this fits together, as one map.",
+   "spec": {
+    "kind": "concept-map",
+    "title": "Virtual memory, in one picture",
+    "root": {
+     "label": "Virtual memory",
+     "note": "Each process sees its own addresses; the kernel backs them with physical pages only when needed"
+    },
+    "nodes": [
+     {
+      "id": "idea",
+      "parent": "root",
+      "label": "The general idea",
+      "rel": "rests on"
+     },
+     {
+      "id": "va",
+      "parent": "idea",
+      "label": "Virtual vs physical address"
+     },
+     {
+      "id": "pages",
+      "parent": "idea",
+      "label": "Pages (4 KiB units)"
+     },
+     {
+      "id": "lazy",
+      "parent": "idea",
+      "label": "Lazy backing"
+     },
+     {
+      "id": "mech",
+      "parent": "root",
+      "label": "The mechanism",
+      "rel": "works through"
+     },
+     {
+      "id": "fault",
+      "parent": "mech",
+      "label": "Page fault"
+     },
+     {
+      "id": "minor",
+      "parent": "fault",
+      "label": "Minor: no disk"
+     },
+     {
+      "id": "major",
+      "parent": "fault",
+      "label": "Major: disk read"
+     },
+     {
+      "id": "cow",
+      "parent": "mech",
+      "label": "Copy-on-write after fork"
+     },
+     {
+      "id": "regions",
+      "parent": "root",
+      "label": "What a process map holds",
+      "rel": "is divided into"
+     },
+     {
+      "id": "text",
+      "parent": "regions",
+      "label": "Text, heap, stacks"
+     },
+     {
+      "id": "anon",
+      "parent": "regions",
+      "label": "Anonymous mappings"
+     },
+     {
+      "id": "file",
+      "parent": "regions",
+      "label": "File mappings"
+     },
+     {
+      "id": "tools",
+      "parent": "root",
+      "label": "How you observe and steer it",
+      "rel": "seen and controlled by"
+     },
+     {
+      "id": "smaps",
+      "parent": "tools",
+      "label": "maps / smaps: RSS, PSS, swap"
+     },
+     {
+      "id": "perf",
+      "parent": "tools",
+      "label": "perf stat, getrusage: faults"
+     },
+     {
+      "id": "calls",
+      "parent": "tools",
+      "label": "mmap, madvise, mlock, MAP_POPULATE"
+     },
+     {
+      "id": "ex",
+      "parent": "smaps",
+      "label": "malloc 1 GiB, RSS barely moves",
+      "example": true
+     }
+    ],
+    "links": [
+     {
+      "from": "lazy",
+      "to": "fault",
+      "label": "is resolved by"
+     },
+     {
+      "from": "cow",
+      "to": "smaps",
+      "label": "shows up as PSS"
+     }
+    ],
+    "here": "smaps"
+   }
+  }
+ ],
+ "contrast": [
+  {
+   "topic": "conditional-probability-bayes",
+   "ask": "I keep mixing up P(A|B) and P(B|A). Can you show them side by side?",
+   "spec": {
+    "kind": "contrast",
+    "title": "Same two events, two different questions",
+    "a": {
+     "label": "Likelihood",
+     "tex": "P(X\\mid \\text{spam})"
+    },
+    "b": {
+     "label": "Posterior",
+     "tex": "P(\\text{spam}\\mid X)"
+    },
+    "rows": [
+     {
+      "aspect": "Question",
+      "a": "Of all spam, how much contains X?",
+      "b": "Of all mail containing X, how much is spam?"
+     },
+     {
+      "aspect": "Group you restrict to",
+      "a": "spam mails",
+      "b": "mails containing X",
+      "key": true
+     },
+     {
+      "aspect": "Denominator",
+      "a": "number of spam mails",
+      "b": "number of mails with X",
+      "key": true
+     },
+     {
+      "aspect": "Depends on the base rate of spam",
+      "a": "no",
+      "b": "yes",
+      "key": true
+     }
+    ],
+    "trap": "Reading 'X appears in 40% of spam' as 'a mail with X is 40% likely to be spam'.",
+    "takeaway": "The word after the bar is the group you restrict to. Change the group and the denominator changes.",
+    "check": [
+     {
+      "case": "Share of ill patients who test positive",
+      "answer": "a",
+      "why": "Restricts to the ill; this is the likelihood (sensitivity)."
+     },
+     {
+      "case": "Share of positive tests that are really ill",
+      "answer": "b",
+      "why": "Restricts to positives; this is the posterior, and it needs the base rate."
+     },
+     {
+      "case": "Share of mails that are spam and contain X, out of all mail",
+      "answer": "both",
+      "why": "That is the joint P(spam and X), which both conditionals are built from."
+     }
+    ]
+   }
+  },
+  {
+   "topic": "udp-tcp-basics",
+   "ask": "What exactly is the difference between TCP and UDP? Put them side by side for me.",
+   "spec": {
+    "kind": "contrast",
+    "title": "UDP vs TCP",
+    "a": {
+     "label": "UDP",
+     "tex": "\\text{datagrams}"
+    },
+    "b": {
+     "label": "TCP",
+     "tex": "\\text{byte stream}"
+    },
+    "rows": [
+     {
+      "aspect": "Unit of data",
+      "a": "Independent datagrams; boundaries kept",
+      "b": "Continuous stream of bytes; no message boundaries",
+      "key": true
+     },
+     {
+      "aspect": "Connection",
+      "a": "None: just send",
+      "b": "Three-way handshake first, four-segment close"
+     },
+     {
+      "aspect": "Delivery",
+      "a": "Best effort: may be lost, duplicated, reordered",
+      "b": "Reliable and in order: sequence numbers, ACKs, retransmission",
+      "key": true
+     },
+     {
+      "aspect": "Flow control",
+      "a": "None",
+      "b": "Receive window"
+     },
+     {
+      "aspect": "Header",
+      "a": "8 bytes (ports, length, checksum)",
+      "b": "20+ bytes (adds seq, ACK, window, flags)"
+     },
+     {
+      "aspect": "Latency cost",
+      "a": "Minimal; no waiting on lost data",
+      "b": "Handshake, plus waiting for retransmits behind a loss"
+     },
+     {
+      "aspect": "Typical use",
+      "a": "DNS, market data, games, QUIC underneath",
+      "b": "HTTP, SSH, databases, file transfer"
+     }
+    ],
+    "trap": "Assuming one TCP send() arrives as one recv(). TCP keeps bytes in order, not message boundaries; UDP keeps boundaries but not delivery.",
+    "takeaway": "UDP hands you the network's raw behaviour; TCP builds a reliable ordered pipe on top, and charges you in latency and state.",
+    "check": [
+     {
+      "case": "A receiver gets 3 messages, but the second is missing",
+      "answer": "a",
+      "why": "UDP does not retransmit; the other two still arrive intact."
+     },
+     {
+      "case": "One write of 100 bytes is read as 60 bytes, then 40",
+      "answer": "b",
+      "why": "TCP is a byte stream, so boundaries are not preserved."
+     },
+     {
+      "case": "Uses ports to deliver to the right process",
+      "answer": "both",
+      "why": "Both multiplex with port numbers."
+     }
+    ]
+   }
+  }
+ ],
+ "derivation": [
+  {
+   "topic": "gradient-descent",
+   "ask": "Can you derive the gradient descent update for least squares, step by step?",
+   "spec": {
+    "kind": "derivation",
+    "title": "Gradient descent for least squares",
+    "keys": {
+     "a": "the residual Xw - y",
+     "b": "the gradient"
+    },
+    "steps": [
+     {
+      "tex": "f(w)=\\tfrac12\\,\\lVert \\hl{a}{Xw-y}\\rVert^2=\\tfrac12\\,\\hl{a}{(Xw-y)}^{\\top}\\hl{a}{(Xw-y)}"
+     },
+     {
+      "tex": "f(w)=\\tfrac12\\left(w^{\\top}X^{\\top}Xw-2\\,y^{\\top}Xw+y^{\\top}y\\right)",
+      "why": "expand the product; the two cross terms are equal scalars"
+     },
+     {
+      "tex": "\\hl{b}{\\nabla f(w)}=\\tfrac12\\left(2X^{\\top}Xw-2X^{\\top}y\\right)",
+      "why": "use $\\nabla(w^{\\top}Aw)=2Aw$ for symmetric $A$, $\\nabla(c^{\\top}w)=c$, and $\\nabla(\\text{const})=0$"
+     },
+     {
+      "tex": "\\hl{b}{\\nabla f(w)}=X^{\\top}\\hl{a}{(Xw-y)}",
+      "why": "simplify: the factor 2 cancels the $\\tfrac12$"
+     },
+     {
+      "tex": "w_{k+1}=w_k-\\alpha\\,X^{\\top}\\hl{a}{(Xw_k-y)}",
+      "why": "plug the gradient into the update rule"
+     }
+    ]
+   }
+  },
+  {
+   "topic": "conditional-probability-bayes",
+   "ask": "Derive Bayes' rule from the definition of conditional probability, one line at a time.",
+   "spec": {
+    "kind": "derivation",
+    "title": "From conditional probability to Bayes' rule",
+    "keys": {
+     "a": "the joint probability",
+     "b": "the conditional we want",
+     "c": "the evidence"
+    },
+    "steps": [
+     {
+      "tex": "\\hl{b}{P(A\\mid B)} = \\frac{\\hl{a}{P(A\\cap B)}}{\\hl{c}{P(B)}}",
+      "why": "definition: restrict the sample space to B, then take the share of B that is also in A"
+     },
+     {
+      "tex": "\\hl{a}{P(A\\cap B)} = \\hl{b}{P(A\\mid B)}\\,\\hl{c}{P(B)}",
+      "why": "multiply both sides by P(B)",
+      "ask": {
+       "q": "What do we do to the definition to isolate the joint?",
+       "choices": [
+        "Multiply by P(B)",
+        "Divide by P(B)"
+       ],
+       "answer": 0
+      }
+     },
+     {
+      "tex": "\\hl{a}{P(A\\cap B)} = P(B\\mid A)\\,P(A)",
+      "why": "the same definition with the roles of A and B swapped; A∩B = B∩A, so it is the same joint",
+      "ask": {
+       "q": "Why can we reuse the same joint?",
+       "choices": [
+        "A∩B and B∩A are the same event",
+        "P(A)=P(B)"
+       ],
+       "answer": 0
+      }
+     },
+     {
+      "tex": "\\hl{b}{P(A\\mid B)}\\,\\hl{c}{P(B)} = P(B\\mid A)\\,P(A)",
+      "why": "set the two expressions for the joint equal"
+     },
+     {
+      "tex": "\\hl{b}{P(A\\mid B)} = \\frac{P(B\\mid A)\\,P(A)}{\\hl{c}{P(B)}}",
+      "why": "divide both sides by P(B), which must be positive"
+     },
+     {
+      "tex": "\\hl{c}{P(B)} = P(B\\mid A)P(A) + P(B\\mid A^c)P(A^c)",
+      "why": "law of total probability: B happens either with A or without it. This is the denominator you compute in practice."
+     }
+    ],
+    "caption": "Bayes' rule is just the joint probability counted in two orders."
+   }
+  }
+ ],
+ "computation-graph": [
+  {
+   "topic": "gradient-descent",
+   "ask": "Can you show me how backpropagation computes the gradient for a single neuron, as a graph I can step through?",
+   "spec": {
+    "kind": "computation-graph",
+    "title": "One neuron: loss = (sigmoid(w*x+b) - t)^2",
+    "params": [
+     {
+      "id": "w",
+      "min": -3,
+      "max": 3,
+      "value": 0.5
+     },
+     {
+      "id": "x",
+      "min": -3,
+      "max": 3,
+      "value": 2
+     },
+     {
+      "id": "b",
+      "min": -3,
+      "max": 3,
+      "value": -1
+     },
+     {
+      "id": "t",
+      "min": 0,
+      "max": 1,
+      "value": 1
+     }
+    ],
+    "nodes": [
+     {
+      "id": "w",
+      "op": "input",
+      "param": "w"
+     },
+     {
+      "id": "x",
+      "op": "input",
+      "param": "x"
+     },
+     {
+      "id": "b",
+      "op": "input",
+      "param": "b"
+     },
+     {
+      "id": "t",
+      "op": "input",
+      "param": "t"
+     },
+     {
+      "id": "p",
+      "op": "mul",
+      "of": [
+       "w",
+       "x"
+      ]
+     },
+     {
+      "id": "s",
+      "op": "add",
+      "of": [
+       "p",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "op": "sigmoid",
+      "of": [
+       "s"
+      ]
+     },
+     {
+      "id": "e",
+      "op": "sub",
+      "of": [
+       "a",
+       "t"
+      ]
+     },
+     {
+      "id": "L",
+      "op": "square",
+      "of": [
+       "e"
+      ]
+     }
+    ],
+    "output": "L",
+    "notes": {
+     "p": "weight times input",
+     "a": "the neuron's output",
+     "L": "the loss we want to shrink"
+    },
+    "try": [
+     "Step backward: at the multiply gate, why does the gradient for w involve x?",
+     "Set t = 1 and make w*x+b large. What happens to the gradient on w, and why?"
+    ]
+   }
+  },
+  {
+   "topic": "attention-mechanism",
+   "ask": "Show me the chain rule through a small calculation, as a circuit with values going forward and gradients coming back.",
+   "spec": {
+    "kind": "computation-graph",
+    "title": "Chain rule on f = (x + y) * z",
+    "params": [
+     {
+      "id": "x",
+      "min": -3,
+      "max": 3,
+      "value": -2
+     },
+     {
+      "id": "y",
+      "min": -3,
+      "max": 6,
+      "value": 5
+     },
+     {
+      "id": "z",
+      "min": -5,
+      "max": 3,
+      "value": -4
+     }
+    ],
+    "nodes": [
+     {
+      "id": "x",
+      "op": "input",
+      "param": "x"
+     },
+     {
+      "id": "y",
+      "op": "input",
+      "param": "y"
+     },
+     {
+      "id": "z",
+      "op": "input",
+      "param": "z"
+     },
+     {
+      "id": "q",
+      "op": "add",
+      "of": [
+       "x",
+       "y"
+      ]
+     },
+     {
+      "id": "f",
+      "op": "mul",
+      "of": [
+       "q",
+       "z"
+      ]
+     }
+    ],
+    "output": "f",
+    "notes": {
+     "q": "Intermediate value: the sum of x and y"
+    },
+    "try": [
+     "Step forward, then back. Which input has the biggest gradient, and why?",
+     "Change z. Which gradients change, and which stay the same?"
+    ]
+   }
+  }
+ ],
+ "distribution-lab": [
+  {
+   "topic": "hypothesis-testing",
+   "ask": "Show me the central limit theorem: let me draw samples and watch the means.",
+   "spec": {
+    "kind": "distribution-lab",
+    "title": "Means of skewed draws",
+    "mode": "clt",
+    "dist": {
+     "type": "exponential",
+     "rate": 1
+    },
+    "params": [
+     {
+      "id": "n",
+      "label": "n",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "value": 1
+     }
+    ],
+    "n": "n",
+    "try": [
+     "Start at n = 1 and draw many samples: the histogram copies the skewed source.",
+     "Raise n to 5, then 30. Note where the histogram is centred and how wide it is.",
+     "Goal: find the smallest n where the histogram looks bell-shaped to you."
+    ]
+   }
+  },
+  {
+   "topic": "conditional-probability-bayes",
+   "ask": "Show me a test with a 1% base rate as a picture of 1000 people: how many positives really have it?",
+   "spec": {
+    "kind": "distribution-lab",
+    "title": "1000 people, 1% base rate",
+    "mode": "icons",
+    "icons": {
+     "total": 1000,
+     "prior": 0.01,
+     "hit": 0.9,
+     "falseAlarm": 0.1,
+     "labels": [
+      "has it",
+      "tests positive"
+     ]
+    },
+    "caption": "Count the positives, then count how many of them have it.",
+    "try": [
+     "Read off how many positives there are in total and how many of them truly have it.",
+     "Before moving anything, guess what happens to that share if the base rate rises to 10%."
+    ]
+   }
+  }
+ ],
+ "transform": [
+  {
+   "topic": "eigenvalues-eigenvectors",
+   "ask": "Can you show me what this matrix does to the plane, and which directions stay put?",
+   "spec": {
+    "kind": "transform",
+    "title": "From A (k=0) to B (k=1)",
+    "params": [
+     {
+      "id": "k",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "value": 1
+     }
+    ],
+    "matrix": [
+     [
+      2,
+      "k"
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "show": {
+     "basis": true,
+     "square": true,
+     "eigen": true,
+     "det": true
+    },
+    "vectors": [
+     {
+      "x": 1,
+      "y": 1,
+      "label": "v"
+     },
+     {
+      "x": 1,
+      "y": 0,
+      "label": "e1"
+     }
+    ],
+    "caption": "The unit square is scaled by 2 and, for k above 0, sheared.",
+    "try": [
+     "Set k=0. Which vectors stay on their own line?",
+     "Set k=1. How many distinct directions stay put now?",
+     "Compare the determinant at k=0 and k=1."
+    ]
+   }
+  },
+  {
+   "topic": "vectors-matrices",
+   "ask": "Show me a rotation matrix acting on the grid, and what the determinant means as area.",
+   "spec": {
+    "kind": "transform",
+    "title": "Rotation, then stretching the first column",
+    "params": [
+     {
+      "id": "a",
+      "label": "Angle",
+      "min": 0,
+      "max": 3.14,
+      "step": 0.05,
+      "value": 0.8,
+      "unit": "rad"
+     },
+     {
+      "id": "s",
+      "label": "Stretch s",
+      "min": -2,
+      "max": 2,
+      "step": 0.1,
+      "value": 1
+     }
+    ],
+    "matrix": [
+     [
+      "s*cos(a)",
+      "-sin(a)"
+     ],
+     [
+      "s*sin(a)",
+      "cos(a)"
+     ]
+    ],
+    "show": {
+     "basis": true,
+     "square": true,
+     "det": true
+    },
+    "vectors": [
+     {
+      "x": 1,
+      "y": 1,
+      "label": "v"
+     }
+    ],
+    "interp": "rotate",
+    "try": [
+     "Keep s = 1 and change the angle: does the unit square's area change?",
+     "Set the angle to 0 and slide s from 1 down to 0, then to negative values: what happens to the square and the determinant?"
+    ]
+   }
+  }
+ ],
+ "matrix-view": [
+  {
+   "topic": "attention-mechanism",
+   "ask": "Show me the attention weights as a matrix: the scores, then the softmax by row.",
+   "spec": {
+    "kind": "matrix-view",
+    "title": "Scores, then softmax by row",
+    "params": [
+     {
+      "id": "T",
+      "label": "Temperature",
+      "min": 0.2,
+      "max": 3,
+      "step": 0.1,
+      "value": 1
+     }
+    ],
+    "matrices": [
+     {
+      "id": "S",
+      "label": "Scores (query x key)",
+      "rows": [
+       [
+        "2/T",
+        "0.5/T",
+        "0.1/T"
+       ],
+       [
+        "1.5/T",
+        "2/T",
+        "0.3/T"
+       ],
+       [
+        "0.2/T",
+        "2.5/T",
+        "1/T"
+       ]
+      ],
+      "rowLabels": [
+       "the",
+       "cat",
+       "sat"
+      ],
+      "colLabels": [
+       "the",
+       "cat",
+       "sat"
+      ],
+      "scale": "div",
+      "show": "both"
+     }
+    ],
+    "op": {
+     "type": "softmax-rows",
+     "a": "S",
+     "label": "Attention weights"
+    },
+    "caption": "Step through the softmax: raw scores, exponentials, division by the row sum.",
+    "try": [
+     "Step through the 'sat' row and watch what happens to the biggest score.",
+     "Drag temperature down to 0.2, then up to 3. What does the row turn into at each end?"
+    ]
+   }
+  },
+  {
+   "topic": "vectors-matrices",
+   "ask": "Show me how a matrix product is computed, cell by cell.",
+   "spec": {
+    "kind": "matrix-view",
+    "title": "A·B, one cell at a time",
+    "matrices": [
+     {
+      "id": "A",
+      "label": "A (2x3)",
+      "rows": [
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        3,
+        1,
+        2
+       ]
+      ],
+      "scale": "seq",
+      "show": "both"
+     },
+     {
+      "id": "B",
+      "label": "B (3x2)",
+      "rows": [
+       [
+        2,
+        1
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      "scale": "seq",
+      "show": "both"
+     }
+    ],
+    "op": {
+     "type": "matmul",
+     "a": "A",
+     "b": "B",
+     "label": "AB (2x2)"
+    },
+    "try": [
+     "Step to the cell in row 2, column 1: which row of A and which column of B does it use?",
+     "Look at the whole second column of the result: which columns of B does it depend on?"
+    ]
+   }
+  }
+ ],
+ "phasor": [
+  {
+   "topic": "fourier-series",
+   "ask": "Show me how circles add up to a square wave.",
+   "spec": {
+    "kind": "phasor",
+    "title": "Circles adding up to a square wave",
+    "params": [
+     {
+      "id": "N",
+      "label": "Terms",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "value": 1
+     }
+    ],
+    "series": {
+     "k": {
+      "from": 1,
+      "to": "2*N-1",
+      "step": 2
+     },
+     "amp": "4/(pi*k)",
+     "freq": "k"
+    },
+    "view": "wave",
+    "target": "if(t%1<0.5,1,-1)",
+    "show": {
+     "components": true
+    },
+    "try": [
+     "Start at 1 term: what shape does the trace have?",
+     "Raise Terms to 2, then 3. What happens to the flat parts and to the corners?",
+     "Go to 12. Where does the sum still misbehave?"
+    ]
+   }
+  },
+  {
+   "topic": "oscillations-waves",
+   "ask": "Show me two oscillations with a phase difference as rotating arrows, and their sum.",
+   "spec": {
+    "kind": "phasor",
+    "title": "Two oscillations, 60° apart",
+    "phasors": [
+     {
+      "freq": 1,
+      "amp": 1,
+      "phase": 0,
+      "label": "A"
+     },
+     {
+      "freq": 1,
+      "amp": 1,
+      "phase": 60,
+      "label": "B"
+     }
+    ],
+    "view": "both",
+    "show": {
+     "components": true
+    },
+    "caption": "Both arrows turn at the same rate, so the angle between them never changes.",
+    "try": [
+     "Watch the angle between A and B as they turn. Does it change?",
+     "Compare the height of the summed wave with the heights of A and B alone."
+    ]
+   }
+  }
+ ]
+}

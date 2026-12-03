@@ -1,0 +1,1797 @@
+/* ---------- visuals (Phase 5): controls, the six kinds, the verdict, Settings → Visuals ----------
+   Ink on the page. One accent per figure at most: the thing to look at now
+   (the bottleneck, the moving arm, a cache miss). Loaded after learn.css. */
+
+.vz-figure {
+  display: block;
+}
+
+.vz-svg[data-interactive] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.vz-svg[data-interactive]:active {
+  cursor: grabbing;
+}
+
+.vz-readline {
+  min-height: 1.5em;
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+}
+
+.vz-hint {
+  color: var(--ink-3);
+}
+
+.vz-unit {
+  margin-left: 3px;
+  color: var(--ink-3);
+}
+
+/* sliders: a hairline track, a square stop, the value in mono */
+
+.vz-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--s-2) var(--s-6);
+  margin-top: var(--s-3);
+  max-width: 680px;
+}
+
+.vz-slider {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.vz-slider-value {
+  min-width: 6ch;
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.vz-slider input[type='range'],
+.vz-scrub {
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat;
+  cursor: pointer;
+}
+
+.vz-scrub {
+  width: 120px;
+  background:
+    linear-gradient(var(--ink-2), var(--ink-2)) left center / var(--at, 0%) 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat;
+}
+
+.vz-slider input[type='range']::-webkit-slider-thumb,
+.vz-scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.vz-slider input[type='range']::-moz-range-thumb,
+.vz-scrub::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.vz-slider input[type='range']:active::-webkit-slider-thumb,
+.vz-scrub:active::-webkit-slider-thumb {
+  transform: scale(1.25);
+  background: var(--ink);
+}
+
+.vz-slider input[type='range']:focus-visible,
+.vz-scrub:focus-visible {
+  outline: 1px solid var(--ink-3);
+  outline-offset: 2px;
+}
+
+/* an on/off word with a small inked box, not a sliding switch */
+
+.vz-toggle {
+  gap: var(--s-2);
+}
+
+.vz-toggle-box {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  transition: background var(--dur) var(--ease);
+}
+
+.vz-toggle[aria-pressed='true'] .vz-toggle-box {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* the player */
+
+.vz-player {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  outline: none;
+}
+
+.vz-player:focus-visible {
+  outline: 1px solid var(--ink-3);
+  outline-offset: 4px;
+}
+
+.vz-player .text-button:disabled {
+  color: var(--ink-4);
+  cursor: default;
+}
+
+.vz-play {
+  min-width: 3.6em;
+  color: var(--ink);
+}
+
+/* "try this" */
+
+.vz-try {
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 64ch;
+}
+
+.vz-try::before {
+  content: 'Try this';
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.vz-try li {
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.vz-try li + li {
+  margin-top: 2px;
+}
+
+/* the verdict */
+
+.vz-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-4);
+  margin-top: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px dotted var(--line-strong);
+}
+
+.vz-verdict-q {
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+.vz-verdict .text-button {
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+.vz-verdict .text-button:hover {
+  color: var(--ink);
+}
+
+.vz-verdict .text-button[aria-pressed='true'] {
+  color: var(--ink);
+  text-decoration: underline var(--ink) 1px;
+  text-underline-offset: 4px;
+}
+
+/* plot-lab and explorable */
+
+.vz-plot {
+  width: 100%;
+  max-width: 680px;
+}
+
+.vz-heat {
+  fill: var(--ink);
+}
+
+.vz-arrow line {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+
+.vz-arrow circle {
+  fill: var(--ink-2);
+}
+
+.vz-trace line {
+  stroke: var(--ink-3);
+  stroke-dasharray: 2 3;
+}
+
+.vz-trace circle {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.vz-explorable {
+  width: 100%;
+}
+
+.vz-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-7);
+  margin: 0 0 var(--s-3);
+}
+
+.vz-readout dt {
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+.vz-readout dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* stepper */
+
+.vz-stepper {
+  display: grid;
+  gap: var(--s-4) var(--s-6);
+  width: 100%;
+  max-width: 760px;
+}
+
+.vz-stepper[data-code] {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+  .vz-stepper[data-code] {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vz-code {
+  margin: 0;
+  padding: var(--s-2) 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.75;
+  border-left: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.vz-code li {
+  display: flex;
+  gap: var(--s-3);
+  padding: 0 var(--s-3) 0 0;
+  color: var(--ink-2);
+  white-space: pre;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.vz-code-n {
+  width: 2.4em;
+  flex: none;
+  text-align: right;
+  color: var(--ink-4);
+}
+
+.vz-code li[data-on] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.vz-code li[data-on] .vz-code-n {
+  color: var(--ink-2);
+}
+
+.vz-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.vz-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.vz-vars div {
+  display: flex;
+  gap: 6px;
+}
+
+.vz-vars dt {
+  color: var(--ink-3);
+}
+
+.vz-vars dt::after {
+  content: ' =';
+}
+
+.vz-vars dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.vz-vars [data-changed] dd {
+  text-decoration: underline var(--accent) 1.5px;
+  text-underline-offset: 4px;
+}
+
+.vz-table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.vz-table th {
+  padding: 2px 10px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.vz-table td {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  text-align: center;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  transition: background var(--dur-slow) var(--ease);
+}
+
+.vz-table td[data-marked] {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.vz-table td[data-written] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.vz-out {
+  margin: 0;
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--line-strong);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* system-flow */
+
+.vz-flow {
+  width: 100%;
+  max-width: 700px;
+}
+
+.vz-group rect {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-dasharray: 1 3;
+  rx: 3;
+}
+
+.vz-group text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--ink-3);
+}
+
+.vz-box rect {
+  fill: var(--surface);
+  stroke: var(--rule);
+  stroke-width: 1.1;
+  rx: 3;
+}
+
+.vz-box-label {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.vz-box-note {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-3);
+  text-anchor: middle;
+}
+
+.vz-link {
+  cursor: pointer;
+}
+
+.vz-link-hit {
+  stroke: transparent;
+  stroke-width: 14;
+}
+
+.vz-link-line {
+  stroke: var(--line-strong);
+  transition: stroke var(--dur) var(--ease), stroke-width var(--dur-slow) var(--ease);
+}
+
+.vz-link[data-state='busy'] .vz-link-line,
+.vz-link[data-state='full'] .vz-link-line {
+  stroke: var(--ink-2);
+}
+
+.vz-link[data-state='neck'] .vz-link-line {
+  stroke: var(--accent);
+}
+
+.vz-link:hover .vz-link-line,
+.vz-link[data-picked] .vz-link-line {
+  stroke: var(--ink);
+}
+
+.vz-link[data-state='neck']:hover .vz-link-line,
+.vz-link[data-state='neck'][data-picked] .vz-link-line {
+  stroke: var(--accent);
+}
+
+.vz-link-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-2);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.vz-link-label[data-neck] {
+  fill: var(--ink);
+}
+
+.vz-dots circle {
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.vz-dots circle[data-limited] {
+  fill: var(--ink-2);
+}
+
+.vz-flow-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.vz-neck-word {
+  color: var(--ink);
+  text-decoration: underline var(--accent) 1.5px;
+  text-underline-offset: 4px;
+}
+
+.vz-flow-list {
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  max-width: 520px;
+}
+
+.vz-flow-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.vz-flow-list li[data-limited] span:last-child {
+  color: var(--ink);
+}
+
+.vz-inspect {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: var(--s-2) var(--s-5);
+  margin: var(--s-3) 0 0;
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  max-width: 680px;
+}
+
+.vz-inspect dt {
+  color: var(--ink-3);
+}
+
+.vz-inspect dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+}
+
+/* memory-layout */
+
+.vz-memory {
+  width: 100%;
+  max-width: 680px;
+}
+
+.vz-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+  margin-bottom: var(--s-2);
+}
+
+.vz-choice .text-button[aria-pressed='true'] {
+  text-decoration: underline var(--ink) 1px;
+  text-underline-offset: 4px;
+}
+
+.vz-choice-n {
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.vz-addr {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-3);
+}
+
+.vz-byte {
+  fill: transparent;
+  stroke: var(--line);
+  stroke-width: 0.6;
+}
+
+.vz-byte[data-out] {
+  stroke: none;
+}
+
+.vz-hatch {
+  stroke: var(--pencil);
+  stroke-width: 1.2;
+}
+
+.vz-field rect {
+  fill: color-mix(in srgb, var(--ink) 13%, transparent);
+  stroke: var(--rule);
+  stroke-width: 0.8;
+  rx: 2;
+  pointer-events: none;
+}
+
+.vz-field[data-tone='1'] rect {
+  fill: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+.vz-field text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.vz-access {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  rx: 2;
+  pointer-events: none;
+}
+
+.vz-line-band {
+  fill: color-mix(in srgb, var(--ink) 6%, transparent);
+  pointer-events: none;
+}
+
+.vz-line-band[data-miss] {
+  fill: var(--accent-soft);
+}
+
+.vz-cacheline line {
+  stroke: var(--ink-2);
+  stroke-width: 1.2;
+}
+
+.vz-cacheline text {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-3);
+}
+
+.vz-region-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--ink-3);
+}
+
+.vz-hitword {
+  color: var(--ink);
+}
+
+.vz-hitword[data-miss] {
+  text-decoration: underline var(--accent) 1.5px;
+  text-underline-offset: 4px;
+}
+
+/* scene-3d */
+
+.vz-scene {
+  width: 100%;
+  max-width: 680px;
+}
+
+.vz-grid line {
+  stroke: var(--line);
+}
+
+.vz-axis3 line,
+.vz-axis3 path {
+  stroke: var(--pencil);
+  stroke-width: 1;
+  fill: none;
+}
+
+.vz-axis3 text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-3);
+  text-anchor: middle;
+}
+
+.vz-obj3 .vz-line3 {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.vz-obj3 .vz-line3[data-heavy] {
+  stroke-width: 3.2;
+}
+
+.vz-joint3 {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.vz-point3 {
+  fill: var(--ink);
+}
+
+.vz-sphere3 {
+  fill: color-mix(in srgb, var(--ink) 10%, transparent);
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+
+.vz-face3 {
+  fill: var(--ink);
+  stroke: var(--rule);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.vz-label3 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.vz-obj3[data-style='accent'] .vz-line3,
+.vz-obj3[data-style='accent'] .vz-joint3 {
+  stroke: var(--accent);
+}
+
+.vz-obj3[data-style='accent'] .vz-point3,
+.vz-obj3[data-style='accent'] .vz-face3 {
+  fill: var(--accent);
+}
+
+.vz-obj3[data-style='pencil'] .vz-line3,
+.vz-obj3[data-style='pencil'] .vz-sphere3,
+.vz-obj3[data-style='pencil'] .vz-joint3 {
+  stroke: var(--pencil);
+  stroke-dasharray: 3 3;
+}
+
+.vz-obj3[data-style='pencil'] .vz-point3 {
+  fill: var(--pencil);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-code li,
+  .vz-table td,
+  .vz-link-line {
+    transition: none;
+  }
+}
+
+/* ---------- Settings → Visuals ---------- */
+
+.vs-domains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
+  margin-bottom: var(--s-3);
+}
+
+.vs-domains .text-button[aria-pressed='true'] {
+  text-decoration: underline var(--ink) 1px;
+  text-underline-offset: 4px;
+}
+
+.vs-n {
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.vs-summary {
+  margin: 0 0 var(--s-3);
+  max-width: 64ch;
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+
+.vs-summary b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.vs-kinds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vs-kind {
+  display: grid;
+  grid-template-columns: 9.5em 1fr auto auto;
+  align-items: baseline;
+  gap: var(--s-4);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.vs-name {
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.vs-kind[data-override='avoid'] .vs-name {
+  color: var(--ink-3);
+  text-decoration: line-through var(--ink-3);
+}
+
+.vs-use {
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vs-counts {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* Row controls show on hover or focus; a chosen override always shows. */
+.vs-choice {
+  display: flex;
+  gap: var(--s-3);
+  min-width: 11em;
+  justify-content: flex-end;
+}
+
+.vs-choice .text-button {
+  font-size: var(--t-micro);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.vs-kind:hover .vs-choice .text-button,
+.vs-choice:focus-within .text-button,
+.vs-choice .text-button[aria-checked='true']:not(:first-child) {
+  opacity: 1;
+}
+
+.vs-choice .text-button[aria-checked='true'] {
+  color: var(--ink);
+  text-decoration: underline var(--ink) 1px;
+  text-underline-offset: 4px;
+}
+
+/* /design */
+
+.ds-section {
+  margin: var(--s-8) 0 var(--s-2);
+  font-size: var(--t-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ds-visuals .ds-sheet {
+  min-width: 0;
+}
+
+.ds-visual + .ds-visual {
+  margin-top: var(--s-6);
+}
+
+/* Inside a figure and in its rating line, words stand alone: no leader. */
+.vz .text-button,
+.vs-kinds .text-button,
+.vs-domains .text-button {
+  padding-left: 0;
+}
+
+.vz .text-button::before,
+.vs-kinds .text-button::before,
+.vs-domains .text-button::before {
+  display: none;
+}
+
+.vz-table {
+  width: auto;
+}
+
+.vz-heat {
+  shape-rendering: crispEdges;
+}
+
+.vz-panels {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.vz-panels:empty {
+  display: none;
+}
+
+.vz-line-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--ink-3);
+}
+
+/* ---------- the mic in every text field (S-62) ---------- */
+
+.mic-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font-size: var(--t-small);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.mic:hover {
+  border-color: var(--ink-2);
+}
+
+.mic:disabled {
+  color: var(--ink-3);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.mic[data-busy] {
+  color: var(--ink-2);
+  border-color: var(--line-strong);
+  font-variant-numeric: tabular-nums;
+  cursor: progress;
+}
+
+.mic[data-unsupported] {
+  color: var(--ink-3);
+  border-style: dashed;
+}
+
+.mic[data-on] {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+@keyframes mic-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+.mic-hint {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: 260px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--ink-2);
+  white-space: normal;
+}
+
+/* ---------- look review (Phase 5) ---------- */
+
+/* learn.css centres all small labels; the plot's axes need their own anchors. */
+.vz-tick text[text-anchor='end'],
+.vz-axis-label[text-anchor='end'] {
+  text-anchor: end;
+}
+
+.vz-axis-label[text-anchor='start'] {
+  text-anchor: start;
+}
+
+/* Labels over arrows and curves get a ground-coloured halo. */
+.vz-series-label,
+.vz-mark text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* The player above the caption, so it never jumps when a caption appears. */
+.vz-foot {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.vz-player {
+  order: -1;
+}
+
+.vz-play {
+  justify-content: center;
+}
+
+/* 8C design pass: the player wraps at a phone's width instead of breaking its words. */
+.vz-player {
+  flex-wrap: wrap;
+  row-gap: var(--s-1);
+}
+
+.vz-player .text-button,
+.vz-player .vz-count {
+  white-space: nowrap;
+}
+
+.vz-player .vz-scrub {
+  flex: 0 1 120px;
+  min-width: 64px;
+}
+
+/* Play leading its row starts at the figure's edge. */
+.vz-player > .vz-play:first-child,
+.vz-ph-controls > .vz-play:first-child {
+  justify-content: flex-start;
+}
+
+/* Range inputs keep the family's small radius in their focus ring. */
+.vz-slider input[type='range'],
+.vz-scrub {
+  border-radius: var(--radius-sm);
+}
+
+/* Indices quieter than the values they number. */
+.vz-cell .vz-index {
+  font-size: 11px;
+  font-weight: 400;
+  fill: var(--ink-3);
+}
+
+/* One accent per figure: the second mark of the same thing is ink. */
+.vz-vars [data-changed] dd,
+.vz-neck-word,
+.vz-hitword[data-miss] {
+  text-decoration-color: var(--ink);
+}
+
+.vz-vars {
+  padding-top: var(--s-2);
+  line-height: 1.75;
+}
+
+.vz-slider {
+  grid-template-columns: 7.5em minmax(0, 1fr) 5em;
+}
+
+.vz .vz-toggle {
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.vz .vz-toggle[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.vz-addr,
+.vz-line-label,
+.vz-cacheline text,
+.vz-region-label,
+.vz-memory .vz-index {
+  font-size: 11px;
+}
+
+.vz-addr {
+  fill: var(--ink-2);
+}
+
+/* A chosen layout or part of the map: the name is underlined, not its count. */
+.vz-choice .text-button[aria-pressed='true'],
+.vs-domains .text-button[aria-pressed='true'] {
+  text-decoration: none;
+}
+
+.vz-choice .text-button[aria-pressed='true'] .vz-choice-name,
+.vs-domains .text-button[aria-pressed='true'] .vz-choice-name {
+  text-decoration: underline var(--ink) 1px;
+  text-underline-offset: 4px;
+}
+
+/* Settings → Visuals rows on one grid. */
+.vs-kinds {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr) auto auto;
+}
+
+.vs-kind {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+/* The mic stays visible but quieter at rest (S-62 asked for a visible one). */
+.mic {
+  border-color: var(--line);
+}
+
+/* ---------- Visuals II (5D, A22) ---------- */
+
+/* State machine: accepting states ringed twice, the input as a tape. */
+.vz-sm-curve {
+  fill: none;
+}
+
+.vz-sm-accept {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.vz-node[data-state='active'] .vz-sm-accept {
+  stroke: var(--bg);
+}
+
+.vz-sm-tape {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: var(--s-2);
+}
+
+.vz-sm-tape > span[data-state],
+.vz-sm-tape > span:not(.vz-sm-verdict) {
+  min-width: 22px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.vz-sm-tape > span[data-state='read'] {
+  color: var(--ink-4);
+}
+
+.vz-sm-tape > span[data-state='reading'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.vz-sm-verdict {
+  margin-left: var(--s-3);
+  font-size: var(--t-micro);
+  color: var(--ink-2);
+}
+
+/* Long events ("rcv SYN / send ACK") read as a sequence, not a row of boxes. */
+.vz-sm-tape[data-sequence] {
+  flex-wrap: wrap;
+  gap: 2px 0;
+}
+
+.vz-sm-tape[data-sequence] > span:not(.vz-sm-verdict) {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+  color: var(--ink-3);
+  font-size: var(--t-micro);
+}
+
+.vz-sm-tape[data-sequence] > span:not(.vz-sm-verdict) + span:not(.vz-sm-verdict)::before {
+  content: '·';
+  margin: 0 var(--s-2);
+  color: var(--ink-4);
+}
+
+.vz-sm-tape[data-sequence] > span[data-state='read'] {
+  color: var(--ink-4);
+}
+
+.vz-sm-tape[data-sequence] > span[data-state='reading'] {
+  color: var(--ink);
+  text-decoration: underline var(--ink-3);
+  text-underline-offset: 3px;
+}
+
+.vz-svg .vz-sm-label[data-anchor='start'] {
+  text-anchor: start;
+}
+
+.vz-svg .vz-sm-label[data-anchor='end'] {
+  text-anchor: end;
+}
+
+.vz-arrowhead-on {
+  fill: var(--ink);
+}
+
+/* Timeline: lanes, bars by tone, marks, a cursor column. */
+.vz-tl-rule {
+  stroke: var(--line);
+}
+
+.vz-tl-lane,
+.vz-tl-tick,
+.vz-tl-mark text {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.vz-svg .vz-tl-lane[text-anchor='end'] {
+  text-anchor: end;
+}
+
+.vz-svg .vz-tl-mark text {
+  text-anchor: start;
+}
+
+.vz-tl-span rect {
+  fill: var(--surface-2);
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.vz-tl-span text {
+  font-size: 11px;
+  fill: var(--ink);
+}
+
+.vz-tl-span[data-tone='accent'] rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.vz-tl-span[data-tone='stall'] rect {
+  fill: var(--tl-hatch);
+  stroke: var(--ink-3);
+  stroke-dasharray: 3 2;
+}
+
+.vz-tl-hatch {
+  stroke: var(--ink-4);
+  stroke-width: 1;
+}
+
+.vz-tl-span[data-tone='muted'] rect {
+  fill: none;
+  stroke: var(--line-strong);
+}
+
+.vz-tl-span[data-tone='muted'] text {
+  fill: var(--ink-3);
+}
+
+.vz-tl-span[data-time='later'] {
+  opacity: 0.32;
+}
+
+.vz-tl-mark line {
+  stroke: var(--ink-3);
+  stroke-dasharray: 2 3;
+}
+
+.vz-tl-cursor {
+  fill: var(--ink);
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+/* Simulation: a box, bodies in ink, the first in accent, pencil trails. */
+.vz-sim-box {
+  fill: none;
+  stroke: var(--line-strong);
+}
+
+.vz-sim-body {
+  fill: var(--ink);
+}
+
+.vz-sim-body[data-first] {
+  fill: var(--accent);
+}
+
+.vz-sim-trail {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.vz-sim-controls {
+  margin-top: var(--s-2);
+}
+
+/* Zoom stack: the trail of levels, then the current level's parts. */
+.vz-zoom-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s-2);
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+}
+
+.vz-zoom-trail li + li::before {
+  content: '›';
+  margin-right: var(--s-2);
+  color: var(--ink-4);
+}
+
+.vz-zoom-trail li[data-state='here'] .text-button {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.vz-zoom-trail li:not([data-state]) .text-button {
+  color: var(--ink-3);
+}
+
+.vz-zoom-level {
+  padding-left: var(--s-4);
+  border-left: 1px solid var(--line-strong);
+  animation: vz-zoom-in var(--dur-slow) var(--ease);
+}
+
+@keyframes vz-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-zoom-level {
+    animation: none;
+  }
+}
+
+.vz-zoom-name {
+  /* The trail above already names the level; kept for screen readers. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0 0 var(--s-3);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.vz-zoom-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vz-zoom-part {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  font-size: var(--t-small);
+}
+
+.vz-zoom-label {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.vz-zoom-note {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+li[data-focus] .vz-zoom-part {
+  border-color: var(--accent);
+  cursor: zoom-in;
+}
+
+.vz-zoom-in {
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+/* Composite: panels in a row (or stacked), one rule between them. */
+.vz-composite {
+  display: grid;
+  gap: var(--s-4) var(--s-5);
+}
+
+.vz-composite[data-layout='row'] {
+  grid-template-columns: repeat(var(--panels, 2), minmax(0, 1fr));
+}
+
+.vz-composite[data-layout='row'][data-count='3'] {
+  --panels: 3;
+}
+
+.vz-composite[data-layout='row'] .vz-panel + .vz-panel {
+  padding-left: var(--s-5);
+  border-left: 1px solid var(--line);
+}
+
+.vz-composite[data-layout='column'] .vz-panel + .vz-panel {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+.vz-panel {
+  min-width: 0;
+}
+
+.vz-panel-title {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.vz-panel-caption {
+  margin-top: var(--s-2);
+}
+
+/*
+ * The sketch style (variant D of the 5D look review): thin drawn shapes
+ * wobble a little through one seeded filter; the active line, filled marks
+ * and all text stay crisp; names (not data) take the hand face, at their own
+ * size.
+ */
+.vz-sketch-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+:is(.vz[data-style='sketch'] > .vz-figure, .vz-panel[data-style='sketch'] > .vz-panel-figure) svg :is(line, path, rect, circle, polyline, polygon, ellipse):not([data-on], marker *, .vz-sim-body, [data-state='active'] *) {
+  filter: url(#vz-sketch);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.vz[data-style='sketch'] > .vz-figure, .vz-panel[data-style='sketch'] > .vz-panel-figure) :is(.vz-node-label, .vz-zoom-label, .vz-zoom-note, .vz-tl-lane, .vz-series-label, .vz-panel-title) {
+  font-family: var(--font-hand);
+  font-size-adjust: 0.5;
+}
+
+/* State boxes (long names) look like the circles. */
+.vz-node rect:not(.vz-sm-accept) {
+  fill: var(--surface);
+  stroke: var(--rule);
+  stroke-width: 1.3;
+  transition: fill var(--dur-slow) var(--ease), stroke var(--dur);
+}
+
+.vz-node[data-state='visited'] rect:not(.vz-sm-accept) {
+  fill: color-mix(in srgb, var(--ink) 20%, var(--surface));
+  stroke: var(--ink-2);
+}
+
+.vz-node[data-state='active'] rect:not(.vz-sm-accept) {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+/* Arrow labels keep a halo of the background, so crossing lines never cut them. */
+.vz-sm-label {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.vz-sm-label[data-on] {
+  fill: var(--ink);
+}
+
+.vz-svg .vz-tl-mark text[data-anchor='end'],
+.vz-svg .vz-tl-unit {
+  text-anchor: end;
+}
+
+/* ---------- mini-lab (6B-4, S-156): a plane to work on, larger than the other kinds ---------- */
+
+.vz-lab {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.vz-lab-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-6);
+}
+
+/* The task: an open point until it is reached, then solid, in the "ready" tone. */
+.vz-lab-goal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.vz-lab-goal i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--ink-3);
+  border-radius: 50%;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.vz-lab-goal[data-done] {
+  color: var(--ink);
+}
+
+.vz-lab-goal[data-done] i {
+  border-color: var(--ready);
+  background: var(--ready);
+}
+
+.vz-lab-plane {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.vz-lab-grid path {
+  stroke: var(--ink-4);
+  stroke-width: 0.5;
+}
+
+.vz-lab-axes path {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.vz-lab-shape {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.vz-lab-area {
+  fill: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.vz-lab-head,
+.vz-lab-dot {
+  fill: var(--ink);
+}
+
+.vz-lab-label {
+  fill: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.vz-lab-name {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+/* A point to drag: a core with a ring that says "take me". */
+.vz-lab-handle {
+  cursor: grab;
+  outline: none;
+}
+
+.vz-lab-hit {
+  fill: transparent;
+}
+
+.vz-lab-core {
+  fill: var(--accent);
+}
+
+.vz-lab-ring {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1;
+  transition: r var(--dur) var(--ease);
+}
+
+.vz-lab-handle:hover .vz-lab-ring,
+.vz-lab-handle:focus-visible .vz-lab-ring,
+.vz-lab-handle[data-held] .vz-lab-ring {
+  r: 12px;
+}
+
+.vz-lab-handle:focus-visible .vz-lab-ring {
+  stroke-width: 2;
+}
+
+.vz-lab-handle[data-held] {
+  cursor: grabbing;
+}
+
+.vz-lab-foot {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+
+/* In a reply, a lab takes the room it needs. */
+.vz[data-kind='mini-lab'] {
+  max-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-lab-ring,
+  .vz-lab-goal i {
+    transition: none;
+  }
+}
+
+/* ---------- the concept explorer (S-215): a whole concept in stages, laid out wide ---------- */
+
+/* It is larger than the reading column: on a wide screen it reaches out on both sides. */
+.vz[data-kind='explorer'] {
+  --vz-wide: min(1040px, calc(100vw - 96px));
+  width: var(--vz-wide);
+  max-width: none;
+  margin-inline: calc((100% - var(--vz-wide)) / 2);
+  padding: var(--s-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.settings .vz[data-kind='explorer'],
+.ds-inline .vz[data-kind='explorer'],
+.sheet-page .vz[data-kind='explorer'] {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.vz-explorer {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.vz-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  margin: 0;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.vz-stages button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -11px;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  transition: color var(--dur) var(--ease);
+}
+
+.vz-stages button[data-seen] {
+  color: var(--ink-2);
+}
+
+.vz-stages button:hover,
+.vz-stages button[aria-selected='true'] {
+  color: var(--ink);
+}
+
+.vz-stages button[aria-selected='true'] {
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
+
+.vz-stage-n {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.vz-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr);
+  gap: var(--s-6);
+  align-items: start;
+}
+
+.vz-stage-figure {
+  min-width: 0;
+}
+
+.vz-stage-words {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  padding-top: 4px;
+}
+
+.vz-stage-words h4 {
+  margin: 0;
+  font-size: var(--t-lead);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.vz-stage-words p {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.vz-stage-words .vz-stage-task {
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+  font-family: inherit;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.vz-stage-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-top: var(--s-3);
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.vz-stage-nav .vz-stage-next {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .vz[data-kind='explorer'] {
+    --vz-wide: 100%;
+    padding: var(--s-4);
+  }
+
+  .vz-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vz-stage-nav .text-button:disabled {
+  color: var(--ink-4);
+  font-weight: 400;
+}

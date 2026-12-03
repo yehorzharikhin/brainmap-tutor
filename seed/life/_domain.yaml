@@ -1,0 +1,15 @@
+id: life
+name: "Life"
+hue: 156
+order: 9
+description: "Money, health, sport, food, languages, arts and ideas."
+clusters:
+  - personal-finance
+  - health-science
+  - cooking
+  - spanish
+  - music
+  - philosophy
+  - history
+  - design-aesthetics
+  - psychology

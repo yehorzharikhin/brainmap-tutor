@@ -1,0 +1,10 @@
+id: economics
+name: "Economics & Money"
+hue: 83
+order: 5
+description: "How markets, firms, money and households work."
+clusters:
+  - personal-investing
+  - accounting
+  - macroeconomics
+  - microeconomics

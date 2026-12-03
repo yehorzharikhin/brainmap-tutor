@@ -1,0 +1,1 @@
+ALTER TABLE `map_proposals` ADD `rounds` text DEFAULT '[]' NOT NULL;

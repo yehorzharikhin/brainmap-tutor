@@ -1,0 +1,806 @@
+/*
+ * 6B: minimal, calm, intuitive. Icons before words, one line of copy at most,
+ * details on hover. Loaded last; everything here uses tokens only.
+ */
+
+/* ---------- icons ---------- */
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  color: var(--ink-3);
+  transition: color var(--dur) var(--ease);
+}
+
+.icon-button:hover,
+.icon-button[aria-expanded='true'] {
+  color: var(--ink);
+}
+
+.icon-button:active .icon {
+  transform: scale(0.9);
+}
+
+.icon-button:disabled {
+  color: var(--ink-4);
+  cursor: default;
+}
+
+/* A word action that starts with an icon has no leader: the icon is the mark. */
+.text-button:has(> .icon:first-child) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 0;
+}
+
+.text-button:has(> .icon:first-child)::before {
+  display: none;
+}
+
+/* ---------- the mic: an icon that turns to the accent while it listens ---------- */
+
+.mic {
+  gap: 4px;
+  width: auto;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border: 0;
+  justify-content: center;
+  color: var(--ink-3);
+}
+
+.mic:hover {
+  color: var(--ink);
+}
+
+.mic .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.mic[data-on] {
+  color: var(--accent);
+}
+
+.mic[data-on] .icon,
+.mic[data-busy] .icon {
+  animation: mic-breathe 1.2s var(--ease) infinite alternate;
+}
+
+.mic[data-unsupported] {
+  color: var(--ink-4);
+}
+
+.mic-progress {
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic[data-on] .icon,
+  .mic[data-busy] .icon {
+    animation: none;
+  }
+}
+
+/* ---------- the bar ---------- */
+
+.bar-mark {
+  font-size: 19px;
+}
+
+.bar-tools {
+  gap: 14px;
+  align-items: center;
+}
+
+.bar-tools .bar-add {
+  color: var(--ink-2);
+  margin-right: 4px;
+}
+
+/* The tutor's state: one small dot, soft green when ready, red when not. The words are in its tooltip. */
+.bar-ai {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+}
+
+.bar-ai-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--missing);
+  transition: background var(--dur-slow) var(--ease);
+}
+
+.bar-ai[data-ready] .bar-ai-dot {
+  background: var(--ready);
+}
+
+/* S-132: on request the bar slides away where it floats over content and returns when the pointer reaches the top edge. */
+.bar[data-autohide][data-floating='true'] {
+  transform: translateY(calc(-100% + 6px));
+  opacity: 0;
+  transition:
+    transform var(--dur-slow) var(--ease),
+    opacity var(--dur-slow) var(--ease);
+  pointer-events: auto;
+}
+
+.bar[data-autohide][data-floating='true']:hover,
+.bar[data-autohide][data-floating='true']:focus-within {
+  transform: none;
+  opacity: 1;
+}
+
+/* ---------- first run: one calm column ---------- */
+
+.first {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  padding: calc(var(--bar-h) + 9vh) var(--s-5) var(--s-8);
+}
+
+.first-col {
+  display: grid;
+  gap: var(--s-5);
+  width: min(100%, 600px);
+  margin: 0 auto;
+}
+
+.connect-screen .first-col {
+  width: min(100%, 680px);
+}
+
+.first-title {
+  font-size: var(--t-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.first-lead {
+  margin-top: calc(var(--s-3) * -1);
+  font-size: var(--t-lead);
+  color: var(--ink-2);
+}
+
+.first-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+}
+
+.first[data-drop] .first-col {
+  outline: 1px dashed var(--accent);
+  outline-offset: 10px;
+}
+
+/* ---------- the source box: words, and three quiet icons under them ---------- */
+
+.sourcebox {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.sourcebox textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.dialog .sourcebox textarea {
+  border: 1px solid var(--line-strong);
+  padding: 10px 12px;
+}
+
+.sourcebox textarea:focus {
+  outline: none;
+  border-color: var(--ink-3);
+}
+
+.sourcebox-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 28px;
+  margin-left: -5px;
+}
+
+.sourcebox-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: var(--s-2);
+}
+
+.sourcebox-link input,
+.dialog .sourcebox-link input {
+  flex: 1;
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-small);
+  outline: none;
+}
+
+.attachments li {
+  align-items: center;
+}
+
+.attachments .attachment-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.attachments .icon-button {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- "one moment": the map being drawn ---------- */
+
+.building {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s-2);
+  padding-top: var(--bar-h);
+}
+
+.building-art {
+  width: min(70vw, 440px);
+  overflow: visible;
+}
+
+.building-ring {
+  fill: none;
+  stroke: var(--contour);
+  stroke-width: 0.8;
+  opacity: 0.55;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: building-draw 7s var(--ease) infinite;
+}
+
+.building-ring:nth-of-type(n + 4) {
+  opacity: 0.8;
+}
+
+@keyframes building-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+.building-point {
+  fill: var(--ink);
+  opacity: 0.12;
+  transition: opacity 900ms var(--ease);
+}
+
+.building-point[data-lit] {
+  opacity: 0.9;
+}
+
+.building-title {
+  margin-top: var(--s-4);
+  font-size: var(--t-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.building-read {
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.building .text-button {
+  margin-top: var(--s-3);
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building-ring {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Add ---------- */
+
+.composer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.dialog .composer-title {
+  padding: 6px 0;
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--ink);
+  outline: none;
+}
+
+.composer-missing {
+  margin-right: auto;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+/* ---------- Connect your AI: three choices, their state under the name ---------- */
+
+.connect {
+  gap: var(--s-5);
+}
+
+.connect-choices .model {
+  padding: 4px 0 10px;
+}
+
+.connect-choices .model-name {
+  font-size: var(--t-body);
+}
+
+.connect-choices .model-status {
+  margin-top: 2px;
+}
+
+.connect-steps {
+  gap: var(--s-3);
+}
+
+.connect-get {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.connect-test {
+  padding-top: 0;
+}
+
+/* ---------- settings: one line per setting ---------- */
+
+.settings-block.settings-row {
+  margin-top: 0;
+  padding: var(--s-4) 0;
+  border-top: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.settings-title + .settings-row {
+  margin-top: var(--s-6);
+  border-top-color: var(--rule);
+}
+
+.settings-row h2 {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.settings-row .settings-body {
+  justify-self: stretch;
+}
+
+.settings-row .word-choice {
+  font-size: var(--t-body);
+}
+
+.word-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+}
+
+.settings-advanced {
+  margin-top: var(--s-6);
+  color: var(--ink-2);
+}
+
+.settings-advanced .icon {
+  transition: transform var(--dur) var(--ease);
+}
+
+.settings-advanced[aria-expanded='true'] .icon {
+  transform: rotate(90deg);
+}
+
+.settings-more > .settings-block:first-child {
+  margin-top: var(--s-5);
+}
+
+.settings-more .settings-row:first-of-type {
+  margin-top: var(--s-7);
+}
+
+.settings-body > .tune,
+.settings-body > .keys,
+.settings-body > .backups {
+  justify-self: stretch;
+}
+
+.learners {
+  align-items: center;
+}
+
+.learner {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Row actions appear when the row is pointed at or focused. */
+.learner-remove,
+.row-act {
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.learner:hover .learner-remove,
+.learner-remove:focus-visible,
+li:hover > .row-act,
+.row-act:focus-visible {
+  opacity: 1;
+}
+
+/* Nothing points at a row on a touch screen: its action is there from the start. */
+@media (hover: none) {
+  .learner-remove,
+  .row-act {
+    opacity: 1;
+  }
+}
+
+.backups,
+.keys {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+}
+
+.backups li,
+.keys li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.backup-label {
+  flex: 1;
+  color: var(--ink-3);
+}
+
+.backup-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2) var(--s-4);
+  font-size: var(--t-small);
+  color: var(--ink);
+}
+
+.keys li > span:first-child {
+  flex: 1;
+  font-size: var(--t-body);
+}
+
+.keys-fixed {
+  color: var(--ink-3);
+}
+
+.key-cap {
+  min-width: 34px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-size: var(--t-micro);
+  color: var(--ink);
+  text-align: center;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.key-cap:hover {
+  border-color: var(--ink-2);
+}
+
+.key-cap[data-changed] {
+  border-color: var(--ink);
+}
+
+.key-cap[data-capturing] {
+  border-color: var(--accent);
+  color: var(--ink-2);
+}
+
+/* ---------- small lines over everything: a draft waiting, an update, a restart ---------- */
+
+.update-banner {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--bar-h) + 10px);
+  z-index: 40;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 7px 10px 7px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--t-small);
+  color: var(--ink);
+}
+
+.update-banner + .update-banner {
+  top: calc(var(--bar-h) + 52px);
+}
+
+.switching {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  background: var(--bg);
+  font-size: var(--t-lead);
+  color: var(--ink-2);
+}
+
+/* What the draft could not take in is said openly (R2 friction 20). */
+.proposal-issues ul {
+  margin-top: 4px;
+}
+
+.ds-building {
+  display: flex;
+  min-height: 420px;
+}
+
+.ds-building .building {
+  padding-top: 0;
+}
+
+/* ---------- after the first design review (6B-1) ---------- */
+
+/* A dialog stands on a quiet ground: the map behind it must not read through. */
+.dialog-veil,
+[cmdk-overlay] {
+  background: color-mix(in oklab, var(--bg) 94%, transparent);
+}
+
+/* The state under a choice is information, not an alarm; it explains the steps below it. */
+.connect-choices .model[aria-checked='true'] .model-status:not([data-ready]) {
+  color: var(--ink-2);
+}
+
+.models-wide.connect-choices {
+  /* Two rows that say what they are: the three plans, then the two keys (S-167). */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: var(--s-2);
+}
+
+.connect-choices .model {
+  justify-self: start;
+}
+
+.connect-choices .model[aria-checked='true'] .model-name {
+  color: var(--ink);
+}
+
+.connect-choices .model-status {
+  font-size: var(--t-micro);
+}
+
+.connect-choices .model-status[data-hidden] {
+  visibility: hidden;
+}
+
+@media (max-width: 700px) {
+  .models-wide.connect-choices {
+    grid-template-columns: 1fr;
+  }
+
+  /* One column: only the chosen one has a state line. */
+  .connect-choices .model-status[data-hidden] {
+    display: none;
+  }
+
+  /* The keys stay a step apart from the plans. */
+  .connect-choices .model:nth-child(4) {
+    margin-top: var(--s-5);
+  }
+
+  /* A long command wraps instead of hiding its end. */
+  .connect-command-line {
+    align-items: start;
+  }
+
+  .connect-command-line .connect-command {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow-x: visible;
+  }
+}
+
+.key-field {
+  align-items: baseline;
+}
+
+.connect-get {
+  white-space: nowrap;
+}
+
+/* The three source icons: easy to hit, readable at rest. */
+.sourcebox-tools .icon-button,
+.sourcebox-tools .mic {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  color: var(--ink-2);
+}
+
+.sourcebox-tools .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.sourcebox-tools .mic[data-on] {
+  color: var(--accent);
+}
+
+/* Choices in a settings row: readable when not chosen, inked and underlined when chosen. */
+.settings-row .word-choice {
+  color: var(--ink-2);
+}
+
+.settings-row .word-choice[aria-checked='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bar-ai {
+  margin-right: 10px;
+}
+
+.key-caps {
+  display: inline-flex;
+  gap: 4px;
+}
+
+kbd.key-cap {
+  color: var(--ink-2);
+}
+
+.settings-more .settings-body {
+  max-width: 640px;
+}
+
+/* ---------- after the second design review (6B-1) ---------- */
+
+/* A choice says its state with a dot; the words come with the chosen one and the tooltip. */
+.model-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border: 1px solid var(--ink-3);
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+.model-dot[data-ready] {
+  border-color: var(--ready);
+  background: var(--ready);
+}
+
+.connect-choices .model-name {
+  white-space: nowrap;
+}
+
+.connect-choices .model-status {
+  padding-left: 16px;
+}
+
+/* In Settings, a connected AI is one line. */
+.connect-now {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  margin: 0;
+}
+
+.connect-now-name {
+  font-weight: 600;
+}
+
+.connect-now .model-dot {
+  margin-right: 0;
+}
+
+.connect-other {
+  justify-self: start;
+  color: var(--ink-2);
+}
+
+/* S-182: a Canvas token asked for in place, under the link it is for. */
+.attachments li:has(.token-field) {
+  flex-wrap: wrap;
+}
+
+.token-field {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
+  margin: 6px 0 2px;
+}
+
+.token-field p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.token-field input {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  color: var(--ink);
+}

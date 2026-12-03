@@ -1,0 +1,243 @@
+cluster: music
+name: "Music Theory & Instrument"
+domain: life
+topics:
+  - id: rhythm-notation
+    title: "Rhythm, meter and notation"
+    root: true
+    kind: skill
+    summary: "How beats, meter, note values and rests are organised and written, and how to read and clap or play a rhythm accurately."
+    tags: [rhythm, meter, notation]
+    prereqs: []
+    helpful: ["deliberate-practice"]
+    bridges: ["discrete-time-signals"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Read note and rest values from whole to sixteenth and relate them to a beat"
+          - "Read a time signature and say how many beats per bar and which note gets the beat"
+          - "Clap a simple rhythm in 4/4 against a steady pulse"
+        checkQuestions:
+          - "What is the difference between 3/4 and 6/8, even if both can contain six eighth notes?"
+          - "How does a dotted quarter note differ in length from a quarter note?"
+      - estHours: 8
+        objectives:
+          - "Sight-read and perform rhythms with ties, dots, syncopation and triplets at a steady tempo"
+          - "Notate a short rhythm you hear, using correct beaming and bar lines"
+          - "Subdivide a beat in simple and compound meters and keep time with a metronome"
+        checkQuestions:
+          - "Write the rhythm of 'one-and-a-two' with a tied note across the bar line and explain how it counts."
+          - "How would you practise a syncopated pattern that keeps rushing the tempo?"
+      - estHours: 12
+        objectives:
+          - "Perform polyrhythms such as 3 against 2 and mixed-meter passages"
+          - "Transcribe a rhythm from a recording into correct notation, including swing feel"
+          - "Teach a student to count a difficult rhythm using one consistent method"
+        checkQuestions:
+          - "Explain how to count a bar of 7/8 split 2+2+3 and how it feels differently from 4/4."
+          - "Why does swing notation differ from how it is played, and how would you teach the feel?"
+
+  - id: scales-intervals-keys
+    title: "Scales, intervals and keys"
+    kind: concept
+    summary: "The structure of major and minor scales, the intervals between notes, and how key signatures organise pitches into a tonal system."
+    tags: [scales, intervals, keys]
+    prereqs: ["rhythm-notation"]
+    helpful: ["ear-training"]
+    bridges: ["fourier-series"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Build a major scale from the whole-step and half-step pattern starting on any note"
+          - "Name intervals by number and quality, from unison to octave"
+          - "Read a key signature and say the major key and its relative minor"
+        checkQuestions:
+          - "Why does the key of D major have two sharps? Spell the scale."
+          - "What is the interval from C up to A, and how does it change if the A is flat?"
+      - estHours: 8
+        objectives:
+          - "Spell all major scales and the three forms of minor scales from memory"
+          - "Identify intervals in a score and by ear at a basic level"
+          - "Transpose a short melody into another key, using intervals"
+        checkQuestions:
+          - "Transpose a four-bar melody from C major to E-flat major. What is your method?"
+          - "How do natural, harmonic and melodic minor differ and when do you use each?"
+      - estHours: 12
+        objectives:
+          - "Use modes, pentatonic and blues scales in composition or improvisation and describe their character"
+          - "Navigate the circle of fifths for key relationships and modulation"
+          - "Explain equal temperament versus just intonation and why intervals are tuned the way they are"
+        checkQuestions:
+          - "Describe the difference between Dorian and natural minor and give a melody that shows it."
+          - "Why does stacking twelve perfect fifths not land exactly on seven octaves, and what does tuning do about it?"
+
+  - id: chords-harmony
+    title: "Chords and functional harmony"
+    kind: concept
+    summary: "How triads and seventh chords are built and how chord progressions create tension and resolution through tonic, subdominant and dominant functions."
+    tags: [chords, harmony, progressions]
+    prereqs: ["scales-intervals-keys"]
+    helpful: ["ear-training", "instrument-fundamentals"]
+    levels:
+      - estHours: 2.5
+        objectives:
+          - "Build major, minor, diminished and augmented triads on any root"
+          - "Label the diatonic chords of a major key with Roman numerals"
+          - "Explain tonic, subdominant and dominant functions in a progression"
+        checkQuestions:
+          - "Spell the chord ii in C major and say what role it plays in a ii-V-I progression."
+          - "Why does a V chord feel like it needs to resolve to I?"
+      - estHours: 10
+        objectives:
+          - "Build seventh chords and use inversions and voice-leading to connect chords smoothly"
+          - "Analyse a song's progression with Roman numerals and name its cadences"
+          - "Harmonise a short melody with chords from the key"
+        checkQuestions:
+          - "Analyse I-vi-IV-V in G major and spell each chord."
+          - "Why do inversions help voice-leading, and how would you voice a V7 to I with minimal movement?"
+      - estHours: 14
+        objectives:
+          - "Use secondary dominants, borrowed chords and modulation in a progression and explain their effect"
+          - "Reharmonise a melody with substitution such as tritone sub or modal interchange"
+          - "Explain functional harmony to a student by analysing a familiar song"
+        checkQuestions:
+          - "In C major, what does V/V do, and what chord follows and why?"
+          - "Reharmonise the last two bars of a standard to avoid the expected cadence and say why it works."
+
+  - id: instrument-fundamentals
+    title: "Instrument fundamentals: piano or guitar"
+    kind: skill
+    summary: "Posture, fingering, chord shapes and scales on piano or guitar, practised in a structured routine that builds reliable technique."
+    tags: [instrument, technique, practice]
+    prereqs: ["rhythm-notation"]
+    helpful: ["deliberate-practice", "scales-intervals-keys"]
+    bridges: ["deliberate-practice"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Hold the instrument with a sustainable posture and hand position"
+          - "Play a one-octave scale and three basic chords slowly and cleanly"
+          - "Play a simple melody with both a steady pulse and correct notes"
+        checkQuestions:
+          - "What posture or hand-tension habits cause pain and how do you check for them?"
+          - "Why practise slowly and keep tempo steady rather than speed up when a passage goes well?"
+      - estHours: 12
+        objectives:
+          - "Play scales in several keys and a set of common chord progressions in time"
+          - "Perform a simple piece with both hands (piano) or chords and melody (guitar) from notation or a chart"
+          - "Use a metronome and a practice log to improve a difficult passage"
+        checkQuestions:
+          - "Describe a 30-minute practice session: warm-up, technical work, repertoire and review."
+          - "A passage keeps failing at the same bar. What do you do over the next five minutes?"
+      - estHours: 20
+        objectives:
+          - "Perform a 3-minute piece with dynamics, articulation and expression from memory or chart"
+          - "Accompany a singer or play with a recording, following key and tempo"
+          - "Teach a beginner a first piece in a structured sequence"
+        checkQuestions:
+          - "How do you decide which parts of a piece to memorise and how?"
+          - "Describe how you would teach a beginner to play a I-IV-V progression with a steady rhythm."
+
+  - id: ear-training
+    title: "Ear training"
+    kind: skill
+    summary: "Developing the ability to recognise intervals, chords and rhythms by ear and to transcribe or reproduce music you hear."
+    tags: [ear-training, intervals, transcription]
+    prereqs: ["scales-intervals-keys"]
+    helpful: ["chords-harmony"]
+    bridges: ["spectral-estimation", "memory-forgetting"]
+    levels:
+      - estHours: 2
+        objectives:
+          - "Identify ascending intervals within an octave by ear using reference songs or patterns"
+          - "Distinguish major from minor chords and scales by ear"
+          - "Sing back a simple four-note melody"
+        checkQuestions:
+          - "How do you tell apart a perfect fourth and a perfect fifth when you hear them?"
+          - "Why does anchoring intervals to familiar melodies help, and when does it stop helping?"
+      - estHours: 9
+        objectives:
+          - "Identify intervals, triads and seventh chords with 80% accuracy in a timed drill"
+          - "Take down a simple melody in dictation in solfege or note names"
+          - "Recognise common progressions such as I-V-vi-IV in a song"
+        checkQuestions:
+          - "You hear a bass line moving by fourth. What chord pattern do you suspect and how would you confirm it?"
+          - "Describe a weekly 15-minute ear-training routine and how you would measure progress."
+      - estHours: 14
+        objectives:
+          - "Transcribe a short solo or arrangement from a recording to notation or tab"
+          - "Hear and name chord quality and function in context, including extensions and borrowed chords"
+          - "Play back a melody or riff on your instrument after hearing it twice"
+        checkQuestions:
+          - "How do you approach transcribing a fast passage: slowing down, looping, pitch reference?"
+          - "How do you distinguish tonic from dominant function when listening to an unfamiliar song?"
+
+  - id: songwriting-arranging
+    title: "Songwriting and arranging"
+    tier: advanced
+    kind: skill
+    summary: "How to build a song from melody, harmony, lyrics and form, and arrange it for instruments so each part has a clear role."
+    tags: [songwriting, arranging, form]
+    prereqs: ["chords-harmony"]
+    helpful: ["narrative-structure", "ear-training"]
+    bridges: ["narrative-structure"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Describe common song forms: verse-chorus, AABA, 12-bar blues"
+          - "Explain the role of hook, contrast and repetition in a memorable melody"
+          - "Write a four-chord progression and a simple melody over it"
+        checkQuestions:
+          - "Why does a chorus usually differ in range and rhythm from a verse?"
+          - "How does repetition with small variation keep a melody memorable?"
+      - estHours: 12
+        objectives:
+          - "Write a complete short song with form, melody, chords and lyrics"
+          - "Arrange it for a small ensemble, assigning rhythm, bass, harmony and melody roles"
+          - "Revise a draft based on feedback with a record of what changed and why"
+        checkQuestions:
+          - "Your chorus does not lift. What changes can you make to melody, harmony or arrangement?"
+          - "How do you avoid clashing parts when four instruments play the same chord progression?"
+      - estHours: 20
+        objectives:
+          - "Write in a chosen style using its idioms and defend the choices"
+          - "Use contrast in dynamics, texture and orchestration to shape a song's arc"
+          - "Produce a demo and teach another writer a method for finishing songs"
+        checkQuestions:
+          - "Describe the arc of a four-minute song and how arrangement supports it."
+          - "How do you set lyrics so natural stress falls on strong beats?"
+
+  - id: acoustics-synthesis
+    title: "Acoustics and sound synthesis"
+    tier: advanced
+    kind: concept
+    summary: "How sound waves, harmonics and resonance produce timbre, and how synthesis methods like subtractive and FM build sounds from simple parts."
+    tags: [acoustics, synthesis, harmonics]
+    prereqs: ["scales-intervals-keys", "fourier-series@1"]
+    helpful: ["sampling-aliasing"]
+    bridges: ["fourier-transform", "digital-filters"]
+    levels:
+      - estHours: 3
+        objectives:
+          - "Relate frequency, amplitude and waveform to pitch, loudness and timbre"
+          - "Explain the harmonic series and how it relates to intervals"
+          - "Describe an ADSR envelope and what each stage does"
+        checkQuestions:
+          - "Why do a violin and a flute playing the same note sound different?"
+          - "Why does the octave correspond to a doubling of frequency?"
+      - estHours: 10
+        objectives:
+          - "Build a basic subtractive patch: oscillator, filter, envelope and LFO"
+          - "Read a spectrum and identify fundamental, harmonics and noise"
+          - "Explain aliasing and why digital synthesis needs band-limited waveforms"
+        checkQuestions:
+          - "Sketch the spectrum of a square wave and a sawtooth wave and say which harmonics each has."
+          - "A low-pass filter sweeps open over a sawtooth. What do you hear and why?"
+      - estHours: 16
+        objectives:
+          - "Design a sound from a description, choosing synthesis method and parameters"
+          - "Explain FM, additive and granular synthesis in terms of spectra"
+          - "Reason about room acoustics: reflections, reverberation time and standing waves"
+        checkQuestions:
+          - "How would you build a bell-like tone with FM and which parameters control inharmonicity?"
+          - "A small room has a boomy bass at one note. Explain the cause and a fix."
