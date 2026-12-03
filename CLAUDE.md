@@ -25,8 +25,12 @@ Local-first knowledge map and tutor. pnpm workspace: `app/` (Vite + React),
   address and the commit author. Invent neutral examples; never model one on
   the owner's data. `pnpm check:privacy` (pre-commit and `check:ci`; ADR 0034)
   fails on any hit: fix it, never `--no-verify`. Code reads `private/` only
-  through `BRAIN_PRIVATE_DIR`. Going public: a fresh repo with one clean
-  commit, the owner's OK first.
+  through `BRAIN_PRIVATE_DIR`.
+- **The repo is public** (`origin`: github.com/yehorzharikhin/brainmap-tutor,
+  ADR 0035). Pull main before every commit (`git pull --ff-only`): the owner
+  edits on GitHub too. The pre-push hook refuses any history that does not
+  start from the public first commit and scans what is pushed; the old private
+  repo (`old` remote, the local `private-history` branch) never goes up.
 - **Ask the owner** only for big calls (product, scope, overall look, public or
   irreversible): 2-3 options, a recommendation, batched. Decide the rest.
 - **Records, one place each:** item state in `private/TRACKER.md`; ADRs in
@@ -37,11 +41,10 @@ Local-first knowledge map and tutor. pnpm workspace: `app/` (Vite + React),
   `pnpm check:ci` once before a push, never push red; `pnpm check:full` at a
   phase end; long runs in the background. Browser workers come from free RAM
   (`scripts/e2e.mjs`), never beside another session's run.
-- **Pushes and CI** (Actions minutes are capped): batch commits, push once per
-  finished piece of work after `pnpm check:ci` passes locally. CI runs the same
-  set, Linux only, and skips docs-only pushes; every browser test by hand
-  (`full`); macOS/Windows only by hand (`release.yml`), no nightly until the
-  repo is public. Never re-run or re-push to see whether CI
+- **Pushes and CI:** batch commits, push once per finished piece of work after
+  `pnpm check:ci` passes locally. A push runs the same set on Linux and skips
+  docs-only pushes; every night the full set runs on Linux, macOS and Windows
+  (`ci.yml` and `release.yml`, also by hand). Never re-run or re-push to see whether CI
   passes. One CI failure: `gh run view --log-failed`, reproduce locally, fix,
   `pnpm check:ci` until green. Cannot reproduce or fix it locally: stop and ask.
 - Chat: results, decisions, questions; one line per sub-phase.

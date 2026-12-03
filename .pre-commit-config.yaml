@@ -1,6 +1,6 @@
 # Privacy and secret guards for the public repo.
 # Install once per clone:  pre-commit install
-default_install_hook_types: [pre-commit, commit-msg]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 
 repos:
   - repo: local
@@ -26,3 +26,11 @@ repos:
         entry: scripts/check-personal-markers.sh --message
         language: script
         stages: [commit-msg]
+
+      - id: pre-push-public
+        name: only the public history, nothing personal in what is pushed (S-316)
+        entry: scripts/pre-push.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

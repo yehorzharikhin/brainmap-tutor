@@ -37,6 +37,7 @@
 #   check-personal-markers.sh --message F   commit message file (commit-msg hook)
 #   check-personal-markers.sh --all         every tracked file (pnpm check:privacy)
 #   check-personal-markers.sh --history     every commit reachable from any ref
+#   check-personal-markers.sh --push RANGE  the --history checks on the commits being pushed (pre-push hook, S-316)
 #   check-personal-markers.sh --publish     --all, and check 5 (before the public release)
 #   check-personal-markers.sh --approve P.. record files as looked at and free of personal data
 #   check-personal-markers.sh --approve-seed record the seed map in the index as neutral (not the owner's)
@@ -44,12 +45,14 @@ set -euo pipefail
 
 mode="staged"
 message_file=""
+scope=(--all)
 approve=()
 case "${1:-}" in
   "" | --staged) mode="staged" ;;
   --message) mode="message"; message_file="${2:?--message needs a file}" ;;
   --all) mode="all" ;;
   --history) mode="history" ;;
+  --push) mode="history"; scope=("${2:?--push needs a range of commits}") ;;
   --publish) mode="publish" ;;
   --approve) mode="approve"; shift; approve=("$@") ;;
   --approve-seed) mode="approve-seed" ;;
@@ -265,10 +268,10 @@ case "$mode" in
     fi
     ;;
   history)
-    check_paths < <(git log --all --name-only --format= | sort -u)
+    check_paths < <(git log "${scope[@]}" --name-only --format= | sort -u)
     if [[ $have_markers -eq 1 ]]; then
       # Who made the commits: the name and handle may be there, a personal email may not. One line for all of them.
-      n="$(git log --all --format='%ae %ce' | grep -c -E -i -f "$patterns" || true)"
+      n="$(git log "${scope[@]}" --format='%ae %ce' | grep -c -E -i -f "$patterns" || true)"
       [[ "$n" != "0" ]] && report "$n commits carry a personal email address as author or committer"
       # Every commit's message and diff, against one list: the lines that hit, under the commit they are in.
       scan_history() { # arguments: grep's options for the list; $allow: the name's places are let through first
@@ -279,7 +282,7 @@ case "$mode" in
           elif [[ "$line" != *"__COMMIT__ "* ]]; then
             report "commit $current: ${line:0:160}"
           fi
-        done < <(git log --all -p --no-color --format='__COMMIT__ %H%n%B' | { if [[ -n "${allow:-}" ]]; then grep -a -Ev '^[-+ ]?(Copyright \(c\) |Made by |Author: )' | sed -E "s#$repo_addr##g"; else cat; fi; } | grep -a -i "$@" -e '__COMMIT__ ' || true)
+        done < <(git log "${scope[@]}" -p --no-color --format='__COMMIT__ %H%n%B' | { if [[ -n "${allow:-}" ]]; then grep -a -Ev '^[-+ ]?(Copyright \(c\) |Made by |Author: )' | sed -E "s#$repo_addr##g"; else cat; fi; } | grep -a -i "$@" -e '__COMMIT__ ' || true)
       }
       scan_history -E -f "$patterns"
       [[ $have_identity -eq 1 ]] && allow=1 scan_history -E -f "$ident"
@@ -288,7 +291,7 @@ case "$mode" in
     # Files that cannot be read as text, anywhere in the history: each is to be looked at. (Where the lists are:
     # this history is not what goes public, so CI does not fail on a picture that was removed long ago.)
     if [[ $have_markers -eq 1 ]]; then
-      git log --all --numstat --format= | awk -F'\t' '$1 == "-" { print $3 }' | sort -u >"$hits" || true
+      git log "${scope[@]}" --numstat --format= | awk -F'\t' '$1 == "-" { print $3 }' | sort -u >"$hits" || true
       while IFS= read -r p; do
         [[ -n "$p" && -z "$(listed "$p")" ]] && report "history holds $p (binary), not on the looked-at list"
       done <"$hits"
