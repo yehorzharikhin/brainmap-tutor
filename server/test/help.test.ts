@@ -44,7 +44,7 @@ describe('the example map a newcomer can look at (S-205; Phase 9)', () => {
     const real = (await call('GET', '/api/graph')).body;
     expect(real.topics.length).toBe(before);
     expect(real.topics.length).toBe(before);
-  });
+  }, 20_000); // The whole seed is read and laid out: 3-4 s alone, longer beside the other packages' tests.
 });
 
 describe('feedback that reaches the author (S-214)', () => {
