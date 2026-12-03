@@ -12,3 +12,5 @@ overrides:
   # Node-only parts are not needed and are large.
   onnxruntime-node: '-'
   sharp: '-'
+  # cross-spawn before 7.1: command injection on Windows when it spawns a batch file (pnpm audit, critical); the MCP SDK still asks for 7.0.
+  'cross-spawn@<7.1.0': ^7.1.2
