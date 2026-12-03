@@ -9,8 +9,14 @@ public_root=482dd43f7a873e3513a9f4b2f8b2f64ee751569f
 to="${PRE_COMMIT_TO_REF:-HEAD}"
 from="${PRE_COMMIT_FROM_REF:-}"
 
+# The old private repo (ADR 0035) gets only the bridge that moves old copies; it keeps its own history.
+case "${PRE_COMMIT_REMOTE_URL:-}" in
+  *github.com:yehorzharikhin/brain | *github.com:yehorzharikhin/brain.git | *github.com/yehorzharikhin/brain | *github.com/yehorzharikhin/brain.git) old_home=1 ;;
+  *) old_home=0 ;;
+esac
+
 roots="$(git rev-list --max-parents=0 "$to")"
-if [[ "$roots" != "$public_root" ]]; then
+if [[ $old_home -eq 0 && "$roots" != "$public_root" ]]; then
   echo "pre-push: $to does not start from the public repo's first commit (${public_root:0:7}); the old private history never goes public. Nothing was pushed." >&2
   exit 1
 fi
