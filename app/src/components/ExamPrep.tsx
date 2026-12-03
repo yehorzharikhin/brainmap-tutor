@@ -133,6 +133,8 @@ export function SheetSetup({ examId, onWrite, onOpen, onClose, preview }: { exam
   const [pages, setPages] = useState(preview?.options.pages ?? kept.get(examId)?.options.pages ?? 1);
   const [has, setHas] = useState(preview?.has ?? kept.has(examId));
   const box = useRef<HTMLDivElement>(null);
+  // What the learner typed or picked before the saved options arrived stays: a slow load never overwrites it.
+  const touched = useRef({ instructions: false, pages: false });
   useEffect(() => {
     if (preview) return;
     let alive = true;
@@ -142,8 +144,8 @@ export function SheetSetup({ examId, onWrite, onOpen, onClose, preview }: { exam
         if (!alive) return;
         // What was asked last time is the starting point, unless this visit has written one already.
         if (n.sheetOptions && !kept.has(examId)) {
-          setInstructions(n.sheetOptions.instructions);
-          setPages(n.sheetOptions.pages);
+          if (!touched.current.instructions) setInstructions(n.sheetOptions.instructions);
+          if (!touched.current.pages) setPages(n.sheetOptions.pages);
         }
         if (n.cheatsheet) {
           setHas(true);
@@ -180,7 +182,10 @@ export function SheetSetup({ examId, onWrite, onOpen, onClose, preview }: { exam
       </h3>
       <label className="sheet-setup-field">
         <span>Extra instructions (optional)</span>
-        <textarea value={instructions} rows={2} maxLength={800} placeholder="For example: focus on proofs; include the formulas from lecture 5" onChange={(e) => setInstructions(e.target.value)} />
+        <textarea value={instructions} rows={2} maxLength={800} placeholder="For example: focus on proofs; include the formulas from lecture 5" onChange={(e) => {
+            touched.current.instructions = true;
+            setInstructions(e.target.value);
+          }} />
       </label>
       <div className="sheet-setup-row">
         <span className="sheet-setup-label" id={`sheet-pages-${examId}`}>
@@ -188,7 +193,10 @@ export function SheetSetup({ examId, onWrite, onOpen, onClose, preview }: { exam
         </span>
         <span className="sheet-pages" role="radiogroup" aria-labelledby={`sheet-pages-${examId}`}>
           {PAGE_CHOICES.map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={pages === n} className="sheet-page-choice mono" onClick={() => setPages(n)}>
+            <button key={n} type="button" role="radio" aria-checked={pages === n} className="sheet-page-choice mono" onClick={() => {
+              touched.current.pages = true;
+              setPages(n);
+            }}>
               {n}
             </button>
           ))}

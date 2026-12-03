@@ -13,8 +13,21 @@ async function courseWithExam(request: APIRequestContext) {
   const applied = await (await request.post(`/api/map/proposals/${proposalId}/apply`, { data: {} })).json();
   const [course] = (await (await request.get('/api/courses')).json()) as { id: string; topicIds: string[] }[];
   await request.post(`/api/courses/${course!.id}/exams`, { data: { title: 'Midterm', date: '2027-01-20', topicIds: course!.topicIds.slice(0, 2) } });
-  return { undoId: applied.undoId as number, proposalId };
+  pending = { undoId: applied.undoId as number, proposalId };
+  return pending;
 }
+
+/** The course a test made, taken away even when the test fails, so a failure never leaves a second copy for the next serial test. */
+let pending: { undoId: number; proposalId: string } | null = null;
+async function cleanUp(request: APIRequestContext) {
+  if (!pending) return;
+  const made = pending;
+  pending = null;
+  await request.post('/api/sessions/close', { data: {} });
+  await request.post(`/api/undo/${made.undoId}`);
+  await request.post(`/api/map/proposals/${made.proposalId}/drop`);
+}
+test.afterEach(({ request }) => cleanUp(request));
 
 /** A long sheet: far more than two pages at the usual size, so the PDF has to be fitted. */
 const LONG = Array.from({ length: 14 }, (_, i) => `## Topic ${i + 1}\n\n${Array.from({ length: 12 }, (_, j) => `- **Rule ${j + 1}**: a line of what matters, with $x_${j}^2 + y_${j}^2 = r^2$ and a short why`).join('\n')}`).join('\n\n');
@@ -27,16 +40,28 @@ async function openWorkspace(page: Page) {
 }
 
 test('Cheat sheet: instructions and pages, a window with Download (PDF fitted to its pages, Markdown, Word, text), Rewrite, reopened without a new call', async ({ page, request }) => {
-  const made = await courseWithExam(request);
+  await courseWithExam(request);
   await page.setViewportSize({ width: 1280, height: 720 });
   const bar = await openWorkspace(page);
   // The left download button is gone; the section is named.
   await expect(bar.getByRole('button', { name: 'All notes for this exam, as one file' })).toHaveCount(0);
+  // The saved options arrive only after the learner has typed and picked (a slow computer): they must not overwrite either.
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route('**/api/exams/*/notes', async (route) => {
+    await held;
+    await route.continue();
+  });
   await bar.getByRole('button', { name: 'Cheat sheet' }).click();
   const setup = page.getByRole('group', { name: 'Cheat sheet' });
   await expect(setup.getByRole('heading', { name: 'Cheat sheet' })).toBeVisible();
   await setup.getByLabel('Extra instructions (optional)').fill('focus on proofs');
   await setup.getByRole('radio', { name: '2' }).click();
+  const late = page.waitForResponse((r) => /\/api\/exams\/[^/]+\/notes$/.test(r.url()));
+  release();
+  await late;
+  await page.unroute('**/api/exams/*/notes');
+  await expect(setup.getByLabel('Extra instructions (optional)')).toHaveValue('focus on proofs');
   await expect(setup.getByRole('radio', { name: '2' })).toHaveAttribute('aria-checked', 'true');
 
   let writes = 0;
@@ -143,9 +168,7 @@ test('Cheat sheet: instructions and pages, a window with Download (PDF fitted to
   await sheet.locator('.sheet-page > *').last().scrollIntoViewIfNeeded();
   await expect(sheet.locator('.sheet-page > *').last()).toBeInViewport();
 
-  await request.post('/api/sessions/close', { data: {} });
-  await request.post(`/api/undo/${made.undoId}`);
-  await request.post(`/api/map/proposals/${made.proposalId}/drop`);
+  await cleanUp(request);
 });
 
 /** S-242: a sheet with everything that can be too wide for a column: a long displayed formula, a long one in a line, a link, code, a table. */
@@ -182,7 +205,7 @@ const spills = (page: Page) =>
   });
 
 test('S-242: the cheat sheet keeps every formula, link, code line and table inside its column, in the window and in the PDF', async ({ page, request }) => {
-  const made = await courseWithExam(request);
+  await courseWithExam(request);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.route('**/api/exams/*/cheatsheet', (route) =>
     route.request().method() === 'POST' ? route.fulfill({ json: { ok: true, title: 'Signals and Systems: Midterm', markdown: WIDE, options: { instructions: '', pages: 1 } } }) : route.continue(),
@@ -213,5 +236,5 @@ test('S-242: the cheat sheet keeps every formula, link, code line and table insi
     delete document.body.dataset.print;
     document.body.style.removeProperty('--sheet-zoom');
   });
-  await request.post(`/api/undo/${made.undoId}`);
+  await cleanUp(request);
 });
