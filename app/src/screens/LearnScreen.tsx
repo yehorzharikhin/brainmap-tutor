@@ -480,7 +480,7 @@ function Notes({ topicId, version, title, wide, onWide }: { topicId: string; ver
               <RichText text={note} className="learn-note" />
             </div>
           ) : (
-            <p className="learn-aside-note">The tutor writes your notes here when a session ends. Add your own files with the upload button, or drop them here.</p>
+            <p className="learn-aside-note">Notes appear here after a session. Drop files to add your own.</p>
           )}
           <FileList files={files.files} uploads={files.uploads} onOpen={setViewing} onRemove={files.remove} onDismiss={files.dismiss} />
         </>
@@ -996,7 +996,7 @@ export function LearnScreen() {
   const usage = ai?.usage;
   const budgetWarning =
     usage && usage.budget > 0 && usage.today.tokens >= usage.budget * 0.8
-      ? `You have used ${tokens(usage.today.tokens)} of today's ${tokens(usage.budget)} tokens. A learning session takes roughly 30-60k; reviews and quizzes far less.`
+      ? `${tokens(usage.today.tokens)} of today's ${tokens(usage.budget)} tokens used. A session takes about 30-60k.`
       : null;
 
   // S-295: a chat goes at once, its messages only; Undo for a few seconds puts it back where it was.
@@ -1047,7 +1047,7 @@ export function LearnScreen() {
           <IconButton name="panel" size={14} label="Hide the threads" onClick={() => toggle('left')} />
         </h2>
         <ExamList topicId={topicId} />
-        {threads.length === 0 && <p className="learn-aside-note">Each topic you study gets its own thread.</p>}
+        {threads.length === 0 && <p className="learn-aside-note">No chats yet.</p>}
         <ThreadList threads={threads} topicId={topicId} onDelete={(t) => void deleteChat(t)} />
       </nav>
 
