@@ -18,8 +18,10 @@ export function levelLabel(level: number): string {
 
 /** S-323: time spent as "3 h 20 min" or "45 min"; empty under a minute. */
 export function formatSpent(minutes: number): string {
+  if (!(minutes > 0)) return '';
+  // QA: a first short session counts too; it read as if nothing had been recorded.
+  if (minutes < 1) return 'under a minute';
   const m = Math.round(minutes);
-  if (!(m >= 1)) return '';
   const h = Math.floor(m / 60);
   const rest = m % 60;
   return h === 0 ? `${m} min` : rest === 0 ? `${h} h` : `${h} h ${rest} min`;

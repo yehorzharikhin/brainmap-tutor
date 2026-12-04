@@ -782,7 +782,7 @@ const savedPanel = (side: 'left' | 'right') => {
   }
 };
 
-/** S-320: the chats, findable by name or by what was said, under their course (or their domain), each group folding. */
+/** S-320: the chats, findable by name or by what was said, under their course (or their domain), each group folding (the open chat's too). */
 function ThreadList({ threads, topicId, onDelete }: { threads: ThreadSummary[]; topicId: string | null; onDelete(t: ThreadSummary): void }) {
   const graph = useApp((s) => s.graph);
   const [query, setQuery] = useState('');
@@ -855,7 +855,7 @@ function ThreadList({ threads, topicId, onDelete }: { threads: ThreadSummary[]; 
       )}
       {searching && list.length === 0 && <p className="learn-aside-note">No chat holds that.</p>}
       {[...groups].map(([name, items]) => {
-        const shut = headed && !searching && folded.includes(name) && !items.some((t) => t.topicId === topicId);
+        const shut = headed && !searching && folded.includes(name);
         return (
           <section key={name} className="thread-group" aria-label={headed ? name : undefined}>
             {headed && (

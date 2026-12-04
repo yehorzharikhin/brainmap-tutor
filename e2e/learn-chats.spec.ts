@@ -19,7 +19,7 @@ test('Learn: chats are grouped, searchable, and a chat can start fresh', async (
 
   const list = page.getByRole('navigation', { name: 'Threads' });
   // Other tests leave chats and courses behind: only what these two chats show is checked.
-  // A group per domain; a group folds, except the one holding the open chat.
+  // A group per domain; a group folds.
   const cs = list.getByRole('region', { name: 'Computer Science' });
   const head = cs.locator('.thread-group-h');
   await head.click();
