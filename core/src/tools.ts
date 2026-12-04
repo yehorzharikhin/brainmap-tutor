@@ -127,7 +127,7 @@ export function brainTools(): ToolDef[] {
 
   tool(
     'get_topic_context',
-    `Everything needed to teach or test one topic: its three level definitions (objectives, check questions), the learner's level and evidence, prerequisites with the learner's levels, which prerequisite levels are only estimates, past misconceptions, recent sessions, a notes excerpt, resources, and how this learner learns (style and saved preferences). Call it before any session. Levels: ${LEVELS}.`,
+    `Everything needed to teach or test one topic: its three level definitions (objectives, check questions), the learner's level and evidence, prerequisites with the learner's levels, which prerequisite levels are only estimates, past misconceptions, recent sessions and the minutes spent in all, a notes excerpt, resources, and how this learner learns (style and saved preferences). Call it before any session. Levels: ${LEVELS}.`,
     { topicId: z.string() },
     ({ topicId }, brain) => brain.get(`/api/topics/${enc(topicId)}/context`),
     true,

@@ -638,6 +638,7 @@ export class Tutor {
       // Prerequisites whose level is only a guess: worth a quick retrieval check first.
       estimatedPrereqs: view.prereqs.filter((p) => this.store.state().mastery.get(p.topicId)?.evidence === 'estimated').map((p) => p.topicId),
       misconceptions: misconceptions.map((m) => ({ id: m.id, text: m.text, resolved: m.resolvedAt !== null })),
+      timeSpentMin: this.timeSpentMin(topicId),
       recentSessions: sessions.map((s) => ({ type: s.type, date: s.startedAt.slice(0, 10), minutes: s.minutes, levelAfter: s.levelAfter, rating: s.result, summary: s.summary })),
       note: note ? { excerpt: note.body.slice(0, 2400), path: note.path } : null,
       resources: this.db.select().from(t.resources).where(eq(t.resources.topicId, topicId)).all(),
@@ -648,6 +649,13 @@ export class Tutor {
         background: profile.preferences,
       },
     };
+  }
+
+  /** S-323: minutes spent on a topic in all: each session's minutes, an open one's active time so far; one decimal. */
+  timeSpentMin(topicId: string): number {
+    const rows = this.db.select({ minutes: t.sessions.minutes, activeMs: t.sessions.activeMs, endedAt: t.sessions.endedAt }).from(t.sessions).where(eq(t.sessions.topicId, topicId)).all();
+    const total = rows.reduce((sum, r) => sum + (r.endedAt === null ? r.activeMs / 60000 : (r.minutes ?? 0)), 0);
+    return Math.round(total * 10) / 10;
   }
 
   search(query: string, limit = 12) {

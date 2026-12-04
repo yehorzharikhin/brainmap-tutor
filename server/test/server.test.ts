@@ -445,6 +445,28 @@ describe('tutor loop', () => {
     expect(row.minutes).toBe(0.8);
   });
 
+  it('sums the time spent on a topic, an open session\'s active time included (S-323)', async () => {
+    expect((await get('/api/topics/c')).body.timeSpentMin).toBe(0);
+    const done = { topicId: 'c', type: 'learn', startedAt: '2026-01-05T10:00:00.000Z', endedAt: '2026-01-05T11:00:00.000Z' };
+    server.store.db
+      .insert(schema.sessions)
+      .values([
+        { ...done, id: 'ses-one', minutes: 40 },
+        { ...done, id: 'ses-two', minutes: 12.5 },
+        // Left open with nothing recorded: no minutes, nothing counted.
+        { ...done, id: 'ses-three', minutes: null },
+        { ...done, id: 'ses-other', topicId: 'b', minutes: 30 },
+      ])
+      .run();
+    expect((await get('/api/topics/c')).body.timeSpentMin).toBe(52.5);
+    // The open session counts its active time so far.
+    const { sessionId } = (await call('POST', '/api/sessions/start', { topicId: 'c', type: 'learn' })).body;
+    const t0 = Date.now();
+    for (const s of [0, 30, 60, 90]) server.tutor.activity(sessionId, true, t0 + s * 1000);
+    expect((await get('/api/topics/c')).body.timeSpentMin).toBe(54);
+    expect((await get('/api/topics/c/context')).body.timeSpentMin).toBe(54);
+  });
+
   it('resolves earlier misconceptions and rejects a malformed result', async () => {
     await call('POST', '/api/sessions/record', session);
     await call('POST', '/api/sessions/record', { topicId: 'b', type: 'review', levelAfter: 2, resolvedMisconceptions: [session.misconceptions[0]] });

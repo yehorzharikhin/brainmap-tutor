@@ -2,9 +2,9 @@ import type { CourseView, ExamView } from '@brain/server/courses';
 import type { LevelSteps, StepProgress } from '@brain/server/steps';
 import type { Profile, SessionPayload, StylePreference } from '@brain/core';
 import type { SessionDiff, TopicContext } from '@brain/server/tutor';
-import type { FrontierItemView, GraphView as BaseGraphView, TodayItem, TodayView as BaseTodayView, TopicView } from '@brain/server/views';
+import type { FrontierItemView, GraphView as BaseGraphView, TodayItem, TodayView as BaseTodayView, TopicView as BaseTopicView } from '@brain/server/views';
 
-export type { FrontierItemView, Profile, SessionPayload, StylePreference, TodayItem, TopicContext, TopicView };
+export type { FrontierItemView, Profile, SessionPayload, StylePreference, TodayItem, TopicContext };
 
 /** A tutoring session that has been started and not yet recorded. */
 export interface OpenSession {
@@ -17,6 +17,8 @@ export interface OpenSession {
   activeMs?: number;
 }
 export type { CourseView, ExamView, LevelSteps, StepProgress };
+/** S-323: the topic with the minutes spent on it in all (`GET /api/topics/:id` adds them). */
+export type TopicView = BaseTopicView & { timeSpentMin: number };
 export type GraphView = BaseGraphView & {
   /** Load-bearing gaps: topic id -> how many topics it holds back. */
   gaps: Record<string, number>;

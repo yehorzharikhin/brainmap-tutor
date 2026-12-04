@@ -377,7 +377,7 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
   app.get<{ Params: { id: string } }>('/api/topics/:id', async (request, reply) => {
     const view = topicView(store, request.params.id);
     if (!view) return reply.code(404).send({ error: 'unknown topic' });
-    return view;
+    return { ...view, timeSpentMin: tutor.timeSpentMin(request.params.id) };
   });
 
   app.put('/api/layout', async (request, reply) => {
