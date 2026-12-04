@@ -1065,9 +1065,14 @@ export function LearnScreen() {
               <div>
                 <h1>{title}</h1>
                 {/* S-151: only the level you have and the way to the next one. */}
-                <button className="learn-sub" aria-expanded={levelOpen} title="Your level. Click to change it" onClick={() => setLevelOpen(!levelOpen)}>
+                <button className="learn-sub" aria-expanded={levelOpen} aria-label={`Level: ${LEVEL_NAMES[level]}. Change`} title="Your level. Click to change it" onClick={() => setLevelOpen(!levelOpen)}>
                   <LevelMark level={level} size={14} />
                   {LEVEL_NAMES[level]}
+                  {/* S-321: the level reads as changeable, as on the topic card. */}
+                  <span className="learn-sub-change" aria-hidden="true">
+                    <Icon name="chevron" size={11} />
+                    <span>Change</span>
+                  </span>
                   {level < 3 && (
                     <>
                       <i className="learn-sub-line" aria-hidden="true">

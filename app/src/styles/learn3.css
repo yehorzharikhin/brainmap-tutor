@@ -698,3 +698,39 @@
 .learn-earlier:hover {
   color: var(--ink);
 }
+
+/* S-321: Learn's level, like the topic card's: a chevron, and the word Change on hover and focus. */
+.learn-sub-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: -2px;
+  color: var(--ink-3);
+}
+
+.learn-sub-change .icon {
+  transition: transform var(--dur) var(--ease);
+}
+
+.learn-sub-change span {
+  display: none;
+}
+
+.learn-sub:hover .learn-sub-change,
+.learn-sub:focus-visible .learn-sub-change,
+.learn-sub[aria-expanded='true'] .learn-sub-change {
+  color: var(--ink);
+}
+
+.learn-sub:hover .learn-sub-change span,
+.learn-sub:focus-visible .learn-sub-change span {
+  display: inline;
+}
+
+.learn-sub[aria-expanded='true'] .learn-sub-change span {
+  display: none;
+}
+
+.learn-sub[aria-expanded='true'] .learn-sub-change .icon {
+  transform: rotate(90deg);
+}
