@@ -59,6 +59,43 @@
   color: var(--ink-2);
 }
 
+/* S-321: the level reads as changeable: a chevron after the name, the word on hover and focus. */
+.level-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -4px;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.level-change .icon {
+  transition: transform var(--dur) var(--ease);
+}
+
+.level-change-word {
+  display: none;
+}
+
+.level-now:hover .level-change,
+.level-now:focus-visible .level-change,
+.level[data-open] .level-change {
+  color: var(--ink);
+}
+
+.level-now:hover .level-change-word,
+.level-now:focus-visible .level-change-word {
+  display: inline;
+}
+
+.level[data-open] .level-change-word {
+  display: none;
+}
+
+.level[data-open] .level-change .icon {
+  transform: rotate(90deg);
+}
+
 /* The four to choose from open in place, under the level, and push what follows down. */
 .level-choices {
   display: grid;
@@ -643,6 +680,47 @@
   margin: 2px 0 0 36px;
   font-size: var(--t-small);
   color: var(--accent);
+}
+
+/* S-323: the time spent on the topic, one quiet line under the level. */
+.card-spent {
+  margin: 2px 0 0 36px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* S-322: Levels, Leads to and History wait folded behind their heading. */
+.panel-fold-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  font: inherit;
+}
+
+.panel-fold-head:hover,
+.panel-fold-head:focus-visible {
+  color: var(--ink);
+}
+
+.panel-fold-head .icon {
+  transition: transform var(--dur) var(--ease);
+}
+
+.panel-fold-head[aria-expanded='true'] .icon {
+  transform: rotate(90deg);
+}
+
+.panel-scroll > section.panel-fold {
+  padding: 14px 0;
+}
+
+.panel-fold .panel-h {
+  margin: 0;
+}
+
+.panel-fold .panel-h + * {
+  margin-top: 12px;
 }
 
 .panel-scroll > section.card-steps {

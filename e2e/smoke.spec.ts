@@ -96,16 +96,20 @@ test('search opens a topic; its level is set with one click and undone', { tag: 
   const panel = page.getByRole('complementary', { name: 'Topic' });
   await expect(panel.getByRole('heading', { level: 1 })).toHaveText('Virtual memory and paging');
   await expect(page).toHaveURL(/topic=virtual-memory/);
-  // S-136: the card shows the level, the steps of about half an hour, one button; the rest is behind More.
+  // S-136: the card shows the level, the steps of about half an hour, one button; the rest is in the entry.
   await expect(panel.locator('.card-steps li').first()).toContainText('min');
   await expect(panel.locator('.rung')).toHaveCount(0);
-  await panel.getByRole('button', { name: 'More', exact: true }).click();
+  await panel.getByRole('button', { name: /^Expand/ }).click();
+  // S-322: the levels wait folded in the entry.
+  await expect(panel.locator('.rung')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Levels' }).click();
   await expect(panel.locator('.rung')).toHaveCount(3);
-  await page.keyboard.press('Enter');
+  await panel.getByRole('button', { name: /^Smaller/ }).click();
   await expect(panel.locator('.rung')).toHaveCount(0);
 
-  // S-129: only the level you have is shown; a click opens the four.
+  // S-129: only the level you have is shown; a click opens the four. S-321: it says it can be changed.
   const current = panel.locator('.level-name');
+  await expect(panel.locator('.level-now')).toHaveAccessibleName(/^Level: Basics.*\. Change$/);
   await expect(current).toHaveText('Basics');
   await panel.locator('.level-now').click();
   await panel.getByRole('radio', { name: 'Mastered' }).click();
@@ -130,7 +134,7 @@ test('checking a level runs in the app, never in a terminal', async ({ page }) =
   await page.goto('/graph?topic=binary-search-technique');
   const panel = page.getByRole('complementary', { name: 'Topic' });
   await panel.getByRole('button', { name: /^Expand/ }).click();
-  await panel.locator('.panel-more-actions').getByRole('button', { name: 'More' }).click();
+  await panel.locator('.panel-foot').getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Check my level with the tutor' }).click();
   await expect(page).toHaveURL(/\/learn\?topic=binary-search-technique/);
   await expect(page.locator('.msg-tutor').first()).toBeVisible();
@@ -142,7 +146,7 @@ test('topics can be renamed, rewired, added and split from the panel', async ({ 
   const panel = page.getByRole('complementary', { name: 'Topic' });
   await expect(panel.getByRole('heading', { level: 1 })).toHaveText('Binary search and parametric search');
   await panel.getByRole('button', { name: /^Expand/ }).click();
-  await panel.locator('.panel-more-actions').getByRole('button', { name: 'More' }).click();
+  await panel.locator('.panel-foot').getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Edit' }).click();
 
   await panel.getByLabel('Topic name').fill('Binary search, properly');
@@ -170,7 +174,7 @@ test('topics can be renamed, rewired, added and split from the panel', async ({ 
   await expect(panel.locator('.ref-title', { hasText: 'Binary search, properly' })).toBeVisible();
 
   // Split it, then undo the split.
-  await panel.locator('.panel-more-actions').getByRole('button', { name: 'More' }).click();
+  await panel.locator('.panel-foot').getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Edit' }).click();
   await panel.locator('.panel-split textarea').fill('Fractional cascading: idea\nFractional cascading: in practice');
   await panel.getByRole('button', { name: 'Split', exact: true }).click();
@@ -394,6 +398,8 @@ test('a recorded session updates the open app by itself, with Undo', { tag: '@ke
   await expect(panel.locator('.prose')).toContainText('The TLB caches translations');
   expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
   await expect(panel.locator('.troubles')).toContainText('TLB reach');
+  await expect(panel.locator('.card-spent')).toContainText('on this topic');
+  await panel.getByRole('button', { name: 'History' }).click();
   await expect(panel.locator('.history')).toContainText('35 min');
 
   // Take the note back, then the session.
@@ -413,7 +419,7 @@ test('the panel launches sessions and offers a prompt for other chats', async ({
   await panel.getByRole('button', { name: 'Quiz me' }).click();
   await expect(page.locator('.toast')).toContainText('claude --model opus "/quiz virtual-memory"');
   await panel.getByRole('button', { name: /^Expand/ }).click(); // the card shows the essentials; the entry has the rest
-  await panel.locator('.panel-more-actions').getByRole('button', { name: 'More' }).click();
+  await panel.locator('.panel-foot').getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: /^Copy a prompt/ }).click();
   await expect(page.locator('.toast')).toContainText('Prompt copied');
   const prompt = await page.evaluate(() => navigator.clipboard.readText());
@@ -499,7 +505,7 @@ test('a cluster is rated from one sheet with the keyboard, and undone in one ste
   await expect(panel.getByRole('heading', { level: 1 })).not.toBeEmpty();
   const title = await panel.getByRole('heading', { level: 1 }).innerText();
   await panel.getByRole('button', { name: /^Expand/ }).click();
-  await panel.locator('.panel-more-actions').getByRole('button', { name: 'More' }).click();
+  await panel.locator('.panel-foot').getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: /Rate this cluster/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Rate what you know' });
   await expect(sheet.locator('.sheet-row')).not.toHaveCount(0);
@@ -595,16 +601,17 @@ test('a whole session runs in the app: math, a drawn visual, an answer, and the 
   await expect(page.getByRole('button', { name: 'Practice' })).toBeVisible();
 });
 
-test('a known topic offers review, practice, relearn and lowering its level', async ({ page }) => {
+test('a known topic offers practice, then review and relearn behind More', async ({ page }) => {
   await page.goto('/graph?topic=virtual-memory');
   const panel = page.getByRole('complementary', { name: 'Topic' });
   await panel.locator('.level-now').click();
   await panel.getByRole('radio', { name: 'Mastered' }).click();
   await expect(page.locator('.toast')).toContainText('Undo');
-  await panel.getByRole('button', { name: /^Expand/ }).click();
-  for (const name of ['Review', 'Practice', 'Relearn', 'Quiz me', 'Lower my level']) await expect(panel.getByRole('button', { name, exact: true })).toBeVisible();
-  await panel.getByRole('button', { name: 'Relearn', exact: true }).click();
-  await panel.getByRole('group', { name: 'Relearn from' }).getByRole('button', { name: 'Basics' }).click();
+  // S-322: one filled button and Quiz me; the rest in one menu (the level itself is lowered from the level control).
+  for (const name of ['Practice', 'Quiz me']) await expect(panel.getByRole('button', { name, exact: true })).toBeVisible();
+  await panel.locator('.panel-foot').getByRole('button', { name: 'More' }).click();
+  for (const name of ['Review', 'Relearn from Solid', 'Relearn from Mastered']) await expect(page.getByRole('menuitem', { name, exact: true })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Relearn from Basics', exact: true }).click();
   await expect(page).toHaveURL(/\/learn\?topic=virtual-memory/);
   await expect(page.locator('.msg-event').first()).toHaveAttribute('title', /Relearn/);
 });

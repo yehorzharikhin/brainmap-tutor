@@ -15,3 +15,12 @@ export const LEVEL_MEANS = [
 export function levelLabel(level: number): string {
   return LEVEL_NAMES[Math.max(0, Math.min(3, Math.round(level)))]!;
 }
+
+/** S-323: time spent as "3 h 20 min" or "45 min"; empty under a minute. */
+export function formatSpent(minutes: number): string {
+  const m = Math.round(minutes);
+  if (!(m >= 1)) return '';
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  return h === 0 ? `${m} min` : rest === 0 ? `${h} h` : `${h} h ${rest} min`;
+}

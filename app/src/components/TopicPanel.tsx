@@ -1,10 +1,10 @@
 import { fuzzyFind } from '@brain/core';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, type LevelSteps, type StepProgress, type TopicContext } from '../lib/api';
-import { formatHours, levelLabel } from '../lib/format';
+import { formatHours, formatSpent, levelLabel } from '../lib/format';
 import { useApp } from '../lib/store';
-import { IconButton } from './Icon';
-import { MenuButton } from './Menu';
+import { Icon, IconButton } from './Icon';
+import { MenuButton, type MenuItem } from './Menu';
 import { LevelControl, LevelMark } from './LevelMark';
 import { Markdown } from './Markdown';
 import { MathText } from './RichText';
@@ -141,6 +141,23 @@ function Steps({ topicId, steps, onTick, onReached }: { topicId: string; steps: 
   );
 }
 
+/** S-322: a section of the entry that waits folded behind its heading. */
+function Fold({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="panel-fold">
+      <h2 className="panel-h">
+        <button className="panel-fold-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {title}
+          {count !== undefined && <span className="mono">{count}</span>}
+          <Icon name="chevron" size={11} />
+        </button>
+      </h2>
+      {open && children}
+    </section>
+  );
+}
+
 export function TopicPanel() {
   const topicId = useApp((s) => s.topicId);
   const graphStamp = useApp((s) => s.graph?.generatedAt);
@@ -210,16 +227,6 @@ export function TopicPanel() {
   const saveTitle = () => {
     if (view && title.trim() && title.trim() !== view.topic.title) void edit(() => api.rename(id, title));
   };
-  const copyPrompt = async () => {
-    if (!view) return;
-    try {
-      const { prompt } = await api.prompt(id, 'learn', view.nextLevel ?? undefined);
-      await navigator.clipboard.writeText(prompt);
-      showToast('Prompt copied. Paste it into any chat, then paste the result back here.');
-    } catch {
-      showToast('The prompt could not be copied.', { failed: true });
-    }
-  };
   const inSession = session?.topicId === id;
   const troubles = view?.misconceptions.filter((m) => !m.resolved) ?? [];
   const isProject = view?.topic.kind === 'project';
@@ -238,7 +245,7 @@ export function TopicPanel() {
           </p>
         )}
         <div className="panel-tools">
-          {view && <IconButton name={entry ? 'collapse' : 'expand'} label={entry ? 'Smaller [Enter]' : 'Expand: everything about this topic [Enter]'} aria-expanded={entry} onClick={() => openEntry(!entry)} />}
+          {view && <IconButton name={entry ? 'collapse' : 'expand'} label={entry ? 'Smaller [Enter]' : 'Expand [Enter]'} aria-expanded={entry} onClick={() => openEntry(!entry)} />}
           <IconButton name="close" label="Close [Esc]" onClick={() => select(null)} />
         </div>
       </div>
@@ -267,16 +274,12 @@ export function TopicPanel() {
             <p className="panel-summary">
               <MathText text={view.topic.summary} />
             </p>
-            {entry && view.goals.length > 0 && (
-              <p className="panel-why">
-                {view.goals.map((g) => `${g.isTarget ? 'A target of' : 'On the path to'} ${g.title}`).join('. ')}.
-              </p>
-            )}
           </header>
 
           <section className="card-level" aria-label="Your level">
             <LevelControl level={view.mastery.level} progress={mine?.progress?.level ? mine.progress : null} onSet={setLevel} />
             {view.mastery.level > 0 && view.mastery.r < 0.9 && <p className="card-due">A short review is due</p>}
+            {formatSpent(view.timeSpentMin) && <p className="card-spent mono">{formatSpent(view.timeSpentMin)} on this topic</p>}
           </section>
 
           {mine && !isProject && <Steps topicId={id} steps={mine} onTick={() => setTicks((n) => n + 1)} onReached={setLevel} />}
@@ -305,81 +308,29 @@ export function TopicPanel() {
 
           {entry && (
             <>
-              <section>
-                <h2 className="panel-h">Levels</h2>
-                <ol className="ladder">
-                  {view.topic.levels.map((level, i) => {
-                    const n = i + 1;
-                    const state = n <= view.mastery.level ? 'done' : n === view.nextLevel ? 'next' : 'later';
-                    return (
-                      <li key={n} className="rung" data-state={state}>
-                        <span className="rung-mark">
-                          <LevelMark level={n} size={18} label={false} />
-                        </span>
-                        <div className="rung-head">
-                          <h3>{levelLabel(n)}</h3>
-                          <span className="mono">{formatHours(view.hours[i] ?? level.estHours)}</span>
-                        </div>
-                        {/* The level being walked shows its steps above; while those are its objectives, they are not said twice. */}
-                        {!(mine?.progress?.level === n && mine.levels[i]?.origin === 'derived') && (
-                          <ul className="rung-objectives">
-                            {level.objectives.map((objective) => (
-                              <li key={objective}>
-                                <MathText text={objective} />
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ol>
-                {view.isDraft && <p className="panel-note">You added this topic. The tutor writes proper objectives the first time you study it.</p>}
-              </section>
-
-              <section>
-                <h2 className="panel-h">
-                  Builds on <span className="mono">{view.prereqs.length}</span>
-                </h2>
-                {view.prereqs.length === 0 && !editing && <p className="panel-note">Nothing. This is a starting point.</p>}
-                <Refs
-                  rows={view.prereqs.map((p) => ({
-                    topicId: p.topicId,
-                    title: p.title,
-                    domainId: p.domainId,
-                    level: p.have,
-                    missing: !p.met,
-                    note: p.met ? levelLabel(p.have) : `${levelLabel(p.have)}, needs ${levelLabel(p.needed)}`,
-                  }))}
-                  onRemove={editing ? (from) => void edit(() => api.removePrereq(id, from)) : undefined}
-                />
-                {editing && (
-                  <TopicFinder
-                    placeholder="Add something this builds on…"
-                    exclude={new Set([id, ...view.prereqs.map((p) => p.topicId)])}
-                    onPick={(from) => void edit(() => api.addPrereq(id, from))}
-                  />
-                )}
-              </section>
-
-              {view.unlocks.length > 0 && (
+              {(view.prereqs.length > 0 || editing) && (
                 <section>
                   <h2 className="panel-h">
-                    Leads to <span className="mono">{view.unlocks.length}</span>
+                    Builds on <span className="mono">{view.prereqs.length}</span>
                   </h2>
-                  <Refs rows={view.unlocks} />
-                </section>
-              )}
-
-              {(view.bridges.length > 0 || view.helpful.length > 0) && (
-                <section>
-                  <h2 className="panel-h">Connected to</h2>
                   <Refs
-                    rows={[
-                      ...view.bridges.map((b) => ({ ...b, note: 'bridge' })),
-                      ...view.helpful.map((h) => ({ ...h, note: h.direction === 'in' ? 'helps here' : 'helped by this' })),
-                    ]}
+                    rows={view.prereqs.map((p) => ({
+                      topicId: p.topicId,
+                      title: p.title,
+                      domainId: p.domainId,
+                      level: p.have,
+                      missing: !p.met,
+                      note: p.met ? levelLabel(p.have) : `${levelLabel(p.have)}, needs ${levelLabel(p.needed)}`,
+                    }))}
+                    onRemove={editing ? (from) => void edit(() => api.removePrereq(id, from)) : undefined}
                   />
+                  {editing && (
+                    <TopicFinder
+                      placeholder="Add something this builds on…"
+                      exclude={new Set([id, ...view.prereqs.map((p) => p.topicId)])}
+                      onPick={(from) => void edit(() => api.addPrereq(id, from))}
+                    />
+                  )}
                 </section>
               )}
 
@@ -410,11 +361,48 @@ export function TopicPanel() {
                 </section>
               )}
 
-              {view.recentSessions.length > 0 && (
-                <section>
-                  <h2 className="panel-h">History</h2>
+              {/* S-322: the long lists wait folded; links to other topics are on the map itself. */}
+              <Fold key={`levels-${id}`} title="Levels">
+                <ol className="ladder">
+                  {view.topic.levels.map((level, i) => {
+                    const n = i + 1;
+                    const state = n <= view.mastery.level ? 'done' : n === view.nextLevel ? 'next' : 'later';
+                    return (
+                      <li key={n} className="rung" data-state={state}>
+                        <span className="rung-mark">
+                          <LevelMark level={n} size={18} label={false} />
+                        </span>
+                        <div className="rung-head">
+                          <h3>{levelLabel(n)}</h3>
+                          <span className="mono">{formatHours(view.hours[i] ?? level.estHours)}</span>
+                        </div>
+                        {/* The level being walked shows its steps above; while those are its objectives, they are not said twice. */}
+                        {!(mine?.progress?.level === n && mine.levels[i]?.origin === 'derived') && (
+                          <ul className="rung-objectives">
+                            {level.objectives.map((objective) => (
+                              <li key={objective}>
+                                <MathText text={objective} />
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                {view.isDraft && <p className="panel-note">A draft: the tutor writes its objectives in the first session.</p>}
+              </Fold>
+
+              {view.unlocks.length > 0 && (
+                <Fold key={`leads-${id}`} title="Leads to" count={view.unlocks.length}>
+                  <Refs rows={view.unlocks} />
+                </Fold>
+              )}
+
+              {view.recentSessions.some((s) => s.summary || s.minutes) && (
+                <Fold key={`history-${id}`} title="History">
                   <ol className="history">
-                    {/* S-250: sessions left open with nothing recorded are counted, not listed one by one. */}
+                    {/* S-250: sessions left open with nothing recorded are not listed. */}
                     {view.recentSessions.filter((s) => s.summary || s.minutes).map((s, i) => (
                       <li key={`${s.date}-${i}`}>
                         <span className="mono history-date">{shortDate(s.date)}</span>
@@ -431,38 +419,7 @@ export function TopicPanel() {
                       </li>
                     ))}
                   </ol>
-                  {view.recentSessions.some((s) => !s.summary && !s.minutes) && (
-                    <p className="panel-note">
-                      and {view.recentSessions.filter((s) => !s.summary && !s.minutes).length} left open with nothing recorded
-                    </p>
-                  )}
-                </section>
-              )}
-
-              {!editing && (
-                <section className="panel-more-actions">
-                  {/* S-250: the rarer actions behind one menu. */}
-                  <MenuButton
-                    text="More"
-                    label="More actions"
-                    align="start"
-                    side="above"
-                    items={[
-                      { id: 'edit', label: 'Edit' },
-                      { id: 'rate', label: 'Rate this cluster (K)' },
-                      { id: 'calibrate', label: 'Check my level with the tutor' },
-                      { id: 'copy', label: 'Copy a prompt for another chat' },
-                      { id: 'paste', label: 'Paste a result' },
-                    ]}
-                    onSelect={(action) => {
-                      if (action === 'edit') setEditing(true);
-                      else if (action === 'rate') useApp.getState().openRating(id);
-                      else if (action === 'calibrate') void launch('calibrate', id);
-                      else if (action === 'copy') void copyPrompt();
-                      else useApp.getState().openPaste({ text: '' });
-                    }}
-                  />
-                </section>
+                </Fold>
               )}
 
               {editing && (
@@ -477,7 +434,7 @@ export function TopicPanel() {
                     Add a topic that builds on this
                   </button>
                   <label className="panel-split">
-                    <span>Split into smaller topics, one name per line. They take over this topic's links, level and goals.</span>
+                    <span>Split into smaller topics, one name per line</span>
                     <textarea value={parts} onChange={(e) => setParts(e.target.value)} rows={3} placeholder={`${view.topic.title}: basics\n${view.topic.title}: advanced`} />
                   </label>
                   <button className="btn" disabled={parts.split('\n').filter((x) => x.trim()).length < 2} onClick={split}>
@@ -490,30 +447,72 @@ export function TopicPanel() {
         </div>
       )}
 
-      {view && <PanelFoot id={id} view={view} inSession={inSession} isProject={isProject} setLevel={setLevel} progress={mine?.progress ?? null} entry={entry} />}
+      {view && (
+        <PanelFoot
+          id={id}
+          view={view}
+          inSession={inSession}
+          isProject={isProject}
+          progress={mine?.progress ?? null}
+          onEdit={() => {
+            openEntry(true);
+            setEditing(true);
+          }}
+        />
+      )}
     </aside>
   );
 }
 
-type PanelView = Awaited<ReturnType<typeof api.topic>>;
-
 /**
- * What you can do with a topic (S-59, S-136): the one filled button is the
- * most useful next step. The card adds only Quiz me; the rest (review,
- * practice, relearning from a level, lowering a level) waits behind More.
+ * What you can do with a topic (S-59, S-136, S-322): the one filled button is
+ * the most useful next step, then Quiz me; every other action waits in More.
  */
-function PanelFoot({ id, view, inSession, isProject, setLevel, progress, entry }: { id: string; view: PanelView; inSession: boolean; isProject: boolean; setLevel(level: number): void; progress: StepProgress | null; entry: boolean }) {
+function PanelFoot({ id, view, inSession, isProject, progress, onEdit }: { id: string; view: TopicContext; inSession: boolean; isProject: boolean; progress: StepProgress | null; onEdit(): void }) {
   const launch = useApp((s) => s.launch);
   const learnTopic = useApp((s) => s.learnTopic);
   const select = useApp((s) => s.select);
   const place = useApp((s) => s.sessionPlace);
-  const openEntry = useApp((s) => s.openEntry);
-  const [relearn, setRelearn] = useState(false);
+  const showToast = useApp((s) => s.showToast);
   const level = view.mastery.level;
   const fading = level >= 1 && view.mastery.r < 0.9;
   const primary: 'review' | 'learn' | 'practice' | null = fading ? 'review' : view.nextLevel === null ? (level >= 1 ? 'practice' : null) : view.ready ? 'learn' : null;
   const inApp = place === 'app';
   const started = Boolean(progress?.level && progress.done > 0 && progress.next);
+
+  const copyPrompt = async () => {
+    try {
+      const { prompt } = await api.prompt(id, 'learn', view.nextLevel ?? undefined);
+      await navigator.clipboard.writeText(prompt);
+      showToast('Prompt copied. Paste it into any chat, then paste the result back here.');
+    } catch {
+      showToast('The prompt could not be copied.', { failed: true });
+    }
+  };
+
+  // The rarer actions in one menu: other sessions first, then the topic's own.
+  const more: MenuItem[] = [
+    ...(primary !== 'learn' && view.nextLevel !== null && view.ready ? [{ id: 'learn', label: `Learn to ${levelLabel(view.nextLevel)}` }] : []),
+    ...(level >= 1 && primary !== 'review' ? [{ id: 'review', label: 'Review' }] : []),
+    ...(level >= 1 && primary !== 'practice' && inApp ? [{ id: 'practice', label: 'Practice' }] : []),
+    ...(level >= 1 && inApp ? [1, 2, 3].filter((l) => l <= level).map((l) => ({ id: `relearn-${l}`, label: `Relearn from ${levelLabel(l)}` })) : []),
+    { id: 'calibrate', label: 'Check my level with the tutor' },
+    { id: 'rate', label: 'Rate this cluster (K)' },
+    { id: 'copy', label: 'Copy a prompt for another chat' },
+    { id: 'paste', label: 'Paste a result' },
+    { id: 'edit', label: 'Edit' },
+  ];
+  const choose = (action: string) => {
+    if (action === 'learn') void launch('learn', id, view.nextLevel ?? undefined);
+    else if (action === 'review') void launch('review', id);
+    else if (action === 'practice') learnTopic(id, 'practice');
+    else if (action.startsWith('relearn-')) learnTopic(id, 'relearn', Number(action.slice('relearn-'.length)));
+    else if (action === 'calibrate') void launch('calibrate', id);
+    else if (action === 'rate') useApp.getState().openRating(id);
+    else if (action === 'copy') void copyPrompt();
+    else if (action === 'paste') useApp.getState().openPaste({ text: '' });
+    else onEdit();
+  };
 
   if (inSession) {
     return (
@@ -573,52 +572,11 @@ function PanelFoot({ id, view, inSession, isProject, setLevel, progress, entry }
         </p>
       ) : null}
       <div className="panel-foot-more">
-        {entry && primary !== 'learn' && view.nextLevel !== null && view.ready && (
-          <button className="text-button" onClick={() => void launch('learn', id, view.nextLevel ?? undefined)}>
-            Learn to {levelLabel(view.nextLevel)}
-          </button>
-        )}
-        {entry && level >= 1 && primary !== 'review' && (
-          <button className="text-button" onClick={() => void launch('review', id)}>
-            Review
-          </button>
-        )}
-        {entry && level >= 1 && primary !== 'practice' && inApp && (
-          <button className="text-button" onClick={() => learnTopic(id, 'practice')}>
-            Practice
-          </button>
-        )}
-        {entry && level >= 1 && inApp && (
-          <button className="text-button" aria-expanded={relearn} onClick={() => setRelearn(!relearn)}>
-            Relearn
-          </button>
-        )}
         <button className="text-button" onClick={() => void launch('quiz', id)}>
           Quiz me
         </button>
-        {entry && level >= 1 && (
-          <button className="text-button" onClick={() => setLevel(level - 1)} title="Count this topic one level lower, for when you have forgotten it">
-            Lower my level
-          </button>
-        )}
-        {!entry && (
-          <button className="text-button" onClick={() => openEntry(true)}>
-            More
-          </button>
-        )}
+        <MenuButton text="More" label="More actions" align="start" side="above" items={more} onSelect={choose} />
       </div>
-      {entry && relearn && (
-        <div className="panel-foot-more panel-foot-relearn" role="group" aria-label="Relearn from">
-          <span className="panel-foot-note">Start again from</span>
-          {[1, 2, 3]
-            .filter((l) => l <= level)
-            .map((l) => (
-              <button key={l} className="text-button" onClick={() => learnTopic(id, 'relearn', l)}>
-                {levelLabel(l)}
-              </button>
-            ))}
-        </div>
-      )}
     </footer>
   );
 }

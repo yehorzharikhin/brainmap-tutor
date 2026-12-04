@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LEVEL_MEANS, LEVEL_NAMES, levelLabel } from '../lib/format';
+import { Icon } from './Icon';
 
 /**
  * The level mark used everywhere (S-129): a hill seen from above. New is an
@@ -40,7 +41,8 @@ interface LevelProps {
 /**
  * Your level on a topic: the mark, its name and a thin line of progress to
  * the next level. Only the level you are at is shown; a click opens the four
- * to choose from (keys 0 to 3 do the same on an open topic).
+ * to choose from (keys 0 to 3 do the same on an open topic). S-321: a chevron
+ * after the name, and "Change" on hover and focus, say it can be changed.
  */
 export function LevelControl({ level, progress, onSet }: LevelProps) {
   const [open, setOpen] = useState(false);
@@ -62,15 +64,20 @@ export function LevelControl({ level, progress, onSet }: LevelProps) {
   }, [open]);
   const share = progress && progress.total > 0 ? progress.done / progress.total : 0;
   const next = level < 3 ? LEVEL_NAMES[level + 1] : null;
+  const way = next && progress && progress.total > 0 ? `, ${progress.done} of ${progress.total} steps to ${next}` : '';
 
   return (
     <div className="level" ref={ref} data-open={open || undefined}>
-      <button className="level-now" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)} title={`${LEVEL_MEANS[level]} Click to change.`}>
+      <button className="level-now" aria-haspopup="true" aria-expanded={open} aria-label={`Level: ${LEVEL_NAMES[level]}${way}. Change`} onClick={() => setOpen(!open)} title={`${LEVEL_MEANS[level]} Click to change.`}>
         <LevelMark level={level} size={26} label={false} />
         <span className="level-name">{LEVEL_NAMES[level]}</span>
+        <span className="level-change" aria-hidden="true">
+          <Icon name="chevron" size={12} />
+          <span className="level-change-word">Change</span>
+        </span>
         {next && (
-          <span className="level-way" aria-label={progress && progress.total > 0 ? `${progress.done} of ${progress.total} steps to ${next}` : `Next: ${next}`}>
-            <i className="level-line" aria-hidden="true">
+          <span className="level-way" aria-hidden="true">
+            <i className="level-line">
               <b style={{ width: `${Math.round(share * 100)}%` }} />
             </i>
             <span className="level-next">{next}</span>
