@@ -130,7 +130,7 @@ test('a blocked topic says what it needs first', async ({ page }) => {
   await expect(panel.locator('.ref[data-missing]').first()).toBeVisible();
 });
 
-test('checking a level runs in the app, never in a terminal', async ({ page }) => {
+test('checking a level runs in the app, never in a terminal', async ({ page, request }) => {
   await page.goto('/graph?topic=binary-search-technique');
   const panel = page.getByRole('complementary', { name: 'Topic' });
   await panel.getByRole('button', { name: /^Expand/ }).click();
@@ -139,6 +139,9 @@ test('checking a level runs in the app, never in a terminal', async ({ page }) =
   await expect(page).toHaveURL(/\/learn\?topic=binary-search-technique/);
   await expect(page.locator('.msg-tutor').first()).toBeVisible();
   await expect(page.locator('.toast')).not.toContainText(/terminal|claude --model/);
+  // The tests after this one start with no session open.
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 15_000 });
+  await request.post('/api/sessions/close', { data: {} });
 });
 
 test('topics can be renamed, rewired, added and split from the panel', async ({ page }) => {
@@ -385,7 +388,7 @@ test('a recorded session updates the open app by itself, with Undo', { tag: '@ke
   // The tutor starts a session: the bar and the panel say so.
   await request.post('/api/sessions/start', { data: { topicId: 'virtual-memory', type: 'learn', targetLevel: 3 } });
   await expect(page.locator('.bar-session')).toContainText('Virtual memory and paging');
-  await expect(panel.locator('.panel-foot')).toContainText('in progress');
+  await expect(panel.locator('.panel-foot')).toContainText('In session');
 
   // The tutor records the result and a note; nothing is clicked in the app.
   await request.post('/api/sessions/record', {

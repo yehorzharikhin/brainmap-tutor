@@ -520,7 +520,7 @@ function PanelFoot({ id, view, inSession, isProject, progress, onEdit }: { id: s
       <footer className="panel-foot">
         <p className="panel-foot-note panel-foot-live">
           <span className="bar-session-dot" aria-hidden="true" />
-          A session on this topic is in progress.
+          In session
           {inApp && (
             <button className="text-button" onClick={() => learnTopic(id)}>
               Go to it
@@ -529,6 +529,8 @@ function PanelFoot({ id, view, inSession, isProject, progress, onEdit }: { id: s
           <button className="text-button" onClick={() => void api.closeSession()}>
             End it
           </button>
+          {/* The topic's own actions stay in reach during a session; another session waits until this one ends. */}
+          <MenuButton text="More" label="More actions" align="end" side="above" items={more.filter((m) => ['rate', 'copy', 'paste', 'edit'].includes(m.id))} onSelect={choose} />
         </p>
       </footer>
     );
