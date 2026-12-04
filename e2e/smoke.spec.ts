@@ -126,6 +126,17 @@ test('a blocked topic says what it needs first', async ({ page }) => {
   await expect(panel.locator('.ref[data-missing]').first()).toBeVisible();
 });
 
+test('checking a level runs in the app, never in a terminal', async ({ page }) => {
+  await page.goto('/graph?topic=binary-search-technique');
+  const panel = page.getByRole('complementary', { name: 'Topic' });
+  await panel.getByRole('button', { name: /^Expand/ }).click();
+  await panel.locator('.panel-more-actions').getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Check my level with the tutor' }).click();
+  await expect(page).toHaveURL(/\/learn\?topic=binary-search-technique/);
+  await expect(page.locator('.msg-tutor').first()).toBeVisible();
+  await expect(page.locator('.toast')).not.toContainText(/terminal|claude --model/);
+});
+
 test('topics can be renamed, rewired, added and split from the panel', async ({ page }) => {
   await page.goto('/graph?topic=binary-search-technique');
   const panel = page.getByRole('complementary', { name: 'Topic' });

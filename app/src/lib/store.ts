@@ -351,9 +351,15 @@ export const useApp = create<AppState>((set, get) => ({
   syncRoute: () => set(readRoute()),
 
   async launch(action, topicId, level) {
-    // Learning, reviews and quizzes run in the app unless the learner chose the terminal.
-    if (get().sessionPlace === 'app' && topicId && (action === 'learn' || action === 'review' || action === 'quiz')) {
-      get().learnTopic(topicId, action, action === 'learn' ? level : undefined);
+    // With sessions in the app, nothing ever opens a terminal: checking a level
+    // (calibrate, know) is an in-app quiz, which tests until the level is clear.
+    if (get().sessionPlace === 'app') {
+      if (!topicId) {
+        get().showToast('Pick a topic to start a session.');
+        return;
+      }
+      const mode = action === 'learn' || action === 'review' ? action : 'quiz';
+      get().learnTopic(topicId, mode, action === 'learn' ? level : undefined);
       return;
     }
     try {
