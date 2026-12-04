@@ -278,9 +278,6 @@
     grid-column: 1 / -1;
   }
 }
-.panel-more-actions {
-  padding-top: var(--s-2);
-}
 
 /* S-304: before a session, the topic's one sentence under its level (the page was mostly blank). */
 .learn-summary {
