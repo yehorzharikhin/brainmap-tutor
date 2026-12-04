@@ -56,7 +56,7 @@ export function VisualSettings() {
     <section className="settings-block" aria-labelledby="visuals-h">
       <header>
         <h2 id="visuals-h">Visuals</h2>
-        <p>The tutor learns which kinds of visual help you. Prefer a kind or turn one off; your choice wins.</p>
+        <p>Prefer a kind or turn one off; your choice wins.</p>
       </header>
       <div className="settings-body">
         {prefs.domains.length > 0 && (
@@ -74,7 +74,7 @@ export function VisualSettings() {
         )}
         <p className="vs-summary">
           {ranking.rated === 0 && !best.length && !less.length && !ranking.kinds.some((k) => k.used > 0) ? (
-            'Nothing learned yet. Use a few visuals in a session, or answer "Did this help?" under one, and this fills in.'
+            'Nothing learned yet.'
           ) : (
             <>
               {best.length > 0 && (

@@ -87,7 +87,7 @@ export function MapComposer() {
   const ready = growing || hasText || hasFiles;
   // S-186: one Add; a course is a switch inside it, not another way in.
   const name = growing ? `After ${composer.clusterName}` : 'Add';
-  const missing = course ? 'A course needs its syllabus: a file, a link, a screenshot, or what it covers in words.' : 'A few words, a file or a link.';
+  const missing = course ? 'A course needs its syllabus: a file, link, screenshot or a few words.' : 'A few words, a file or a link.';
 
   const submit = async () => {
     if (!ready || drafting || reading) return;

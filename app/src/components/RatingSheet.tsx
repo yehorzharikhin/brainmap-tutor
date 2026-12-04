@@ -96,7 +96,7 @@ export function RatingSheet() {
           <h2>{set ? set.cluster.name : 'Rate what you know'}</h2>
           <p>
             {set
-              ? `${set.topics.length} topics. One choice each; keys 1 to 4 rate the marked row and move on.`
+              ? `${set.topics.length} topics. Keys 1 to 4 rate the marked row.`
               : failed
                 ? 'This cluster could not be loaded.'
                 : 'Loading…'}

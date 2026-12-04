@@ -45,7 +45,7 @@ export function ModelSettings({ settings, onSettings }: { settings: Settings; on
     <section className="settings-block">
       <header>
         <h2>Models</h2>
-        <p>{active ? `For ${active.label}. ` : ''}A strong model teaches and draws new maps; a lighter one does reviews, quizzes and small edits.</p>
+        {active && <p>For {active.label}.</p>}
       </header>
       <div className="settings-body">
         {active &&
@@ -64,7 +64,7 @@ export function ModelSettings({ settings, onSettings }: { settings: Settings; on
             </div>
           ))}
 
-        {!active && <p className="settings-empty">Connect your AI first; its models show here.</p>}
+        {!active && <p className="settings-empty">Connect your AI first.</p>}
         <div className="tutor-models">
           <p className="tutor-models-label">Sessions run</p>
           <div className="word-choices" role="radiogroup" aria-label="Where sessions run">

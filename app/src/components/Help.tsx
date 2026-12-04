@@ -85,11 +85,11 @@ export function FeedbackDialog() {
             <p className="feedback-saved">
               <Icon name="check" size={14} /> {saved.sent ? 'Sent. Thank you.' : 'Saved on this computer'}
             </p>
-            {saved.sent === false && <p className="feedback-note">It could not be sent just now (no internet?). It is kept here; the button below sends it another way.</p>}
+            {saved.sent === false && <p className="feedback-note">It could not be sent just now (no internet?). It is kept here.</p>}
             <p className="mono feedback-path" title={saved.file}>
               …/{saved.file.split(/[\\/]/).slice(-2).join('/')}
             </p>
-            {saved.issueUrl && !saved.sent && <p className="feedback-note">To send it to the makers: the button opens GitHub in your browser with your words filled in. Nothing is sent until you submit it there.</p>}
+            {saved.issueUrl && !saved.sent && <p className="feedback-note">The button opens GitHub with your words filled in; nothing is sent until you submit it there.</p>}
             <div className="review-foot">
               {saved.issueUrl && !saved.sent && (
                 <a className="btn btn-primary" href={saved.issueUrl} target="_blank" rel="noreferrer" title="Opens a draft on GitHub with your words filled in. Nothing is sent until you submit it there.">

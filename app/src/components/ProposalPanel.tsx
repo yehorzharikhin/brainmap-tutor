@@ -269,8 +269,8 @@ export function ProposalPanel() {
           {markCount > 0
             ? `${markCount} marked: what you know starts at Solid.`
             : proposal.origin === 'build'
-              ? 'The levels are estimates. Point at a topic to mark Know it or New to me, or Remove it; or say what to change.'
-              : 'Point at a topic to mark Know it or New to me, or Remove it; or say what to change.'}
+              ? 'The levels are estimates. Point at a topic to mark it, or say what to change.'
+              : 'Point at a topic to mark it, or say what to change.'}
         </p>
         <button className="btn btn-primary" onClick={() => void applyAndShow(apply)} disabled={nothing || applying || Boolean(drafting)}>
           Apply

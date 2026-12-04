@@ -132,7 +132,7 @@ function TutorInstructions({ profile, reload }: { profile: Profile; reload(): vo
     <section className="settings-block">
       <header>
         <h2>How the tutor teaches you</h2>
-        <p>Every session starts from this list. Type over a line to change it.</p>
+        <p>Type over a line to change it.</p>
       </header>
       <div className="settings-body">
         {profile.learningStyle.length > 0 && (
@@ -182,11 +182,11 @@ function Backups() {
     <section className="settings-block">
       <header>
         <h2>Backups</h2>
-        <p>One a day by itself; the last ten are kept. Restoring first keeps what is there now.</p>
+        <p>One a day; the last ten are kept.</p>
       </header>
       <div className="settings-body">
         {backups.backups.length === 0 ? (
-          <p className="settings-empty">None yet. The first one is made a moment after Brain starts.</p>
+          <p className="settings-empty">None yet.</p>
         ) : (
           <ul className="backups" aria-label="Backups">
             {(all ? backups.backups : backups.backups.slice(0, 5)).map((b) => (
@@ -287,7 +287,7 @@ function ImportHistory({ onFiles }: { onFiles(files: FileList): void }) {
             <button className="text-button" onClick={() => picker.current?.click()}>
               <Icon name="attach" size={13} /> Choose the file
             </button>
-            <span className="settings-note">Brain proposes starting levels; you see them before anything is kept.</span>
+            <span className="settings-note">You see the levels before anything is kept.</span>
           </p>
         </div>
       )}
@@ -389,7 +389,7 @@ export function SettingsScreen() {
         <OtherValue unit="min" min={5} max={600} onPick={(dailyGoalMin) => void app.save({ dailyGoalMin })} />
       </Row>
       {ai && (
-        <Row name="Daily budget" lead="Tokens a day; Brain asks before going over." hint="Tokens a day, cached reads counted at a tenth. When it runs out, Brain asks before sending more">
+        <Row name="Daily budget" lead="Brain asks before going over." hint="Tokens a day, cached reads counted at a tenth. When it runs out, Brain asks before sending more">
           <Choices label="Daily budget" value={ai.settings.dailyBudget} options={BUDGETS.some(([v]) => v === ai.settings.dailyBudget) ? BUDGETS : [...BUDGETS, [ai.settings.dailyBudget, tokensWord(ai.settings.dailyBudget), 'Your own value'] as [number, string, string]]} onPick={(v) => void budget(v)} />
           <OtherValue unit="thousand tokens" min={10} max={100000} onPick={(k) => void budget(k * 1000)} />
         </Row>
@@ -399,7 +399,7 @@ export function SettingsScreen() {
           <UsageSummary periods={ai.usage.periods} />
         </Row>
       )}
-      <Row name="Learning mode" lead="How rich the explanations and visuals are." hint="How rich the tutor's explanations and visuals are">
+      <Row name="Learning mode" hint="How rich the tutor's explanations and visuals are">
         <Choices label="Learning mode" value={app.learningMode} options={plan ? MODES.map(([id, name, note]) => [id, name, `${note} Estimate: ${modeShare(plan, id)}.`]) : MODES} onPick={(learningMode) => void app.save({ learningMode })} />
         {plan && <p className="settings-note mode-share" data-testid="mode-share">{MODES.find(([id]) => id === app.learningMode)?.[1]}: {modeShare(plan, app.learningMode)} (estimate).</p>}
       </Row>
@@ -446,7 +446,7 @@ export function SettingsScreen() {
           <ImportHistory onFiles={importHistory} />
         </div>
       </Row>
-      <Row name="Other chats" lead="Studied with another AI? Bring the result back." hint="Studied with another AI (Claude, ChatGPT, Cursor…)? Bring the result back: Brain updates your levels, and you see it first">
+      <Row name="Other chats" hint="Studied with another AI (Claude, ChatGPT, Cursor…)? Bring the result back: Brain updates your levels, and you see it first">
         <div className="word-acts">
           <button className="text-button" onClick={() => useApp.getState().openPaste({ text: '' })}>
             <Icon name="plus" size={13} /> Add a session result

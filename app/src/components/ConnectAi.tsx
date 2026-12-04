@@ -119,7 +119,7 @@ function Detail({ provider, ai, onChange }: { provider: ProviderView; ai: AiView
       return (
         <div className="connect-steps">
           <p className="connect-step">
-            To sign in to {tool}, open a terminal, type <code className="mono connect-command">{signIn}</code> and sign in with your own account in the browser. Then close the terminal.
+            To sign in to {tool}, open a terminal, type <code className="mono connect-command">{signIn}</code> and sign in in the browser.
           </p>
           <button className="text-button" onClick={onChange}>
             Check again
@@ -139,7 +139,7 @@ function Detail({ provider, ai, onChange }: { provider: ProviderView; ai: AiView
             <Command text={install} />
           </li>
           <li>
-            Then open a new terminal, type <code className="mono connect-command">{signIn}</code> and sign in with your own account in the browser. Then close the terminal.
+            Then open a new terminal, type <code className="mono connect-command">{signIn}</code> and sign in in the browser.
           </li>
         </ol>
         <button className="text-button" onClick={onChange}>
