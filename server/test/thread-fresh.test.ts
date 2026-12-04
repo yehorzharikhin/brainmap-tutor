@@ -1,0 +1,66 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildServer, type BrainServer } from '../src';
+import { scriptedProvider } from '../src/ai/providers/scripted';
+import * as t from '../src/db/schema';
+
+let dir: string;
+let server: BrainServer;
+
+const call = async (method: 'GET' | 'POST', url: string, payload?: object) => {
+  const res = await server.app.inject({ method, url, ...(payload ? { payload } : {}) });
+  return { status: res.statusCode, body: String(res.headers['content-type']).startsWith('application/json') ? res.json() : null };
+};
+
+beforeAll(async () => {
+  dir = mkdtempSync(join(tmpdir(), 'brain-thread-fresh-'));
+  server = await buildServer({ demo: true, dbPath: join(dir, 'brain.db'), vaultDir: join(dir, 'vault'), providers: [scriptedProvider()] });
+  await server.app.inject({ method: 'PUT', url: '/api/ai/settings', payload: { provider: 'scripted' } });
+}, 60_000);
+
+afterAll(async () => {
+  await server.close();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+describe('chats (S-320)', () => {
+  it('a fresh start keeps the conversation, folded, and the tutor no longer sees it', async () => {
+    const [topic] = server.store.graph().topics;
+    const { id } = (await call('POST', '/api/threads', { topicId: topic!.id })).body;
+    for (const body of [{ mode: 'learn', target: 1 }, { text: 'an earlier answer' }]) expect((await call('POST', `/api/threads/${id}/turn`, body)).status).toBe(200);
+    const db = server.store.db;
+    db.update(t.threads).set({ externalId: 'provider-conversation', summary: 'what happened so far' }).where(eq(t.threads.id, id)).run();
+
+    // Refused while the tutor answers.
+    const running = (server.chat as unknown as { running: Set<string> }).running;
+    running.add(id);
+    expect((await call('POST', `/api/threads/${id}/fresh`)).status).toBe(409);
+    running.delete(id);
+    expect((await call('POST', '/api/threads/th-none/fresh')).status).toBe(404);
+
+    const before = (await call('GET', `/api/threads/${id}`)).body.messages.length;
+    expect((await call('POST', `/api/threads/${id}/fresh`)).body).toEqual({ ok: true });
+    const shown = (await call('GET', `/api/threads/${id}`)).body.messages as { role: string; meta: { fresh?: boolean } }[];
+    expect(shown.length).toBe(before + 1);
+    expect(shown.at(-1)).toMatchObject({ role: 'event', meta: { fresh: true } });
+
+    const row = db.select().from(t.threads).where(eq(t.threads.id, id)).get()!;
+    const last = db.select().from(t.threadMessages).where(eq(t.threadMessages.threadId, id)).all().at(-1)!;
+    expect(row).toMatchObject({ externalId: null, summary: null, summarizedUpTo: last.id });
+  });
+
+  it('finds chats by topic name and by what was said', async () => {
+    const [, other] = server.store.graph().topics;
+    const { id } = (await call('POST', '/api/threads', { topicId: other!.id })).body;
+    expect((await call('POST', `/api/threads/${id}/turn`, { text: 'a zebra-striped question' })).status).toBe(200);
+
+    const all = (await call('GET', '/api/threads')).body as { id: string }[];
+    expect(all.length).toBe(2);
+    expect(((await call('GET', '/api/threads?q=ZEBRA-striped')).body as { id: string }[]).map((x) => x.id)).toEqual([id]);
+    expect(((await call('GET', `/api/threads?q=${encodeURIComponent(other!.title.slice(0, 6))}`)).body as { id: string }[]).map((x) => x.id)).toContain(id);
+    expect((await call('GET', '/api/threads?q=nothing-matches-this')).body).toEqual([]);
+  });
+});

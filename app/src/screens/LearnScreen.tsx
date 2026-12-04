@@ -782,13 +782,104 @@ const savedPanel = (side: 'left' | 'right') => {
   }
 };
 
+/** S-320: the chats, findable by name or by what was said, under their course (or their domain), each group folding. */
+function ThreadList({ threads, topicId, onDelete }: { threads: ThreadSummary[]; topicId: string | null; onDelete(t: ThreadSummary): void }) {
+  const graph = useApp((s) => s.graph);
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<ThreadSummary[] | null>(null);
+  const [folded, setFolded] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('brain.learn.folded') ?? '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    const q = query.trim();
+    if (!q) return setFound(null);
+    const timer = setTimeout(() => {
+      fetch(`/api/threads?q=${encodeURIComponent(q)}`)
+        .then((r) => (r.ok ? (r.json() as Promise<ThreadSummary[]>) : null))
+        .then((list) => list && setFound(list))
+        .catch(() => {});
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [query, threads]);
+  const fold = (name: string) => {
+    const next = folded.includes(name) ? folded.filter((x) => x !== name) : [...folded, name];
+    setFolded(next);
+    try {
+      localStorage.setItem('brain.learn.folded', JSON.stringify(next));
+    } catch {
+      // Not kept in private mode.
+    }
+  };
+  const groupOf = (id: string) => {
+    const course = graph?.courses?.find((c) => c.topicIds.includes(id));
+    if (course) return course.title;
+    const cluster = graph?.clusters.find((c) => c.id === graph.topics.find((x) => x.id === id)?.clusterId);
+    return graph?.domains.find((d) => d.id === cluster?.domainId)?.name ?? 'Other';
+  };
+  const list = found ?? threads;
+  // Groups in the order of their newest chat; the list comes newest first.
+  const groups = new Map<string, ThreadSummary[]>();
+  for (const t of list) {
+    const name = groupOf(t.topicId);
+    groups.set(name, [...(groups.get(name) ?? []), t]);
+  }
+  const searching = found !== null;
+  const headed = groups.size > 1;
+  const row = (t: ThreadSummary) => (
+        <li key={t.id} className="thread-item">
+          <button
+            className="thread-row"
+            aria-current={t.topicId === topicId ? 'true' : undefined}
+            onClick={() => useApp.getState().learnTopic(t.topicId)}
+            // S-233: the full name on hover only when it is cut short.
+            onMouseEnter={(e) => {
+              const name = e.currentTarget.querySelector<HTMLElement>('.thread-title');
+              e.currentTarget.title = name && name.scrollWidth > name.clientWidth ? t.title : '';
+            }}
+          >
+            <LevelMark level={t.level} size={13} />
+            <span className="thread-title">{t.title}</span>
+            <span className="thread-meta">{when(t.updatedAt)}</span>
+          </button>
+          <IconButton name="trash" size={13} className="row-act thread-delete" label={`Delete chat ${t.title}`} title="Delete this chat" onClick={() => onDelete(t)} />
+        </li>
+  );
+  return (
+    <>
+      {threads.length > 1 && (
+        <input className="thread-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search chats" aria-label="Search chats" onKeyDown={(e) => e.key === 'Escape' && query && (e.stopPropagation(), setQuery(''))} />
+      )}
+      {searching && list.length === 0 && <p className="learn-aside-note">No chat holds that.</p>}
+      {[...groups].map(([name, items]) => {
+        const shut = headed && !searching && folded.includes(name) && !items.some((t) => t.topicId === topicId);
+        return (
+          <section key={name} className="thread-group" aria-label={headed ? name : undefined}>
+            {headed && (
+              <button className="thread-group-h" aria-expanded={!shut} onClick={() => fold(name)}>
+                <Icon name="chevron" size={11} />
+                <span>{name}</span>
+                <span className="mono">{items.length}</span>
+              </button>
+            )}
+            {!shut && <ul>{items.map(row)}</ul>}
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
 export function LearnScreen() {
   const topicId = useApp((s) => s.topicId);
   const graph = useApp((s) => s.graph);
   const edit = useApp((s) => s.edit);
   const navigate = useApp((s) => s.navigate);
   const { ai, threads, thread, live, error, budgetAsk } = useLearn();
-  const { loadAi, loadThreads, open, turn, dismissBudget } = useLearn.getState();
+  const { loadAi, loadThreads, open, turn, dismissBudget, freshStart } = useLearn.getState();
   const scroller = useRef<HTMLDivElement>(null);
   const [noteVersion, setNoteVersion] = useState(0);
 
@@ -839,7 +930,13 @@ export function LearnScreen() {
   const level = mastery?.level ?? 0;
   const provider = ai?.providers.find((p) => p.id === ai.active);
   const dev = useLearners((s) => s.state?.dev === true);
-  const visible = thread?.messages ?? [];
+  const all = thread?.messages ?? [];
+  // S-320: a fresh start folds what came before it; the conversation on screen begins after its divider.
+  const freshAt = all.findLastIndex((m) => m.role === 'event' && m.meta.fresh);
+  const earlier = freshAt >= 0 ? all.slice(0, freshAt) : [];
+  const visible = freshAt >= 0 ? all.slice(freshAt + 1) : all;
+  const [showEarlier, setShowEarlier] = useState(false);
+  useEffect(() => setShowEarlier(false), [thread?.id]);
   // S-246: the stored reply takes the key of the bubble it was streamed in, so React keeps that bubble and its visuals' state.
   const turnKey = useRef({ n: 0, on: false, known: new Set<number>(), settled: null as number | null });
   if (live && !turnKey.current.on) turnKey.current = { n: turnKey.current.n + 1, on: true, known: new Set(visible.map((m) => m.id)), settled: null };
@@ -951,27 +1048,7 @@ export function LearnScreen() {
         </h2>
         <ExamList topicId={topicId} />
         {threads.length === 0 && <p className="learn-aside-note">Each topic you study gets its own thread.</p>}
-        <ul>
-          {threads.map((t) => (
-            <li key={t.id} className="thread-item">
-              <button
-                className="thread-row"
-                aria-current={t.topicId === topicId ? 'true' : undefined}
-                onClick={() => useApp.getState().learnTopic(t.topicId)}
-                // S-233: the full name on hover only when it is cut short.
-                onMouseEnter={(e) => {
-                  const name = e.currentTarget.querySelector<HTMLElement>('.thread-title');
-                  e.currentTarget.title = name && name.scrollWidth > name.clientWidth ? t.title : '';
-                }}
-              >
-                <LevelMark level={t.level} size={13} />
-                <span className="thread-title">{t.title}</span>
-                <span className="thread-meta">{when(t.updatedAt)}</span>
-              </button>
-              <IconButton name="trash" size={13} className="row-act thread-delete" label={`Delete chat ${t.title}`} title="Delete this chat" onClick={() => void deleteChat(t)} />
-            </li>
-          ))}
-        </ul>
+        <ThreadList threads={threads} topicId={topicId} onDelete={(t) => void deleteChat(t)} />
       </nav>
 
       <section className="learn-main" aria-label="Conversation">
@@ -1016,6 +1093,11 @@ export function LearnScreen() {
                   End session
                 </button>
               )}
+              {!inSession && !live && visible.length > 0 && (
+                <button className="text-button" onClick={() => void freshStart()} title="A new conversation on this topic; this one stays, folded">
+                  Start fresh
+                </button>
+              )}
             </header>
             <WalkBar topicId={topicId} />
             <ExamBar topicId={topicId} />
@@ -1041,6 +1123,17 @@ export function LearnScreen() {
 
             <div className="learn-scroll" ref={scroller}>
               <div className="learn-column">
+                {earlier.length > 0 && (
+                  <button className="text-button learn-earlier" aria-expanded={showEarlier} onClick={() => setShowEarlier((v) => !v)}>
+                    {showEarlier ? 'Hide the earlier conversation' : 'Earlier conversation'}
+                  </button>
+                )}
+                {showEarlier && earlier.map((m) => <Message key={m.id} message={m} threadId={thread?.id} topicId={thread?.topicId} />)}
+                {showEarlier && earlier.length > 0 && (
+                  <div className="msg-event" role="separator" title="Fresh start">
+                    <span>fresh start · {when(all[freshAt]!.createdAt)}</span>
+                  </div>
+                )}
                 {[
                   ...visible.map((m) => <Message key={m.id === turnKey.current.settled ? liveKey : m.id} message={m} threadId={thread?.id} topicId={thread?.topicId} />),
                   live && live.label && !live.sent && !live.attached?.length && (

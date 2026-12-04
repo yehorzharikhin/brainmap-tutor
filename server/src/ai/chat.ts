@@ -3,7 +3,7 @@ import { renderTopicContext, type TopicContextData } from './context';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { and, asc, desc, eq, gt, gte, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { BrainConfig } from '../config';
 import * as t from '../db/schema';
@@ -333,7 +333,8 @@ export class ChatTutor {
 
   // ----- threads -----
 
-  threads() {
+  /** The chats, newest first; with `query`, only those whose topic name or any message holds it (S-320). */
+  threads(query?: string) {
     const rows = this.db
       .select({ thread: t.threads, title: t.topics.title, level: t.mastery.level })
       .from(t.threads)
@@ -343,7 +344,19 @@ export class ChatTutor {
       .all();
     // A thread that was only opened, never used, stays out of the list.
     const used = new Set(this.db.selectDistinct({ id: t.threadMessages.threadId }).from(t.threadMessages).all().map((r) => r.id));
-    return rows.filter(({ thread }) => used.has(thread.id)).map(({ thread, title, level }) => {
+    const q = query?.trim().toLowerCase();
+    const said = q
+      ? new Set(
+          this.db
+            .selectDistinct({ id: t.threadMessages.threadId })
+            .from(t.threadMessages)
+            .where(and(inArray(t.threadMessages.role, ['user', 'assistant']), sql`instr(lower(${t.threadMessages.content}), ${q}) > 0`))
+            .all()
+            .map((r) => r.id),
+        )
+      : null;
+    const wanted = ({ thread, title }: { thread: { id: string; topicId: string }; title: string | null }) => !q || said!.has(thread.id) || (title ?? thread.topicId).toLowerCase().includes(q);
+    return rows.filter((row) => used.has(row.thread.id) && wanted(row)).map(({ thread, title, level }) => {
       const last = this.db
         .select()
         .from(t.threadMessages)
@@ -379,6 +392,19 @@ export class ChatTutor {
     const iso = now.toISOString();
     this.db.insert(t.threads).values({ id, topicId, mode: 'learn', providerId: '', createdAt: iso, updatedAt: iso }).run();
     return id;
+  }
+
+  /**
+   * S-320: a fresh start in a topic's chat. The conversation so far stays, folded above a divider, but the
+   * tutor no longer sees it: the provider's own conversation and the summary are dropped, and the history
+   * the model gets begins after the divider.
+   */
+  freshStart(id: string): 'missing' | 'running' | 'ok' {
+    if (!this.db.select({ id: t.threads.id }).from(t.threads).where(eq(t.threads.id, id)).get()) return 'missing';
+    if (this.running.has(id)) return 'running';
+    const divider = this.add(id, 'event', 'Fresh start', { fresh: true });
+    this.db.update(t.threads).set({ externalId: null, summary: null, summarizedUpTo: divider }).where(eq(t.threads.id, id)).run();
+    return 'ok';
   }
 
   /**

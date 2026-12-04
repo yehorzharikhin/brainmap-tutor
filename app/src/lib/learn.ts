@@ -79,6 +79,8 @@ export interface ThreadMessage {
     attachments?: { kind: 'text' | 'image'; name: string; chars?: number; file?: string }[];
     /** S-72: topics the reply named that are not on the map. */
     offMap?: string[];
+    /** S-320: the divider of a fresh start; what came before it is folded and no longer reaches the tutor. */
+    fresh?: boolean;
     /** S-75: where the tutor suggests going next after a skip. */
     next?: { topicId: string; title: string };
     /** The turn's tokens by kind and its duration (shown in developer mode). */
@@ -140,6 +142,8 @@ interface LearnState {
   removeThread(id: string): Promise<void>;
   /** S-295: Undo of `removeThread`; the chat returns to its place in the list. */
   restoreThread(id: string): Promise<void>;
+  /** S-320: a fresh start in the open chat; the conversation so far stays, folded. */
+  freshStart(): Promise<void>;
   stop(): void;
   dismissBudget(): void;
 }
@@ -269,6 +273,14 @@ export const useLearn = create<LearnState>((set, get) => ({
       throw e;
     }
     if (get().thread?.id === id) set({ thread: null, live: null, error: null, lastTurn: null, budgetAsk: null });
+  },
+
+  async freshStart() {
+    const id = get().thread?.id;
+    if (!id) return;
+    await json<{ ok: true }>(`/api/threads/${encodeURIComponent(id)}/fresh`, { method: 'POST' });
+    const next = await json<ThreadView>(`/api/threads/${encodeURIComponent(id)}`);
+    if (get().thread?.id === id) set({ thread: next, lastTurn: null });
   },
 
   async restoreThread(id) {

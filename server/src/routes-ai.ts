@@ -136,7 +136,7 @@ export function registerAiRoutes(app: FastifyInstance, chat: ChatTutor, autoTune
     return { ok: true, overrides: chat.visuals.setOverride(body.data.kind, body.data.override) };
   });
 
-  app.get('/api/threads', async () => chat.threads());
+  app.get<{ Querystring: { q?: string } }>('/api/threads', async (request) => chat.threads(request.query.q?.slice(0, 200)));
 
   app.post('/api/threads', async (request, reply) => {
     const body = z.object({ topicId: z.string().regex(/^[a-z0-9-]+$/) }).safeParse(request.body);
@@ -153,6 +153,14 @@ export function registerAiRoutes(app: FastifyInstance, chat: ChatTutor, autoTune
   // S-295: delete a chat (its messages only), and put it back from the toast's Undo.
   app.delete<{ Params: { id: string } }>('/api/threads/:id', async (request, reply) => {
     const result = chat.removeThread(request.params.id);
+    if (result === 'missing') return reply.code(404).send({ error: 'No such thread.' });
+    if (result === 'running') return reply.code(409).send({ error: 'The tutor is still answering in this chat.' });
+    return { ok: true };
+  });
+
+  // S-320: start the chat afresh; the earlier conversation stays, folded, and the tutor no longer sees it.
+  app.post<{ Params: { id: string } }>('/api/threads/:id/fresh', async (request, reply) => {
+    const result = chat.freshStart(request.params.id);
     if (result === 'missing') return reply.code(404).send({ error: 'No such thread.' });
     if (result === 'running') return reply.code(409).send({ error: 'The tutor is still answering in this chat.' });
     return { ok: true };
