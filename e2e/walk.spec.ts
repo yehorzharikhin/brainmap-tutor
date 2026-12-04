@@ -62,7 +62,7 @@ test('Prepare opens the exam’s lasting workspace: its topics with Previous and
   await expect(page.locator('.tdy-walk').getByRole('button', { name: 'Stop' })).toHaveCount(0);
   // From Learn's list it opens at the topic last open in it; the topic keeps its one thread.
   await page.goto('/learn');
-  await page.getByRole('button', { name: 'Show the threads' }).click();
+  await page.getByRole('button', { name: 'Show the chats' }).click();
   await page.locator('.prep-list .exam-row').click();
   await expect.poll(() => new URL(page.url()).searchParams.get('topic')).toBe(second);
   const titles = await page.locator('.learn-threads .thread-row:not(.exam-row) .thread-title').allTextContents();

@@ -12,12 +12,19 @@ async function ask(page: Page, topic: string, text: string) {
   await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 15_000 });
 }
 
-test('Learn: chats are grouped, searchable, and a chat can start fresh', async ({ page }) => {
+test('Learn: chats are grouped, searchable, and a chat can start fresh', async ({ page, request }) => {
   await page.addInitScript(() => localStorage.setItem('brain.learn.left', 'on'));
+  // Groups are headed once the list is longer than six: a few more chats on other topics first.
+  const graph = (await (await request.get('/api/graph')).json()) as { topics: { id: string }[] };
+  const others = graph.topics.map((t) => t.id).filter((id) => !['binary-search-technique', 'limits-continuity', 'shortest-paths'].includes(id)).slice(0, 5);
+  for (const topicId of others) {
+    const { id } = (await (await request.post('/api/threads', { data: { topicId } })).json()) as { id: string };
+    await request.post(`/api/threads/${id}/turn`, { data: { text: 'A short question' } });
+  }
   await ask(page, 'binary-search-technique', 'Why must the predicate be monotone here?');
   await ask(page, 'limits-continuity', 'What makes a limit fail to exist?');
 
-  const list = page.getByRole('navigation', { name: 'Threads' });
+  const list = page.getByRole('navigation', { name: 'Chats' });
   // Other tests leave chats and courses behind: only what these two chats show is checked.
   // A group per domain; a group folds.
   const cs = list.getByRole('region', { name: 'Computer Science' });

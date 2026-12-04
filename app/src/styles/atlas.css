@@ -408,6 +408,12 @@
 .panel[data-entry='open'] .panel-bar {
   height: auto;
   padding-top: 16px;
+  /* Design review: scrolled text no longer runs up against the place line. */
+  padding-bottom: 8px;
+}
+
+.panel[data-entry='open'] .panel-scroll[data-scrolled] {
+  mask-image: linear-gradient(180deg, transparent, #000 24px);
 }
 
 .panel-head {

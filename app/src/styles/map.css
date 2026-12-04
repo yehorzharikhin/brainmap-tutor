@@ -685,7 +685,7 @@
 /* S-323: the time spent on the topic, one quiet line under the level. */
 .card-spent {
   margin: 2px 0 0 36px;
-  font-size: 12px;
+  font-size: var(--t-micro);
   color: var(--ink-2);
 }
 
@@ -749,7 +749,7 @@
   align-items: baseline;
   gap: 10px;
   padding: 6px 0;
-  border-top: 1px solid var(--rule-faint, var(--rule));
+  border-top: 1px solid var(--line);
   color: var(--ink-2);
   font-size: var(--t-small);
 }

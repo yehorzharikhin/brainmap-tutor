@@ -643,10 +643,6 @@
   color: var(--ink-3);
 }
 
-.thread-search:focus {
-  border-bottom-color: var(--accent);
-}
-
 /* S-320: a course (or domain) over its chats; it folds, and remembers that. */
 .thread-group + .thread-group {
   margin-top: var(--s-3);
@@ -689,17 +685,27 @@
 
 /* S-320: the conversation before a fresh start, folded behind one quiet line. */
 .learn-earlier {
-  display: block;
-  margin: 0 auto var(--s-5);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--s-5);
   font-size: var(--t-small);
   color: var(--ink-3);
+}
+
+.learn-earlier .icon {
+  transition: transform var(--dur) var(--ease);
+}
+
+.learn-earlier[aria-expanded='true'] .icon {
+  transform: rotate(90deg);
 }
 
 .learn-earlier:hover {
   color: var(--ink);
 }
 
-/* S-321: Learn's level, like the topic card's: a chevron, and the word Change on hover and focus. */
+/* S-321: Learn's level, like the topic card's chevron; no word on hover here, it would push the line along. */
 .learn-sub-change {
   display: inline-flex;
   align-items: center;
@@ -712,23 +718,10 @@
   transition: transform var(--dur) var(--ease);
 }
 
-.learn-sub-change span {
-  display: none;
-}
-
 .learn-sub:hover .learn-sub-change,
 .learn-sub:focus-visible .learn-sub-change,
 .learn-sub[aria-expanded='true'] .learn-sub-change {
   color: var(--ink);
-}
-
-.learn-sub:hover .learn-sub-change span,
-.learn-sub:focus-visible .learn-sub-change span {
-  display: inline;
-}
-
-.learn-sub[aria-expanded='true'] .learn-sub-change span {
-  display: none;
 }
 
 .learn-sub[aria-expanded='true'] .learn-sub-change .icon {

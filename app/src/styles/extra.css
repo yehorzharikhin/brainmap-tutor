@@ -306,6 +306,7 @@
 
 /* S-304: under the ring an underlined field's own line goes: ring and darkened line read as one thick two-tone edge. */
 .composer textarea:focus-visible,
+.thread-search:focus-visible,
 .other-value input:focus-visible,
 .pref-add input:focus-visible {
   border-bottom-color: transparent;

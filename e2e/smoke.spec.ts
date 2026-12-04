@@ -574,7 +574,7 @@ test('a whole session runs in the app: math, a drawn visual, an answer, and the 
   // S-150: the conversation is the focus; each side panel opens and closes with its own button.
   await expect(page.locator('.learn-notes')).toBeHidden();
   await expect(page.locator('.learn-threads')).toBeHidden();
-  await page.getByRole('button', { name: 'Show the threads' }).click();
+  await page.getByRole('button', { name: 'Show the chats' }).click();
   await expect(page.locator('.thread-row[aria-current="true"]')).toContainText('Graph traversal');
   await expect(page.locator('.learn-notes')).toBeHidden();
   await page.getByRole('button', { name: /^Show where this topic/ }).click();
@@ -584,7 +584,7 @@ test('a whole session runs in the app: math, a drawn visual, an answer, and the 
   await page.getByRole('button', { name: 'Save the notes' }).click();
   await page.getByRole('menuitem', { name: 'Markdown' }).click();
   expect((await download).suggestedFilename()).toBe('graph-traversal.md');
-  await page.getByRole('button', { name: 'Hide the threads' }).click();
+  await page.getByRole('button', { name: 'Hide the chats' }).click();
   await page.getByRole('button', { name: 'Hide this panel' }).click();
   await expect(page.locator('.learn-notes')).toBeHidden();
   // S-153: code comes highlighted, with its language and Copy; the composer inserts a fence.

@@ -252,8 +252,9 @@ export function TopicPanel() {
 
       {failed && <p className="panel-note panel-pad">{failed === 'missing' ? 'This topic is not on your map (it may have been removed or renamed). Find it with /.' : 'This topic could not be loaded. Check that Brain is still running.'}</p>}
 
+      {/* Design review: once scrolled, the top edge fades under the place line instead of cutting text at it. */}
       {view && (
-        <div className="panel-scroll" data-stale={stale || undefined}>
+        <div className="panel-scroll" data-stale={stale || undefined} onScroll={(e) => e.currentTarget.toggleAttribute('data-scrolled', e.currentTarget.scrollTop > 2)}>
           <header className="panel-head">
             {editing ? (
               <form

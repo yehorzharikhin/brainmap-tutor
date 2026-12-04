@@ -828,7 +828,8 @@ function ThreadList({ threads, topicId, onDelete }: { threads: ThreadSummary[]; 
     groups.set(name, [...(groups.get(name) ?? []), t]);
   }
   const searching = found !== null;
-  const headed = groups.size > 1;
+  // Design review: headers over five chats were more than the chats; they come with a longer list.
+  const headed = groups.size > 1 && threads.length > 6;
   const row = (t: ThreadSummary) => (
         <li key={t.id} className="thread-item">
           <button
@@ -1041,10 +1042,10 @@ export function LearnScreen() {
       data-aside-over={(rightOpen && aside.over) || undefined}
       style={{ '--aside-w': `${aside.width}px`, '--aside-col': `${aside.column}px` } as React.CSSProperties}
     >
-      <nav className="learn-threads" aria-label="Threads" hidden={!left}>
+      <nav className="learn-threads" aria-label="Chats" hidden={!left}>
         <h2 className="learn-aside-h">
-          Threads
-          <IconButton name="panel" size={14} label="Hide the threads" onClick={() => toggle('left')} />
+          Chats
+          <IconButton name="panel" size={14} label="Hide the chats" onClick={() => toggle('left')} />
         </h2>
         <ExamList topicId={topicId} />
         {threads.length === 0 && <p className="learn-aside-note">No chats yet.</p>}
@@ -1053,7 +1054,7 @@ export function LearnScreen() {
 
       <section className="learn-main" aria-label="Conversation">
         {/* S-210: the panels' switches sit at the two edges, out of the way of the conversation. */}
-        {!left && <IconButton name="panel" size={15} className="learn-edge learn-edge-left" label="Show the threads" onClick={() => toggle('left')} />}
+        {!left && <IconButton name="panel" size={15} className="learn-edge learn-edge-left" label="Show the chats" onClick={() => toggle('left')} />}
         {topicId && !right && <IconButton name="panel" size={15} className="learn-edge learn-edge-right" label="Show where this topic sits and your notes" onClick={() => toggle('right')} />}
         {!topicId ? (
           <>
@@ -1071,7 +1072,6 @@ export function LearnScreen() {
                   {/* S-321: the level reads as changeable, as on the topic card. */}
                   <span className="learn-sub-change" aria-hidden="true">
                     <Icon name="chevron" size={11} />
-                    <span>Change</span>
                   </span>
                   {level < 3 && (
                     <>
@@ -1129,8 +1129,9 @@ export function LearnScreen() {
             <div className="learn-scroll" ref={scroller}>
               <div className="learn-column">
                 {earlier.length > 0 && (
-                  <button className="text-button learn-earlier" aria-expanded={showEarlier} onClick={() => setShowEarlier((v) => !v)}>
-                    {showEarlier ? 'Hide the earlier conversation' : 'Earlier conversation'}
+                  <button className="learn-earlier" aria-expanded={showEarlier} onClick={() => setShowEarlier((v) => !v)}>
+                    <Icon name="chevron" size={11} />
+                    Earlier conversation
                   </button>
                 )}
                 {showEarlier && earlier.map((m) => <Message key={m.id} message={m} threadId={thread?.id} topicId={thread?.topicId} />)}
