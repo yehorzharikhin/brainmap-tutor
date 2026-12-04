@@ -9,6 +9,7 @@ import { RichText } from './RichText';
 import { MenuButton } from './Menu';
 import { fitWide, plainText, printSheet } from '../lib/sheet';
 import { saveBlob, slug } from '../lib/upload';
+import { WalkDots } from './WalkDots';
 // S-227 to S-229: the panel, notes, files, menus and cheat sheet styles load with Learn, not with the first screen.
 import '../styles/notes.css';
 
@@ -75,13 +76,13 @@ export function ExamBar({ topicId }: { topicId: string }) {
         {name}
       </span>
       {exam.date && <span className="exam-bar-when">{examWhen(exam.date)}</span>}
-      <ol className="walk-dots" aria-label={`${p.done} of ${p.total} ${studying ? 'gone through' : 'ready'}`}>
+      <WalkDots label={`${p.done} of ${p.total} ${studying ? 'gone through' : 'ready'}`} here={topicId}>
         {p.topicIds.map((id) => (
           <li key={id}>
             <button data-here={id === topicId || undefined} data-done={p.isDone(id) || undefined} title={`${title(id)}${p.isDone(id) ? (studying ? ': gone through' : ': ready') : ''}`} aria-label={title(id)} onClick={() => useApp.getState().learnTopic(id)} />
           </li>
         ))}
-      </ol>
+      </WalkDots>
       <span className="mono walk-count" title={studying ? 'Topics gone through in this round, weakest first, out of all in this exam' : 'Topics at Solid or above, out of all in this exam'}>
         {p.done}/{p.total}
       </span>

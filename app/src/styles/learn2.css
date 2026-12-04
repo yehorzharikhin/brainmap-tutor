@@ -495,6 +495,9 @@
 }
 
 .walk-title {
+  /* S-318: the dots give way first; the name keeps up to a third of the row. */
+  flex: 0 0 auto;
+  max-width: 33%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -504,11 +507,37 @@
 
 .walk-dots {
   display: flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: 2px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+  /* S-318: many dots scroll in place (WalkDots keeps the current one centred), no bar; the block padding keeps the taller tap area. */
+  padding-block: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.walk-dots::-webkit-scrollbar {
+  display: none;
+}
+
+.walk-dots[data-cut-start] {
+  mask-image: linear-gradient(90deg, transparent, #000 24px);
+}
+
+.walk-dots[data-cut-end] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+
+.walk-dots[data-cut-start][data-cut-end] {
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.walk-dots li {
+  flex: none;
 }
 
 .walk-dots button {
@@ -550,6 +579,7 @@
 .walk-count {
   font-size: 11px;
   color: var(--ink-3);
+  white-space: nowrap;
 }
 
 .walk-next {
