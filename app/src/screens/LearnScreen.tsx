@@ -24,6 +24,7 @@ import { useLearners } from '../lib/learners';
 import { copyDiagnostics } from '../lib/help';
 import { goalOf, useWalk, walkProgress } from '../lib/walk';
 import { ExamBar, ExamList } from '../components/ExamPrep';
+import { WalkDots } from '../components/WalkDots';
 
 /** A time as people say it: the hour today, "Yesterday", the weekday this week, else the date. */
 const when = (iso: string) => {
@@ -38,10 +39,9 @@ const when = (iso: string) => {
 const tokens = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 
 /** Housekeeping the learner need not read about (S-210): said only when it failed. */
-const QUIET_TOOLS = new Set(['start_session', 'plan_steps', 'record_session', 'save_note', 'repair_visual']);
-
 function ToolLine({ tools }: { tools: { name: string; ok?: boolean; phase?: string }[] }) {
-  const done = tools.filter((t) => t.phase !== 'start' && (t.ok === false || !QUIET_TOOLS.has(t.name)));
+  // S-317: what went right shows where it lands (the steps, a toast with Undo); only a failure is said here.
+  const done = tools.filter((t) => t.phase !== 'start' && t.ok === false);
   if (!done.length) return null;
   return (
     <p className="msg-tools mono">
@@ -601,13 +601,13 @@ function WalkBar({ topicId }: { topicId: string | null }) {
   return (
     <div className="walk" role="group" aria-label={walk.title}>
       <span className="walk-title">{walk.title}</span>
-      <ol className="walk-dots" aria-label={`${p.done} of ${p.total} done`}>
+      <WalkDots label={`${p.done} of ${p.total} done`} here={topicId}>
         {p.topicIds.map((id) => (
           <li key={id}>
             <button data-here={id === topicId || undefined} data-done={p.isDone(id) || undefined} title={`${title(id)}: ${p.isDone(id) ? 'done' : `to ${LEVEL_NAMES[goalOf(walk, id)]}`}`} aria-label={`${title(id)}${p.isDone(id) ? ', done' : ''}`} aria-current={id === topicId ? 'step' : undefined} onClick={() => useApp.getState().learnTopic(id)} />
           </li>
         ))}
-      </ol>
+      </WalkDots>
       <span className="mono walk-count" title="Topics done, out of all">
         {p.done}/{p.total} done
       </span>

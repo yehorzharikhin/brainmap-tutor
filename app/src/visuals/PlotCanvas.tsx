@@ -196,7 +196,8 @@ export function PlotCanvas({ model, interactive = true, resetKey }: { model: Plo
   const traced = hover === null ? [] : model.curves.map((c, i) => ({ i, y: c.f ? c.f(hover.x) : NaN })).filter((t) => Number.isFinite(t.y) && t.y >= y0 && t.y <= y1);
 
   return (
-    <div className="vz-plot">
+    // S-317: how to move it is a tooltip, not a line under every plot.
+    <div className="vz-plot" title={interactive ? 'Drag to move, scroll to zoom, double-click to go back' : undefined}>
       <svg
         ref={svg}
         className="vz-svg"
@@ -318,8 +319,6 @@ export function PlotCanvas({ model, interactive = true, resetKey }: { model: Plo
               </span>
             )}
           </>
-        ) : interactive ? (
-          <span className="vz-hint">Drag to move, scroll to zoom, double-click to go back.</span>
         ) : (
           ' '
         )}

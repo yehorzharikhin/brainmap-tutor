@@ -228,7 +228,7 @@ function startEnv(spec: VisualSpec | PanelSpec): Env {
 
 const PLAYER_LABEL: Partial<Record<VisualSpec['kind'], string>> = { 'memory-layout': 'Accesses', 'state-machine': 'Input', timeline: 'Time', 'zoom-stack': 'Levels', 'concept-map': 'Level by level', 'computation-graph': 'Forward, then back', 'matrix-view': 'Steps' };
 
-/** A drawn visual: title, figure, its sliders and player, caption, "try this" prompts, then `foot` (the verdict). */
+/** A drawn visual: title, figure, its sliders and player, caption, then `foot` (the verdict). S-317: the spec's "try" prompts are not shown; the tutor asks in its own words. */
 export function VisualFrame({ spec, foot }: { spec: VisualSpec; foot?: ReactNode }) {
   const steps = stepCount(spec);
   const [step, setStepState] = useState(-1);
@@ -254,15 +254,8 @@ export function VisualFrame({ spec, foot }: { spec: VisualSpec; foot?: ReactNode
       {(caption || steps > 0) && (
         <div className="vz-foot">
           {caption && <p className="vz-caption">{caption}</p>}
-          <Player steps={steps} step={step} onStep={setStep} label={PLAYER_LABEL[spec.kind] ?? 'Steps'} compact={spec.kind === 'concept-map'} start={spec.kind === 'concept-map' ? 'Walk it from the root' : undefined} />
+          <Player steps={steps} step={step} onStep={setStep} label={PLAYER_LABEL[spec.kind] ?? 'Steps'} compact={spec.kind === 'concept-map'} />
         </div>
-      )}
-      {spec.try && spec.try.length > 0 && (
-        <ul className="vz-try" aria-label="Try this">
-          {spec.try.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
       )}
       {foot}
     </figure>

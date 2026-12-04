@@ -150,39 +150,12 @@
   color: var(--ink);
 }
 
-/* "try this" */
-
-.vz-try {
-  margin: var(--s-3) 0 0;
-  padding: 0;
-  list-style: none;
-  max-width: 64ch;
-}
-
-.vz-try::before {
-  content: 'Try this';
-  display: block;
-  margin-bottom: 2px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.vz-try li {
-  font-size: var(--t-small);
-  line-height: 1.5;
-  color: var(--ink);
-}
-
-.vz-try li + li {
-  margin-top: 2px;
-}
-
 /* the verdict */
 
+/* S-317: quiet until the figure is pointed at or a word is chosen; always there without a pointer. */
 .vz-verdict {
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -190,6 +163,18 @@
   margin-top: var(--s-3);
   padding-top: var(--s-2);
   border-top: 1px dotted var(--line-strong);
+}
+
+.vz:hover .vz-verdict,
+.vz:focus-within .vz-verdict,
+.vz-verdict:has([aria-pressed='true']) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .vz-verdict {
+    opacity: 1;
+  }
 }
 
 .vz-verdict-q {

@@ -176,7 +176,8 @@ export function SceneFigure({ spec, env }: { spec: Scene3dVisual; env: Env }) {
   }, []);
 
   return (
-    <div className="vz-scene">
+    // S-317: how to move it is a tooltip, not a line under every scene.
+    <div className="vz-scene" title="Drag to turn, scroll to zoom, double-click to go back">
       <svg
         ref={svg}
         className="vz-svg"
@@ -198,9 +199,6 @@ export function SceneFigure({ spec, env }: { spec: Scene3dVisual; env: Env }) {
       >
         {items.map((it) => it.node)}
       </svg>
-      <p className="vz-readline mono">
-        <span className="vz-hint">Drag to turn, scroll to zoom, double-click to go back.</span>
-      </p>
     </div>
   );
 }

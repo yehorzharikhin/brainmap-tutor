@@ -26,7 +26,7 @@ export function VisualVerdict({ kind, vkey, topicId, threadId, demo }: { kind: V
   };
   return (
     <div ref={line} className="vz-verdict" role="group" aria-label="Did this visual help?">
-      <span className="vz-verdict-q">{current ? 'Noted. Later visuals follow this.' : 'Did this help?'}</span>
+      <span className="vz-verdict-q">Did this help?</span>
       {VISUAL_VERDICTS.map((v) => (
         <button key={v} type="button" className="text-button" aria-pressed={current === v} onClick={() => choose(v)}>
           {VERDICT_LABELS[v]}

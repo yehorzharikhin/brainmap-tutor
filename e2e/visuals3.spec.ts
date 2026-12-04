@@ -184,7 +184,7 @@ for (const mode of ['light', 'dark'] as const) {
     // Concept map: walked from the root, one level at a time.
     const cm = reply.locator('figure.vz[data-kind="concept-map"]');
     await cm.scrollIntoViewIfNeeded();
-    await cm.getByRole('button', { name: 'Walk it from the root' }).click();
+    await cm.getByRole('button', { name: 'Step through' }).click();
     await expect(cm.locator('.vz-cm-branch')).toHaveCount(0);
     await cm.getByRole('button', { name: 'Next' }).click();
     await expect(cm.locator('.vz-cm-branch')).toHaveCount(3);

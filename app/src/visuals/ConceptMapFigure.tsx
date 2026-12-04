@@ -98,7 +98,7 @@ export function ConceptMapFigure({ spec, step }: { spec: ConceptMapVisual; step:
             ))}
           </>
         ) : (
-          <span className="vz-cm-hint">Choose a part to read about it.</span>
+          ' '
         )}
       </p>
     </div>
