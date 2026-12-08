@@ -10,7 +10,7 @@ https://github.com/user-attachments/assets/fd663918-3438-4364-ae6c-231b7504aebf
 </p>
 
 > **Early release.** Brain works end to end, but it is young.
-> It is most tested with Claude Code; the Codex and Cursor CLIs and API
+> It is most tested with Claude Code; the Codex, Cursor and Gemini CLIs and API
 > keys work and are tested against stand-ins, less on real accounts.
 > Every test passes on Linux. On macOS and Windows the install and unit tests
 > pass, but a few browser tests still fail (on macOS, one of them is the cheat
@@ -67,7 +67,8 @@ or uses an API key you paste in:
 | [Claude Code](https://claude.com/claude-code) | The most tested. |
 | [OpenAI Codex CLI](https://developers.openai.com/codex/cli) | |
 | Cursor CLI | Tested least; Cursor's CLI may change. |
-| An Anthropic or OpenAI API key, or any OpenAI-compatible server | You pay the provider per use. |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | Google's terms warn against a Google sign-in used through other tools; a Gemini API key is the safe way. |
+| An Anthropic, Gemini or OpenAI API key, or any OpenAI-compatible server | You pay the provider per use; a free Gemini key covers the Flash models up to a daily limit. |
 | A local model (Ollama, LM Studio and similar) | No key, no network. |
 
 ## How much of my plan does it use?

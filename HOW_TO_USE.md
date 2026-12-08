@@ -168,10 +168,10 @@ are done (or just stop; it saves by itself). Your map updates, and you can
 **Undo**.
 
 Today also shows your minutes against your daily goal (set it in Settings),
-the last seven days and your streak. Not in the mood for the suggestion? Type
-in **Something else**: a topic (typos are fine), or what you want to learn and
-why, then **Guide me through this**: the tutor picks the topics and walks you
-through them with **Next topic**.
+the last seven days and your streak. Not in the mood for the suggestion? Open
+**Learn** and type what you want, then press Enter: a topic (typos are fine)
+opens; for a goal ("Fourier analysis for my exam") the tutor picks the topics
+and walks you through them with **Next topic**.
 
 Already know part of it? Say so ("skip this, I did it at work"): the tutor marks
 those topics as known, remembers it, and moves on.
@@ -194,8 +194,10 @@ your computer and can open a GitHub issue draft for you to send.
 ## 4. When you want something specific
 
 - Click a topic on the **Map**: its card shows your level, the steps to the
-  next one (about half an hour each) and one button, **Learn**. Tick a step
-  when you have done it yourself; **More** has everything else about the topic.
+  next one (about half an hour each) and one main button: **Learn**, or
+  **Continue**, **Review** or **Practice** when that is what is due. **Quiz
+  me** checks you without teaching. Tick a step when you have done it
+  yourself; **More** has everything else about the topic.
 - The Map has three views at the top left: **Known** (the land rises where
   you know something), **Next** (what you could start today) and
   **Foundations** (what most of the map stands on; a ring marks a weak one).
