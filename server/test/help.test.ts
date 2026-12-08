@@ -195,6 +195,8 @@ describe('help that stays on this computer (S-122, S-123)', () => {
   it("what's new is the first entry of the changelog; a learner without sessions is not shown it", async () => {
     expect(latestChanges('# Log\n\nIntro.\n\n## 2026-12 · Next\n\n- One thing.\n- Another.\n\n## 2026-11 · Before\n\n- Old.')).toEqual({ id: '2026-12 · Next', title: '2026-12 · Next', items: ['One thing.', 'Another.'] });
     expect(latestChanges('no headings')).toBeNull();
+    // A bullet over two lines is one item, and Markdown's marks do not reach the app, which shows plain text.
+    expect(latestChanges('## Next\n\n- Run `brain usage` to see\n  **your** use.\n- Second.')?.items).toEqual(['Run brain usage to see your use.', 'Second.']);
     const { body } = await call('GET', '/api/whats-new');
     expect(body.latest.items.length).toBeGreaterThan(0);
     expect(typeof body.fresh).toBe('boolean');

@@ -35,9 +35,18 @@ export function latestChanges(markdown: string): { id: string; title: string; it
   const rest = markdown.slice(start);
   const end = rest.slice(3).search(/^## /m);
   const section = end < 0 ? rest : rest.slice(0, end + 3);
-  const title = section.split('\n')[0]!.replace(/^##\s*/, '').trim();
-  const items = [...section.matchAll(/^[-*]\s+(.+)$/gm)].map((m) => m[1]!.trim()).slice(0, 12);
-  return title ? { id: title.slice(0, 60), title, items } : null;
+  const [head, ...lines] = section.split('\n');
+  const title = head!.replace(/^##\s*/, '').trim();
+  const items: string[] = [];
+  for (const line of lines) {
+    const bullet = /^[-*]\s+(.+)$/.exec(line);
+    if (bullet) items.push(bullet[1]!.trim());
+    // A bullet that runs over several lines is one item.
+    else if (items.length && /^\s+\S/.test(line)) items[items.length - 1] += ` ${line.trim()}`;
+  }
+  // The app shows the lines as plain text: Markdown's marks for code and bold would stand there as typed.
+  const plain = (s: string) => s.replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1');
+  return title ? { id: title.slice(0, 60), title, items: items.slice(0, 12).map(plain) } : null;
 }
 
 /** Diagnostics as the text block that is copied or written into feedback. */
