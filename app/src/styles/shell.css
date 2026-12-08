@@ -622,9 +622,14 @@ li:hover > .row-act,
 }
 
 .models-wide.connect-choices {
-  /* Two rows that say what they are: the three plans, then the two keys (S-167). */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Two rows that say what they are: the four plans, then the three keys (S-167, ADR 0036). */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   row-gap: var(--s-2);
+}
+
+/* The keys start a row of their own, whatever comes before them. */
+.connect-choices .model[data-plan] + .model:not([data-plan]) {
+  grid-column-start: 1;
 }
 
 .connect-choices .model {

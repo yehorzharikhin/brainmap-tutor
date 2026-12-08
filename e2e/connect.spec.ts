@@ -21,12 +21,14 @@ test('with no model connected the setup comes first, AI actions open it, and a p
   await expect(page.getByRole('radio', { name: /Codex CLI/ })).toBeVisible();
   await expect(page.getByRole('radio', { name: /Cursor CLI/ })).toBeVisible();
   await expect(page.getByRole('radio', { name: /OpenAI key or compatible/ })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Gemini CLI/ })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Gemini API key/ })).toBeVisible();
 
   // S-232: Connect later sits on the Test connection row, its right edge under the subscriptions' right edge.
   const later = await page.getByRole('button', { name: 'Connect later' }).boundingBox();
   const testBox = await page.getByRole('button', { name: 'Test connection' }).boundingBox();
   // (Here the tests' scripted model comes first, so the right-most subscription is not always Cursor.)
-  const plans = await Promise.all([/Claude Code/, /Codex CLI/, /Cursor CLI/].map((name) => page.getByRole('radio', { name }).boundingBox()));
+  const plans = await Promise.all([/Claude Code/, /Codex CLI/, /Cursor CLI/, /Gemini CLI/].map((name) => page.getByRole('radio', { name }).boundingBox()));
   const right = Math.max(...plans.map((b) => b!.x + b!.width));
   expect(Math.abs(later!.y + later!.height / 2 - (testBox!.y + testBox!.height / 2))).toBeLessThan(6);
   expect(Math.abs(later!.x + later!.width - right)).toBeLessThan(2);
@@ -48,6 +50,12 @@ test('with no model connected the setup comes first, AI actions open it, and a p
   await expect(page.locator('.connect-steps')).toContainText('chatgpt.com/codex/install');
   await page.getByRole('radio', { name: /Cursor CLI/ }).click();
   await expect(page.locator('.connect-steps')).toContainText('agent login');
+  await page.getByRole('radio', { name: /Gemini CLI/ }).click();
+  await expect(page.locator('.connect-steps')).toContainText('npm install -g @google/gemini-cli');
+  // The Gemini key option asks for a Gemini key and links to Google AI Studio.
+  await page.getByRole('radio', { name: /Gemini API key/ }).click();
+  await expect(page.getByPlaceholder('Paste your Gemini key')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Get a key' })).toHaveAttribute('href', 'https://aistudio.google.com/apikey');
 
   // The OpenAI option says what it still needs, and that a ChatGPT plan is the Codex option.
   await page.getByRole('radio', { name: /OpenAI key or compatible/ }).click();
