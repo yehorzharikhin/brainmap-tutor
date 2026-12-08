@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { cleanEnv } from '../../launch';
 import { estimateCost } from '../pricing';
 import { emptyUsage, ProviderError, type ChatRequest, type Delta, type Provider, type ProviderStatus } from '../types';
-import { brainMcpServer, cliCandidates, findCli, lastLines, messageText, promptWithContext, runCli, runCliOnce, textFile, type CliCommand } from './cli';
+import { brainMcpServer, cliCandidates, extensionBinaries, findCli, lastLines, messageText, promptWithContext, runCli, runCliOnce, textFile, type CliCommand } from './cli';
 
 /**
  * A ChatGPT subscription through the learner's own Codex CLI (S-167, ADR 0024).
@@ -29,9 +29,13 @@ export interface CodexOptions {
   bin?: string;
 }
 
-/** The installers put `codex` in ~/.local/bin (macOS, Linux) or %LOCALAPPDATA%\Programs\OpenAI\Codex\bin; also Homebrew and npm. */
+/**
+ * The installers put `codex` in ~/.local/bin (macOS, Linux) or %LOCALAPPDATA%\Programs\OpenAI\Codex\bin; also Homebrew and npm.
+ * Last, the one inside the ChatGPT extension of VS Code, Cursor or Windsurf, for a learner who has only that (signed in there, it shares ~/.codex).
+ */
 export function codexCandidates(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform, home = homedir()): string[] {
-  return cliCandidates({ names: ['codex'], homeDirs: [['.local', 'bin']], dirs: { darwin: ['/opt/homebrew/bin', '/usr/local/bin'] }, localAppData: [['Programs', 'OpenAI', 'Codex', 'bin']] }, env, platform, home);
+  const installed = cliCandidates({ names: ['codex'], homeDirs: [['.local', 'bin']], dirs: { darwin: ['/opt/homebrew/bin', '/usr/local/bin'] }, localAppData: [['Programs', 'OpenAI', 'Codex', 'bin']] }, env, platform, home);
+  return [...installed, ...extensionBinaries('openai.chatgpt', 'codex', platform, home)];
 }
 
 export function findCodex(bin?: string): CliCommand | null {

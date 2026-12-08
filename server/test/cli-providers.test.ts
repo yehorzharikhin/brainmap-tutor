@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -293,6 +293,21 @@ process.stdin.resume(); process.stdin.on('end', () => {
     const win = codexCandidates({ Path: 'C:\\Tools', APPDATA: 'C:\\Users\\b\\AppData\\Roaming', LOCALAPPDATA: 'C:\\Users\\b\\AppData\\Local' }, 'win32', 'C:\\Users\\b');
     expect(win).toEqual(expect.arrayContaining(['C:\\Users\\b\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin\\codex.exe', 'C:\\Users\\b\\AppData\\Roaming\\npm\\codex.cmd']));
     expect(codexCandidates({ PATH: '/usr/bin' }, 'darwin', '/Users/b')).toEqual(expect.arrayContaining(['/Users/b/.local/bin/codex', '/opt/homebrew/bin/codex']));
+    // Only the ChatGPT extension's own copy (VS Code, Cursor...): found inside it, newest version first.
+    const home = mkdtempSync(join(tmpdir(), 'brain-ext-'));
+    for (const [editor, version] of [['.vscode', '26.1123.101703'], ['.vscode', '26.1201.41126'], ['.cursor', '26.900.1']] as const) {
+      const bin = join(home, editor, 'extensions', `openai.chatgpt-${version}-linux-x64`, 'bin', 'linux-x86_64');
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, 'codex'), '');
+    }
+    mkdirSync(join(home, '.vscode', 'extensions', 'openai.chatgpt-dummy'), { recursive: true });
+    const found = codexCandidates({ PATH: '' }, 'linux', home).filter((c) => c.includes('extensions'));
+    expect(found).toEqual([
+      join(home, '.vscode', 'extensions', 'openai.chatgpt-26.1201.41126-linux-x64', 'bin', 'linux-x86_64', 'codex'),
+      join(home, '.vscode', 'extensions', 'openai.chatgpt-26.1123.101703-linux-x64', 'bin', 'linux-x86_64', 'codex'),
+      join(home, '.cursor', 'extensions', 'openai.chatgpt-26.900.1-linux-x64', 'bin', 'linux-x86_64', 'codex'),
+    ]);
+    rmSync(home, { recursive: true, force: true });
     const provider = codexProvider({ workDir: root, repoRoot, brainUrl: () => '' });
     expect(provider.subscription!.setup('win32').install).toContain('install.ps1');
     expect(provider.subscription!.setup('darwin').install).toBe('curl -fsSL https://chatgpt.com/codex/install.sh | sh');

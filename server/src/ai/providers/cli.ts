@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { accessSync, constants, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { dirname, join, posix, win32 } from 'node:path';
@@ -46,6 +46,41 @@ export function cliCandidates(places: CliPlaces, env: NodeJS.ProcessEnv = proces
     ...(platform === 'win32' && env.LOCALAPPDATA ? (places.localAppData ?? []).map((segments) => join(env.LOCALAPPDATA!, ...segments)) : []),
   ];
   return [...new Set(dirs.flatMap((dir) => names.map((name) => join(dir, name))))];
+}
+
+/** Where editors keep their extensions, under the home folder (desktop, Insiders, open builds, forks, remote servers). */
+const EDITOR_EXTENSION_DIRS = ['.vscode', '.vscode-insiders', '.vscode-oss', '.cursor', '.windsurf', '.vscode-server', '.vscode-server-insiders', '.cursor-server'];
+
+/** `1.2.3-linux-x64` and the like, compared by their numbers. */
+const versionOf = (dir: string, prefix: string) => dir.slice(prefix.length).split(/[.-]/).map((part) => (/^\d+$/.test(part) ? Number(part) : -1));
+const newer = (a: number[], b: number[]) => {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? -1) !== (b[i] ?? -1)) return (b[i] ?? -1) - (a[i] ?? -1);
+  return 0;
+};
+
+/**
+ * A CLI that an editor extension carries inside it (the ChatGPT extension's
+ * `codex`): `<editor>/extensions/<id>-<version>[-<platform>]/bin/<os-arch>/<name>`,
+ * newest version first. Only what is there: nothing is read but folder names.
+ */
+export function extensionBinaries(extensionId: string, name: string, platform: NodeJS.Platform = process.platform, home = homedir()): string[] {
+  const join = platform === 'win32' ? win32.join : posix.join;
+  const file = platform === 'win32' ? `${name}.exe` : name;
+  const prefix = `${extensionId}-`;
+  const list = (dir: string) => {
+    try {
+      return readdirSync(dir);
+    } catch {
+      return [];
+    }
+  };
+  return EDITOR_EXTENSION_DIRS.flatMap((editor) => {
+    const root = join(home, editor, 'extensions');
+    return list(root)
+      .filter((dir) => dir.startsWith(prefix))
+      .sort((a, b) => newer(versionOf(a, prefix), versionOf(b, prefix)))
+      .flatMap((dir) => list(join(root, dir, 'bin')).map((target) => join(root, dir, 'bin', target, file)));
+  });
 }
 
 /**
