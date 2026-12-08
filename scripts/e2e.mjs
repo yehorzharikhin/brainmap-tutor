@@ -105,6 +105,10 @@ function run(playwrightArgs, env, guard) {
 }
 
 await takeLock();
+// On CI every pass runs even after one has failed, so a night's report is whole: one slow-runner failure among the
+// readers no longer hides what the writers would have shown. By hand the first failed pass stops the run.
+let failed = 0;
+const fail = (code) => { if (!process.env.CI) process.exit(code); failed ||= code; };
 const passes = named.length === 0 ? ['', 'own'] : [...new Set(named.map((a) => (a.includes('own.spec') ? 'own' : '')))];
 for (const pass of passes) {
   if (pass === 'own' && shardIndex !== 1) continue;
@@ -112,13 +116,13 @@ for (const pass of passes) {
   if (pass === 'own') {
     mine = mine.filter((a) => a !== shard);
     const { code } = await run(mine, { E2E: 'own' }, false);
-    if (code !== 0) process.exit(code);
+    if (code !== 0) fail(code);
     continue;
   }
   // The key set has few readers: one run on one worker beats a second server start.
   if (args.includes('@key')) {
     const { code } = await run(['--project=parallel', '--project=serial', '--project=serial-writes', '--pass-with-no-tests', '--workers=1', ...mine], { E2E: '' }, false);
-    if (code !== 0) process.exit(code);
+    if (code !== 0) fail(code);
     continue;
   }
   // The readers on several workers, the memory watched; then the writers, one at a time.
@@ -126,7 +130,7 @@ for (const pass of passes) {
   for (;;) {
     const { code, squeezed } = await run(['--project=parallel', '--pass-with-no-tests', ...(workers ? [`--workers=${workers}`] : []), ...mine], { E2E: '' }, true);
     if (!squeezed) {
-      if (code !== 0) process.exit(code);
+      if (code !== 0) fail(code);
       break;
     }
     const fewer = Math.max(1, Math.floor((workers ?? 2) / 2));
@@ -135,5 +139,6 @@ for (const pass of passes) {
     workers = fewer;
   }
   const { code } = await run(['--project=serial', '--project=serial-writes', '--pass-with-no-tests', '--workers=1', ...mine.filter((a) => !a.startsWith('--workers'))], { E2E: '' }, false);
-  if (code !== 0) process.exit(code);
+  if (code !== 0) fail(code);
 }
+if (failed) process.exit(failed);
