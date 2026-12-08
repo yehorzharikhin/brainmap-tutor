@@ -97,8 +97,16 @@ pay for, the second for an API key (point at one to read what it is):
   [ChatGPT or Cursor plan](#chatgpt-or-cursor-plan) below.
 - **Cursor CLI**: the Cursor CLI, as you signed in to it. Same
   section below.
+- **Gemini CLI**: Google's Gemini CLI, as you signed in to it. Google's terms
+  warn that a Google sign-in used through other tools may get the account
+  suspended, so Brain says so; the **Gemini API key** option is the safe way.
+  Install it with `npm install -g @google/gemini-cli`, type `gemini` once in a
+  terminal and sign in, then **Check again**.
 - **Anthropic API key**: paste a key (**Get a key** opens the page). You pay
   Anthropic for what you use.
+- **Gemini API key**: paste a key from Google AI Studio (**Get a key** opens
+  it). A free key covers the Flash models up to a daily limit; past it, you pay
+  Google.
 - **OpenAI key or compatible**: paste your OpenAI API key and leave the address
   empty. A ChatGPT subscription isn't an API key; use the Codex CLI
   option. For another compatible service or a local model (Ollama, LM Studio;
@@ -126,6 +134,9 @@ Brain runs the tool read-only: it cannot change files, run commands or browse.
 | macOS or Linux | `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` |
 | Windows (PowerShell) | `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 \| iex"` |
 | Any, with Node | `npm install -g @openai/codex` |
+
+If you use Codex only inside VS Code, Cursor or Windsurf (the ChatGPT
+extension), Brain finds the copy the extension carries; nothing to install.
 
 Then open a **new** terminal, type `codex login` and sign in with your ChatGPT
 account in the browser. Close the terminal. If you once signed Codex in with

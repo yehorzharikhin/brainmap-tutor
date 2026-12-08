@@ -104,9 +104,11 @@ prompt for any chat, and **Paste a result** records what comes back.
 | Provider | How | Notes |
 |---|---|---|
 | Claude Code | Runs the `claude` CLI headless, one stateless request per turn, from an empty folder in the temp directory, with no tools (a course topic gets one to read its materials), no thinking, none of your own Claude Code settings or hooks | Most tested. Sonnet teaches by default (Opus in Settings). Found on PATH, `~/.local/bin`, `~/.claude/local`, Homebrew and npm's global folder; `BRAIN_CLAUDE_BIN` points at another binary. |
-| Codex CLI | Runs the `codex` CLI: `codex exec --json --ephemeral`, one stateless request per turn, read-only sandbox, from an empty folder in the temp directory, the tutor prompt in place of Codex's own instructions, none of your `config.toml`, rules or hooks, no web search; the message on stdin | New (S-167, ADR 0024). Uses your plan's default model unless you pick one. Found on PATH, `~/.local/bin`, `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin`, Homebrew and npm; `BRAIN_CODEX_BIN` points at another binary. Text arrives a message at a time. |
+| Codex CLI | Runs the `codex` CLI: `codex exec --json --ephemeral`, one stateless request per turn, read-only sandbox, from an empty folder in the temp directory, the tutor prompt in place of Codex's own instructions, none of your `config.toml`, rules or hooks, no web search; the message on stdin | New (S-167, ADR 0024). Uses your plan's default model unless you pick one. Found on PATH, `~/.local/bin`, `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin`, Homebrew, npm, and inside the ChatGPT extension of VS Code, Cursor or Windsurf; `BRAIN_CODEX_BIN` points at another binary. Text arrives a message at a time. |
 | Cursor CLI | Runs the Cursor CLI: `agent -p --output-format stream-json --mode ask`, one stateless request per turn, in a folder of Brain's own whose `AGENTS.md` is the tutor prompt and whose `.cursor/cli.json` denies writes, shell and web; never `--force` | New (S-168, ADR 0024). Your Cursor User Rules, global MCP servers and hooks still apply (the CLI has no switch for one run). Found as `cursor-agent` on PATH or `agent` in `~/.local/bin` / `%LOCALAPPDATA%\cursor-agent`; `BRAIN_CURSOR_BIN` points at another binary. |
+| Gemini CLI | Runs the `gemini` CLI headless: `--output-format stream-json`, one stateless request per turn, the tutor prompt in place of Gemini's own (`GEMINI_SYSTEM_MD`), from a folder of Brain's own whose settings allow only Brain's tools and read no GEMINI.md; no extensions, skills or hooks | New (ADR 0036). Google's terms warn against using a Google sign-in through other tools; Brain shows the warning and recommends the API key. Flash by default. `BRAIN_GEMINI_BIN` points at another binary. |
 | Anthropic API key | Anthropic Messages API | Pay per token; a daily budget is in Settings. |
+| Gemini API key | Google's OpenAI-compatible endpoint with a key from Google AI Studio | A free key covers the Flash models up to a daily limit. |
 | OpenAI-compatible | `/chat/completions` at a base URL | OpenAI by default; Ollama is `http://localhost:11434/v1`, LM Studio `http://localhost:1234/v1`. Local models must support tool calls. Less tested. |
 
 Dictation uses the browser's speech recognition where it exists; elsewhere it
@@ -136,7 +138,7 @@ Developer mode shows each turn's numbers.
 | `BRAIN_VAULT_DIR` | `<private>/vault` | Notes folder |
 | `BRAIN_MAP=own\|seed` | automatic | For a new database: start empty ("Build my map") or on the generic seed |
 | `BRAIN_CLAUDE_BIN` | found on PATH | The `claude` CLI for the subscription provider |
-| `BRAIN_CODEX_BIN`, `BRAIN_CURSOR_BIN` | found on PATH or the installers' folders | The `codex` and Cursor (`agent`) CLIs for the ChatGPT and Cursor options |
+| `BRAIN_CODEX_BIN`, `BRAIN_CURSOR_BIN`, `BRAIN_GEMINI_BIN` | found on PATH, the installers' folders (and, for Codex, inside the ChatGPT editor extension) | The `codex`, Cursor (`agent`) and `gemini` CLIs for the ChatGPT, Cursor and Gemini CLI options |
 | `BRAIN_LEARNER` | from `learners.json` | Open this learner (`main` or a learner id) |
 | `BRAIN_DEV=1` | off | Developer mode (same as `--dev`) |
 | `BRAIN_NO_SNAPSHOT=1`, `BRAIN_NO_GIT=1` | off | No daily snapshot; no git commit/push of snapshots |
