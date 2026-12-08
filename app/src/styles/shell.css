@@ -569,6 +569,9 @@ li:hover > .row-act,
   display: flex;
   align-items: center;
   gap: var(--s-4);
+  /* Its own width, up to the screen's: from the middle of a phone it had half the screen and broke into two lines. */
+  width: max-content;
+  max-width: calc(100vw - var(--s-4));
   padding: 7px 10px 7px 14px;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -579,6 +582,15 @@ li:hover > .row-act,
 
 .update-banner + .update-banner {
   top: calc(var(--bar-h) + 52px);
+}
+
+/* On Learn that place is the topic's heading: the conversation starts under the line, or under the two. */
+.app[data-screen='learn']:has(> .update-banner) .learn-main:has(> .learn-head) {
+  padding-top: var(--s-7);
+}
+
+.app[data-screen='learn']:has(> .update-banner + .update-banner) .learn-main:has(> .learn-head) {
+  padding-top: var(--s-9);
 }
 
 .switching {

@@ -134,7 +134,7 @@
 /* S-179: a foundation shows the step it needs, in level marks. */
 .tdy-found .tdy-list li {
   grid-template-columns: 1fr auto;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
 }
 

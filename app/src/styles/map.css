@@ -951,9 +951,12 @@
   border-radius: var(--radius);
 }
 
+/* Only when there is more below: the library gives the rows' height, and past the list's own (its 16 px of padding
+   off) the fade is 36 px, else none. A short list kept 36 px of blank under its last row. */
 .palette-list {
-  padding-bottom: 36px;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+  --fade: clamp(0px, calc((var(--cmdk-list-height, 0px) - min(52vh, 440px) + 16px) * 999), 36px);
+  padding-bottom: max(var(--s-2), var(--fade));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
 }
 
 /* The pointer crosses the 6 px between the toggle and the card without the card closing. */

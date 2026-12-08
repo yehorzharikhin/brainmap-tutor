@@ -76,6 +76,12 @@ a {
   background: var(--accent-soft);
 }
 
+/* The app's own copy leaves no word alone on a last line. Not the tutor's replies and notes (.rich-md): they wrap as
+   they stream in, and lines already read must not move. No weight of its own, so a rule that balances still wins. */
+:where(p, li, dd):not(.rich-md *) {
+  text-wrap: pretty;
+}
+
 /* A field's hint is in the second ink in every theme: the browser's own grey is too faint on these grounds. */
 ::placeholder {
   color: var(--ink-2);

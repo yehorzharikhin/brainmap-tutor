@@ -152,10 +152,21 @@
     width: min(320px, calc(100vw - 36px));
   }
 
-  /* A topic's card keeps to the screen (404 px from the right edge started 38 px off the left one). */
+  /* A topic's card keeps to the screen (404 px from the right edge started 38 px off the left one), and starts under
+     the row of views (at the desktop's 78 px its edge ran through their words). */
   .app .panel[data-entry='card'] {
-    inset: 78px var(--s-2) auto var(--s-2);
+    inset: 104px var(--s-2) auto var(--s-2);
     width: auto;
+    max-height: calc(100% - 176px);
+  }
+
+  /* The search keeps a topic's name: its cluster beside it left four letters of the name. */
+  .palette-meta:has(+ .palette-level) {
+    display: none;
+  }
+
+  .palette-level {
+    margin-left: auto;
   }
 
   .map-composer,

@@ -257,7 +257,7 @@ export function ProposalPanel() {
               void send();
             }}
           >
-            <input value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder={dictation.listening ? 'Listening…' : proposal.rounds.length ? 'Anything else to change?' : 'Change it in words: fewer topics, I know X…'} aria-label="What to change in the proposal" />
+            <input value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder={dictation.listening ? 'Listening…' : proposal.rounds.length ? 'Anything else to change?' : 'In words: fewer topics, I know X…'} aria-label="What to change in the proposal" />
             <MicButton dictation={dictation} />
             <button type="submit" className="text-button" disabled={!feedback.trim()}>
               Redraft
