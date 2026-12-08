@@ -425,4 +425,20 @@ describe('lean drafts (S-67)', () => {
     for (const c of server.store.graph().clusters) expect(p.context).toContain(`${c.id} "`);
     await server.close();
   }, 60_000);
+
+  it('a first map follows the learner: only the atlas clusters their words touch go with it', async () => {
+    const { draftPrompt } = await import('../src/ai/mapper');
+    const d = mkdtempSync(join(tmpdir(), 'brain-first-'));
+    const server = await buildServer({ demo: true, dbPath: join(d, 'b.db'), vaultDir: join(d, 'vault'), map: 'own' });
+    const seed = readSeed(join(repoRoot, 'seed'));
+    const two = ['I sing in a choir and want to read music and learn harmony', 'I write Rust services and want to learn databases and distributed systems'].map((request) => draftPrompt({ kind: 'build', request, sources: [] }, server.store, seed).context);
+    expect(two[0]).toContain('Two different learners should get two clearly different maps');
+    // Each sees a few clusters of its own, never the whole atlas, and not the other's.
+    const shown = two.map((context) => seed.clusters.filter((c) => context.includes(`- ${c.name}:`)).map((c) => c.id));
+    for (const ids of shown) expect(ids.length).toBeLessThanOrEqual(14);
+    expect(shown[0]).not.toEqual(shown[1]);
+    expect(draftPrompt({ kind: 'build', request: '', sources: [] }, server.store, seed).context).not.toContain('Reference topic titles');
+    await server.close();
+    rmSync(d, { recursive: true, force: true });
+  }, 60_000);
 });

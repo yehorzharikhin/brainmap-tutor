@@ -81,7 +81,8 @@ const BUILD_BRIEF = `This learner has no map yet. Build their first one from wha
 - Cover what they want to learn first and in the most depth; cover what they already know more lightly.
 - Estimate a "level" (0, 1 or 2) for every topic, so the map shows where they stand from the first day and is not blank (S-308). Here no topic goes without one. Work from what they said and shared: what they do for a living or use daily is 2; what they studied, took a course on or used some time ago is 1; what they named as wanted but have not started is 0. Where they did not speak of a topic, infer it from the rest of what you know of them: whoever works with a thing has the basics it rests on; someone two years into a degree has its first-year subjects at 1 or 2; a field nothing of theirs touches is 0. A topic is never above one it builds on. Between two levels take the lower. With nothing given, estimate for a curious adult: the everyday foundations (reading and writing clearly, arithmetic and percentages, using a computer, basic money sense) at 1, everything else 0.
 - A map is also where to go next (S-207): about a quarter of the topics (at least 12) are ground the learner has not explored, next to what they know or want. Two kinds: the natural next steps past each area they know, and neighbouring fields they could pivot into (for a web developer: systems, data, design; for a physicist: numerical methods, statistics, machine learning). These are "level": 0; link each to the known topics it builds on; put them in the cluster they belong to, or in one or two new clusters named for the neighbouring field.
-- Prefer topic titles from the reference list below when they fit: those already have written objectives.`;
+- Make it theirs, not a general syllabus: name domains and clusters after their own goals, work, courses and projects, in their words; make topics specific to what they said (their field, their tools, the things they want to build or pass). Two different learners should get two clearly different maps.
+- Reuse a title from the reference list below only for a topic that is the same thing as one they need (those have written objectives); never add a topic because it is in the list.`;
 
 const words = (text: string) => new Set(text.toLowerCase().match(/[a-z][a-z0-9+#-]{2,}/g) ?? []);
 
@@ -141,11 +142,13 @@ function mapOutline(graph: GraphData, levelOf: (id: string) => number, detail: s
 
 function referenceList(seed: GraphData | null, text: string): string {
   if (!seed) return '';
+  // Only the atlas's clusters that this learner's own words touch: the whole atlas would pull every map towards the same shape.
   const ids = relevantClusters(seed, text, 14);
-  const lines = ['Reference topic titles (from Brain\'s general atlas; reuse them when they fit):'];
+  if (ids.length === 0) return '';
+  const lines = ['Reference topic titles (from Brain\'s general atlas, for topics that match what the learner needs):'];
   for (const c of seed.clusters) {
-    const titles = seed.topics.filter((x) => x.clusterId === c.id).map((x) => x.title);
-    lines.push(ids.includes(c.id) ? `- ${c.name}: ${titles.join('; ')}` : `- ${c.name}`);
+    if (!ids.includes(c.id)) continue;
+    lines.push(`- ${c.name}: ${seed.topics.filter((x) => x.clusterId === c.id).map((x) => x.title).join('; ')}`);
   }
   return lines.join('\n');
 }
