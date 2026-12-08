@@ -53,8 +53,9 @@ export function resolveConfig(overrides: ConfigOverrides = {}): BrainConfig {
   const main = learner === MAIN_LEARNER;
   return {
     repoRoot,
-    // A learner's own seed in the private folder (an older install's map, kept as it was) wins over the public one.
-    seedDir: overrides.seedDir ?? process.env.BRAIN_SEED_DIR ?? (!demo && existsSync(join(privateDir, 'seed')) ? join(privateDir, 'seed') : join(repoRoot, 'seed')),
+    // The main learner's own seed in the private folder (an older install's map, kept as it was) wins over the public one.
+    // Never for another learner: their map would be drafted against the main learner's topics.
+    seedDir: overrides.seedDir ?? (main ? process.env.BRAIN_SEED_DIR : undefined) ?? (!demo && main && existsSync(join(privateDir, 'seed')) ? join(privateDir, 'seed') : join(repoRoot, 'seed')),
     // Starting files (priors, goals, profile) belong to the main learner; another learner starts with a map of their own.
     inputsDir: overrides.inputsDir ?? (demo ? join(repoRoot, 'demo') : dataDir),
     dbPath: overrides.dbPath ?? (demo ? join(demoData, 'brain.db') : join(dataDir, 'data', 'brain.db')),

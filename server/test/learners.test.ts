@@ -117,6 +117,11 @@ describe('learners on one install (S-77)', () => {
   }, 20_000);
 
   it('keys stay shared at the private root; demo data has no learners', () => {
+    // The main learner's own seed never reaches another learner: it would steer their map.
+    mkdirSync(join(dir, 'private', 'seed'), { recursive: true });
+    expect(resolveConfig({ learner: 'main' }).seedDir).toBe(join(dir, 'private', 'seed'));
+    expect(resolveConfig({ learner: 'guest' }).seedDir).toBe(join(resolveConfig({ learner: 'guest' }).repoRoot, 'seed'));
+    rmSync(join(dir, 'private', 'seed'), { recursive: true });
     const guestConfig = resolveConfig({ learner: 'guest' });
     expect(guestConfig.privateDir).toBe(join(dir, 'private'));
     expect(guestConfig.inputsDir).toBe(join(dir, 'private', 'learners', 'guest'));
