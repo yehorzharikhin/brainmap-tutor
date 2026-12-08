@@ -310,11 +310,16 @@ export function GraphCanvas({ graph, handle, ghost = null, example = false }: Pr
     },
     [reducedMotion],
   );
+  /** The learner has wheeled or pressed on the map: from then on the camera is theirs, and no late first fit takes it back. */
+  const tookCamera = useRef(false);
   // A wheel or a press on the map takes the camera back from a flight in progress.
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const stop = () => flight.current?.();
+    const stop = () => {
+      tookCamera.current = true;
+      flight.current?.();
+    };
     el.addEventListener('wheel', stop, { passive: true });
     el.addEventListener('pointerdown', stop);
     return () => {
@@ -469,8 +474,10 @@ export function GraphCanvas({ graph, handle, ghost = null, example = false }: Pr
     const node = selectedId ? model.byId.get(selectedId) : undefined;
     if (node) {
       flyToNode(node, 0);
-    } else {
-      // A frame later, so the library has measured the canvas.
+    } else if (!(framedEarly.current && tookCamera.current)) {
+      // A frame later, so the library has measured the canvas. Not when the map was framed early (S-303) and the
+      // learner has zoomed or panned since: on a slow computer the topics settle seconds later, and the view they
+      // chose must not jump back to the whole map.
       requestAnimationFrame(() => fit(0, undefined, ghost && size.width > 900 ? PANEL_WIDTH + 40 : 40));
     }
     setInitialFitDone(true);
