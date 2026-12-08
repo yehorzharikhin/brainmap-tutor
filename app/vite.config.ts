@@ -15,5 +15,12 @@ export default defineConfig({
       '/ws': { target: api, ws: true },
     },
   },
-  build: { outDir: 'dist', sourcemap: false, chunkSizeWarningLimit: 900 },
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+    chunkSizeWarningLimit: 900,
+    // The formulas' typesetter is half of what a tutor's reply needs: in a chunk of its own, fetched beside the rest,
+    // no chunk loaded on demand passes the budget (perf-budget.json, lazyChunkKb).
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'katex', test: /node_modules[\\/]katex[\\/]/ }] } } },
+  },
 });
