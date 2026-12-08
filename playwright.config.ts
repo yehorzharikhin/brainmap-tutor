@@ -54,7 +54,7 @@ export default defineConfig({
     command: `node -e "require('fs').rmSync(process.argv[1], { recursive: true, force: true })" ${data} && pnpm brain --demo --no-open`,
     url: `http://127.0.0.1:${PORT}/api/health`,
     // Sessions are never opened in a terminal during tests.
-    env: { PORT: String(PORT), BRAIN_LAUNCH: 'off', BRAIN_DEMO_DATA: data, BRAIN_TEST_ROUTES: '1', BRAIN_CODEX_BIN: '/nonexistent/codex', BRAIN_CURSOR_BIN: '/nonexistent/agent', BRAIN_NO_FEEDBACK_FORM: '1', BRAIN_FORM_TRIPWIRE_LOG: process.env.BRAIN_E2E_FORM_LOG, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} ${tripwire}`.trim(), ...(own ? { BRAIN_MAP: 'own' } : {}) },
+    env: { PORT: String(PORT), BRAIN_LAUNCH: 'off', BRAIN_DEMO_DATA: data, BRAIN_TEST_ROUTES: '1', BRAIN_CODEX_BIN: '/nonexistent/codex', BRAIN_CURSOR_BIN: '/nonexistent/agent', BRAIN_GEMINI_BIN: '/nonexistent/gemini', BRAIN_NO_FEEDBACK_FORM: '1', BRAIN_FORM_TRIPWIRE_LOG: process.env.BRAIN_E2E_FORM_LOG, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} ${tripwire}`.trim(), ...(own ? { BRAIN_MAP: 'own' } : {}) },
     reuseExistingServer: false,
     timeout: 120_000,
   },

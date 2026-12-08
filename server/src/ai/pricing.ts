@@ -12,6 +12,13 @@ const PRICES: [RegExp, number, number][] = [
   [/^gpt-5/, 1.25, 10],
   [/^gpt-4o-mini/, 0.15, 0.6],
   [/^gpt-4o/, 2.5, 10],
+  // Gemini (list prices as of 2026-12-07; the Flash line is due to rise on 2027-01-01).
+  [/^gemini-4-(argon|carbon)/, 4, 20],
+  [/^gemini-4-hydrogen/, 1.5, 7.5],
+  [/^gemini-3\.[5-9]-flash-lite/, 0.3, 2.5],
+  [/^gemini-3\.\d-flash-lite/, 0.25, 1.5],
+  [/^gemini-3\.\d-flash/, 0.75, 3.75],
+  [/^gemini-2\.5-flash-lite/, 0.1, 0.4],
 ];
 
 export function estimateCost(model: string, usage: Usage): number | null {

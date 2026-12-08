@@ -8,7 +8,7 @@ import type { BrainConfig } from '../config';
  * wins. They are sent only to the provider they belong to and are never
  * returned to the browser, only whether one is set.
  */
-export const KEY_NAMES = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY' } as const;
+export const KEY_NAMES = { anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY', gemini: 'GEMINI_API_KEY' } as const;
 export type KeyProvider = keyof typeof KEY_NAMES;
 
 function keysFile(config: BrainConfig): string {

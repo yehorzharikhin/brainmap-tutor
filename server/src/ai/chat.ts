@@ -81,7 +81,7 @@ const SUMMARIZE_AFTER = 32_000;
 const KEEP_RECENT = 6;
 const HISTORY_CLIP = 1500;
 const TOOL_RESULT_LIMIT = 20_000;
-const KEY_OF: Record<string, KeyProvider> = { anthropic: 'anthropic', openai: 'openai' };
+const KEY_OF: Record<string, KeyProvider> = { anthropic: 'anthropic', openai: 'openai', gemini: 'gemini' };
 
 type Inject = (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown) => Promise<{ status: number; data: unknown }>;
 

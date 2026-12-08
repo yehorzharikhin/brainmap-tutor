@@ -160,7 +160,7 @@ const put = (url: string, body: unknown) => json<{ ok: true }>(url, { method: 'P
 export const aiApi = {
   view: () => json<AiView>('/api/ai'),
   settings: (patch: Partial<AiView['settings']>) => put('/api/ai/settings', patch),
-  setKey: (provider: 'anthropic' | 'openai', key: string | null) => put(`/api/ai/keys/${provider}`, { key }),
+  setKey: (provider: 'anthropic' | 'openai' | 'gemini', key: string | null) => put(`/api/ai/keys/${provider}`, { key }),
   test: (provider: string) =>
     json<ConnectionTest>('/api/ai/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ provider }) }),
 };

@@ -25,7 +25,7 @@ interface Chunk {
  * Streaming over server-sent events with plain fetch, so a new endpoint needs
  * no new dependency. OpenAI caches long prompt prefixes by itself.
  */
-export function openaiProvider(options: { fetch?: typeof fetch } = {}): Provider {
+export function openaiProvider(options: { fetch?: typeof fetch; body?(request: ChatRequest): Record<string, unknown> } = {}): Provider {
   const doFetch = options.fetch ?? fetch;
   return {
     id: 'openai',
@@ -92,7 +92,7 @@ export function openaiProvider(options: { fetch?: typeof fetch } = {}): Provider
             method: 'POST',
             headers: { 'content-type': 'application/json', ...(settings.apiKey ? { authorization: `Bearer ${settings.apiKey}` } : {}) },
             // No `tools` key without tools: OpenAI refuses an empty list (most turns offer none, S-73).
-            body: JSON.stringify({ model: request.model, messages, ...(tools.length ? { tools } : {}), stream: true, stream_options: { include_usage: true }, ...(official ? cacheAndEffort(request, extended) : {}) }),
+            body: JSON.stringify({ model: request.model, messages, ...(tools.length ? { tools } : {}), stream: true, stream_options: { include_usage: true }, ...(official ? cacheAndEffort(request, extended) : {}), ...options.body?.(request) }),
             signal: request.signal,
           });
         } catch (error) {

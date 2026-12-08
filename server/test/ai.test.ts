@@ -7,6 +7,7 @@ import { buildServer, type BrainServer } from '../src';
 import { anthropicProvider } from '../src/ai/providers/anthropic';
 import { claudeCodeArgs, claudeCodeProvider } from '../src/ai/providers/claude-code';
 import { THREAD_FRAME } from '../src/ai/providers/cli';
+import { GEMINI_BASE_URL, geminiProvider, rankGeminiModels } from '../src/ai/providers/gemini';
 import { openaiProvider, rankChatModels } from '../src/ai/providers/openai';
 import { scriptedProvider } from '../src/ai/providers/scripted';
 import { tutorSystemPrompt, VISUAL_COUNT } from '../src/ai/prompt';
@@ -439,6 +440,34 @@ describe('providers', () => {
       await own.close();
       rmSync(d, { recursive: true, force: true });
     }
+  });
+
+  it('Gemini with an API key: Google’s address and key, its effort and price, its models ranked, its errors named', async () => {
+    const calls: { url: string; auth: string | null; body: Record<string, unknown> | null }[] = [];
+    let answer = 'ok';
+    const fakeFetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, auth: new Headers(init?.headers).get('authorization'), body: init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null });
+      if (url.endsWith('/models')) return Response.json({ data: [{ id: 'models/gemini-3.6-flash' }, { id: 'models/text-embedding-004' }, { id: 'models/gemini-3.8-flash-lite' }, { id: 'models/gemini-3.8-flash' }, { id: 'models/gemini-3.1-pro-preview' }, { id: 'models/gemini-3.8-flash-preview-tts' }] });
+      if (answer === 'bad key') return new Response(JSON.stringify([{ error: { code: 400, message: 'API key not valid. Please pass a valid API key.', status: 'INVALID_ARGUMENT' } }]), { status: 400 });
+      if (answer === 'quota') return new Response(JSON.stringify({ error: { message: 'Resource has been exhausted (e.g. check quota).' } }), { status: 429 });
+      return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: 'Hi' }, finish_reason: 'stop' }] })}\n\ndata: ${JSON.stringify({ choices: [], usage: { prompt_tokens: 1000, completion_tokens: 100 } })}\n\ndata: [DONE]\n\n`, { status: 200 });
+    }) as unknown as typeof fetch;
+    const provider = geminiProvider({ fetch: fakeFetch });
+    expect((await provider.status({})).ready).toBe(false);
+    expect((await provider.status({ apiKey: 'k' })).ready).toBe(true);
+    // A key for Google, never an OpenAI base URL from Settings.
+    const out = await collect(provider.chat(request({ model: 'gemini-3.8-flash', tools: [], effort: 'medium' }), { apiKey: 'gkey', baseUrl: 'http://localhost:11434/v1' }));
+    expect(calls[0]).toMatchObject({ url: `${GEMINI_BASE_URL}/chat/completions`, auth: 'Bearer gkey', body: { model: 'gemini-3.8-flash', reasoning_effort: 'medium', stream: true } });
+    expect(calls[0]!.body).not.toHaveProperty('prompt_cache_key');
+    expect(out.at(-1)).toMatchObject({ type: 'usage', usage: { inputTokens: 1000, outputTokens: 100, costUsd: 0.001125 } });
+    // Google lists `models/<id>`: chat models only, newest first, Flash before Pro before Lite.
+    expect(await provider.listModels!({ apiKey: 'gkey' }, AbortSignal.timeout(1000))).toEqual(['gemini-3.8-flash', 'gemini-3.8-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-pro-preview']);
+    expect(rankGeminiModels(['models/gemini-4-hydrogen', 'gemini-3.8-flash'])).toEqual(['gemini-4-hydrogen', 'gemini-3.8-flash']);
+    answer = 'bad key';
+    await expect(collect(provider.chat(request({ model: 'gemini-3.8-flash', tools: [] }), { apiKey: 'nope' }))).rejects.toThrow(/did not accept the Gemini key/);
+    answer = 'quota';
+    await expect(collect(provider.chat(request({ model: 'gemini-3.8-flash', tools: [] }), { apiKey: 'gkey' }))).rejects.toThrow(/limit is reached/);
+    await expect(collect(provider.chat(request({ tools: [] }), {}))).rejects.toThrow(/Add a Gemini API key/);
   });
 
   it('dictation (S-62): the OpenAI provider transcribes a WAV, others answer null so the browser does it locally', async () => {

@@ -27,8 +27,17 @@ const ABOUT: Record<string, string> = {
   'claude-code': 'Claude Code on this computer, as you signed in to it, under Anthropic’s terms and your plan’s limits; for shared or heavy use, add an API key. Brain gives it only its own tools: no files, no shell, no web.',
   codex: 'OpenAI’s Codex CLI on this computer, signed in with your ChatGPT account, under OpenAI’s terms and your plan’s limits. Brain runs it read-only, with no tools: no file changes, no shell, no web.',
   cursor: 'The Cursor CLI on this computer, as you signed in to it, under Cursor’s terms and your plan’s limits. Brain runs it in ask mode, with no tools: no file changes, no shell, no web.',
+  'gemini-cli': 'Google’s Gemini CLI on this computer, as you signed in to it. Google’s terms warn that a Google sign-in used through other tools may get the account suspended; the Gemini API key option is the safe way. Brain runs it with no tools: no files, no shell, no web.',
   anthropic: 'Claude with your own Anthropic API key. You pay Anthropic for what you use.',
+  gemini: 'Gemini with your own API key from Google AI Studio. A free key covers the Flash models up to a daily limit.',
   openai: 'An OpenAI API key (paid per use, not your ChatGPT plan), or any compatible service or local model by its address.',
+};
+
+/** Whose key a key field holds: its variable, its name and where it goes. */
+const KEY_VENDOR = {
+  anthropic: { env: 'ANTHROPIC_API_KEY', name: 'Anthropic', to: 'Anthropic' },
+  openai: { env: 'OPENAI_API_KEY', name: 'OpenAI', to: 'the service you use' },
+  gemini: { env: 'GEMINI_API_KEY', name: 'Gemini', to: 'Google' },
 };
 
 /** A key being saved: "Test connection" waits for it, so a key typed and tested in one go is the key that is tested. */
@@ -38,7 +47,8 @@ let saving: Promise<void> = Promise.resolve();
 export function KeyField({ provider, file, onSaved, getUrl }: { provider: ProviderView; file: string; onSaved(): void; getUrl?: string }) {
   const [key, setKey] = useState('');
   const showToast = useApp((s) => s.showToast);
-  const id = provider.id as 'anthropic' | 'openai';
+  const id = provider.id as 'anthropic' | 'openai' | 'gemini';
+  const vendor = KEY_VENDOR[id];
   const save = (value: string | null) => {
     saving = (async () => {
       try {
@@ -51,7 +61,7 @@ export function KeyField({ provider, file, onSaved, getUrl }: { provider: Provid
       }
     })();
   };
-  if (provider.keySource === 'environment') return <p className="settings-note">The key comes from the environment ({id === 'anthropic' ? 'ANTHROPIC_API_KEY' : 'OPENAI_API_KEY'}).</p>;
+  if (provider.keySource === 'environment') return <p className="settings-note">The key comes from the environment ({vendor.env}).</p>;
   return (
     <form
       className="pref-add key-field"
@@ -62,13 +72,13 @@ export function KeyField({ provider, file, onSaved, getUrl }: { provider: Provid
     >
       <input
         type="password"
-        title={`Saved only on this computer, in ${file}, and sent only to ${id === 'anthropic' ? 'Anthropic' : 'the service you use'}.`}
+        title={`Saved only on this computer, in ${file}, and sent only to ${vendor.to}.`}
         autoComplete="off"
         spellCheck={false}
         value={key}
         onChange={(e) => setKey(e.target.value)}
         onBlur={() => key.trim() && save(key.trim())}
-        placeholder={provider.keySource === 'file' ? 'A key is saved. Paste a new one to replace it.' : `Paste your ${id === 'anthropic' ? 'Anthropic' : 'OpenAI'} key`}
+        placeholder={provider.keySource === 'file' ? 'A key is saved. Paste a new one to replace it.' : `Paste your ${vendor.name} key`}
         aria-label={`${provider.label} key`}
       />
       {provider.keySource === 'file' ? (
@@ -152,6 +162,13 @@ function Detail({ provider, ai, onChange }: { provider: ProviderView; ai: AiView
     return (
       <div className="connect-steps">
         <KeyField provider={provider} file={ai.keysFile} onSaved={onChange} getUrl="https://console.anthropic.com/settings/keys" />
+      </div>
+    );
+  }
+  if (provider.id === 'gemini') {
+    return (
+      <div className="connect-steps">
+        <KeyField provider={provider} file={ai.keysFile} onSaved={onChange} getUrl="https://aistudio.google.com/apikey" />
       </div>
     );
   }

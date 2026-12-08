@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { CODEX_OVERRIDES, codexCandidates, codexLogin, codexModels, codexProvider } from '../src/ai/providers/codex';
+import { geminiAuth, geminiCandidates, geminiCliProvider } from '../src/ai/providers/gemini-cli';
 import { cursorCandidates, cursorModels, cursorProvider, cursorSignedIn, CURSOR_PERMISSIONS } from '../src/ai/providers/cursor';
 import { THREAD_FRAME } from '../src/ai/providers/cli';
 import type { ChatRequest, Delta } from '../src/ai/types';
@@ -53,7 +54,7 @@ const replies = ${JSON.stringify(replies)};
 const argv = process.argv.slice(2);
 let stdin = '';
 const done = () => {
-  fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ argv, cwd: process.cwd(), stdin, env: { OPENAI_API_KEY: process.env.OPENAI_API_KEY, CODEX_API_KEY: process.env.CODEX_API_KEY, CURSOR_API_KEY: process.env.CURSOR_API_KEY, NO_OPEN_BROWSER: process.env.NO_OPEN_BROWSER, CODEX_HOME: process.env.CODEX_HOME } }) + '\\n');
+  fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({ argv, cwd: process.cwd(), stdin, env: { OPENAI_API_KEY: process.env.OPENAI_API_KEY, CODEX_API_KEY: process.env.CODEX_API_KEY, CURSOR_API_KEY: process.env.CURSOR_API_KEY, NO_OPEN_BROWSER: process.env.NO_OPEN_BROWSER, CODEX_HOME: process.env.CODEX_HOME, GEMINI_SYSTEM_MD: process.env.GEMINI_SYSTEM_MD, GEMINI_CLI_TRUST_WORKSPACE: process.env.GEMINI_CLI_TRUST_WORKSPACE } }) + '\\n');
   const key = replies[argv[0]] ? argv[0] : argv[0] + ' ' + argv[1] in replies ? argv[0] + ' ' + argv[1] : 'run';
   const r = replies[key] || replies.run;
   for (const l of r.lines || []) console.log(JSON.stringify(l));
@@ -311,5 +312,105 @@ process.stdin.resume(); process.stdin.on('end', () => {
     const provider = codexProvider({ workDir: root, repoRoot, brainUrl: () => '' });
     expect(provider.subscription!.setup('win32').install).toContain('install.ps1');
     expect(provider.subscription!.setup('darwin').install).toBe('curl -fsSL https://chatgpt.com/codex/install.sh | sh');
+  });
+});
+
+describe('Gemini CLI', () => {
+  const home = (selected?: string) => {
+    const dir = mkdtempSync(join(root, 'gemini-home-'));
+    if (selected) {
+      mkdirSync(join(dir, '.gemini'), { recursive: true });
+      writeFileSync(join(dir, '.gemini', 'settings.json'), JSON.stringify({ security: { auth: { selectedType: selected } } }));
+    }
+    return dir;
+  };
+  const RESULT = { type: 'result', timestamp: 't', status: 'success', stats: { total_tokens: 1300, input_tokens: 1200, output_tokens: 100, cached: 800, input: 400, duration_ms: 900, tool_calls: 1 } };
+
+  it('runs headless on the tutor prompt with Brain’s own settings: no built-in tools, no GEMINI.md, no extensions, only Brain’s MCP server', async () => {
+    const fake = fakeCli('gemini', {
+      run: {
+        lines: [
+          { type: 'init', timestamp: 't', session_id: 's', model: 'gemini-3.8-flash' },
+          { type: 'message', timestamp: 't', role: 'user', content: 'hi' },
+          { type: 'tool_use', timestamp: 't', tool_name: 'mcp_brain_search_topics', tool_id: 'c1', parameters: { query: 'bfs' } },
+          { type: 'tool_result', timestamp: 't', tool_id: 'c1', status: 'success', output: '[]' },
+          { type: 'message', timestamp: 't', role: 'assistant', content: 'Let us ', delta: true },
+          { type: 'message', timestamp: 't', role: 'assistant', content: 'start.', delta: true },
+          RESULT,
+        ],
+      },
+    });
+    const provider = geminiCliProvider({ workDir: join(root, 'gemini-work'), repoRoot, brainUrl: () => 'http://127.0.0.1:9', bin: fake.bin, home: home('oauth-personal') });
+    const status = await provider.status({});
+    expect(status).toMatchObject({ ready: true, cli: 'ready' });
+    // A Google sign-in is ready, with Google's own warning beside it.
+    expect(status.warning).toMatch(/suspended/);
+    const lookup = { name: 'search_topics', description: 'd', inputSchema: {} } as unknown as ChatRequest['tools'][number];
+    const out = await collect(provider.chat(request({ model: 'flash', tools: [lookup] }), {}));
+    expect(textOf(out)).toBe('Let us start.');
+    expect(out).toContainEqual({ type: 'tool', name: 'search_topics', phase: 'start' });
+    expect(out).toContainEqual({ type: 'tool', name: 'search_topics', phase: 'end', ok: true });
+    expect(out.at(-1)).toMatchObject({ type: 'usage', usage: { inputTokens: 400, cacheReadTokens: 800, outputTokens: 100 } });
+
+    const call = fake.calls()[0]!;
+    expect(call.argv).toEqual(['--output-format', 'stream-json', '--approval-mode', 'default', '--skip-trust', '--extensions', 'none', '--allowed-mcp-server-names', 'brain', '--model', 'flash', '--prompt', '']);
+    expect(realpathSync(call.cwd).startsWith(realpathSync(join(root, 'gemini-work', 'gemini')))).toBe(true);
+    // The conversation on stdin; the tutor prompt and its context replace Gemini's own.
+    expect(call.stdin).toContain('You (tutor): earlier');
+    expect(call.stdin.trim().endsWith('Learner: hi')).toBe(true);
+    expect(readFileSync(call.env.GEMINI_SYSTEM_MD!, 'utf8')).toBe(`S\n\nC\n\n${THREAD_FRAME}`);
+    expect(call.env.GEMINI_CLI_TRUST_WORKSPACE).toBe('true');
+    const settings = JSON.parse(readFileSync(join(call.cwd, '.gemini', 'settings.json'), 'utf8'));
+    expect(settings.tools.core).toEqual(['mcp_brain_search_topics']);
+    expect(settings.tools.exclude).toEqual(expect.arrayContaining(['run_shell_command', 'write_file', 'google_web_search', 'web_fetch', 'read_file']));
+    expect(settings.context.fileName).not.toBe('GEMINI.md');
+    expect(settings.privacy.usageStatisticsEnabled).toBe(false);
+    expect(settings.mcpServers.brain).toMatchObject({ trust: true, includeTools: ['search_topics'] });
+    expect(settings.mcpServers.brain.env).toMatchObject({ BRAIN_URL: 'http://127.0.0.1:9', BRAIN_TOOLS: 'search_topics' });
+
+    // Without a lookup there is no MCP server at all, and "default" leaves the model to the CLI.
+    await collect(provider.chat(request(), {}));
+    const plain = fake.calls()[1]!;
+    expect(plain.argv).not.toContain('--model');
+    expect(JSON.parse(readFileSync(join(plain.cwd, '.gemini', 'settings.json'), 'utf8'))).toMatchObject({ mcpServers: {}, tools: { core: [] } });
+    expect(plain.cwd).not.toBe(call.cwd);
+  });
+
+  it('pictures go in the workspace and are named with @ in the message', async () => {
+    const fake = fakeCli('gemini', { run: { lines: [{ type: 'message', role: 'assistant', content: 'A cat.' }, RESULT] } });
+    const provider = geminiCliProvider({ workDir: join(root, 'gemini-pics'), repoRoot, brainUrl: () => '', bin: fake.bin, home: home('oauth-personal') });
+    await collect(provider.chat(request({ images: [{ mime: 'image/png', data: Buffer.from('png').toString('base64') }] }), {}));
+    const call = fake.calls()[0]!;
+    const named = /@(images\/[\w-]+\.png)/.exec(call.stdin)?.[1];
+    expect(named).toBeTruthy();
+    expect(readFileSync(join(call.cwd, named!), 'utf8')).toBe('png');
+  });
+
+  it('reads the sign-in from its settings, and names a sign-in failure, a limit and a missing CLI', async () => {
+    expect(geminiAuth(home('oauth-personal'), {})).toBe('google');
+    expect(geminiAuth(home('gemini-api-key'), {})).toBe('api-key');
+    expect(geminiAuth(home('vertex-ai'), {})).toBe('vertex');
+    expect(geminiAuth(home(), {})).toBe('none');
+    expect(geminiAuth(home(), { GEMINI_API_KEY: 'k' })).toBe('api-key');
+    const old = home();
+    mkdirSync(join(old, '.gemini'));
+    writeFileSync(join(old, '.gemini', 'oauth_creds.json'), '{}');
+    expect(geminiAuth(old, {})).toBe('google');
+
+    const signedOut = geminiCliProvider({ workDir: join(root, 'gemini-out'), repoRoot, brainUrl: () => '', bin: fakeCli('gemini', { run: {} }).bin, home: home() });
+    expect(await signedOut.status({})).toMatchObject({ ready: false, cli: 'signed-out' });
+    const keyed = geminiCliProvider({ workDir: join(root, 'gemini-key'), repoRoot, brainUrl: () => '', bin: fakeCli('gemini', { run: {} }).bin, home: home('gemini-api-key') });
+    const keyStatus = await keyed.status({});
+    expect(keyStatus).toMatchObject({ ready: true, cli: 'ready' });
+    expect(keyStatus.warning).toBeUndefined();
+
+    const auth = fakeCli('gemini', { run: { stderr: 'Please set an Auth method in your settings.json', code: 41 } });
+    await expect(collect(geminiCliProvider({ workDir: join(root, 'gemini-a'), repoRoot, brainUrl: () => '', bin: auth.bin, home: home('oauth-personal') }).chat(request(), {}))).rejects.toThrow(/not signed in/);
+    const quota = fakeCli('gemini', { run: { lines: [{ type: 'error', severity: 'error', message: 'Quota exceeded for quota metric' }, { type: 'result', status: 'error', error: { type: 'api', message: 'RESOURCE_EXHAUSTED' } }], code: 1 } });
+    await expect(collect(geminiCliProvider({ workDir: join(root, 'gemini-q'), repoRoot, brainUrl: () => '', bin: quota.bin, home: home('oauth-personal') }).chat(request(), {}))).rejects.toThrow(/limit is reached/);
+    const missing = geminiCliProvider({ workDir: join(root, 'gemini-m'), repoRoot, brainUrl: () => '', bin: join(root, 'nope', 'gemini') });
+    expect(await missing.status({})).toMatchObject({ ready: false, cli: 'missing' });
+    expect(geminiCandidates({ PATH: '/usr/bin' }, 'darwin', '/Users/b')).toEqual(expect.arrayContaining(['/usr/bin/gemini', '/opt/homebrew/bin/gemini', '/Users/b/.npm-global/bin/gemini']));
+    expect(geminiCandidates({ Path: 'C:\\Tools', APPDATA: 'C:\\Users\\b\\AppData\\Roaming' }, 'win32', 'C:\\Users\\b')).toEqual(expect.arrayContaining(['C:\\Users\\b\\AppData\\Roaming\\npm\\gemini.cmd']));
   });
 });

@@ -32,7 +32,7 @@ rmSync(join(root, data), { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const server = spawn('pnpm', ['brain', '--demo', '--no-open'], {
   cwd: root, stdio: 'ignore', detached: true,
-  env: { ...process.env, PORT: String(PORT), BRAIN_LAUNCH: 'off', BRAIN_DEMO_DATA: data, BRAIN_TEST_ROUTES: '1', BRAIN_NO_FEEDBACK_FORM: '1', BRAIN_CODEX_BIN: '/nonexistent/codex', BRAIN_CURSOR_BIN: '/nonexistent/agent' },
+  env: { ...process.env, PORT: String(PORT), BRAIN_LAUNCH: 'off', BRAIN_DEMO_DATA: data, BRAIN_TEST_ROUTES: '1', BRAIN_NO_FEEDBACK_FORM: '1', BRAIN_CODEX_BIN: '/nonexistent/codex', BRAIN_CURSOR_BIN: '/nonexistent/agent', BRAIN_GEMINI_BIN: '/nonexistent/gemini' },
 });
 const stop = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch { /* gone */ } };
 process.on('exit', stop);
