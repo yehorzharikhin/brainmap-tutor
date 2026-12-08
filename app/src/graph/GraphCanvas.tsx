@@ -312,7 +312,8 @@ export function GraphCanvas({ graph, handle, ghost = null, example = false }: Pr
   );
   /** The learner has wheeled or pressed on the map: from then on the camera is theirs, and no late first fit takes it back. */
   const tookCamera = useRef(false);
-  // A wheel or a press on the map takes the camera back from a flight in progress.
+  // A wheel or a press on the map takes the camera back from a flight in progress. Heard on the way down to the
+  // canvas: the library's zoom stops a wheel there, and it never came back up to this element.
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -320,11 +321,11 @@ export function GraphCanvas({ graph, handle, ghost = null, example = false }: Pr
       tookCamera.current = true;
       flight.current?.();
     };
-    el.addEventListener('wheel', stop, { passive: true });
-    el.addEventListener('pointerdown', stop);
+    el.addEventListener('wheel', stop, { passive: true, capture: true });
+    el.addEventListener('pointerdown', stop, { capture: true });
     return () => {
-      el.removeEventListener('wheel', stop);
-      el.removeEventListener('pointerdown', stop);
+      el.removeEventListener('wheel', stop, { capture: true });
+      el.removeEventListener('pointerdown', stop, { capture: true });
       flight.current?.();
     };
   }, []);
@@ -1049,6 +1050,8 @@ export function GraphCanvas({ graph, handle, ghost = null, example = false }: Pr
         return r ? { x: r.x, y: r.y } : null;
       },
       scale: () => frame.current?.scale ?? 0,
+      /** True once the map has had its first fit (a map without saved places waits for its topics to settle, S-303). */
+      fitted: () => didInitialFit.current,
       /** Lines drawn for the topic in focus, each way. */
       routes: () => (frame.current?.routes ? { before: frame.current.routes.before.length, after: frame.current.routes.after.length } : null),
       /** Clusters the map is focused on, if any. */

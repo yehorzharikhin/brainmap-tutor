@@ -251,6 +251,35 @@ test('a called fly-by lives through a zoom in and back out: the same one, at ful
   expect(errors).toEqual([]);
 });
 
+test('a map without saved places keeps the zoom its learner chose while the topics still settle', async ({ page }) => {
+  // S-303 frames such a map at once and fits it again when its topics have settled, seconds later on a slow computer:
+  // a learner who had zoomed in meanwhile was thrown back to the whole map.
+  type Map = { scale(): number; fitted(): boolean };
+  const map = <T,>(fn: (m: Map) => T) => page.evaluate((src) => new Function('m', `return (${src})(m)`)((window as unknown as { __brainMap: Map }).__brainMap), fn.toString()) as Promise<Awaited<T>>;
+  // The map as a new learner has it: no saved places (an earlier visit to this server's map has saved some), and this
+  // visit saves none.
+  await page.route('**/api/graph', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), layout: {} } });
+  });
+  await page.route('**/api/layout', (route) => route.fulfill({ json: { saved: 0 } }));
+  await page.goto('/graph');
+  await expect(page.locator('.map .force-graph-container canvas')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __brainMap?: Map }).__brainMap?.scale() ?? 0)).toBeGreaterThan(0);
+  const box = (await page.locator('.map').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const framed = await map((m) => m.scale());
+  await page.mouse.wheel(0, -400);
+  await expect.poll(() => map((m) => m.scale())).toBeGreaterThan(framed * 1.2);
+  // The topics still settle (two seconds of frames or more): the wheel came first.
+  expect(await map((m) => m.fitted())).toBe(false);
+  const chosen = await map((m) => m.scale());
+  await expect.poll(() => map((m) => m.fitted()), { timeout: 20_000 }).toBe(true);
+  // A few frames for a fit to move the camera, had one been made.
+  await page.waitForTimeout(300);
+  expect(await map((m) => m.scale())).toBeGreaterThan(chosen * 0.98);
+});
+
 test('reduced motion shows the still twin: no scene at all', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await paper(page, '/graph');
