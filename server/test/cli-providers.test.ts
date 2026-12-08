@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix as posixPath } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { CODEX_OVERRIDES, codexCandidates, codexLogin, codexModels, codexProvider } from '../src/ai/providers/codex';
 import { geminiAuth, geminiCandidates, geminiCliProvider } from '../src/ai/providers/gemini-cli';
@@ -303,10 +303,11 @@ process.stdin.resume(); process.stdin.on('end', () => {
     }
     mkdirSync(join(home, '.vscode', 'extensions', 'openai.chatgpt-dummy'), { recursive: true });
     const found = codexCandidates({ PATH: '' }, 'linux', home).filter((c) => c.includes('extensions'));
+    // Joined by the target OS's rules (posix for 'linux'), whatever this process runs on: the same on a Windows runner.
     expect(found).toEqual([
-      join(home, '.vscode', 'extensions', 'openai.chatgpt-26.1201.41126-linux-x64', 'bin', 'linux-x86_64', 'codex'),
-      join(home, '.vscode', 'extensions', 'openai.chatgpt-26.1123.101703-linux-x64', 'bin', 'linux-x86_64', 'codex'),
-      join(home, '.cursor', 'extensions', 'openai.chatgpt-26.900.1-linux-x64', 'bin', 'linux-x86_64', 'codex'),
+      posixPath.join(home, '.vscode', 'extensions', 'openai.chatgpt-26.1201.41126-linux-x64', 'bin', 'linux-x86_64', 'codex'),
+      posixPath.join(home, '.vscode', 'extensions', 'openai.chatgpt-26.1123.101703-linux-x64', 'bin', 'linux-x86_64', 'codex'),
+      posixPath.join(home, '.cursor', 'extensions', 'openai.chatgpt-26.900.1-linux-x64', 'bin', 'linux-x86_64', 'codex'),
     ]);
     rmSync(home, { recursive: true, force: true });
     const provider = codexProvider({ workDir: root, repoRoot, brainUrl: () => '' });
@@ -326,7 +327,7 @@ describe('Gemini CLI', () => {
   };
   const RESULT = { type: 'result', timestamp: 't', status: 'success', stats: { total_tokens: 1300, input_tokens: 1200, output_tokens: 100, cached: 800, input: 400, duration_ms: 900, tool_calls: 1 } };
 
-  it('runs headless on the tutor prompt with Brain’s own settings: no built-in tools, no GEMINI.md, no extensions, only Brain’s MCP server', async () => {
+  posix('runs headless on the tutor prompt with Brain’s own settings: no built-in tools, no GEMINI.md, no extensions, only Brain’s MCP server', async () => {
     const fake = fakeCli('gemini', {
       run: {
         lines: [
@@ -376,7 +377,7 @@ describe('Gemini CLI', () => {
     expect(plain.cwd).not.toBe(call.cwd);
   });
 
-  it('pictures go in the workspace and are named with @ in the message', async () => {
+  posix('pictures go in the workspace and are named with @ in the message', async () => {
     const fake = fakeCli('gemini', { run: { lines: [{ type: 'message', role: 'assistant', content: 'A cat.' }, RESULT] } });
     const provider = geminiCliProvider({ workDir: join(root, 'gemini-pics'), repoRoot, brainUrl: () => '', bin: fake.bin, home: home('oauth-personal') });
     await collect(provider.chat(request({ images: [{ mime: 'image/png', data: Buffer.from('png').toString('base64') }] }), {}));
@@ -386,7 +387,7 @@ describe('Gemini CLI', () => {
     expect(readFileSync(join(call.cwd, named!), 'utf8')).toBe('png');
   });
 
-  it('reads the sign-in from its settings, and names a sign-in failure, a limit and a missing CLI', async () => {
+  it('reads the sign-in from its settings, and finds a missing CLI and the installs', async () => {
     expect(geminiAuth(home('oauth-personal'), {})).toBe('google');
     expect(geminiAuth(home('gemini-api-key'), {})).toBe('api-key');
     expect(geminiAuth(home('vertex-ai'), {})).toBe('vertex');
@@ -404,13 +405,16 @@ describe('Gemini CLI', () => {
     expect(keyStatus).toMatchObject({ ready: true, cli: 'ready' });
     expect(keyStatus.warning).toBeUndefined();
 
-    const auth = fakeCli('gemini', { run: { stderr: 'Please set an Auth method in your settings.json', code: 41 } });
-    await expect(collect(geminiCliProvider({ workDir: join(root, 'gemini-a'), repoRoot, brainUrl: () => '', bin: auth.bin, home: home('oauth-personal') }).chat(request(), {}))).rejects.toThrow(/not signed in/);
-    const quota = fakeCli('gemini', { run: { lines: [{ type: 'error', severity: 'error', message: 'Quota exceeded for quota metric' }, { type: 'result', status: 'error', error: { type: 'api', message: 'RESOURCE_EXHAUSTED' } }], code: 1 } });
-    await expect(collect(geminiCliProvider({ workDir: join(root, 'gemini-q'), repoRoot, brainUrl: () => '', bin: quota.bin, home: home('oauth-personal') }).chat(request(), {}))).rejects.toThrow(/limit is reached/);
     const missing = geminiCliProvider({ workDir: join(root, 'gemini-m'), repoRoot, brainUrl: () => '', bin: join(root, 'nope', 'gemini') });
     expect(await missing.status({})).toMatchObject({ ready: false, cli: 'missing' });
     expect(geminiCandidates({ PATH: '/usr/bin' }, 'darwin', '/Users/b')).toEqual(expect.arrayContaining(['/usr/bin/gemini', '/opt/homebrew/bin/gemini', '/Users/b/.npm-global/bin/gemini']));
     expect(geminiCandidates({ Path: 'C:\\Tools', APPDATA: 'C:\\Users\\b\\AppData\\Roaming' }, 'win32', 'C:\\Users\\b')).toEqual(expect.arrayContaining(['C:\\Users\\b\\AppData\\Roaming\\npm\\gemini.cmd']));
+  });
+
+  posix('names a sign-in failure and a reached limit in plain words', async () => {
+    const auth = fakeCli('gemini', { run: { stderr: 'Please set an Auth method in your settings.json', code: 41 } });
+    await expect(collect(geminiCliProvider({ workDir: join(root, 'gemini-a'), repoRoot, brainUrl: () => '', bin: auth.bin, home: home('oauth-personal') }).chat(request(), {}))).rejects.toThrow(/not signed in/);
+    const quota = fakeCli('gemini', { run: { lines: [{ type: 'error', severity: 'error', message: 'Quota exceeded for quota metric' }, { type: 'result', status: 'error', error: { type: 'api', message: 'RESOURCE_EXHAUSTED' } }], code: 1 } });
+    await expect(collect(geminiCliProvider({ workDir: join(root, 'gemini-q'), repoRoot, brainUrl: () => '', bin: quota.bin, home: home('oauth-personal') }).chat(request(), {}))).rejects.toThrow(/limit is reached/);
   });
 });

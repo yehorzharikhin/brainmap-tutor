@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 /** Phase 5: every visual kind drawn in the Learn screen from the tutor's specs, rated, and the rating learned (A3). */
 
-test('the tutor draws every kind; they respond to sliders, steps and layouts; a verdict is kept and learned', async ({ page }) => {
+test('the tutor draws every kind; they respond to sliders, steps and layouts; a verdict is kept and learned', async ({ page, request }) => {
+  // Other files chat on this topic too (in one unsharded run they come first): this test starts from an empty chat.
+  const { id } = (await (await request.post('/api/threads', { data: { topicId: 'binary-search-technique' } })).json()) as { id: string };
+  expect((await request.delete(`/api/threads/${id}`)).ok()).toBe(true);
   await page.goto('/learn?topic=binary-search-technique');
   await page.getByRole('button', { name: /^Learn to / }).click();
   await expect(page.locator('.msg-tutor').first()).toBeVisible();

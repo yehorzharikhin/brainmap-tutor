@@ -136,14 +136,15 @@ test('a called mower: its body above the names, its shadow and clippings under t
   const errors = await grass(page, '/graph');
   await running(page);
   await hook(page, (s) => { s.warm(); s.fly(0.45); });
-  // A few frames for the clippings to hop out, then the clock is held.
-  await frames(page, 'false', 6);
+  // Its body on the layer above the names, its shadow and clippings on the one under them. Waited for while the clock
+  // runs, then the clock is held: a slow browser (the 2-core Windows runner) has not always drawn both after a fixed
+  // number of frames, and under a held clock nothing more would come.
+  await expect.poll(() => painted(page, '.map > .map-scene', 2)).toBeGreaterThan(200);
+  await expect.poll(() => painted(page, '.map > .map-scene', 1)).toBeGreaterThan(50);
   await hook(page, (s) => s.freeze(true));
   await expect.poll(async () => (await state(page))!.layers).toEqual({ under: true, top: true });
   expect((await state(page))!.agents.find((a) => a.main)?.kind).toBe('flyby');
   expect((await hook(page, (s) => s.grass()!.mower))?.drawn).toBe(true);
-  await expect.poll(() => painted(page, '.map > .map-scene', 2)).toBeGreaterThan(200);
-  await expect.poll(() => painted(page, '.map > .map-scene', 1)).toBeGreaterThan(50);
   // Far past its route's end it has walked off screen: it is gone and the layers step aside. (At Calm, so no visit of
   // small agents and no scheduled mower comes meanwhile: at Lively one of them is about half the time.)
   await page.evaluate(() => { document.documentElement.dataset.motion = 'low'; });

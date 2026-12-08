@@ -226,7 +226,12 @@ test('the ants keep their place across a zoom: their line lives in map units', a
     }
   }
   expect(await walking()).toBeGreaterThanOrEqual(3);
-  const at = async () => ({ line: (await ants(page))!, time: (await state(page))!.time, scale: await page.evaluate(() => (window as unknown as W).__brainMap.scale()) });
+  // The line, the clock and the scale in one reading: read one after the other, a slow browser moves the ants on
+  // between the line and its time, and the distance walked comes out short (the macOS and Windows runners).
+  const at = () => page.evaluate(() => {
+    const w = window as unknown as W;
+    return { line: w.__brainScene.wood.ants()!, time: w.__brainScene.state().time, scale: w.__brainMap.scale() };
+  });
   const a = await at();
   expect(a.line.mode).toBe('line');
   // Wheel in on the line.
