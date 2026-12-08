@@ -282,10 +282,6 @@
   font-weight: 600;
 }
 
-.vz-cm-hint {
-  color: var(--ink-3);
-}
-
 .vz-cm-link i {
   color: var(--ink-3);
 }

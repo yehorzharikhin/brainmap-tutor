@@ -180,11 +180,6 @@
   border-color: var(--accent);
 }
 
-.exam-bar-next {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 /* ---------- the cheat sheet: shown as the page it prints as ---------- */
 
 .sheet-dialog {

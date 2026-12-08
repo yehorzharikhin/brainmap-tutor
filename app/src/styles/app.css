@@ -423,12 +423,6 @@
   text-wrap: pretty;
 }
 
-.panel-why {
-  margin-top: var(--s-3);
-  font-size: var(--t-small);
-  color: var(--ink-2);
-}
-
 .panel-rename {
   display: flex;
   gap: var(--s-2);
@@ -919,99 +913,7 @@
   color: var(--ink-2);
 }
 
-/* ---------- today ---------- */
-
-.today {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  align-content: start;
-  gap: 0 var(--s-9);
-  width: 100%;
-  padding: var(--s-7) max(var(--s-6), calc((100vw - 1240px) / 2)) var(--s-9);
-}
-
-/* The one thing to start with. */
-.lead {
-  padding: var(--s-5) 0 var(--s-7);
-}
-
-.picks {
-  border-top: 1px solid var(--ink);
-}
-
-.pick {
-  display: grid;
-  grid-template-columns: 20px 26px minmax(0, 1fr) 72px auto;
-  align-items: start;
-  gap: var(--s-4);
-  padding: var(--s-4) 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.pick > kbd {
-  margin-top: 3px;
-  border-color: var(--line);
-  color: var(--ink-3);
-}
-
-/* Everything else that is ready, as a plain ranked list. */
-.more {
-  margin-top: var(--s-8);
-}
-
-.more h2 {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s-2);
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--ink);
-  font-size: var(--t-body);
-  font-weight: 620;
-  letter-spacing: -0.012em;
-}
-
-.more h2 .mono,
-.reviews-due h2 .mono,
-.inbox h2 .mono {
-  font-size: var(--t-small);
-  font-weight: 450;
-  color: var(--ink-3);
-}
-
-/* Overview: a few figures, then where the map is lit. */
-
-.domains li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 40px;
-  gap: 5px var(--s-3);
-  padding: 9px 0 10px;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--t-small);
-}
-
-.goals li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--t-small);
-}
-
-/* Goal priority as a short rule: the longer, the harder it pulls on the ranking. */
-
 /* ---------- small screens ---------- */
-
-@media (max-width: 1080px) {
-  .today {
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--s-5) var(--s-5) var(--s-8);
-  }
-}
 
 @media (max-width: 720px) {
   :root {
@@ -1024,14 +926,6 @@
   }
 
   .bar-tools > .text-button {
-    display: none;
-  }
-
-  .pick {
-    grid-template-columns: 26px minmax(0, 1fr);
-  }
-
-  .pick > kbd {
     display: none;
   }
 
@@ -1346,24 +1240,6 @@
   color: var(--ink);
 }
 
-/* ---------- today: inbox ---------- */
-
-.inbox ul {
-  display: grid;
-  gap: var(--s-3);
-  margin-top: var(--s-3);
-}
-
-.inbox li {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /* ---------- settings ---------- */
 
 .settings {
@@ -1587,37 +1463,9 @@
   }
 }
 
-.reviews-due,
-.foundations {
+.reviews-due {
   font-size: var(--t-small);
   color: var(--ink-2);
-}
-
-.reviews-due p {
-  margin-top: var(--s-3);
-  line-height: 1.5;
-}
-
-.reviews-due .btn {
-  margin-top: var(--s-3);
-}
-
-.foundations ul {
-  display: grid;
-  gap: var(--s-3);
-  margin-top: var(--s-3);
-}
-
-.foundations li {
-  display: grid;
-  gap: 2px;
-}
-
-.foundations .link {
-  justify-self: start;
-  color: var(--ink);
-  font-weight: 560;
-  text-align: left;
 }
 
 .sheet {

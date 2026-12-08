@@ -128,7 +128,7 @@ for (const [t, [id, mode, palette]] of THEMES.entries()) {
         // A phasor is held still for its picture.
         // A phasor plays one period, then rests: hold it still for its picture either way.
         if (kind === 'phasor' && (await fig.getByRole('button', { name: 'Pause' }).count())) await fig.getByRole('button', { name: 'Pause' }).click();
-        const c = await lowestContrast(page, `.msg-tutor:last-of-type figure.vz[data-kind="${kind}"] .vz-figure`, '.vz-cm-rel, .vz-cm-here, .vz-ct-count, .vz-cm-hint, .vz-dv-lines li:not([data-now]) *, .vz-ct-trap-word, .vz-cm-label::before, .vz-dl-count, .vz-cg-group text, .vz-dl-tick text, .vz-count, .vz-count *');
+        const c = await lowestContrast(page, `.msg-tutor:last-of-type figure.vz[data-kind="${kind}"] .vz-figure`, '.vz-cm-rel, .vz-cm-here, .vz-ct-count, .vz-dv-lines li:not([data-now]) *, .vz-ct-trap-word, .vz-cm-label::before, .vz-dl-count, .vz-cg-group text, .vz-dl-tick text, .vz-count, .vz-count *');
         expect(c.text, `${kind} in ${id}: lowest text contrast ${c.text.toFixed(2)} (${c.worst})`).toBeGreaterThanOrEqual(4.5);
         expect(c.quiet, `${kind} in ${id}: quiet labels`).toBeGreaterThanOrEqual(3);
         if (shots) await fig.screenshot({ path: `${shots}/${kind}-${id}${animated ? '-anim' : ''}.png` });

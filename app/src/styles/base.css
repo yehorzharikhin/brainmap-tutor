@@ -94,14 +94,6 @@ a {
   letter-spacing: -0.01em;
 }
 
-.serif {
-  font-family: var(--font-ui);
-}
-
-.muted {
-  color: var(--ink-2);
-}
-
 .faint {
   color: var(--ink-3);
 }
