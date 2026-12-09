@@ -9,32 +9,53 @@ import type { ChatTutor } from './chat';
 
 export const EXAM_FINDER = `You find the exams in a course's material.
 Answer with JSON only: {"exams": [{"title": "Midterm", "date": "YYYY-MM-DD", "scope": "the material's own words, e.g. weeks 1-6", "covers": ["<topic id>"]}]}.
-- Every exam, test, midterm or final the material names, in date order. Graded homework and labs are not exams.
+- Every exam, test, midterm or final the material names, in date order; at most 8, and when there are more, the ones that count most. Graded homework and labs are not exams.
 - "covers": the ids of the listed course topics that exam covers, from its scope (weeks, units, chapters, "cumulative" = all). Empty when the material does not say.
 - "date" only when the material gives the day; leave it out otherwise.
 - No exam named: {"exams": []}.`;
 
-const Found = z.object({
-  exams: z
-    .array(
-      z.object({
-        title: z.string().trim().min(1).max(120),
-        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
-        scope: z.string().max(240).optional().catch(undefined),
-        covers: z.array(z.string()).max(400).default([]),
-      }),
-    )
-    .max(8)
-    .default([]),
+/** One exam of the list. A title or a scope that runs long is cut, and an entry that cannot be read is left out: either used to fail the whole list. */
+const FoundOne = z.object({
+  title: z.string().trim().min(1).transform((title) => title.slice(0, 120)),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
+  scope: z.string().optional().catch(undefined),
+  covers: z.array(z.string()).catch([]),
 });
+const Found = z.object({ exams: z.array(z.unknown()).default([]) });
+/** The most exams one material adds (the prompt says so too): a ninth used to fail the whole list, the midterm and the final included. */
+const MOST_EXAMS = 8;
 export type FoundExam = { title: string; date: string | null; scope: string; topicIds: string[] };
 
+const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+/** After a day's number "may" is the month only where a date can end ("2 May", "2 May at 9"): "the final 2 may be skipped" names none. */
+const MONTH_AFTER_DAY = `(?:${MONTH.replace('|may|', '|')}\\b|may\\b(?=[ \\t]*(?:$|[^a-z \\t\\n]|(?:at|in|from|to|on|and|or|until)\\b)))`;
+/** A day as a syllabus writes it: an ISO date, a weekday, a month with a day, a week by its number. */
+const WHEN = `(?:\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)days?\\b|\\b${MONTH}\\.? \\d{1,2}\\b|\\b\\d{1,2}(?:st|nd|rd|th)? (?:of )?${MONTH_AFTER_DAY}|\\bweeks? \\d{1,2}\\b)`;
+/** The words that may stand between "test" or "final" and its day: "The final is on May 10", "Test 2: Friday", "Final (cumulative), week 14". */
+const LEADS_TO_DAY = '(?:is|are|will|be|held|takes?|place|falls?|scheduled|set|due|on|in|at|for|during|next|this|the|of)';
+
 /**
- * Words that name an exam. "Test" and "final" count only where they read as one ("Test 2", "unit test", "Final
- * exam", a line that begins "Final:"): on their own they are in every handout ("examples", "testing", "the final
- * step"), and every document added to a course went to the model, about ten thousand tokens each, to answer "none".
+ * Words that name an exam. "Test" and "final" count only where they read as one ("Test 2", "Unit 3 test", "Final
+ * exam", a line that begins "Final", "final 60%", "| Final | 30% |", "a test in week 6", "the final is on May 10"):
+ * on their own they are in every handout ("examples", "testing", "the final step", "the final version is due
+ * Friday"), and every document added to a course went to the model, about ten thousand tokens each, to answer "none".
  */
-const NAMES_EXAM = /\b(?:exam(?:ination)?s?|mid-?terms?|finals|quiz(?:zes)?|final (?:exam|test|assessment|paper|retake)|(?:unit|class|written|term|chapter) tests?|tests? \d+)\b|^\s*(?:[-*•]\s*)?(?:final|test)\b\s*[:(–—-]/gim;
+const NAMES_EXAM = new RegExp(
+  [
+    '\\b(?:exam(?:ination)?s?|mid-? ?terms?|finals|quiz(?:zes)?|final (?:exam|test|assessment|paper|retake)|(?:unit|class|written|term|chapter|topic|module|practice|mock|oral) ?\\d{0,2} tests?|tests? \\d+)\\b',
+    // `[ \t]`, not `\s`: across lines a run of blank ones cost quadratic time (40,000 of them, over a second).
+    '^[ \\t]*(?:[-*•|][ \\t]*)?(?:finals?|tests?)\\b[ \\t]*[:(|–—-]',
+    '\\b(?:tests?|final)\\b[\\s:(|–—-]{1,3}\\d{1,3} ?%',
+    // The day follows at once or after a few joining words: any forty characters between them opened the gate on
+    // "the final version of your essay is due Friday".
+    `\\b(?:tests?|final)\\b(?:[ \\t]*\\([^)\\n]{0,30}\\))?(?:[ \\t:,|–—-]+${LEADS_TO_DAY}\\b)*[ \\t:,|–—-]+${WHEN}`,
+  ].join('|'),
+  'gim',
+);
+/** A line of a schedule: "Week 3: The z-transform", "Unit 2 - Limits", "| Chapter 5 | ...". An exam's scope is read against these. */
+const SCHEDULE_LINE = /^[ \t]*(?:[-*•|][ \t]*)?(?:week|wk|lecture|unit|chapter|module|session|class|day)[ \t]*\d{1,2}\b[^\n]{0,200}/gim;
+/** A material up to this size is read whole (as it always was): its schedule and its assessment part may be far apart. */
+const READ_WHOLE = 40_000;
 
 /** The start and the end of the line a place is in, when they are near (text read from a PDF can be one long line). */
 const lineStart = (text: string, at: number) => (at - text.lastIndexOf('\n', at - 1) <= 200 ? text.lastIndexOf('\n', at - 1) + 1 : at);
@@ -69,20 +90,45 @@ export function examPassages(material: string, around = 800, most = 12_000): str
   return pieces.join('\n[…]\n');
 }
 
-/** `passages`: what `examPassages` kept of the material. */
-export async function findExams(chat: ChatTutor, passages: string, topics: { id: string; title: string }[], signal: AbortSignal): Promise<FoundExam[]> {
-  const user = `Course topics, in order:\n${topics.map((t, i) => `${i + 1}. ${t.title} (${t.id})`).join('\n')}\n\nMaterial:\n${passages}`;
+/**
+ * What of a material the exam finder reads, or `null` when it names no exam (no model is asked). A short one goes
+ * whole. Of a long one: the passages that name an exam, then its schedule lines, since "weeks 1-6" means nothing
+ * without the list of weeks.
+ */
+export function examReading(material: string): string | null {
+  const passages = examPassages(material);
+  if (passages === null) return null;
+  if (material.length <= READ_WHOLE) return material.trim();
+  const lines: string[] = [];
+  let room = 12_000;
+  for (const m of material.matchAll(SCHEDULE_LINE)) {
+    const line = m[0].trim();
+    if (passages.includes(line)) continue;
+    if (line.length > room) break;
+    lines.push(line);
+    room -= line.length + 1;
+  }
+  return lines.length ? `${passages}\n[…]\nThe schedule:\n${lines.join('\n')}` : passages;
+}
+
+/** `reading`: what `examReading` kept of the material. */
+export async function findExams(chat: ChatTutor, reading: string, topics: { id: string; title: string }[], signal: AbortSignal): Promise<FoundExam[]> {
+  const user = `Course topics, in order:\n${topics.map((t, i) => `${i + 1}. ${t.title} (${t.id})`).join('\n')}\n\nMaterial:\n${reading}`;
   const { text } = await chat.complete({ system: EXAM_FINDER, user, tier: 'light', purpose: 'exams', signal });
   const json = /\{[\s\S]*\}/.exec(text)?.[0];
   if (!json) return [];
   const parsed = Found.safeParse(JSON.parse(json));
   if (!parsed.success) return [];
+  const exams = parsed.data.exams.flatMap((raw) => {
+    const one = FoundOne.safeParse(raw);
+    return one.success ? [one.data] : [];
+  });
   const byTitle = new Map(topics.map((t) => [t.title.toLowerCase(), t.id]));
   const ids = new Set(topics.map((t) => t.id));
-  return parsed.data.exams.map((e) => ({
+  return exams.slice(0, MOST_EXAMS).map((e) => ({
     title: e.title,
     date: e.date ?? null,
-    scope: e.scope?.trim() ?? '',
-    topicIds: [...new Set(e.covers.map((c) => (ids.has(c) ? c : byTitle.get(c.toLowerCase()))).filter((id): id is string => Boolean(id)))],
+    scope: (e.scope?.trim() ?? '').slice(0, 240),
+    topicIds: [...new Set(e.covers.slice(0, 400).map((c) => (ids.has(c) ? c : byTitle.get(c.toLowerCase()))).filter((id): id is string => Boolean(id)))],
   }));
 }

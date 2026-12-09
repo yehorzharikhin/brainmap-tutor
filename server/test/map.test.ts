@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { hasErrors, validateGraph } from '@brain/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer, loadInputs, readSeed, type BrainServer } from '../src';
-import { examPassages } from '../src/ai/exams';
+import { examPassages, examReading, findExams } from '../src/ai/exams';
 import { scriptedProvider } from '../src/ai/providers/scripted';
 import { publicSeedParsed, resolveConfig } from '../src/config';
 import { extractSource } from '../src/sources';
@@ -270,8 +270,48 @@ describe('map editing on the demo map', () => {
     expect(pieces[1]!.endsWith('The final exam is cumulative.')).toBe(true);
     expect(pieces.join('').length).toBeLessThan(1800);
     expect(examPassages(`${'Unit test 3 covers chapter 2. '.repeat(2000)}`)!.length).toBeLessThanOrEqual(12_000);
-    for (const names of ['Test 2 on Friday', 'Final: 12 May', '- Final — 2027-05-10', 'the written test', 'Finals week', 'Mid-term review', 'Examination rules']) expect(examPassages(names), names).not.toBeNull();
-    for (const none of ['the final step', 'we test the function', 'a contest of examples', 'finally, the latest result']) expect(examPassages(none), none).toBeNull();
+    const named = ['Test 2 on Friday', 'Final: 12 May', '- Final — 2027-05-10', 'the written test', 'Finals week', 'Mid-term review', 'Examination rules', 'Unit 3 Test — 14 March', 'The final is on May 10.', 'First test: 3 October', 'Tests (30%): two during the term', '| Final | 30% | May 10 |', 'There will be a test in week 6.', 'Mid term: 4 March', 'Grading: homework 40%, final 60% on May 10.', 'Chapter 5 test on Friday', 'Practice test next Monday', 'Final retake (weeks 3-3)', 'Final May 10', 'Test Friday', 'Final, May 10', 'The final (cumulative) is on May 10', 'Final 2 May 2026', 'The final is on 2 May at 9:00', '| Assessment | Final | 30% |', 'The test will be held on Monday', 'Tests are on Fridays'];
+    for (const names of named) expect(examPassages(names), names).not.toBeNull();
+    const none = ['the final step', 'we test the function', 'a contest of examples', 'finally, the latest result', 'The test is 99% accurate for a disease with a 1% base rate.', 'the final value on the stack', 'a t-test at the 5% level', 'Test whether the series converges.', 'The final version of your essay is due Friday', 'Use the latest tests from the repository by March 3', 'The final 2 may be skipped.', 'We test the hypothesis on Monday data', 'In the final step, week 3 material is reused', 'The final chapter, due May 10, covers waves'];
+    // A run of blank lines costs no time (it was quadratic: 40,000 of them took over a second).
+    const began = performance.now();
+    expect(examPassages(`${'\n'.repeat(100_000)}nothing here`)).toBeNull();
+    expect(performance.now() - began).toBeLessThan(500);
+    for (const text of none) expect(examPassages(text), text).toBeNull();
+  });
+
+  it('S-183: a syllabus reaches the exam finder with its schedule, so "weeks 1-6" can be read against the weeks', () => {
+    const weeks = ['Sampling', 'Aliasing', 'The z-transform', 'FIR filters', 'IIR filters', 'The DFT', 'Windowing', 'Spectral estimation', 'Multirate processing', 'Filter banks', 'Adaptive filters', 'Review'];
+    const schedule = weeks.map((title, i) => `Week ${i + 1}: ${title} — reading: chapter ${i + 1}; problem set ${i + 1} due the Monday after.`).join('\n');
+    const policies = (times: number) => `Course policies. ${'Late work loses ten percent a day; collaboration on problem sets is fine, copying is not. '.repeat(times)}`;
+    const assessment = 'Midterm (weeks 1-6), 2027-03-04\nFinal exam (weeks 1-12), 2027-05-10';
+    // A short one goes whole: the schedule and the assessment part are sections apart.
+    const short = `# Signals 2\n\n## Schedule\n${schedule}\n\n## Policies\n${policies(25)}\n\n## Assessment\n${assessment}\n`;
+    expect(short.length).toBeLessThan(40_000);
+    expect(examReading(short)).toBe(short.trim());
+    // A long one: the passages that name an exam, then every line of the schedule, and little else.
+    const long = `# Signals 2\n\n## Schedule\n${schedule}\n\n## Policies\n${policies(600)}\n\n## Assessment\n${assessment}\n`;
+    expect(long.length).toBeGreaterThan(50_000);
+    const reading = examReading(long)!;
+    expect(reading).toContain(assessment);
+    for (let i = 0; i < weeks.length; i++) expect(reading).toContain(`Week ${i + 1}: ${weeks[i]}`);
+    expect(reading.length).toBeLessThan(4000);
+    // Nothing names an exam: nothing is read, whatever the schedule.
+    expect(examReading(`## Schedule\n${schedule}\n\n${policies(30)}`)).toBeNull();
+  });
+
+  it('S-183: a long list of exams is cut, not refused: a ninth exam, or one long title, used to lose them all', async () => {
+    const answer = (exams: unknown[]) => ({ complete: async () => ({ text: `Here they are:\n${JSON.stringify({ exams })}` }) }) as never;
+    const topics = [{ id: 'limits', title: 'Limits' }, { id: 'series', title: 'Series' }];
+    const quizzes = Array.from({ length: 9 }, (_, i) => ({ title: `Quiz ${i + 1}`, date: `2027-02-0${i + 1}`, covers: ['limits'] }));
+    const found = await findExams(answer(quizzes), 'Quiz 1 ...', topics, AbortSignal.timeout(5000));
+    expect(found.map((e) => e.title)).toEqual(quizzes.slice(0, 8).map((q) => q.title));
+    // One entry that cannot be read is left out, a long title is cut, a topic is found by its title too.
+    const mixed = await findExams(answer([{ title: 'Midterm', covers: ['limits', 'Series', 'nothing'] }, { date: '2027-05-10' }, { title: `Final ${'x'.repeat(200)}`, scope: 'weeks 1-12', covers: 'all' }]), 'Midterm ...', topics, AbortSignal.timeout(5000));
+    expect(mixed).toHaveLength(2);
+    expect(mixed[0]).toEqual({ title: 'Midterm', date: null, scope: '', topicIds: ['limits', 'series'] });
+    expect(mixed[1]).toMatchObject({ scope: 'weeks 1-12', topicIds: [] });
+    expect(mixed[1]!.title).toHaveLength(120);
   });
 
   it('S-226: Canvas material brings its dated exams in without a model, in a draft and added later', async () => {

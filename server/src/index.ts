@@ -30,7 +30,7 @@ import { registerMapRoutes, type MapEvent } from './routes-map';
 import { registerFileRoutes } from './routes-files';
 import { TopicFiles } from './topic-files';
 import { MapEditor } from './mapedit';
-import { examPassages, findExams } from './ai/exams';
+import { examReading, findExams } from './ai/exams';
 import { canvasExamsIn } from './sources/canvas';
 import { Courses } from './courses';
 import { registerTutorRoutes, type TutorEvent } from './routes-tutor';
@@ -261,11 +261,11 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
     const fromCanvas = canvasExamsIn(body.data.text).map((e) => ({ ...e, scope: '', topicIds: [] }));
     let exams = fromCanvas.length ? courses.mergeExams(request.params.id, fromCanvas) : { added: [] as string[], updated: [] as string[] };
     const course = courses.list().find((c) => c.id === request.params.id);
-    const passages = course ? examPassages(body.data.text) : null;
-    if (course && passages) {
+    const reading = course ? examReading(body.data.text) : null;
+    if (course && reading) {
       try {
         const titles = new Map(store.graph().topics.map((x) => [x.id, x.title]));
-        const found = await findExams(chat, passages, course.topicIds.map((id) => ({ id, title: titles.get(id) ?? id })), AbortSignal.timeout(90_000));
+        const found = await findExams(chat, reading, course.topicIds.map((id) => ({ id, title: titles.get(id) ?? id })), AbortSignal.timeout(90_000));
         const more = courses.mergeExams(course.id, found);
         const added = [...exams.added, ...more.added];
         exams = { added, updated: [...new Set([...exams.updated, ...more.updated])].filter((x) => !added.includes(x)) };
