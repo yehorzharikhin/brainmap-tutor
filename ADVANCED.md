@@ -132,7 +132,7 @@ Developer mode shows each turn's numbers.
 | Variable | Default | Meaning |
 |---|---|---|
 | `BRAIN_PRIVATE_DIR` | `./private` | Your data directory |
-| `PORT`, `HOST` | `4747`, `127.0.0.1` | Where the server listens |
+| `PORT`, `HOST` | `4747`, `127.0.0.1` | Where the server listens. On `127.0.0.1` Brain answers only requests addressed to `localhost`, `127.0.0.1` or `[::1]`; to reach it under another name or from another device, set `HOST` (for example `0.0.0.0`), which opens it to your network: there is no password |
 | `BRAIN_DEMO=1` | off | Force demo data |
 | `BRAIN_DEMO_DATA` | `.demo-data/` | Demo database and notes |
 | `BRAIN_VAULT_DIR` | `<private>/vault` | Notes folder |

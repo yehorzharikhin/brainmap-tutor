@@ -77,7 +77,7 @@ export const verifyByFetch: Verify = async (url, signal) => {
   }
 };
 
-/** A link worth checking at all: http(s), a real host, no credentials, not this machine. */
+/** A link worth checking at all: http(s), a real host, no credentials, not this machine or its own network. */
 export function plausibleUrl(raw: string): string | null {
   let url: URL;
   try {
@@ -87,7 +87,7 @@ export function plausibleUrl(raw: string): string | null {
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
   if (url.username || url.password) return null;
-  if (!/\./.test(url.hostname) || /^(localhost|127\.|10\.|192\.168\.|0\.|\[)/.test(url.hostname)) return null;
+  if (!/\./.test(url.hostname) || /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|\[)/.test(url.hostname) || /\.(local|localhost|internal)$/.test(url.hostname)) return null;
   return url.toString();
 }
 

@@ -12,6 +12,7 @@ import { openDb } from './db/open';
 import * as schema from './db/schema';
 import { eq } from 'drizzle-orm';
 import { EditError, Editor, type EditResult } from './edits';
+import { registerGuard } from './guard';
 import { loadInputs } from './inputs';
 import { brainTools } from '@brain/core';
 import { BudgetError, ChatTutor } from './ai/chat';
@@ -143,6 +144,8 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
   if (options.reapplyInputs) store.reapplyInputs(inputs);
 
   const app = Fastify({ logger: options.logger ?? false });
+  // Before anything else: only Brain's own page on this computer is answered (guard.ts).
+  registerGuard(app, config.host);
   await app.register(fastifyWebsocket);
 
   const sockets = new Set<{ send(data: string): void; readyState: number }>();

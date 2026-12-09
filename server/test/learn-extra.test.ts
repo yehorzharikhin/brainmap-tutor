@@ -79,6 +79,9 @@ describe('materials for extra learning (S-231)', () => {
   it('checks links before they count', () => {
     expect(plausibleUrl('javascript:alert(1)')).toBeNull();
     expect(plausibleUrl('http://localhost:4747/api/graph')).toBeNull();
+    // The links come from the model: none may point into the learner's own network.
+    for (const inside of ['http://172.16.0.1/', 'http://172.31.255.1/x', 'http://169.254.169.254/latest', 'http://192.168.1.1/', 'http://10.0.0.2/', 'http://printer.local/', 'http://[::1]/']) expect(plausibleUrl(inside), inside).toBeNull();
+    expect(plausibleUrl('https://172.15.0.1/')).not.toBeNull();
     expect(plausibleUrl('https://user:pw@example.org/x')).toBeNull();
     expect(plausibleUrl('https://ocw.mit.edu/courses/18-06')).toBe('https://ocw.mit.edu/courses/18-06');
     expect(sameUrl('https://www.youtube.com/watch?v=1&utm_source=x', 'https://youtube.com/watch?v=1')).toBe(true);

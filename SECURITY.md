@@ -1,7 +1,9 @@
 # Security
 
-Brain runs on your computer and listens on `127.0.0.1` only. It has no
-servers, accounts or telemetry of its own. What it holds is yours: your map,
+Brain runs on your computer and listens on `127.0.0.1` only. It answers its
+own page there and nothing else: a request that does not name this computer,
+or that another site's page sent, is refused. It has no servers, accounts or
+telemetry of its own. What it holds is yours: your map,
 notes and chats in `private/`, and any API key you pasted, in
 `private/.env`. The AI you connect receives the parts of that a lesson needs.
 
