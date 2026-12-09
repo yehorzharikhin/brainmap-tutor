@@ -224,5 +224,16 @@ for (const size of [
     const last = aside.getByRole('button', { name: new RegExp(`^chapter-14-${size.width}\\.md`) });
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport();
+    // S-307: on a phone the strip of conversation beside the panel is veiled, and a tap there closes the panel; on a
+    // wide screen the conversation beside the panel stays in use.
+    const veil = page.locator('.learn-veil');
+    if (size.width <= 640) {
+      await expect(veil).toBeVisible();
+      await page.mouse.click(Math.max(4, box.x / 2), size.height / 2);
+      await expect(aside).toBeHidden();
+      await expect(veil).toBeHidden();
+    } else {
+      await expect(veil).toBeHidden();
+    }
   });
 }

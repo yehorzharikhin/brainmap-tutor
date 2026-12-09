@@ -1042,6 +1042,8 @@ export function LearnScreen() {
       data-aside-over={(rightOpen && aside.over) || undefined}
       style={{ '--aside-w': `${aside.width}px`, '--aside-col': `${aside.column}px` } as React.CSSProperties}
     >
+      {/* On a phone a panel lies over the conversation: the strip left beside it is veiled, and a tap there closes the panel (S-307). */}
+      <button type="button" className="learn-veil" aria-label="Close the panel" tabIndex={-1} hidden={!(left || rightOpen)} onClick={() => toggle(left ? 'left' : 'right')} />
       <nav className="learn-threads" aria-label="Chats" hidden={!left}>
         <h2 className="learn-aside-h">
           Chats

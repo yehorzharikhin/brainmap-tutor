@@ -1,5 +1,10 @@
 /* 6C-3 (S-210, S-213), loaded after today.css: Learn's edges, the plain thread list, the exam workspace. */
 
+/* Only a phone veils the conversation beside an open panel (phone.css). */
+.learn-veil {
+  display: none;
+}
+
 /* The panels' switches: at the two edges, quiet until pointed at. */
 .learn-edge {
   position: absolute;

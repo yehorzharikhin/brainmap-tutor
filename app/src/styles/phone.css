@@ -141,6 +141,27 @@
     background: var(--bg);
   }
 
+  /* Beside an open panel a strip of the conversation stayed in view: half words, half of Send. It is veiled like the
+     ground under a dialog, and a tap on it closes the panel. */
+  .learn-veil:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    border: 0;
+    padding: 0;
+    background: color-mix(in oklab, var(--bg) 94%, transparent);
+  }
+
+  /* A cluster you know nearly all of: the short line, so it stands between the map key and the zoom. */
+  .cluster-next-long {
+    display: none;
+  }
+
+  .cluster-next-short {
+    display: inline;
+  }
+
   /* My courses hangs from the row of views, not from its own word: from the word it ran 90 px past the right edge
      and the page scrolled sideways. */
   .map-top .courses {

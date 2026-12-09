@@ -161,7 +161,15 @@ function ClusterActions({ graph, clusterId }: { graph: GraphView; clusterId: str
   return (
     <span className="cluster-actions">
       <button className="text-button" onClick={() => useMapEdit.getState().openComposer('grow', { id: cluster.id, name: cluster.name })} title={share >= 0.8 ? 'You know most of this cluster' : 'Ask your model for the next topics here'}>
-        {share >= 0.8 ? 'Nearly all known: what comes next?' : 'What comes next'}
+        {share >= 0.8 ? (
+          <>
+            {/* The long line ran under the map key and the zoom on a phone (S-307): the short one stands there. */}
+            <span className="cluster-next-long">Nearly all known: what comes next?</span>
+            <span className="cluster-next-short">What comes next?</span>
+          </>
+        ) : (
+          'What comes next'
+        )}
       </button>
       <label className="move-to">
         <span className="visually-hidden">Move {cluster.name} to another domain</span>

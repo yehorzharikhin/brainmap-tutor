@@ -309,6 +309,10 @@
   font-size: 12.5px;
 }
 
+.cluster-next-short {
+  display: none;
+}
+
 .move-to select {
   field-sizing: content;
   appearance: none;
