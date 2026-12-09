@@ -111,8 +111,14 @@ export class TopicFiles {
     return join(this.dir, `${file.id}.${ext}`);
   }
 
-  private textPath(id: string): string {
-    return join(this.dir, `${id}.txt`);
+  /**
+   * Where the text read from a file is kept. Beside the file under a name of its own: as `<id>.txt` it was the same
+   * file as an uploaded .txt, whose bytes it then replaced (cut at the reading limit). Texts kept before that are
+   * still found under the old name.
+   */
+  private textPath(id: string, forWriting = false): string {
+    const own = join(this.dir, `${id}.text.txt`);
+    return forWriting || existsSync(own) ? own : join(this.dir, `${id}.txt`);
   }
 
   /** Keep an uploaded file and the text read from it (none for a picture: it is shown as it is). */
@@ -136,7 +142,7 @@ export class TopicFiles {
     const file: TopicFile = { id: randomUUID(), topicId, name: named, kind, mime, size: input.bytes.length, chars: text.length, ...(pages ? { pages } : {}), ...(truncated ? { truncated } : {}), addedAt: new Date().toISOString() };
     if (!existsSync(this.dir)) mkdirSync(this.dir, { recursive: true });
     writeFileSync(this.path(file), input.bytes);
-    if (text) writeFileSync(this.textPath(file.id), text);
+    if (text) writeFileSync(this.textPath(file.id, true), text);
     return this.keep(file);
   }
 
@@ -170,7 +176,7 @@ export class TopicFiles {
     };
     if (page?.text) {
       if (!existsSync(this.dir)) mkdirSync(this.dir, { recursive: true });
-      writeFileSync(this.textPath(file.id), page.text);
+      writeFileSync(this.textPath(file.id, true), page.text);
     }
     return this.keep(file);
   }
@@ -197,7 +203,7 @@ export class TopicFiles {
     const all = this.all();
     this.save({ ...all, [file.topicId]: (all[file.topicId] ?? []).filter((f) => f.id !== id) });
     if (file.kind !== 'link') rmSync(this.path(file), { force: true });
-    rmSync(this.textPath(id), { force: true });
+    for (const name of [`${id}.text.txt`, `${id}.txt`]) rmSync(join(this.dir, name), { force: true });
     return file;
   }
 }

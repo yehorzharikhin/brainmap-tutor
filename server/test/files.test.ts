@@ -112,6 +112,20 @@ describe('a topic’s files (S-227) and the cheat sheet’s options and Word fil
     expect((await server.app.inject({ url: `/api/topics/${topic}/files` })).json().files).toHaveLength(3);
   });
 
+  it('keeps a text file as it was uploaded, beside the text read from it (the text replaced the file, cut short)', async () => {
+    const body = Buffer.from(`${'A line of notes that is forty chars long.\n'.repeat(3200)}The last line.`);
+    const txt = await upload('arrays-hashing', 'notes.txt', 'text/plain', body);
+    expect(txt.statusCode, txt.body).toBe(200);
+    const { id, chars } = txt.json().file;
+    expect(chars).toBeLessThan(body.length);
+    const raw = await server.app.inject({ url: `/api/files/${id}` });
+    expect(raw.rawPayload.equals(body)).toBe(true);
+    expect((await server.app.inject({ url: `/api/files/${id}/text` })).json().text.length).toBe(chars);
+    const kept = join(dir, 'attachments', 'files');
+    expect((await server.app.inject({ method: 'DELETE', url: `/api/files/${id}` })).json().ok).toBe(true);
+    expect(readdirSync(kept).filter((f) => f.startsWith(id))).toEqual([]);
+  });
+
   it('keeps a link even when its page cannot be read, and says why', async () => {
     const res = await server.app.inject({ method: 'POST', url: '/api/topics/arrays-hashing/files/link', payload: { url: 'http://127.0.0.1:9/nothing-here' } });
     expect(res.statusCode, res.body).toBe(200);

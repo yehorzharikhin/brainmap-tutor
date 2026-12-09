@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -188,6 +188,15 @@ describe('help that stays on this computer (S-122, S-123)', () => {
       expect(body.issueUrl).toMatch(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/new\?title=The%20map%20jumps/);
       expect(decodeURIComponent(body.issueUrl)).toContain('Diagnostics');
     }
+    // A real screenshot is a megabyte or two (the server's usual limit for a request refused it), and may be a GIF.
+    const large = await call('POST', '/api/feedback', { text: 'With a large picture.', screenshot: { mime: 'image/gif', data: Buffer.alloc(2 * 1024 * 1024, 7).toString('base64') } });
+    expect(large.status).toBe(200);
+    expect(statSync(large.body.picture).size).toBe(2 * 1024 * 1024);
+    expect(large.body.picture.endsWith('.gif')).toBe(true);
+    // Past six megabytes it is refused in words that say why.
+    const huge = await call('POST', '/api/feedback', { text: 'Too large.', screenshot: { mime: 'image/png', data: 'A'.repeat(8_000_001) } });
+    expect(huge.status).toBe(400);
+    expect(huge.body.error).toContain('too large');
     const plain = (await call('POST', '/api/feedback', { text: 'No diagnostics please', diagnostics: false })).body;
     expect(readFileSync(plain.file, 'utf8')).not.toContain('## Diagnostics');
   });

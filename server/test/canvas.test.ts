@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { canvasByProbe, canvasCourse, canvasExams, canvasExamsIn, canvasHome, canvasTokenName, CanvasTokenNeeded, fetchCanvasCourse } from '../src/sources/canvas';
 import { chatShare, fetchChatShare, shareData, unflatten } from '../src/sources/chatshare';
 import { fetchYoutube, playlistVideos, youtubeTarget } from '../src/sources/youtube';
+
+// Canvas sends its times in UTC and Brain shows the day on the learner's computer: one zone for every run.
+beforeAll(() => vi.stubEnv('TZ', 'America/Chicago'));
+afterAll(() => vi.unstubAllEnvs());
 
 /** A Canvas that answers its API only with the right token, and has no public syllabus. */
 function fakeCanvas(token = 'good-token-123'): typeof fetch {
@@ -41,6 +45,14 @@ describe('a Canvas course site (S-182)', () => {
     expect(page.note).toBe('1 module and 2 assignments from school.instructure.com');
     // S-226: the dated exam is written out so it can be read back without a model; the undated Final is left to the model.
     expect(canvasExamsIn(page.text)).toEqual([{ title: 'Midterm', date: '2027-03-04' }]);
+  });
+
+  it('reads a Canvas time as the day it is here: a deadline late in the evening is not the next day', () => {
+    // 23:59 on the 9th in Chicago is 05:59 on the 10th in UTC, which is what Canvas sends.
+    expect(canvasExams([{ name: 'Midterm 2', due_at: '2027-03-10T05:59:00Z' }, { name: 'Final exam', due_at: '2027-05-10' }, { name: 'Test 3', due_at: 'soon' }])).toEqual([
+      { title: 'Midterm 2', date: '2027-03-09' },
+      { title: 'Final exam', date: '2027-05-10' },
+    ]);
   });
 
   it('S-226: takes the assignments that are plainly exams, with their dates', () => {

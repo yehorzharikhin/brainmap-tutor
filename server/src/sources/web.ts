@@ -65,7 +65,14 @@ export async function fetchPage(address: string, doFetch: typeof fetch = fetch):
   const bytes = Buffer.from(await res.arrayBuffer());
   if (bytes.length > MAX_BYTES) throw new SourceError('That page is larger than 6 MB. Save the part you need and attach it.');
   const type = (res.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
-  const fileName = decodeURIComponent(url.pathname.split('/').filter(Boolean).at(-1) ?? '') || url.host;
+  // A stray % in the address ("100%_done") cannot be decoded: the name is then taken as written.
+  const last = url.pathname.split('/').filter(Boolean).at(-1) ?? '';
+  let fileName = last || url.host;
+  try {
+    fileName = decodeURIComponent(last) || url.host;
+  } catch {
+    // kept as written
+  }
 
   if (type === 'application/pdf' || /\.pdf$/i.test(url.pathname)) {
     const out = await extractSource({ name: /\.pdf$/i.test(fileName) ? fileName : `${fileName}.pdf`, type: 'application/pdf', bytes });

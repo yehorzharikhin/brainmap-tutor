@@ -24,6 +24,10 @@ describe('a website as a source (S-111)', () => {
     expect(out.note).toMatch(/^about \d+ words from example\.edu$/);
   });
 
+  it('reads a page whose address has a stray percent sign (it answered with a server error)', async () => {
+    for (const address of ['https://example.com/progress/100%_done', 'https://example.com/caf%E9']) expect((await fetchPage(address, page(COURSE))).kind, address).toBe('web');
+  });
+
   it('says why when a page cannot be read', async () => {
     await expect(fetchPage('ftp://example.edu/x')).rejects.toThrow('Only http and https');
     await expect(fetchPage('https://canvas.example.edu', page('', { status: 403 }))).rejects.toThrow('is behind a sign-in');

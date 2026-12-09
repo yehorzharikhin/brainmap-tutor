@@ -208,6 +208,8 @@ export function registerHelpRoutes(app: FastifyInstance, { store, chat, config, 
   // Whether Send delivers it to the author (a form link is set), or only keeps it here.
   app.get('/api/feedback/config', async () => ({ canSend: formRequest(formLink(), 'x', '') !== null }));
 
+  /** A picture of six megabytes, as base64. */
+  const PICTURE_CHARS = 8_000_000;
   const FeedbackBody = z.object({
     text: z.string().trim().min(1).max(8000),
     page: z.string().max(200).optional(),
@@ -216,13 +218,17 @@ export function registerHelpRoutes(app: FastifyInstance, { store, chat, config, 
     webdriver: z.boolean().optional(),
     diagnostics: z.boolean().default(true),
     /** A picture the learner attached (a screenshot), as base64. */
-    screenshot: z.object({ mime: z.enum(['image/png', 'image/jpeg', 'image/webp']), data: z.string().max(8_000_000) }).optional(),
+    screenshot: z.object({ mime: z.enum(['image/png', 'image/jpeg', 'image/webp', 'image/gif']), data: z.string().max(PICTURE_CHARS) }).optional(),
   });
 
   /** Feedback is written to a file next to the learner's data. Brain sends nothing anywhere; the issue link only opens a draft in the browser. */
-  app.post('/api/feedback', async (request, reply) => {
+  // The body may hold a picture: the server's usual megabyte refused one of 0.75 MB and up with 'Payload Too Large'.
+  app.post('/api/feedback', { bodyLimit: 32 * 1024 * 1024 }, async (request, reply) => {
     const body = FeedbackBody.safeParse(request.body);
-    if (!body.success) return reply.code(400).send({ error: 'Write a few words first.' });
+    if (!body.success) {
+      const picture = body.error.issues.some((i) => i.path[0] === 'screenshot');
+      return reply.code(400).send({ error: picture ? 'That picture is too large to keep with the feedback (6 MB at most), or not a PNG, JPEG, GIF or WebP.' : 'Write a few words first.' });
+    }
     const dir = join(config.demo || !config.dataDir ? dirname(config.dbPath) : config.dataDir, 'feedback');
     mkdirSync(dir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);

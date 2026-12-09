@@ -89,7 +89,16 @@ async function getJson<T>(doFetch: Fetch, url: string, token: string): Promise<T
 }
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : '');
+/**
+ * The calendar day of a Canvas time on this computer. Canvas sends UTC, and the day cut from that put a deadline of
+ * 23:59 on the next day for everyone west of Greenwich.
+ */
+const day = (iso: string | null | undefined) => {
+  if (!iso) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const at = new Date(iso);
+  return Number.isNaN(at.getTime()) ? '' : at.toLocaleDateString('en-CA');
+};
 
 /**
  * S-226: the assignments (Canvas lists its quizzes among them) that are plainly exams: the name says
