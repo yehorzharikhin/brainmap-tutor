@@ -136,7 +136,7 @@ export function TopBar() {
           <Elapsed session={session} />
         </button>
       )}
-      {session && <IconButton name="stop" size={12} className="bar-session-end" label="End this session" onClick={() => void api.closeSession()} />}
+      {session && <IconButton name="stop" size={12} className="bar-session-end" label="Stop this session without saving" onClick={() => void api.closeSession()} />}
       <div className="bar-tools">
         <LearnerMark />
         <AiStatus />

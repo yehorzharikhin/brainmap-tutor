@@ -57,7 +57,18 @@ as an app note.
   (`foldedDocuments`), where later summaries leave it cached. Before, a large
   document made the thread fold on every turn, and the fold then lost it. A
   fold also has to take a quarter of the limit out of the history, or it does
-  not run.
+  not run. A document is read whole only in the session it was attached in,
+  and a chat carries at most `MAX_ATTACHED_CHARS` of their text, the newest
+  first (`carriedDocuments`); any other is a line that names it and says its
+  text is not sent again, so the tutor asks for it instead of guessing.
+  Without that a sheet rode into every later session of the chat until a fold
+  happened to take its message.
+- The context is part of the prefix, so it changes only where the prefix is
+  written again anyway: a session kickoff, a fresh start, another provider,
+  and after an hour without a message (the cache is gone by then). An End turn
+  clears it for the next turn. The tutor's replies in the history keep their
+  last 500 characters when clipped: the question the learner answers next
+  stood there.
 - The tool list comes first in the prefix, so every turn of a thread offers the
   same tools, the end turn included (it dropped the course lookup until
   2026-12-08 and wrote the whole thread again). `server/test/token-budget.test.ts`

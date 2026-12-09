@@ -70,6 +70,9 @@ describe('brain mcp server', () => {
     const record = tools.find((t) => t.name === 'record_session')!;
     expect(record.inputSchema.required).toEqual(expect.arrayContaining(['topicId', 'type', 'levelAfter']));
     expect(Object.keys(record.inputSchema.properties ?? {})).toEqual(expect.arrayContaining(['misconceptions', 'prereqCalibrations', 'styleNotes']));
+    // The terminal tutor is told how to end a session that showed too little: the field alone said nothing.
+    expect((record.inputSchema.properties as Record<string, { description?: string }>).untested!.description).toContain('too little to judge a level');
+    expect(record.description).toContain('untested: true');
   });
 
   it('runs a whole session: pick, context, start, record, note, feedback', async () => {

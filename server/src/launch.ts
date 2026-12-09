@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { accessSync, constants } from 'node:fs';
 import { delimiter, join } from 'node:path';
 
-export const LAUNCH_ACTIONS = ['learn', 'quiz', 'review', 'know', 'calibrate', 'visualize', 'today', 'next'] as const;
+export const LAUNCH_ACTIONS = ['learn', 'quiz', 'review', 'know', 'calibrate', 'today', 'next'] as const;
 export type LaunchAction = (typeof LAUNCH_ACTIONS)[number];
 
 /** The slash command for an action. Built here, from validated parts, never from free text. */

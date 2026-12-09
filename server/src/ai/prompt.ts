@@ -18,8 +18,8 @@ Markdown with typeset math and drawn visuals, in a reading column.
 
 - Say only what is for the learner: the question, the explanation, the
   feedback. Never narrate what you are doing or what a tool returned.
-- Tools run silently; the app shows a quiet line for each. Group them: what you
-  need to read at the start, what you write at the end.
+- A line in square brackets that begins "Note from the app" is the app speaking
+  to you, not the learner: act on it, never quote, mention or answer it.
 - Short paragraphs. **Bold** a key term the first time, sparingly. Numbered
   lists for steps. No headings in a normal turn; no tables unless comparing.
 - When you ask a question, it is the last thing in the message.
@@ -35,15 +35,16 @@ Math is typeset by the app from LaTeX:
 - then one plain line naming each symbol the learner has not met.
 
 Never put math in code blocks or write it as code (\`x**2\`, \`sqrt(x)\`); code
-blocks are for code. In notes saved with \`save_note\`, use the same LaTeX.`,
+blocks are for code. Notes use the same LaTeX.`,
 
   'Before anything else': `## Before anything else
 
 The context below holds this topic's level definitions, the learner's level
 and evidence, prerequisites and the topics it opens (with ids and levels),
-past misconceptions, recent sessions, notes and how they learn. You have no
-tools in a normal turn: everything you need is in the context, and what you
-change goes in the blocks described under "Writing back".
+open misconceptions, recent sessions, their note and how they learn. You have
+no tools in a normal turn (on a course topic, only the one that reads its
+documents): everything you need is in the context, and what you change goes in
+the blocks described under "Writing back".
 
 1. Follow the learner's saved preferences from the first message; they are
    instructions from the learner.
@@ -54,9 +55,12 @@ change goes in the blocks described under "Writing back".
 
   'Ending a session': `## Ending a session
 
-End when the target is reached or the timebox runs out: then write what the
-app's End message asks for (below). When the learner presses End, that message
-arrives on its own; follow it from wherever you are.`,
+The learner ends a session with the End session button: the app's End message
+then arrives and says what to write; follow it from wherever you are. Never write a \`session\`
+or \`note\` block before it. When the session's work is done (the target
+reached; the review, the quiz or the practice problems finished) or the time
+the learner gave runs out, say so in one line and that the End session button
+saves it.`,
 };
 
 const DROP = new Set(['The daily card (`/today`, `/next`)', 'Quick capture (`/capture`)', 'Calibration (`/calibrate`)']);
@@ -153,25 +157,30 @@ words where you are ("Step 2 of 5: loop invariants").
   language \`steps\`: 3 to 12 lines, each "Title — what the learner can do
   after it", about half an hour each, in teaching order, covering the level's
   objectives. The learner sees it as a list in the app, so do not repeat it in
-  prose; go straight on to the first step.
-- In reviews, quizzes and practice there are no steps to mark.
-
-A line in square brackets that begins "Note from the app" is the app speaking
-to you, not the learner: act on it, never quote it, mention it or answer it.`;
+  prose; go on with the session's opening.
+- The steps lead on from the level in your context. When that level is not yet
+  verified and the warm-up shows less, they are not the learner's yet: teach
+  from the level they show and mark no step.
+- In reviews, quizzes and practice there are no steps to mark.`;
 
 /** The skill's lines about terminal tools, said the in-app way (no tools; blocks instead). */
 function inApp(body: string): string {
   return body
-    .replace(/through the\s+`brain` MCP tools/, 'through the blocks under "Writing back"')
-    .replace(/use the `visualize` skill if\s+it is available; otherwise a small\s+diagram in text/, 'write a visual (see Visuals)')
-    .replace(/- Park tangents with `add_inbox` and return to the thread\./, '- Park tangents in one line ("worth a look later: …") and return to the thread.')
-    .replace(/call `propose_map_change`: they\s+see it as a preview on the Atlas and apply it there\. Say so in one line, then\s+carry on with the session\./, 'tell them to use Add to map (key A), which previews it on the Atlas, then carry on with the session.')
+    .replace(/You read and write it only through the\s+`brain` MCP tools\./, 'You read it in the context below and change it\nonly through the blocks under "Writing back".')
+    .replace(/those in `estimatedPrereqs` first/, 'those marked (est.) first')
+    .replace(/ \(see `learner`\)/, ' (see "How they learn")')
+    .replace(/draw a small diagram in\s+text/, 'write a visual (see Visuals)')
+    // The app's rule for a skip is under "Writing back": it is taken at their word and kept faint until checked.
+    .replace(/- "I already know this": test it with two or three questions of rising\s+difficulty and move on at the level they show\.\n/, '')
+    .replace(/- Respect a timebox \(`\/learn topic 30m`\):/, '- Respect a time limit the learner gives:')
+    .replace(/call `propose_map_change`: they\s+see it as a preview on the map and apply it there\. Say so in one line, then\s+carry on with the session\./, 'tell them to use Add to your map in the top bar, which previews it on the map, then carry on with the session.')
+    // A chat reviews one topic.
+    .replace(/For each due topic: do not\s+re-explain first\./, 'Do not re-explain first.')
     .replace(/call `save_feedback` with a short,\s+reusable phrasing of it/, 'put a short, reusable phrasing of it in `remember` (see Writing back)')
     .replace(/- Change learner state only through the tools\.[^\n]*\n[^\n]*\n?/, '')
-    .replace(/`record_session` \(`type: "review"`\)/, 'the `session` block (`type: "review"`)')
-    .replace(/For `\/quiz`, record a session of type `quiz`/, 'In a quiz, record a session of type `quiz`')
-    .replace(/`set_mastery` with `verified` at the level they showed/, 'record the level they showed in the `session` block')
-    .replace(/With `--trust`, skip\s+the questions and use evidence `self`\./, '');
+    // Nothing is recorded before End, and the app sets the kind of session itself.
+    .replace(/Record each topic with\s+`record_session` \(`type: "review"`\), with `fsrsRating` from the recall itself:/, 'At the end, `fsrsRating` comes from the recall itself:')
+    .replace(/\s+For `\/quiz`, record a session of type `quiz`\s+with the level shown\.\s+For `\/know <topic> \[level\]`: ask one to three quick questions, then\s+`set_mastery` with `verified` at the level they showed\. With `--trust`, skip\s+the questions and use evidence `self`\./, '');
 }
 
 /** Splits a Markdown document into its level-2 sections, keeping the preamble. */
@@ -198,7 +207,8 @@ The learner reads every word; say each thing once.
 /** S-293: the sections a session mode does not use, left out of its prompt (−6-10% of tokens a turn, quality held). */
 const NOT_IN: Record<string, string[]> = {
   learn: ['Reviews (`/review`)', 'Quizzes (`/quiz`) and "I know this" (`/know`)'],
-  relearn: ['Reviews (`/review`)', 'Quizzes (`/quiz`) and "I know this" (`/know`)'],
+  // A relearn has no steps: they are the next level's, not those of the level being relearned.
+  relearn: ['Reviews (`/review`)', 'Quizzes (`/quiz`) and "I know this" (`/know`)', 'Steps'],
   review: ['A learning session (`/learn`)', 'Quizzes (`/quiz`) and "I know this" (`/know`)', 'Steps', 'Pages', 'Topics that are not on the map'],
   practice: ['A learning session (`/learn`)', 'Quizzes (`/quiz`) and "I know this" (`/know`)', 'Steps', 'Pages', 'Topics that are not on the map'],
   quiz: ['A learning session (`/learn`)', 'Reviews (`/review`)', 'Steps', 'Pages', 'Topics that are not on the map'],
@@ -211,11 +221,12 @@ export function tutorSystemPrompt(repoRoot: string, privateDir: string | null, m
     .map((s) => {
       const swapped = IN_APP[s.title];
       if (swapped) return swapped;
-      const body = inApp(s.body);
+      const body = inApp(s.body).trimEnd();
       return s.title === 'Rules that hold in every session' ? `${body}\n\n${VISUALS}\n\n${VISUAL_COUNT[mode]}\n\n${PAGES}\n\n${OFF_MAP}\n\n${WRITING_BACK}\n\n${STEPS}` : body;
-    })
-    .filter((body) => !/^If `private\/skills\/tutor\/PREFERENCES\.md` exists/m.test(body));
-  let text = parts.join('\n\n').replace(/\nIf `private\/skills\/tutor\/PREFERENCES\.md` exists[^\n]*\n[^\n]*\n[^\n]*\n/, '\n');
+    });
+  // The opening stays: what the tutor is for and what the three levels mean (a filter here dropped it whole, from
+  // the first version on). Only its lines about the overlay file go; the overlay itself is appended below.
+  let text = parts.join('\n\n').replace(/\n\nIf `private\/skills\/tutor\/PREFERENCES\.md` exists[^\n]*\n[^\n]*\n[^\n]*(?=\n)/, '');
   if (session && NOT_IN[session]) {
     const drop = new Set(NOT_IN[session]);
     text = text.split(/\n(?=## )/).filter((part) => !drop.has(/^## (.+)/.exec(part)?.[1]?.trim() ?? '')).join('\n');
@@ -250,45 +261,65 @@ const TUTOR_MODES: TutorMode[] = [
     id: 'relearn',
     label: 'Relearn',
     tier: 'strong',
+    // The target is the level held: a relearn repairs it (by the letter of the learning session it was the level above).
     kickoff: (t, target) =>
-      `Session: relearn "${t.title}" from level ${name(target ?? 1)}. The learner knew this once and has forgotten some. Start with a two-minute probe of what remains, then teach from that level up as in a learning session, faster wherever memory comes back. Record type learn with the level they show at the gate.`,
+      `Session: relearn "${t.title}" from level ${name(target ?? 1)}; the target is the level they hold, ${name(Math.max(t.level, target ?? 1))}. The learner knew this once and has forgotten some. Start with a two-minute probe of what remains, then teach from that level up to the target as in a learning session, faster wherever memory comes back.`,
   },
   {
     id: 'review',
     label: 'Review',
     tier: 'light',
-    kickoff: (t) => `Session: review "${t.title}" (level ${name(t.level)}). Follow the Reviews rules: test memory, do not teach first. Record type review.`,
+    kickoff: (t) => `Session: review "${t.title}" (level ${name(t.level)}). Follow the Reviews rules: test memory, do not teach first.`,
   },
   {
     id: 'practice',
     label: 'Practice',
     tier: 'light',
     kickoff: (t) =>
-      `Session: practice "${t.title}" at the learner's level, ${name(t.level)}. No new theory: a ladder of four to six problems of rising difficulty at that level, one at a time, each with specific feedback; one interleaved problem from an older related topic; finish with one transfer problem. Explain only what was missed. Record type review, with fsrsRating from how the problems went and levelAfter the level shown.`,
+      `Session: practice "${t.title}" at the learner's level, ${name(t.level)}. No new theory: a ladder of four to six problems of rising difficulty at that level, one at a time, each with specific feedback; one interleaved problem from an older related topic; finish with one transfer problem. Explain only what was missed. At the end, fsrsRating is how the problems went.`,
   },
   {
     id: 'quiz',
     label: 'Quiz',
     tier: 'light',
-    kickoff: (t, target) => `Session: quiz "${t.title}"${target ? ` at level ${name(target)}` : ''}. Test only, rising difficulty, stop when the level is clear. Record type quiz.`,
+    kickoff: (t, target) => `Session: quiz "${t.title}"${target ? ` at level ${name(target)}` : ''}. Test only, rising difficulty, stop when the level is clear.`,
   },
 ];
 
 export const modeById = (id: string): TutorMode | undefined => TUTOR_MODES.find((m) => m.id === id);
-/** The end turn's message (S-73: its instructions travel only with it, so the cached prompt stays the same every turn). */
-export const END_MESSAGE = `End the session now. Ask nothing more. Write, in this order:
+/**
+ * The end turn's message (S-73: its instructions travel only with it, so the cached prompt stays the same every turn).
+ * It asks only for what the tutor can know: the app sets the topic, the kind of session and the time itself, and what
+ * a result unlocks is worked out after it. A session that teaches (learn, relearn) also reports what the warm-up
+ * showed and writes the note; a review, a quiz and practice do not add to the note (they did, after every one).
+ */
+export function endMessage(mode: string): string {
+  const teaches = mode === 'learn' || mode === 'relearn';
+  const result = [
+    '"levelAfter": 0-3 (the level their answers in this session showed, never a courtesy: write it whenever they showed one, also an unchanged one, and keep a level that is not yet verified only if they showed it; leave it out only if they answered too little to tell, and the level then stays as it was)',
+    '"fsrsRating": "again"|"hard"|"good"|"easy" (how recall went)',
+    '"misconceptions": [new ones still open at the end]',
+    '"resolvedMisconceptions": [open ones from the context that are now cleared, word for word]',
+    '"struggles": [...]',
+    ...(teaches ? ['"prereqCalibrations": [{"topicId": "…", "level": 0-3}] (only prerequisites a question tested)'] : []),
+    '"inbox": [questions you parked for later]',
+    '"summary": "two sentences"',
+    '"nextSteps": [...]',
+  ];
+  return `End the session now. Ask nothing more. Write, in this order:
 
-1. Three short lines for the learner: what changed, what unlocked, what is next.
+1. Three short lines for the learner: what changed, what is still open, what is next.
 2. A fenced block with the language \`session\`: one JSON object, the honest
-   result: \`{"topicId": "…", "type": "learn"|"review"|"quiz", "minutes": n,
-   "levelAfter": 0-3 (the level actually shown, never a courtesy),
-   "fsrsRating": "again"|"hard"|"good"|"easy", "misconceptions": [...],
-   "resolvedMisconceptions": [...], "struggles": [...], "styleNotes": [...],
-   "summary": "two sentences", "nextSteps": [...]}\`. Use the topic id from the
-   context. Leave out empty lists.
-3. A fenced block with the language \`note\`: a compact cheat sheet in Markdown
-   (\`## <Level name> · <date>\`, then Key ideas, Formulas, Worked example,
+   result: \`{${result.join(', ')}}\`. Leave out empty lists.
+${
+  teaches
+    ? `3. A fenced block with the language \`note\`: a compact cheat sheet in Markdown
+   (\`## <level reached> · <date>\`, then Key ideas, Formulas, Worked example,
    Common mistakes; skip empty parts; LaTeX for math). Leave it out when the
    session taught nothing new.
 
-The app records both with Undo; never mention the blocks.`;
+The app records both with Undo; never mention the blocks.`
+    : `
+The app records it with Undo; never mention the block.`
+}`;
+}

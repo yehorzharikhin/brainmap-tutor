@@ -15,7 +15,8 @@ const TurnBody = z
     confirm: z.boolean().optional(),
     attachments: z.array(AttachmentSchema).max(MAX_ATTACHMENTS).optional(),
   })
-  .refine((b) => Boolean(b.text?.trim()) || Boolean(b.mode) || b.end === true || Boolean(b.attachments?.length), 'send text, a mode or end');
+  .refine((b) => Boolean(b.text?.trim()) || Boolean(b.mode) || b.end === true || Boolean(b.attachments?.length), 'send text, a mode or end')
+  .refine((b) => !(b.mode && b.end), 'a session cannot start and end in one turn');
 
 /** Routes of the in-app tutor (A18). A turn streams newline-delimited JSON events. */
 export function registerAiRoutes(app: FastifyInstance, chat: ChatTutor, autoTune: AutoTune): void {

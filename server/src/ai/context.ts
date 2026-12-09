@@ -32,9 +32,9 @@ export interface TopicContextData {
   helpful?: Linked[];
   bridges?: Linked[];
   estimatedPrereqs?: string[];
-  misconceptions?: { text: string }[] | string[];
+  misconceptions?: { text: string; resolved?: boolean }[] | string[];
   recentSessions?: { type: string; date: string; levelAfter: number | null; summary: string | null }[];
-  note?: string | { body?: string } | null;
+  note?: string | { excerpt?: string; latest?: string; body?: string } | null;
   learner?: { learningStyle?: string[]; preferences?: string[]; [k: string]: unknown };
   goals?: { title: string; level: number; isTarget?: boolean }[];
 }
@@ -55,7 +55,7 @@ export function renderTopicContext(d: TopicContextData, extras: { siblings?: Lin
   const m = d.mastery ?? {};
   const out: string[] = [`## Context (today is ${extras.today})`];
   out.push(`Topic: ${t.title} (${t.id}) · ${d.cluster?.name ?? ''} · ${d.domain?.name ?? ''}${t.summary ? `\n${t.summary}` : ''}`);
-  out.push(`Learner's level: ${lvl(m.level)} (${m.evidence ?? 'none'}${m.memory && m.memory !== 'fresh' ? `, memory ${m.memory}` : ''}); next: ${d.nextLevel ? lvl(d.nextLevel) : 'none (Mastered)'}${d.isDraft ? '; the level definitions are a draft' : ''}.`);
+  out.push(`Learner's level: ${lvl(m.level)} (${m.evidence ?? 'none'}${m.memory && m.memory !== 'fresh' ? `, memory ${m.memory}` : ''}); next: ${d.nextLevel ? lvl(d.nextLevel) : 'none (Mastered)'}${d.isDraft ? '; a draft topic: the level definitions below are general placeholders, so teach to what each level means for this topic' : ''}.`);
   const levels = (t.levels ?? [])
     .map((l, i) => `${i + 1} ${lvl(i + 1)}: ${(l.objectives ?? []).join('; ')}${l.checkQuestions?.length ? ` | Checks: ${l.checkQuestions.join(' / ')}` : ''}`)
     .join('\n');
@@ -71,12 +71,19 @@ export function renderTopicContext(d: TopicContextData, extras: { siblings?: Lin
   const goal = (d.goals ?? []).filter((g) => g.isTarget).map((g) => `${g.title} (wants ${lvl(g.level)})`);
   if (goal.length) out.push(`Part of goals: ${goal.join('; ')}`);
   if (extras.courses) out.push(extras.courses);
-  const mis = (d.misconceptions ?? []).map((x) => (typeof x === 'string' ? x : x.text)).filter(Boolean);
-  if (mis.length) out.push(`Open misconceptions: ${mis.slice(0, 5).join('; ')}`);
+  // Only what is still open, the newest five (resolved ones used to come back as open, the oldest five first).
+  const mis = [...new Set((d.misconceptions ?? []).filter((x) => typeof x === 'string' || !x.resolved).map((x) => (typeof x === 'string' ? x : x.text)).filter(Boolean))];
+  // One to a line: joined by "; " a misconception that holds a semicolon read as two, and none could be given back word for word.
+  if (mis.length) out.push(`Open misconceptions:\n${mis.slice(-5).map((x) => `- ${x.replace(/\s+/g, ' ')}`).join('\n')}`);
   const sessions = (d.recentSessions ?? []).filter((s) => s.summary).slice(0, 3);
   if (sessions.length) out.push(`Sessions here:\n${sessions.map((s) => `- ${s.date} ${s.type}${s.levelAfter != null ? ` → ${lvl(s.levelAfter)}` : ''}: ${clip(s.summary ?? '', 240)}`).join('\n')}`);
-  const note = typeof d.note === 'string' ? d.note : d.note?.body;
-  if (note) out.push(`Their note (excerpt):\n${clip(note, 600)}`);
+  // The route sends the note's beginning as `excerpt` (this read `body`, so the note never reached the tutor) and
+  // its newest part as `latest`: a note grows by a part per session, and the latest one says what the learner last
+  // wrote down. (Taken from the excerpt, "the latest part" of a long note was an older one, cut off.)
+  const note = (typeof d.note === 'string' ? d.note : (d.note?.excerpt ?? d.note?.body ?? '')).trim();
+  const sent = typeof d.note === 'object' ? d.note?.latest?.trim() : undefined;
+  const latest = sent || note.slice(Math.max(0, note.lastIndexOf('\n## ') + 1));
+  if (latest) out.push(`Their note (${sent || latest.length < note.length ? 'latest part' : 'excerpt'}):\n${clip(latest, 600)}`);
   if (extras.recentElsewhere?.length) out.push(`Recent learning elsewhere:\n${extras.recentElsewhere.join('\n')}`);
   const style = d.learner?.learningStyle ?? [];
   const prefs = d.learner?.preferences ?? [];

@@ -94,6 +94,21 @@ test('"I want to learn X for Y": Learn finds the topics, walks them, and offers 
   await walk.getByRole('button', { name: /Quantum error correction/ }).click();
   await expect(page.getByRole('dialog', { name: 'Add', exact: true }).locator('textarea')).toHaveValue(/Quantum error correction/);
   await page.keyboard.press('Escape');
+
+  // Next topic starts the next session, which closes this one: with an answer in it, it is saved first.
+  const first = new URL(page.url()).searchParams.get('topic')!;
+  await expect(page.locator('.msg-tutor').first()).toContainText('visited last');
+  await expect(page.locator('.composer-actions').getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
+  await page.getByLabel('Your message').fill('D is last');
+  await page.getByLabel('Your message').press('Enter');
+  await expect(page.locator('.msg-tutor').nth(1)).toContainText('You said');
+  await expect(page.locator('.composer-actions').getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next topic', exact: true }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('topic'), { timeout: 15_000 }).not.toBe(first);
+  expect((await (await request.get(`/api/topics/${first}`)).json()).mastery.evidence).toBe('verified');
+  const left = (await (await request.get(`/api/topics/${first}/context`)).json()).recentSessions as { rating: string | null; summary: string | null }[];
+  expect(left[0]).toMatchObject({ rating: 'good', summary: expect.stringMatching(/^Scripted session/) });
+
   await walk.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(walk).toHaveCount(0);
   await request.post('/api/sessions/close', { data: {} });

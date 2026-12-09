@@ -8,7 +8,7 @@ import { Icon, IconButton } from '../components/Icon';
 import { LevelMark } from '../components/LevelMark';
 import { api } from '../lib/api';
 import { LEVEL_NAMES } from '../lib/format';
-import { TOOL_WORDS, useLearn, type ModeId, type ThreadMessage, type ThreadSummary, type TurnAttachment } from '../lib/learn';
+import { sessionIn, TOOL_WORDS, useLearn, type ModeId, type ThreadMessage, type ThreadSummary, type TurnAttachment } from '../lib/learn';
 import { DOCUMENT_ACCEPT, fetchPage, IMAGE_TYPES, isImage, LONG_PASTE, readDocument, readImage, sizeNote } from '../lib/files';
 import { UploadMenu } from '../components/UploadMenu';
 import { MenuButton } from '../components/Menu';
@@ -38,17 +38,20 @@ const when = (iso: string) => {
 
 const tokens = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 
+/** A failure that tells the learner what to do, where the step's name with "failed" would not. */
+const FAILED_WORDS: Record<string, string> = { record_session: 'this result was not saved: End session tries again' };
+
 /** Housekeeping the learner need not read about (S-210): said only when it failed. */
 function ToolLine({ tools }: { tools: { name: string; ok?: boolean; phase?: string }[] }) {
-  // S-317: what went right shows where it lands (the steps, a toast with Undo); only a failure is said here.
-  const done = tools.filter((t) => t.phase !== 'start' && t.ok === false);
+  // S-317: what went right shows where it lands (the steps, a toast with Undo); only a failure is said here, and
+  // only one that stood (a result saved at the second try is saved).
+  const done = tools.filter((t, i) => t.phase !== 'start' && t.ok === false && !(t.name === 'record_session' && tools.some((later, j) => j > i && later.name === t.name && later.phase !== 'start')));
   if (!done.length) return null;
   return (
     <p className="msg-tools mono">
       {done.map((t, i) => (
-        <span key={i} data-failed={t.ok === false || undefined}>
-          {TOOL_WORDS[t.name] ?? t.name.replace(/_/g, ' ')}
-          {t.ok === false ? ' failed' : ''}
+        <span key={i} data-failed>
+          {FAILED_WORDS[t.name] ?? `${TOOL_WORDS[t.name] ?? t.name.replace(/_/g, ' ')} failed`}
         </span>
       ))}
     </p>
@@ -617,7 +620,7 @@ function WalkBar({ topicId }: { topicId: string | null }) {
           {name}
         </button>
       ))}
-      <button className="text-button walk-next" title="Go on to the next topic that is not done yet" onClick={() => useWalk.getState().next(topicId)}>
+      <button className="text-button walk-next" title="Go on to the next topic that is not done yet; a session with answers is saved first" onClick={() => void useWalk.getState().next(topicId)}>
         Next topic
       </button>
       <button className="text-button walk-stop" title="Leave this walk; what you learned stays" onClick={() => useWalk.getState().stop()}>
@@ -947,11 +950,14 @@ export function LearnScreen() {
   }
   const liveKey = `live-${turnKey.current.n}`;
   const started = visible.length > 0;
-  const lastEvent = [...visible].reverse().find((m) => m.role === 'event');
-  const ended = lastEvent ? visible.slice(visible.indexOf(lastEvent)).some((m) => (m.meta.tools ?? []).some((t) => t.name === 'record_session' && t.ok)) : false;
+  const here = sessionIn(visible);
+  const ended = here.saved;
   // A session that was ended elsewhere (the bar's stop, another tab) is over here too.
   const openHere = useApp((s) => s.session?.topicId === s.topicId);
   const inSession = started && !ended && (openHere || Boolean(live));
+  // Closed without its result (a half-hour pause, the bar's stop): End still saves it while the learner's answers
+  // stand in this conversation. Only End records, so without this such a session could no longer be saved.
+  const unsaved = here.unsaved;
 
   const start = (mode: ModeId, target?: number) => void turn({ mode, target });
   // S-150: each side panel closes and opens with its own button, like the panes of a chat app; the choice is remembered.
@@ -1095,12 +1101,12 @@ export function LearnScreen() {
                 {!inSession && summary && <p className="learn-summary" title={summary}>{summary}</p>}
               </div>
               <IconButton name="map" size={15} label="Show on the map" onClick={() => useApp.getState().select(topicId, { fly: true })} />
-              {inSession && !live && (
+              {(inSession || unsaved) && !live && (
                 <button className="text-button" onClick={() => void turn({ end: true })} title="Write up the session and save your level">
                   End session
                 </button>
               )}
-              {!inSession && !live && visible.length > 0 && (
+              {!inSession && !unsaved && !live && visible.length > 0 && (
                 <button className="text-button" onClick={() => void freshStart()} title="A new conversation on this topic; this one stays, folded">
                   Start fresh
                 </button>

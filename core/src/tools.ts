@@ -156,7 +156,7 @@ export function brainTools(): ToolDef[] {
 
   tool(
     'record_session',
-    `Writes the result of a session and applies it at once: the level reached, calibrated prerequisites, misconceptions, inbox items, suggested topics and observations about how the learner learns. The app shows a toast with Undo. Returns what changed and which topics it unlocked. levelAfter is the level the learner actually demonstrated (${LEVELS}), never a courtesy. fsrsRating reflects recall quality: instant and correct is easy, correct is good, effortful or partial is hard, missed is again.`,
+    `Writes the result of a session and applies it at once: the level reached, calibrated prerequisites, misconceptions, inbox items, suggested topics and observations about how the learner learns. The app shows a toast with Undo. Returns what changed and which topics it unlocked. levelAfter is the level the learner actually demonstrated (${LEVELS}), never a courtesy; when the session ended before the learner showed enough to tell, pass untested: true with their current level, and nothing about the level changes. fsrsRating reflects recall quality: instant and correct is easy, correct is good, effortful or partial is hard, missed is again.`,
     SessionPayloadSchema.shape,
     async (payload, brain) => {
       const result = await brain.post('/api/sessions/record', payload);
@@ -190,7 +190,7 @@ export function brainTools(): ToolDef[] {
 
   tool(
     'save_feedback',
-    'Saves a preference about how the learner wants to be taught ("shorter explanations", "more concrete examples", "slow down"). Every later session starts with it. Call it whenever the learner comments on the teaching, and for the answer to the closing question.',
+    'Saves a preference about how the learner wants to be taught ("shorter explanations", "more concrete examples", "slow down"). Every later session starts with it. Call it whenever the learner comments on the teaching.',
     { text: z.string().min(2), scope: z.enum(['feedback', 'rating']).default('feedback') },
     ({ text, scope }, brain) => brain.post('/api/profile/preferences', { text, source: scope }),
   );

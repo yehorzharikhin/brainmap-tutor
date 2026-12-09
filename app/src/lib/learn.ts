@@ -89,6 +89,26 @@ export interface ThreadMessage {
   createdAt: string;
 }
 
+/** How long after its last message a session that was not saved can still be ended (the server shows a session as in progress for as long). */
+export const SESSION_KEPT_MS = 6 * 3600_000;
+
+/**
+ * Where a chat's session stands, read from its messages: begun (its opening line is the last divider), answered by
+ * the learner, saved by End. Only End records a session, so one with answers that is not saved can still be ended
+ * (`unsaved`), whatever closed it meanwhile (a half-hour pause, the bar's stop, the next topic of a walk): for six
+ * hours after its last message. Past that it is an old conversation: a result written then would be dated today.
+ */
+export function sessionIn(messages: ThreadMessage[], now = Date.now()): { began: boolean; answered: boolean; saved: boolean; unsaved: boolean } {
+  const from = messages.findLastIndex((m) => m.role === 'event');
+  const since = from < 0 ? [] : messages.slice(from + 1);
+  const began = Boolean(messages[from]?.meta.mode);
+  const answered = since.some((m) => m.role === 'user');
+  const saved = since.some((m) => (m.meta.tools ?? []).some((t) => t.name === 'record_session' && t.ok));
+  // A message without a readable time is one just sent.
+  const old = now - Date.parse(since.at(-1)?.createdAt ?? '') > SESSION_KEPT_MS;
+  return { began, answered, saved, unsaved: began && answered && !saved && !old };
+}
+
 export interface ThreadView {
   id: string;
   topicId: string;

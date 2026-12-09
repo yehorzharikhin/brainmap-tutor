@@ -90,7 +90,7 @@ export function ExamBar({ topicId }: { topicId: string }) {
       <span className="exam-bar-steps">
         <IconButton name="chevron" size={14} className="exam-bar-prev" disabled={at <= 0} label={at > 0 ? `Previous topic: ${title(p.topicIds[at - 1]!)}` : 'Previous topic'} onClick={() => useWalk.getState().step(topicId, -1)} />
         {studying ? (
-          <IconButton name="chevron" size={14} label="Next topic: the next weakest" onClick={() => useWalk.getState().next(topicId)} />
+          <IconButton name="chevron" size={14} label="Next topic: the next weakest" onClick={() => void useWalk.getState().next(topicId)} />
         ) : (
           <IconButton name="chevron" size={14} disabled={at >= p.topicIds.length - 1} label={at < p.topicIds.length - 1 ? `Next topic: ${title(p.topicIds[at + 1]!)}` : 'Next topic'} onClick={() => useWalk.getState().step(topicId, 1)} />
         )}

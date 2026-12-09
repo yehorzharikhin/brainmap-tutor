@@ -110,7 +110,7 @@ export function NewTopicDialog() {
             </ul>
           )}
         </div>
-        <p className="dialog-note">The tutor writes its objectives in the first session.</p>
+        <p className="dialog-note">It starts as a draft with general objectives; the tutor plans its steps in the first session.</p>
         <div className="dialog-actions">
           <button type="button" className="text-button" onClick={() => close(null)}>
             Cancel

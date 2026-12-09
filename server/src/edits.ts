@@ -252,7 +252,7 @@ export class Editor {
         id,
         title,
         clusterId: like.clusterId,
-        summary: `${title}. Added by you; the tutor fills in the details the first time you study it.`,
+        summary: `${title}. Added by hand; its steps are planned in the first session.`,
         kind: (like.kind ?? 'concept') as 'concept',
         tier: (like.tier ?? 'core') as 'core',
         levels: draftLevels(title),

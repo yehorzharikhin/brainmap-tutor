@@ -77,7 +77,7 @@ fetch('/api/graph').then((r) => r.text()).then((t) => report('graph:' + (t.lengt
         yield* say(
           // S-126: the first time a level is taught, the tutor plans its steps.
           (/not yet yours/.test(request.context) ? '```steps\n1. Expected value by hand — compute E[X] for a small table\n2. Breadth-first order — say which node a search visits next\n3. Putting both to work — solve a mixed problem without help\n```\n\n' : '') +
-          'Warm-up first. The expected value of a discrete variable is\n\n$$E[X] = \\sum_i x_i \\, p_i$$\n\nwhere $x_i$ is each outcome and $p_i$ its probability.\n\n' +
+          'The big picture first. The expected value of a discrete variable is\n\n$$E[X] = \\sum_i x_i \\, p_i$$\n\nwhere $x_i$ is each outcome and $p_i$ its probability.\n\n' +
             '```visual\n{"kind":"graph","title":"Start at A","nodes":[{"id":"A"},{"id":"B"},{"id":"C"},{"id":"D"}],"edges":[{"from":"A","to":"B"},{"from":"A","to":"C"},{"from":"B","to":"D"}],"start":{"active":["A"]},"steps":[{"caption":"A is visited first.","visited":["A"],"active":["B","C"]}]}\n```\n\n' +
             'In a breadth-first search from A, which node is visited last?',
         );
@@ -126,7 +126,7 @@ fetch('/api/graph').then((r) => r.text()).then((t) => report('graph:' + (t.lengt
       } else if (/end the session/i.test(request.user)) {
         // S-73: the result rides in the reply; the app records it.
         yield* say(
-          'You reached **Basics**: expected value is solid and BFS order is clear.\n\n```session\n' +
+          'That is the session: expected value and a first breadth-first question. What you showed is saved.\n\n```session\n' +
             JSON.stringify({ topicId, type: 'learn', levelAfter: 1, fsrsRating: 'good', summary: 'Scripted session: expected value and a first BFS question.' }) +
             '\n```\n\n```note\n## Basics\n\n### Key ideas\n- $E[X] = \\sum_i x_i p_i$\n```',
         );

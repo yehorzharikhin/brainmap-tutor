@@ -33,35 +33,58 @@ export const ReplyActionsSchema = z.object({
 });
 export type ReplyActions = z.infer<typeof ReplyActionsSchema>;
 
-function lastBlock(text: string, lang: string): string | null {
-  const blocks = [...text.matchAll(new RegExp('```' + lang + '[ \\t]*\\n([\\s\\S]*?)(?:```|$)', 'g'))];
-  const body = blocks.at(-1)?.[1];
-  return body === undefined ? null : body.trim();
+const blocks = (text: string, lang: string): string[] => [...text.matchAll(new RegExp('```' + lang + '[ \\t]*\\n([\\s\\S]*?)(?:```|$)', 'g'))].map((m) => m[1]!.trim());
+const lastBlock = (text: string, lang: string): string | null => blocks(text, lang).at(-1) ?? null;
+
+/** LaTeX commands that begin with a letter JSON reads as an escape (`\n`, `\r`, `\t`), followed by no further letter. */
+const TEX = /^(?:nu|nabla|neq|not|notin|times|theta|tau|text|textbf|textit|tfrac|to|tilde|triangle|tan|tanh|rho|right|rightarrow|rangle|rfloor|rceil)(?![a-zA-Z])/;
+
+/**
+ * JSON as a model writes it when its text holds LaTeX with one backslash. Before a letter JSON does not know
+ * (`\sigma`) the parse fails, and a session's whole result went with it; before b, f, n, r or t (`\beta`, `\frac`,
+ * `\theta`) it parses, silently, into a control character. Such a backslash is doubled; real escapes, an escaped
+ * backslash among them, stay as they are.
+ */
+function mendJson(body: string): string {
+  return body.replace(/\\(?:(["\\/]|u[0-9a-fA-F]{4})|([bfnrt]))?/g, (found: string, plain: string | undefined, control: string | undefined, at: number) => {
+    if (plain) return found;
+    if (!control) return '\\\\';
+    const rest = body.slice(at + 1, at + 14);
+    return /^[bf][a-zA-Z]/.test(rest) || TEX.test(rest) ? `\\\\${control}` : found;
+  });
 }
 
 function json(body: string | null): unknown {
   if (!body) return null;
+  const mended = mendJson(body);
   try {
-    return JSON.parse(body);
+    return JSON.parse(mended);
   } catch {
-    const start = body.indexOf('{');
-    const end = body.lastIndexOf('}');
+    const start = mended.indexOf('{');
+    const end = mended.lastIndexOf('}');
     if (start < 0 || end <= start) return null;
     try {
-      return JSON.parse(body.slice(start, end + 1));
+      return JSON.parse(mended.slice(start, end + 1));
     } catch {
       return null;
     }
   }
 }
 
-/** The ```brain block's actions, or null when there is none or it does not parse. */
+/**
+ * The reply's ```brain blocks as one set of actions, or null when there is none that parses. A reply that marks a
+ * step and takes a skip may write two blocks: every topic named is kept, and the last word wins for the rest (only
+ * the last block was read, so one of the two was dropped without a word).
+ */
 export function parseReplyActions(text: string): ReplyActions | null {
-  const raw = json(lastBlock(text, 'brain'));
-  if (!raw) return null;
-  const parsed = ReplyActionsSchema.safeParse(raw);
-  if (!parsed.success) return null;
-  const a = parsed.data;
+  const all = blocks(text, 'brain').flatMap((body) => {
+    const raw = json(body);
+    const parsed = raw ? ReplyActionsSchema.safeParse(raw) : null;
+    return parsed?.success ? [parsed.data] : [];
+  });
+  if (!all.length) return null;
+  const last = <K extends 'remember' | 'next' | 'step'>(key: K): ReplyActions[K] => all.findLast((x) => x[key] !== undefined)?.[key];
+  const a: ReplyActions = { known: all.flatMap((x) => x.known), remember: last('remember'), next: last('next'), step: last('step') };
   return a.known.length || a.remember || a.next || a.step ? a : null;
 }
 

@@ -1,6 +1,7 @@
 import { examReadiness, weakestFirst, type ExamTopicState } from '@brain/core';
 import { create } from 'zustand';
 import { api, type GraphView } from './api';
+import { sessionIn, useLearn, type ThreadMessage } from './learn';
 import { useApp } from './store';
 
 /**
@@ -90,6 +91,26 @@ export const examTopicStates = (graph: Pick<GraphView, 'mastery' | 'topics'>, id
   ids.map((id) => ({ id, eff: graph.mastery[id]?.eff ?? 0, r: graph.mastery[id]?.r ?? 1, hours: graph.topics.find((t) => t.id === id)?.hours }));
 export const readinessOf = (graph: Pick<GraphView, 'mastery' | 'topics'>, ids: string[]) => examReadiness(examTopicStates(graph, ids));
 
+/**
+ * Only End records a session, and going on to the next topic closes the one in progress: a session with answers on
+ * the topic being left is written up first (six reviews in a row were all left unsaved, and every one stayed due).
+ * 'busy' while the reply to an answer is still coming (the chat holds the answer only once the reply is done; going
+ * on then dropped the session), 'failed' when it could not be saved: the walk then stays where it is.
+ */
+async function endFirst(current: string | null | undefined): Promise<true | 'busy' | 'failed'> {
+  const learn = useLearn.getState();
+  if (!current || learn.thread?.topicId !== current) return true;
+  const unsaved = (messages: ThreadMessage[]) => sessionIn(messages).unsaved;
+  const here = sessionIn(learn.thread.messages);
+  const answering = Boolean(learn.live?.sent || learn.live?.attached?.length);
+  // An opening reply in flight is no answer: the walk goes on, as before.
+  if (!here.began || here.saved || !(here.unsaved || answering)) return true;
+  if (learn.live) return 'busy';
+  await learn.turn({ end: true });
+  const after = useLearn.getState().thread;
+  return after?.topicId !== current || !unsaved(after.messages) ? true : 'failed';
+}
+
 /** A review where there is something to review; a topic still at New is learned from Basics. */
 const openForReview = (id: string) => {
   const app = useApp.getState();
@@ -129,8 +150,8 @@ interface WalkState {
   wish(text: string): Promise<boolean>;
   /** Starts a walk and opens its first topic that still has something to learn. */
   start(walk: Omit<Walk, 'from'>): void;
-  /** Opens the next topic after `current` that is not done yet (the first, when `current` is not in the walk). */
-  next(current?: string | null): void;
+  /** Opens the next topic after `current` that is not done yet (the first, when `current` is not in the walk); a session with answers on `current` is ended first. */
+  next(current?: string | null): Promise<void>;
   /** S-210: the topic before or after `current` in the walk's order, done or not. */
   step(current: string | null, by: 1 | -1): void;
   /** S-210: opens an exam's workspace where it was last left (else at its first topic still to learn). */
@@ -169,13 +190,23 @@ export const useWalk = create<WalkState>((set, get) => ({
     const walk: Walk = { ...input, topicIds, from: Object.fromEntries(topicIds.map((id) => [id, graph?.mastery[id]?.level ?? 0])) };
     keep(walk);
     set({ walk });
-    get().next(null);
+    void get().next(null);
   },
 
-  next(current) {
-    const { walk } = get();
+  async next(current) {
+    if (!get().walk) return;
+    const ended = await endFirst(current);
     const app = useApp.getState();
+    if (ended !== true) {
+      // Said, not silent: the bar stayed put without a word.
+      if (ended === 'busy') app.showToast('The tutor is still answering. Press Next topic when it has finished.');
+      else if (!useLearn.getState().budgetAsk && app.screen === 'learn') app.showToast('This session is not saved yet, so you are still on this topic.', { failed: true });
+      return;
+    }
+    const { walk } = get();
     if (!walk) return;
+    // The write-up took a while and the learner went elsewhere meanwhile: nothing is opened under them.
+    const moved = Boolean(current) && (app.screen !== 'learn' || app.topicId !== current);
     if (walk.mode === 'review') {
       // The topic left counts as gone through; the next weakest not yet gone through opens.
       const reviewed = [...new Set([...(walk.reviewed ?? []), ...(current && walk.topicIds.includes(current) ? [current] : [])])];
@@ -185,7 +216,7 @@ export const useWalk = create<WalkState>((set, get) => ({
       const p = walkProgress(now, app.graph);
       const at = current ? p.topicIds.indexOf(current) : -1;
       const open = [...p.topicIds.slice(at + 1), ...p.topicIds.slice(0, Math.max(0, at))].find((id) => !p.isDone(id));
-      if (open) return openForReview(open);
+      if (open) return moved ? undefined : openForReview(open);
       // Every topic gone through: the round is over and the exam's workspace stays as it was.
       app.showToast(`You went through all ${p.total} topics of ${walk.title}`);
       const rest: Walk = { kind: 'exam', title: walk.title, examId: walk.examId, topicIds: walk.topicIds, from: walk.from };
@@ -193,6 +224,7 @@ export const useWalk = create<WalkState>((set, get) => ({
       set({ walk: rest });
       return;
     }
+    if (moved) return;
     const p = walkProgress(walk, app.graph);
     const at = current ? p.topicIds.indexOf(current) : -1;
     const order = [...p.topicIds.slice(at + 1), ...p.topicIds.slice(0, Math.max(0, at))];
@@ -211,7 +243,7 @@ export const useWalk = create<WalkState>((set, get) => ({
     const app = useApp.getState();
     if (!walk) return;
     // S-226: forward while studying is the next weakest, as a review.
-    if (walk.mode === 'review' && by === 1) return get().next(current);
+    if (walk.mode === 'review' && by === 1) return void get().next(current);
     const ids = walkProgress(walk, app.graph).topicIds;
     const at = current ? ids.indexOf(current) : -1;
     const to = ids[at + by];
@@ -227,7 +259,7 @@ export const useWalk = create<WalkState>((set, get) => ({
     set({ walk, missing: [] });
     const last = lastIn(examId);
     if (last && exam.topicIds.includes(last)) app.learnTopic(last);
-    else if (options.start) get().next(null);
+    else if (options.start) void get().next(null);
     else {
       // QA 6C: opening a workspace from the list is looking, not starting: the first topic still to learn opens, no session begins.
       const p = walkProgress(walk, app.graph);

@@ -389,7 +389,7 @@ export function TopicPanel() {
                     );
                   })}
                 </ol>
-                {view.isDraft && <p className="panel-note">A draft: the tutor writes its objectives in the first session.</p>}
+                {view.isDraft && <p className="panel-note">A draft: general objectives for now. The tutor plans its steps in the first session.</p>}
               </Fold>
 
               {view.unlocks.length > 0 && (
@@ -409,7 +409,8 @@ export function TopicPanel() {
                           {SESSION_NAMES[s.type] ?? s.type}
                           {s.levelAfter !== null && s.levelAfter !== undefined && <span className="serif-italic">{levelLabel(s.levelAfter)}</span>}
                         </span>
-                        <span className="mono history-time">{s.minutes ? `${Math.round(s.minutes)} min` : 'in progress'}</span>
+                        {/* A listed session is over: one with no measured time (a result pasted in) shows none. It read "in progress". */}
+                        <span className="mono history-time">{s.minutes ? `${Math.max(1, Math.round(s.minutes))} min` : ''}</span>
                         {s.summary && (
                           <p>
                             <MathText text={s.summary} />
@@ -524,8 +525,9 @@ function PanelFoot({ id, view, inSession, isProject, progress, onEdit }: { id: s
               Go to it
             </button>
           )}
-          <button className="text-button" onClick={() => void api.closeSession()}>
-            End it
+          {/* Not "End": End session, in Learn, is what saves a session's result. */}
+          <button className="text-button" title="Stop this session without saving; End session in Learn still saves it" onClick={() => void api.closeSession()}>
+            Stop
           </button>
           {/* The topic's own actions stay in reach during a session; another session waits until this one ends. */}
           <MenuButton text="More" label="More actions" align="end" side="above" items={more.filter((m) => ['rate', 'copy', 'paste', 'edit'].includes(m.id))} onSelect={choose} />

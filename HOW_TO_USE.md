@@ -162,16 +162,19 @@ has); **default** lets your plan choose.
 ## 3. Every day
 
 Open **Today** and press **Start session** on the topic it recommends. The
-tutor teaches you in the app: it asks before it explains, draws a picture when
-one helps, and checks you before you move on. Press **End session** when you
-are done (or just stop; it saves by itself). Your map updates, and you can
-**Undo**.
+tutor teaches you in the app: it starts with the big picture, asks before it
+explains, draws a picture when one helps, and checks you before you move on.
+Press **End session** when you are done: the tutor sums up, your level and
+your note update, and you can **Undo**. If you just stop, the conversation
+and your time are kept and your level stays as it was; **End session** stays
+in that conversation, so you can still save it after a break.
 
 Today also shows your minutes against your daily goal (set it in Settings),
 the last seven days and your streak. Not in the mood for the suggestion? Open
 **Learn** and type what you want, then press Enter: a topic (typos are fine)
 opens; for a goal ("Fourier analysis for my exam") the tutor picks the topics
-and walks you through them with **Next topic**.
+and walks you through them with **Next topic**, which saves the session you
+are in first.
 
 Already know part of it? Say so ("skip this, I did it at work"): the tutor marks
 those topics as known, remembers it, and moves on.

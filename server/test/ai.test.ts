@@ -244,6 +244,51 @@ describe('in-app tutor', () => {
     }
   });
 
+  it('a document is read whole only in its own session, and a chat never carries more than the limit of them', async () => {
+    const provider = server.chat.providers.find((p) => p.id === 'scripted')!;
+    const real = provider.chat;
+    const sent: ChatRequest[] = [];
+    provider.chat = (request, settings) => (sent.push(request), real.call(provider, request, settings));
+    const all = (r: ChatRequest) => `${r.context}\n${r.history.map((m) => m.content).join('\n')}\n${r.user}`;
+    // The mark stands at the document's end (the scripted tutor quotes a document's first words in its reply).
+    const doc = (name: string, mark: string, chars: number) => ({ kind: 'text' as const, name, text: `${'lorem ipsum dolor sit amet '.repeat(Math.ceil(chars / 27)).slice(0, chars - mark.length)}${mark}` });
+    try {
+      const { id } = (await server.app.inject({ method: 'POST', url: '/api/threads', payload: { topicId: topics[1] } })).json();
+      await server.app.inject({ method: 'POST', url: `/api/threads/${id}/fresh` });
+      await turn(id, { mode: 'learn' });
+      await turn(id, { text: 'My notes.', attachments: [doc('notes.md', 'NOTES-MARK', 5000)] });
+      await turn(id, { text: 'Go on.' });
+      expect(all(sent.at(-1)!)).toContain('NOTES-MARK');
+      // The next session of the same chat reads a line naming it, not the document (its message is not folded yet).
+      await turn(id, { end: true });
+      await turn(id, { mode: 'review' });
+      const next = sent.at(-1)!;
+      expect(all(next)).not.toContain('NOTES-MARK');
+      // The line says why the text is gone, so the tutor asks for the document instead of guessing at it.
+      expect(next.history.some((m) => m.content.includes('My notes.\n\n[Attached document: notes.md; its text is not sent again, ask the learner to attach it again if it is needed]'))).toBe(true);
+      // Within a session the newest stay while they fit together; an older one that no longer fits is named.
+      await turn(id, { text: 'Sheet one.', attachments: [doc('one.md', 'ONE-MARK', 50_000)] });
+      await turn(id, { text: 'Sheet two.', attachments: [doc('two.md', 'TWO-MARK', 50_000)] });
+      await turn(id, { text: 'Which sheet first?' });
+      const both = all(sent.at(-1)!);
+      expect(both).toContain('TWO-MARK');
+      expect(both).not.toContain('ONE-MARK');
+      expect(both).toContain('[Attached document: one.md; its text is not sent again');
+      expect(both.length).toBeLessThan(75_000);
+      await server.chat.summarizing.get(id);
+      // Two documents that fill the limit together in one message both stay: the text alone counts, as when it was sent.
+      const full = (await server.app.inject({ method: 'POST', url: '/api/threads', payload: { topicId: server.store.graph().topics[7]!.id } })).json().id as string;
+      await turn(full, { mode: 'learn' });
+      await turn(full, { text: 'Both halves.', attachments: [doc('a.md', 'A-MARK', 45_000), doc('b.md', 'B-MARK', 45_000)] });
+      await turn(full, { text: 'Go on.' });
+      expect(all(sent.at(-1)!)).toContain('A-MARK');
+      expect(all(sent.at(-1)!)).toContain('B-MARK');
+      await server.chat.summarizing.get(full);
+    } finally {
+      provider.chat = real;
+    }
+  });
+
   it('stores keys locally and never returns them', async () => {
     const put = await server.app.inject({ method: 'PUT', url: '/api/ai/keys/anthropic', payload: { key: 'sk-ant-test-0123456789' } });
     expect(put.json()).toEqual({ ok: true, keySource: 'file' });

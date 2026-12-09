@@ -2,6 +2,19 @@
 
 The newest changes come first. Brain shows the top entry once after an update.
 
+## 2026-12 · A steadier tutor, safer data
+
+- The tutor opens a topic with the big picture, then checks what you already know. It asks one question at a time, and a quiz only tests until its end.
+- Your level changes only on what a session showed. A session is saved when you press End session, also after a break or a stop: the button stays until it is saved, and Next topic saves it first. Ending before you answered anything changes nothing.
+- A document you attach stays readable for its whole session (it was cut short after one reply). The tutor also reads your note and sees your new level the next time.
+- Sessions no longer end while you are answering, or because the computer slept.
+- Course topics and long chats use fewer tokens, and the tutor is handed the kinds of picture that fit the topic.
+- A syllabus's exams are found with the weeks they cover.
+- Restoring a backup is safe: ten are kept for each learner, and a restore brings back missing notes.
+- Brain answers only its own page on this computer.
+- Brain starts about half a second sooner, and a new map keeps the zoom you chose while it settles.
+- On a phone, a tap beside an open panel in Learn closes it.
+
 ## 2026-12 · First public release
 
 - Brain is open source (MIT). A new learner builds their own map first, from what they already know and what they are studying; See an example map shows a made-up student's map, if you want to look around before that. Your own map, if you had one, stays exactly as it was.

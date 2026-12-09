@@ -20,7 +20,7 @@ import {
   type SessionPayload,
   type StylePreference,
 } from '@brain/core';
-import { and, desc, eq, gte, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNull } from 'drizzle-orm';
 import { parse, stringify } from 'yaml';
 import { z } from 'zod';
 import type { BrainConfig } from './config';
@@ -33,6 +33,11 @@ import { topicView } from './views';
 
 const newId = (prefix: string) => `${prefix}_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA');
+/** The part of a note its last session added (from its last `## ` heading on), when the note has more than one part. */
+const latestPart = (body: string): { latest?: string } => {
+  const at = body.lastIndexOf('\n## ');
+  return at > 0 ? { latest: body.slice(at + 1, at + 2401) } : {};
+};
 /**
  * The calendar day `back` days before `now`, on this computer. By the calendar, not by 24 hours: around a clock change
  * that count named one day twice and skipped the next, so a streak or the week's strip was a day off for an hour.
@@ -293,7 +298,6 @@ export class Tutor {
 
   // ----- sessions -----
 
-  /** The session in progress, if one was started in the last six hours and not finished. */
   /** When each open session last said it was alive (sent by the tutor's connection every few seconds). */
   private beats = new Map<string, number>();
 
@@ -367,6 +371,7 @@ export class Tutor {
     return ended;
   }
 
+  /** The session in progress, if one was started in the last six hours and not finished. */
   openSession() {
     const since = new Date(Date.now() - 6 * 3600_000).toISOString();
     const row = this.db
@@ -376,6 +381,23 @@ export class Tutor {
       .orderBy(desc(t.sessions.startedAt))
       .get();
     return row ? { id: row.id, topicId: row.topicId, title: this.titleOf(row.topicId), type: row.type, startedAt: row.startedAt, activeMs: row.activeMs } : null;
+  }
+
+  /**
+   * Takes up a topic's session that was closed without a result (a half-hour pause, a stop button), so that End in
+   * the app still lands on the session the learner was in, with the time the app measured, instead of adding a second
+   * line beside it; a learner who goes on in the chat is in the session again. Only the topic's newest session, one
+   * that began at or after `since` (when the chat's session began) and within the six hours a session is shown as in
+   * progress, and only while nothing else is open.
+   */
+  resumeSession(topicId: string, since: string): boolean {
+    if (this.db.select({ id: t.sessions.id }).from(t.sessions).where(isNull(t.sessions.endedAt)).get()) return false;
+    const last = this.db.select().from(t.sessions).where(eq(t.sessions.topicId, topicId)).orderBy(desc(t.sessions.startedAt)).limit(1).get();
+    if (!last || last.result !== 'abandoned' || last.startedAt < since || Date.parse(last.startedAt) < Date.now() - 6 * 3600_000) return false;
+    // Its counted minutes stay while it is open again (cleared, Today and the streak dropped until it closed); a
+    // close or a record writes the larger total from the active time.
+    this.db.update(t.sessions).set({ endedAt: null, result: null, minutes: last.minutes ?? 0 }).where(eq(t.sessions.id, last.id)).run();
+    return true;
   }
 
   startSession(topicId: string, type: string, targetLevel?: number) {
@@ -398,13 +420,17 @@ export class Tutor {
     const readyBefore = this.readyIds();
     const ctx = this.store.ctx();
     const levelBefore = ctx.level(payload.topicId);
+    // A session that showed nothing leaves the level, how it is known and its memory card as they were: ending one
+    // must not turn a guess into a checked level.
+    const untested = payload.untested === true;
+    const levelAfter = untested ? levelBefore : payload.levelAfter;
     const clusters = ctx.index.clusterById;
     const now = new Date();
     const diff: SessionDiff = {
       topicId: topic.id,
       title: topic.title,
       levelBefore,
-      levelAfter: payload.levelAfter,
+      levelAfter,
       calibrated: [],
       inferred: [],
       unlocked: [],
@@ -415,25 +441,20 @@ export class Tutor {
     };
 
     const label =
-      payload.levelAfter !== levelBefore
+      levelAfter !== levelBefore
         ? // A result below the level held says why (R2 friction 26): the session is what was shown, the earlier level was not.
-          payload.levelAfter < levelBefore
-          ? `${topic.title}: ${LEVEL_NAMES[payload.levelAfter]} for now. This session showed ${LEVEL_NAMES[payload.levelAfter]}, not yet ${LEVEL_NAMES[levelBefore]}`
-          : `${topic.title}: ${LEVEL_NAMES[levelBefore]} to ${LEVEL_NAMES[payload.levelAfter]}`
+          levelAfter < levelBefore
+          ? `${topic.title}: ${LEVEL_NAMES[levelAfter]} for now. This session showed ${LEVEL_NAMES[levelAfter]}, not yet ${LEVEL_NAMES[levelBefore]}`
+          : `${topic.title}: ${LEVEL_NAMES[levelBefore]} to ${LEVEL_NAMES[levelAfter]}`
         : `${topic.title}: session recorded`;
     // The session's own level is verified by the mastery gate; its memory card follows the rating.
-    const sets: LevelSet[] = [
-      ...payload.prereqCalibrations.filter((c) => c.topicId !== payload.topicId).map((c) => ({ topicId: c.topicId, level: c.level, evidence: c.evidence })),
-      {
-        topicId: payload.topicId,
-        level: payload.levelAfter,
-        evidence: 'verified',
-        card: cardAfterSession(
-          { levelBefore, levelAfter: payload.levelAfter, card: ctx.state.mastery.get(payload.topicId)?.fsrs ?? null, rating: payload.fsrsRating },
-          now,
-        ),
-      },
-    ];
+    const own: LevelSet = {
+      topicId: payload.topicId,
+      level: levelAfter,
+      evidence: 'verified',
+      card: cardAfterSession({ levelBefore, levelAfter, card: ctx.state.mastery.get(payload.topicId)?.fsrs ?? null, rating: payload.fsrsRating }, now),
+    };
+    const sets: LevelSet[] = [...payload.prereqCalibrations.filter((c) => c.topicId !== payload.topicId).map((c) => ({ topicId: c.topicId, level: c.level, evidence: c.evidence })), ...(untested ? [] : [own])];
     const plan = planLevels(ctx, sets, now);
     const affected = plan.affected;
     diff.inferred = plan.inferred.map((c) => ({ topicId: c.topicId, title: this.titleOf(c.topicId), level: c.level }));
@@ -451,15 +472,18 @@ export class Tutor {
         .orderBy(desc(t.sessions.startedAt))
         .get();
       const elapsed = open ? Math.max(1, Math.round((now.getTime() - Date.parse(open.startedAt)) / 60000)) : 0;
-      // Time the app saw the learner active wins (S-66); then the tutor's own count; then the wall clock (terminal sessions).
-      const minutes = open && open.activeMs > 0 ? activeMinutes(open.activeMs) : payload.minutes > 0 ? payload.minutes : elapsed;
+      // Time the app saw the learner active wins (S-66); then the tutor's own count; then what the row already counted
+      // (a session taken up again: the wall clock would add its pause); then the wall clock (terminal sessions).
+      const minutes = open && open.activeMs > 0 ? activeMinutes(open.activeMs) : payload.minutes > 0 ? payload.minutes : (open?.minutes ?? elapsed);
       const fields = {
         type: payload.type,
         endedAt: iso,
         minutes,
         levelBefore,
-        levelAfter: payload.levelAfter,
-        result: payload.fsrsRating ?? null,
+        // No level was shown, so the session's line carries none.
+        levelAfter: untested ? null : levelAfter,
+        // Nor a rating: the tuning data reads it as how recall went.
+        result: untested ? null : (payload.fsrsRating ?? null),
         summary: payload.summary,
         payload: payload as unknown as Record<string, unknown>,
       };
@@ -486,14 +510,16 @@ export class Tutor {
         extra.misconceptions!.push(id);
       }
       if (payload.resolvedMisconceptions.length > 0) {
-        const wanted = new Set(payload.resolvedMisconceptions.map((x) => x.trim().toLowerCase()));
+        // Word for word, but for the case, the spacing and a last full stop: a text copied without its "." stayed open for good.
+        const same = (x: string) => x.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[\s.;]+$/, '');
+        const wanted = new Set(payload.resolvedMisconceptions.map(same));
         const unresolved = tx
           .select()
           .from(t.misconceptions)
           .where(and(eq(t.misconceptions.topicId, payload.topicId), isNull(t.misconceptions.resolvedAt)))
           .all();
         for (const m of unresolved) {
-          if (!wanted.has(m.text.trim().toLowerCase()) && !wanted.has(m.id)) continue;
+          if (!wanted.has(same(m.text)) && !wanted.has(m.id)) continue;
           tx.update(t.misconceptions).set({ resolvedAt: iso }).where(eq(t.misconceptions.id, m.id)).run();
           extra.resolved!.push(m.id);
         }
@@ -657,15 +683,16 @@ export class Tutor {
     const profile = this.profile();
     const note = this.readNote(topicId);
     const sessions = this.db.select().from(t.sessions).where(eq(t.sessions.topicId, topicId)).orderBy(desc(t.sessions.startedAt)).limit(5).all();
-    const misconceptions = this.db.select().from(t.misconceptions).where(eq(t.misconceptions.topicId, topicId)).all();
+    const misconceptions = this.db.select().from(t.misconceptions).where(eq(t.misconceptions.topicId, topicId)).orderBy(asc(t.misconceptions.createdAt)).all();
     return {
       ...view,
       // Prerequisites whose level is only a guess: worth a quick retrieval check first.
       estimatedPrereqs: view.prereqs.filter((p) => this.store.state().mastery.get(p.topicId)?.evidence === 'estimated').map((p) => p.topicId),
       misconceptions: misconceptions.map((m) => ({ id: m.id, text: m.text, resolved: m.resolvedAt !== null })),
       timeSpentMin: this.timeSpentMin(topicId),
-      recentSessions: sessions.map((s) => ({ type: s.type, date: s.startedAt.slice(0, 10), minutes: s.minutes, levelAfter: s.levelAfter, rating: s.result, summary: s.summary })),
-      note: note ? { excerpt: note.body.slice(0, 2400), path: note.path } : null,
+      recentSessions: sessions.map((s) => ({ type: s.type, date: dayOf(s.startedAt), minutes: s.minutes, levelAfter: s.levelAfter, rating: s.result, summary: s.summary })),
+      // `latest`: the part the last session added (a note grows by one per session; the excerpt is its beginning).
+      note: note ? { excerpt: note.body.slice(0, 2400), ...latestPart(note.body), path: note.path } : null,
       resources: this.db.select().from(t.resources).where(eq(t.resources.topicId, topicId)).all(),
       visuals: this.db.select({ id: t.visuals.id, type: t.visuals.type, title: t.visuals.title }).from(t.visuals).where(eq(t.visuals.topicId, topicId)).all(),
       learner: {
@@ -787,6 +814,8 @@ export class Tutor {
         domainId: ctx.index.domainOf.get(gap.topicId) ?? '',
         kind: gap.kind,
         haveLevel: gap.haveLevel,
+        // How the level is known: a gap that is only a guess is worth a quick check first (`/calibrate`).
+        evidence: mastery?.evidence ?? 'estimated',
         neededLevel: gap.neededLevel,
         recall: Number(retrievability(mastery, ctx.now).toFixed(3)),
         holdsBack: gap.holdsBack.length,
@@ -841,7 +870,7 @@ export class Tutor {
       .map((r) => {
         const p = (r.payload ?? {}) as Partial<SessionPayload>;
         return {
-          date: r.startedAt.slice(0, 10),
+          date: dayOf(r.startedAt),
           topic: this.titleOf(r.topicId),
           type: r.type,
           minutes: r.minutes,
@@ -950,7 +979,7 @@ export class Tutor {
         2,
       ),
       '```',
-      '`levelAfter` is the level I actually reached (0 New, 1 Basics, 2 Solid, 3 Mastered). `fsrsRating` is again, hard, good or easy, from how the recall went.',
+      '`levelAfter` is the level I actually reached, which may be below the target (0 New, 1 Basics, 2 Solid, 3 Mastered). `fsrsRating` is again, hard, good or easy, from how the recall went. The values above only show the shape.',
     ];
     return lines.join('\n');
   }

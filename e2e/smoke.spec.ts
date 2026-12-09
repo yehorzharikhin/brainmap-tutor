@@ -551,6 +551,8 @@ test('slipping memory shows on Today, on the map and in the panel', async ({ pag
 
 // In-app tutor (A18), last: these sessions verify levels, which changes captions other tests read.
 test('a whole session runs in the app: math, a drawn visual, an answer, and the result with Undo', { tag: '@key' }, async ({ page }) => {
+  const sessions = async () => (await (await page.request.get('/api/topics/graph-traversal/context')).json()).recentSessions as { rating: string | null; summary: string | null }[];
+  const before = await sessions();
   await page.goto('/learn?topic=graph-traversal');
   await expect(page.getByRole('heading', { name: /Graph traversal/ })).toBeVisible();
   await page.getByRole('button', { name: /^Learn to / }).click();
@@ -569,8 +571,17 @@ test('a whole session runs in the app: math, a drawn visual, an answer, and the 
   await expect(page.locator('.msg-user')).toContainText('two hops away');
   await expect(page.locator('.msg-tutor').nth(1)).toContainText('D is last');
 
+  // A session stopped from the bar (or ended by half an hour of silence) is not lost: End session is still offered,
+  // and saves it as the one session it was.
+  await page.getByRole('button', { name: 'Stop this session without saving' }).click();
+  await expect.poll(async () => (await (await page.request.get('/api/sessions/open')).json()).session).toBeNull();
+  await expect(page.getByRole('button', { name: 'Start fresh' })).toHaveCount(0);
   await page.getByRole('button', { name: 'End session' }).click();
   await expect(page.locator('.toast')).toContainText('Undo');
+  await expect(page.getByRole('button', { name: 'End session' })).toHaveCount(0);
+  const after = await sessions();
+  expect(after[0]).toMatchObject({ rating: 'good', summary: expect.stringMatching(/^Scripted session/) });
+  expect(after.slice(1)).toEqual(before.slice(0, 4));
   // S-210: housekeeping is not narrated.
   await expect(page.locator('.learn-column')).not.toContainText(/result saved|note saved|session started|steps planned/i);
   await expect.poll(async () => (await (await page.request.get('/api/topics/graph-traversal')).json()).mastery.evidence).toBe('verified');
@@ -617,6 +628,26 @@ test('a known topic offers practice, then review and relearn behind More', async
   await page.getByRole('menuitem', { name: 'Relearn from Basics', exact: true }).click();
   await expect(page).toHaveURL(/\/learn\?topic=virtual-memory/);
   await expect(page.locator('.msg-event').first()).toHaveAttribute('title', /Relearn/);
+
+  // A stopped session is taken up again, the same one, when the learner goes on in its chat.
+  const open = async () => (await (await page.request.get('/api/sessions/open')).json()).session as { id: string; topicId: string } | null;
+  await expect(page.locator('.msg-tutor').first()).toContainText('visited last');
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
+  await expect.poll(async () => (await open())?.topicId).toBe('virtual-memory');
+  const session = (await open())!.id;
+  const message = page.getByLabel('Your message');
+  await message.fill('A page table maps pages to frames');
+  await message.press('Enter');
+  await expect(page.locator('.msg-tutor').nth(1)).toContainText('You said');
+  await page.getByRole('button', { name: 'Stop this session without saving' }).click();
+  await expect.poll(open).toBeNull();
+  await expect(page.getByRole('button', { name: 'End session' })).toBeVisible();
+  await message.fill('and a miss raises a page fault');
+  await message.press('Enter');
+  await expect.poll(async () => (await open())?.id).toBe(session);
+  await expect(page.getByRole('button', { name: 'Stop this session without saving' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 15_000 });
+  await page.request.post('/api/sessions/close', { data: {} });
 });
 
 test('S-211: Next lights the very topics Today suggests, and search offers to add what it cannot find', { tag: '@key' }, async ({ page, request }) => {

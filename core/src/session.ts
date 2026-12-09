@@ -26,6 +26,10 @@ export const SessionPayloadSchema = z.object({
   minutes: z.number().min(0).max(720).default(0),
   targetLevel: LevelSchema.optional(),
   levelAfter: MasteryLevelSchema,
+  untested: z
+    .boolean()
+    .optional()
+    .describe('True when the session showed too little to judge a level (it ended before the learner answered enough): the level, how it is known and its memory card stay as they were, and levelAfter is ignored.'),
   /** How recall went, judged by the tutor from performance. */
   fsrsRating: FsrsRatingSchema.optional(),
   objectivesMet: z.array(z.string()).default([]),

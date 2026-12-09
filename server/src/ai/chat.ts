@@ -12,7 +12,7 @@ import type { Tutor } from '../tutor';
 import { Keys, type KeyProvider } from './keys';
 import { budgetTokens } from './pricing';
 import { usagePeriods, usageSince } from './usage';
-import { END_MESSAGE, modeById, tutorSystemPrompt, type TutorMode } from './prompt';
+import { endMessage, modeById, tutorSystemPrompt, type TutorMode } from './prompt';
 import { VisualPrefs } from '../visual-prefs';
 import { MAX_SOURCE_CHARS } from '../sources';
 import { Steps } from '../steps';
@@ -80,6 +80,10 @@ const CONNECTION_TEST = 'Connection test from Brain. Reply with the single word:
 const SUMMARIZE_AFTER = 32_000;
 const KEEP_RECENT = 6;
 const HISTORY_CLIP = 1500;
+/** How much of a clipped reply is kept from its end: the question comes last, and the next message answers it. */
+const HISTORY_TAIL = 500;
+/** After this long without a message the thread's context is read again: the provider's cache is cold by then, and the level, the date and what was learned elsewhere may have changed. */
+const CONTEXT_KEPT_MS = 60 * 60_000;
 const TOOL_RESULT_LIMIT = 20_000;
 const KEY_OF: Record<string, KeyProvider> = { anthropic: 'anthropic', openai: 'openai', gemini: 'gemini' };
 
@@ -93,7 +97,7 @@ type Inject = (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown) => P
  */
 /**
  * A past reply of the tutor as the next turn reads it (S-73): no app blocks, visuals named instead of carried,
- * clipped. A learner's message is never compacted: it is read back exactly as it was sent, so an attached document
+ * clipped in the middle (its end is the question the next message answers). A learner's message is never compacted: it is read back exactly as it was sent, so an attached document
  * or a long paste stays whole (cut after one turn, the tutor lost it and the cached prefix broke at that message).
  */
 function compactMessage(content: string): string {
@@ -102,12 +106,22 @@ function compactMessage(content: string): string {
     const title = /"title"\s*:\s*"([^"]{1,80})"/.exec(body)?.[1];
     return `[a ${kind} visual${title ? `: ${title}` : ''} was shown here]`;
   });
-  return text.length > HISTORY_CLIP ? `${text.slice(0, HISTORY_CLIP)}… (cut)` : text;
+  // Only where the cut saves something (a reply of 1,501 characters came back as 1,509), and never inside a character
+  // that takes two code units.
+  if (text.length <= HISTORY_CLIP + CUT_MARK.length) return text;
+  const high = (at: number) => at > 0 && (text.charCodeAt(at - 1) & 0xfc00) === 0xd800;
+  const head = HISTORY_CLIP - HISTORY_TAIL;
+  const tail = text.length - HISTORY_TAIL;
+  return `${text.slice(0, high(head) ? head - 1 : head)}${CUT_MARK}${text.slice(high(tail) ? tail + 1 : tail)}`;
 }
+const CUT_MARK = '… (cut) …';
 
 
 /** An attached document inside a learner's message, as `withAttachments` wrote it. */
 const ATTACHED_DOCUMENT = /\[Attached document: (.*?)(?: \(cut short: too long to send whole\))?\]\n[\s\S]*?\n\[End of \1\]/g;
+
+/** What the tutor reads in place of a document it no longer carries (one of an earlier session, or one pushed out by newer ones). */
+const droppedDocument = (name: string) => `[Attached document: ${name}; its text is not sent again, ask the learner to attach it again if it is needed]`;
 
 /** A learner's message with each attached document named in a line instead of carried. */
 const withoutDocuments = (content: string) => content.replace(ATTACHED_DOCUMENT, '[Attached document: $1]');
@@ -116,9 +130,17 @@ const withoutDocuments = (content: string) => content.replace(ATTACHED_DOCUMENT,
 const REPAIR_SYSTEM = 'You fix visual specs for a tutoring app. You get a JSON spec the app could not draw, the reason, and the JSON shapes of the kinds it uses. Answer with the corrected JSON object only: keep its content and intent, change only what the reason and the shapes require (an explorer stage needs title, text and a panel holding a full spec of another kind; a composite needs 2-3 panels). Formulas are arithmetic over the names the spec declares.';
 
 /** 8C: a topic where a derivation is likely to help (its words or its domain). */
-const MATHY = /\b(math|quant|science|ai|formula|equation|derivative|integral|theorem|proof|probabilit|statistic|matrix|matrices|vector|gradient|calculus|algebra|series|transform|regression|estimat|likelihood|entropy|energy|force|rate|law)/i;
+const MATHY = /\b(?:(?:math|quant|formula|equation|derivative|integral|theorem|proof|probabilit|statistic|matrix|matrices|vector|gradient|calculus|algebra|transform|regression|estimat|likelihood|entropy|energy)\w*|(?:sciences?|ai|series|forces?|rates?|laws?)\b)/i;
 
 /** S-292: a message that asks for the whole idea as one large visual (the explorer). */
+/**
+ * A learner's message that may be a skip: "skip this", "I already know it", "I've done this before". Not the things
+ * named with the word ("a skip list", "the skip connection"), and not a denial ("I have not seen this before").
+ */
+const DENIED = "(?<!\\b(?:not|never|(?:do|does|did|have|has|had)n[’']?t)\\s(?:\\w+\\s){0,2})";
+const SAYS_KNOWN = new RegExp(`\\b(skip(?![ -](?:lists?|connections?|grams?|links?|pointers?|counts?)\\b)|${DENIED}already (?:know|knew|done|did|covered|learned|learnt)|${DENIED}(?:know|knew|done|did|seen) (?:this|that|it|these|those) (?:already|before))\\b`, 'i');
+/** Said once to the tutor when the learner goes on talking after End. */
+const SESSION_OVER = 'This session is over and saved; the learner is now just talking with you. Answer what they ask: mark no step and do not point at End (a new session starts from the buttons above the message field).';
 const ASKS_FOR_EXPLORER = /\b(explorer|whole (?:idea|thing|concept|process|of)|big picture|all of it|end to end|step by step from)\b/i;
 
 /** S-282: a learner message reads next turn as it was sent, the app's notes included, so the cached prefix holds. */
@@ -428,7 +450,8 @@ export class ChatTutor {
     if (!this.db.select({ id: t.threads.id }).from(t.threads).where(eq(t.threads.id, id)).get()) return 'missing';
     if (this.running.has(id)) return 'running';
     const divider = this.add(id, 'event', 'Fresh start', { fresh: true });
-    this.db.update(t.threads).set({ externalId: null, summary: null, summarizedUpTo: divider }).where(eq(t.threads.id, id)).run();
+    // The context goes too: it is read again with the next message (the level, the sessions and the steps as they are now).
+    this.db.update(t.threads).set({ externalId: null, summary: null, summarizedUpTo: divider, context: null }).where(eq(t.threads.id, id)).run();
     return 'ok';
   }
 
@@ -492,7 +515,7 @@ export class ChatTutor {
   }
 
   /** Compact context (S-73): this topic as short lines, its cluster, recent learning elsewhere (threads share memory), and the shapes of the visuals that suit it. */
-  async buildContext(topicId: string, now = new Date()): Promise<string> {
+  async buildContext(topicId: string, session = 'learn', now = new Date()): Promise<string> {
     const res = await this.inject('GET', `/api/topics/${encodeURIComponent(topicId)}/context`);
     if (res.status !== 200) throw new ProviderError(`Could not read topic ${topicId}.`);
     const data = res.data as TopicContextData;
@@ -500,7 +523,7 @@ export class ChatTutor {
       .select({ topicId: t.sessions.topicId, title: t.topics.title, type: t.sessions.type, at: t.sessions.startedAt, levelAfter: t.sessions.levelAfter, summary: t.sessions.summary })
       .from(t.sessions)
       .leftJoin(t.topics, eq(t.topics.id, t.sessions.topicId))
-      .where(and(ne(t.sessions.topicId, topicId), sql`${t.sessions.summary} is not null`))
+      .where(and(ne(t.sessions.topicId, topicId), sql`${t.sessions.summary} is not null and ${t.sessions.summary} != ''`))
       .orderBy(desc(t.sessions.startedAt))
       .limit(3)
       .all();
@@ -521,19 +544,21 @@ export class ChatTutor {
       .map((x) => ({ topicId: x.id, title: x.title, level: state.mastery.get(x.id)?.level ?? 0 }));
     const domainId = this.store.index().domainOf.get(topicId) ?? null;
     const ranked = this.visuals.ranking(domainId).kinds.filter((k) => k.score > 0.2).map((k) => k.kind);
-    const suited = suitedKinds(`${data.topic.title} ${data.topic.summary ?? ''} ${data.cluster?.name ?? ''}`, ranked, this.learningMode().shapes);
+    const suited = suitedKinds({ title: data.topic.title, cluster: data.cluster?.name, summary: data.topic.summary }, ranked, this.learningMode().shapes);
     // S-292: Max learning asks for an explorer when a level hangs together, so its shape must be at hand (without it, stages came without their panel).
     // 8C (S-297, S-298): the big picture and the contrast carry the owner's teaching principles on any topic; a derivation where the topic is mathematical.
     const topicText = `${data.topic.title} ${data.topic.summary ?? ''} ${data.cluster?.name ?? ''} ${domainId ?? ''}`;
     const always: VisualKind[] = ['concept-map', 'contrast', ...(MATHY.test(topicText) ? (['derivation'] as VisualKind[]) : [])];
     const base = [...new Set([...always, ...suited.filter((k) => !always.includes(k))])];
     const kinds: VisualKind[] = this.learningModeId() === 'max' ? [...base, 'explorer'] : base;
-    const stepLines = this.steps.forTutor(topicId);
+    // Steps belong to a learning session: a review, a quiz and practice mark none, and a relearn's would be those of the
+    // next level up, not of the level being relearned.
+    const stepLines = session === 'learn' ? this.steps.forTutor(topicId) : null;
     return (stepLines ? (ctx: string) => `${ctx}\n\n${stepLines}` : (ctx: string) => ctx)(renderTopicContext(data, {
       today: now.toLocaleDateString('en-CA'),
       siblings,
       courses,
-      recentElsewhere: recent.map((s) => `- ${s.at.slice(0, 10)} ${s.title ?? s.topicId} (${s.topicId}) ${s.type}${s.levelAfter != null ? ` → ${LEVEL_NAMES[s.levelAfter]}` : ''}: ${(s.summary ?? '').slice(0, 200)}`),
+      recentElsewhere: recent.map((s) => `- ${new Date(s.at).toLocaleDateString('en-CA')} ${s.title ?? s.topicId} (${s.topicId}) ${s.type}${s.levelAfter != null ? ` → ${LEVEL_NAMES[s.levelAfter]}` : ''}: ${(s.summary ?? '').slice(0, 200)}`),
       visual: kinds.length ? `${this.visuals.guidance(topicId)}\n\n${visualShapes(kinds)}` : this.visuals.guidance(topicId),
     }));
   }
@@ -613,41 +638,98 @@ export class ChatTutor {
     this.idle.set(threadId, timer);
   }
 
-  /**
-   * The documents of this session whose messages the summary has folded out of the history: they travel after the
-   * thread's context, so the tutor still reads the problem sheet an hour in. (They used to go with the fold: twelve
-   * lines of summary cannot hold a sheet.) A document is for the session it was attached in: a new session or a
-   * fresh start begins without it. Newest first when they do not all fit.
-   */
-  private foldedDocuments(threadId: string, upTo: number): string {
-    if (!upTo) return '';
-    const of = eq(t.threadMessages.threadId, threadId);
-    // Where this session began: its opening line, or a fresh start. Nothing of it is folded when that is after the summary.
-    const began = this.db
+  /** Where this thread's session began: its opening line or a fresh start, whichever came last (0 when it has neither). */
+  private sessionBegan(threadId: string): number {
+    const row = this.db
       .select({ id: t.threadMessages.id })
+      .from(t.threadMessages)
+      .where(and(eq(t.threadMessages.threadId, threadId), eq(t.threadMessages.role, 'event'), sql`(json_extract(${t.threadMessages.meta}, '$.mode') is not null or json_extract(${t.threadMessages.meta}, '$.fresh') is not null)`))
+      .orderBy(desc(t.threadMessages.id))
+      .limit(1)
+      .get();
+    return row?.id ?? 0;
+  }
+
+  /**
+   * The session this chat is in: where it began, whether the learner has said anything in it, whether End has saved
+   * it, and whether the tutor was told that it is over. `null` when the chat has no session (never started, or
+   * started fresh since).
+   */
+  private sessionHere(threadId: string): { began: number; at: string; answered: boolean; recorded: boolean; told: boolean } | null {
+    const of = eq(t.threadMessages.threadId, threadId);
+    const first = this.db
+      .select({ id: t.threadMessages.id, meta: t.threadMessages.meta, at: t.threadMessages.createdAt })
       .from(t.threadMessages)
       .where(and(of, eq(t.threadMessages.role, 'event'), sql`(json_extract(${t.threadMessages.meta}, '$.mode') is not null or json_extract(${t.threadMessages.meta}, '$.fresh') is not null)`))
       .orderBy(desc(t.threadMessages.id))
       .limit(1)
       .get();
-    if (began && began.id >= upTo) return '';
+    if (!first || !(first.meta as { mode?: string } | null)?.mode) return null;
+    const since = this.db.select({ role: t.threadMessages.role, meta: t.threadMessages.meta }).from(t.threadMessages).where(and(of, gt(t.threadMessages.id, first.id))).all();
+    const meta = (m: (typeof since)[number]) => (m.meta ?? {}) as { hidden?: boolean; notes?: string; tools?: { name: string; ok: boolean }[] };
+    return {
+      began: first.id,
+      at: first.at,
+      answered: since.some((m) => m.role === 'user' && !meta(m).hidden),
+      recorded: since.some((m) => m.role === 'assistant' && (meta(m).tools ?? []).some((x) => x.name === 'record_session' && x.ok)),
+      told: since.some((m) => m.role === 'user' && (meta(m).notes ?? '').includes(SESSION_OVER)),
+    };
+  }
+
+  /**
+   * The attached documents the tutor still reads whole, each as `<message id>:<its place in the message>`. A document
+   * is for the session it was attached in: a later session, or a chat after a fresh start, reads only a line naming
+   * it (it used to ride whole into every later session until a summary happened to fold its message). Within a
+   * session the newest ones stay while they fit `MAX_ATTACHED_CHARS` together, so no chat sends more than that again
+   * on every turn.
+   */
+  private carriedDocuments(threadId: string): { began: number; whole: Set<string> } {
+    const began = this.sessionBegan(threadId);
     const rows = this.db
-      .select({ content: t.threadMessages.content })
+      .select({ id: t.threadMessages.id, content: t.threadMessages.content })
       .from(t.threadMessages)
-      .where(and(of, eq(t.threadMessages.role, 'user'), gt(t.threadMessages.id, began?.id ?? 0), lte(t.threadMessages.id, upTo), sql`json_extract(${t.threadMessages.meta}, '$.attachments') is not null`))
+      .where(and(eq(t.threadMessages.threadId, threadId), eq(t.threadMessages.role, 'user'), gt(t.threadMessages.id, began), sql`json_extract(${t.threadMessages.meta}, '$.attachments') is not null`))
       .orderBy(desc(t.threadMessages.id))
       .all();
-    const kept: string[] = [];
+    const whole = new Set<string>();
+    // The text alone counts, as it did when the message was sent: with the two lines around it counted too, two
+    // documents that filled the limit together lost the older one on the next turn.
+    const size = (doc: string) => doc.lastIndexOf('\n') - doc.indexOf('\n') - 1;
     let room = MAX_ATTACHED_CHARS;
-    for (const doc of rows.flatMap((m) => (m.content.match(ATTACHED_DOCUMENT) ?? []).reverse())) {
-      if (doc.length > room) continue;
-      room -= doc.length;
-      kept.unshift(doc);
+    for (const m of rows) {
+      const docs = m.content.match(ATTACHED_DOCUMENT) ?? [];
+      for (let i = docs.length - 1; i >= 0; i--) {
+        if (size(docs[i]!) > room) continue;
+        room -= size(docs[i]!);
+        whole.add(`${m.id}:${i}`);
+      }
     }
+    return { began, whole };
+  }
+
+  /**
+   * The documents of this session whose messages the summary has folded out of the history: they travel after the
+   * thread's context, so the tutor still reads the problem sheet an hour in. (They used to go with the fold: twelve
+   * lines of summary cannot hold a sheet.)
+   */
+  private foldedDocuments(threadId: string, upTo: number, carried = this.carriedDocuments(threadId)): string {
+    if (!upTo || carried.began >= upTo || !carried.whole.size) return '';
+    const rows = this.db
+      .select({ id: t.threadMessages.id, content: t.threadMessages.content })
+      .from(t.threadMessages)
+      .where(and(eq(t.threadMessages.threadId, threadId), eq(t.threadMessages.role, 'user'), gt(t.threadMessages.id, carried.began), lte(t.threadMessages.id, upTo), sql`json_extract(${t.threadMessages.meta}, '$.attachments') is not null`))
+      .orderBy(asc(t.threadMessages.id))
+      .all();
+    const kept = rows.flatMap((m) => (m.content.match(ATTACHED_DOCUMENT) ?? []).filter((_, i) => carried.whole.has(`${m.id}:${i}`)));
     return kept.length ? `Documents the learner attached earlier in this session:\n\n${kept.join('\n\n')}` : '';
   }
 
-  private history(threadId: string, after: number, exclude: number): ChatTurn[] {
+  private history(threadId: string, after: number, exclude: number, carried = this.carriedDocuments(threadId)): ChatTurn[] {
+    // A learner's message is read back as it was sent, but for the documents the tutor no longer carries.
+    const said = (m: { id: number; content: string }) => {
+      let place = 0;
+      return m.content.replace(ATTACHED_DOCUMENT, (doc, name: string) => (carried.whole.has(`${m.id}:${place++}`) ? doc : droppedDocument(name)));
+    };
     return this.db
       .select()
       .from(t.threadMessages)
@@ -655,7 +737,7 @@ export class ChatTutor {
       .orderBy(asc(t.threadMessages.id))
       .all()
       .filter((m) => m.id !== exclude && (m.role === 'user' || m.role === 'assistant') && m.content.trim())
-      .map((m) => ({ role: m.role as 'user' | 'assistant', content: withNotes(m.role === 'user' ? m.content : compactMessage(m.content), m.meta) }));
+      .map((m) => ({ role: m.role as 'user' | 'assistant', content: withNotes(m.role === 'user' ? said(m) : compactMessage(m.content), m.meta) }));
   }
 
   /**
@@ -675,9 +757,19 @@ export class ChatTutor {
 
     const mode: TutorMode | undefined = input.mode ? modeById(input.mode) : modeById(thread.mode);
     if (input.mode && !mode) return emit({ type: 'error', message: `Unknown mode ${input.mode}.` });
+    // A session's opening is never also its end (sent together, the opening reply was recorded as the result).
+    const end = Boolean(input.end) && !input.mode;
+    // Before the context is read again and the app's notes are used up: an empty message used to take both with it.
+    if (!input.mode && !end && !(input.text ?? '').trim() && !input.attachments?.length) return emit({ type: 'error', message: 'Nothing to send.' });
+    const here = input.mode ? null : this.sessionHere(threadId);
+    // End writes up the session this chat is in, once: a second End (a double request, a stale tab) recorded it again,
+    // with another line in the history and the memory card moved twice.
+    if (end && (!here || here.recorded)) return emit({ type: 'error', message: here?.recorded ? 'This session is already saved.' : 'There is no session to end here.' });
     const level = this.db.select({ level: t.mastery.level }).from(t.mastery).where(eq(t.mastery.topicId, thread.topicId)).get()?.level ?? 0;
     const topic = this.db.select({ title: t.topics.title }).from(t.topics).where(eq(t.topics.id, thread.topicId)).get();
 
+    // Asked again: the provider was looked up meanwhile, and a second request (End pressed in two tabs) passed the first check.
+    if (this.running.has(threadId)) return emit({ type: 'error', message: 'The tutor is still answering in this thread.' });
     this.running.add(threadId);
     this.touch(threadId);
     // The reply stops when the learner stops it, and when Brain itself stops (a restart, another learner, an update):
@@ -689,8 +781,11 @@ export class ChatTutor {
       // A provider change mid-thread cannot resume the other provider's conversation; the history is replayed as text instead.
       const switched = thread.providerId !== provider.id;
       let freshContext = false;
-      if (input.mode || !thread.context || switched) {
-        const context = await this.buildContext(thread.topicId);
+      // Read again when a session starts, after one ended or a fresh start (both clear it), on another provider, and
+      // after a long silence.
+      const idle = Date.now() - Date.parse(thread.updatedAt) > CONTEXT_KEPT_MS;
+      if (input.mode || !thread.context || switched || idle) {
+        const context = await this.buildContext(thread.topicId, mode?.id ?? thread.mode);
         freshContext = true;
         this.db
           .update(t.threads)
@@ -700,8 +795,12 @@ export class ChatTutor {
         thread = this.db.select().from(t.threads).where(eq(t.threads.id, threadId)).get()!;
       }
 
+      // The learner goes on in a session that was closed without its result (a half-hour pause, a stop), or ends it:
+      // it is taken up again, so the app shows it as in progress, its time counts, and the result lands on the
+      // session the learner was in.
+      if (here && !here.recorded) await this.inject('POST', '/api/sessions/resume', { topicId: thread.topicId, since: here.at }).catch(() => null);
       // S-282: the app's notes are kept with the learner's message, so the next turn reads it back exactly as it was sent.
-      const notes = this.turnNotes(threadId, thread.topicId, freshContext, thread.mode === 'learn' || thread.mode === 'relearn', input.text, Boolean(input.end));
+      const notes = this.turnNotes(threadId, thread.topicId, freshContext, thread.mode, input.text, end, Boolean(here?.recorded), Boolean(here?.told));
       const noted = notes ? { notes } : {};
       let userText: string;
       let userId: number;
@@ -712,13 +811,12 @@ export class ChatTutor {
         this.add(threadId, 'event', `${mode.label}${target ? ` · ${LEVEL_NAMES[target]}` : ''}`, { mode: mode.id, target: target ?? null });
         userText = mode.kickoff({ title: topic?.title ?? thread.topicId, level }, target);
         userId = this.add(threadId, 'user', userText, { hidden: true, ...noted });
-      } else if (input.end) {
-        userText = END_MESSAGE;
+      } else if (end) {
+        userText = endMessage(thread.mode);
         userId = this.add(threadId, 'user', userText, { hidden: true, end: true, ...noted });
       } else {
         const typed = (input.text ?? '').trim();
         const attached = input.attachments ?? [];
-        if (!typed && !attached.length) return emit({ type: 'error', message: 'Nothing to send.' });
         // A23: how the learner moved on from the visuals in the last reply.
         shown = this.lastReplyVisuals(threadId);
         for (const v of shown) {
@@ -740,8 +838,9 @@ export class ChatTutor {
       if (input.mode && mode) await this.openSession(thread.topicId, mode, input.target, port);
 
       const resume = provider.keepsHistory && thread.externalId ? thread.externalId : null;
-      const history = resume ? [] : this.history(threadId, thread.summarizedUpTo, userId);
-      const context = [thread.context ?? '', this.foldedDocuments(threadId, thread.summarizedUpTo)].filter(Boolean).join('\n\n');
+      const carried = this.carriedDocuments(threadId);
+      const history = resume ? [] : this.history(threadId, thread.summarizedUpTo, userId, carried);
+      const context = [thread.context ?? '', this.foldedDocuments(threadId, thread.summarizedUpTo, carried)].filter(Boolean).join('\n\n');
       const said = withNotes(userText, noted);
       // A resumed Claude Code session keeps its first system prompt; a refreshed context travels with the message instead.
       const user = resume && freshContext ? `${context}\n\n---\n\n${said}` : said;
@@ -799,7 +898,9 @@ export class ChatTutor {
       // S-72: topics the reply names that the map lacks, offered under it as "Add to map".
       const offMap = mode?.tier === 'light' ? [] : this.notOfferedBefore(notOnMap(parseOffMap(text), this.store.graph()), userText);
       // S-73: what the reply writes back (known topics, a preference, the next topic; the session and note when it ends).
-      const wrote = failure ? { next: null } : await this.applyBlocks(text, thread.topicId, thread.mode, Boolean(input.end), port, emit, tools);
+      const wrote = failure ? { next: null, recorded: false } : await this.applyBlocks(text, threadId, thread.topicId, thread.mode, end, port, emit, tools);
+      // The session is written up: the next message reads the topic again (the level it gave, the session, the next level's steps).
+      if (wrote.recorded) this.db.update(t.threads).set({ context: null }).where(eq(t.threads.id, threadId)).run();
       usage.ms = Date.now() - started;
       const messageId = text.trim() || failure ? this.add(threadId, 'assistant', text, { model, provider: provider.id, tools, tokens, costUsd, usage, ...(offMap.length ? { offMap } : {}), ...(wrote.next ? { next: wrote.next } : {}), ...(failure ? { error: failure } : {}) }) : 0;
       this.checkVisuals(threadId, text);
@@ -808,7 +909,7 @@ export class ChatTutor {
       if (answer) for (const v of shown) this.visuals.signal({ key: v.key, kind: v.kind, topicId: thread.topicId, threadId, nextAnswer: answer });
       if (failure) emit({ type: 'error', message: failure });
       else emit({ type: 'done', messageId, tokens, costUsd });
-      if (!provider.keepsHistory && !failure && !input.end) {
+      if (!provider.keepsHistory && !failure && !end) {
         const pending = this.maybeSummarize(threadId, provider).catch(() => false);
         this.summarizing.set(threadId, pending);
         void pending.finally(() => this.summarizing.get(threadId) === pending && this.summarizing.delete(threadId));
@@ -874,8 +975,10 @@ export class ChatTutor {
    * the context was built, and now and then a less-tried visual kind to use if
    * it fits (A3).
    */
-  private turnNotes(threadId: string, topicId: string, freshContext: boolean, learning = false, typed = '', ending = false): string {
+  private turnNotes(threadId: string, topicId: string, freshContext: boolean, mode = '', typed = '', ending = false, over = false, told = false): string {
     const notes: string[] = [];
+    // The learner goes on talking after End: said once, or the tutor kept marking steps and pointing at an End that is gone.
+    if (over && !told) notes.push(SESSION_OVER);
     // S-292: an explorer asked for where its shape is not in the context.
     if (this.learningModeId() !== 'max' && ASKS_FOR_EXPLORER.test(typed) && !this.readsShape(threadId, 'explorer')) notes.push(`The learner asks for the whole idea at once; the explorer's shape: ${visualShapes(['explorer'])}`);
     // 8C: a kind asked for by name travels with its shape (the context holds only a few), once: an answer that merely
@@ -883,8 +986,17 @@ export class ChatTutor {
     const asked = askedKinds(typed).filter((kind) => !this.readsShape(threadId, kind));
     if (asked.length) notes.push(`If you draw it: ${visualShapes(asked)}`);
     // S-126: the context was built when the thread started; where the learner stands in the steps travels with each message.
-    const progress = learning && !freshContext ? this.steps.progress(topicId) : null;
-    if (progress?.next) notes.push(`Steps: ${progress.done} of ${progress.total} done; now step ${progress.next.position}, "${progress.next.title}".`);
+    // Not with the End message (three lines and the result need no step), nor once the session is saved.
+    const progress = mode === 'learn' && !freshContext && !ending && !over ? this.steps.progress(topicId) : null;
+    if (progress?.next && progress.level) {
+      // The tutor's own plan leaves the history with its block, and the context still holds the rough one it was built
+      // with: the plan travels once with a message and stays in what the tutor reads back.
+      const own = this.steps.level(topicId, progress.level);
+      const plan = own?.origin === 'tutor' ? `Your step plan to ${own.name} (the app keeps it; it replaces the rough plan in the context): ${own.steps.map((s) => `${s.position}. ${s.title}`).join('; ')}.` : '';
+      notes.push(`${plan && !this.reads(threadId, plan, '(your plan;') ? `${plan} ` : ''}Steps: ${progress.done} of ${progress.total} done; now step ${progress.next.position}, "${progress.next.title}".`);
+    }
+    // A skip accepted in words only was lost (6 of 24 recorded skip sessions): the block is what records it.
+    if (SAYS_KNOWN.test(typed)) notes.push('If the learner says they already know something or asks to skip a part of the topic (not a question they cannot answer), the `brain` block (Writing back) is what records it.');
     const failed = this.visualErrors.get(threadId);
     if (failed) notes.push(`Your last visual could not be drawn (${failed}); follow the visual format exactly.`);
     this.visualErrors.delete(threadId);
@@ -893,7 +1005,8 @@ export class ChatTutor {
       if (guidance) notes.push(guidance);
     }
     // S-157: how rich to be, said with each message so the cached prompt never changes.
-    const rich = this.learningMode().note;
+    // Not Max learning's in a quiz: it asks for a worked example and the common mistake, and a quiz only tests.
+    const rich = mode === 'quiz' && this.learningModeId() === 'max' ? '' : this.learningMode().note;
     if (rich) notes.push(rich);
     // Not in a session's closing message: three lines and the record are no place to try a picture.
     const explore = ending || this.learningMode() === modeEffect('efficient') ? null : this.visuals.exploration(topicId, this.random());
@@ -901,12 +1014,16 @@ export class ChatTutor {
     return notes.length ? `[Note from the app, not from the learner: ${notes.join(' ')}]` : '';
   }
 
-  /** Whether the tutor already reads a kind's shape in this thread: in its context, or in a note of a message it still gets. */
+  /** Whether the tutor already reads a kind's shape in this thread. */
   private readsShape(threadId: string, kind: VisualKind): boolean {
-    const line = `- ${kind}: ${VISUAL_SHAPES[kind]}`;
+    return this.reads(threadId, `- ${kind}: ${VISUAL_SHAPES[kind]}`);
+  }
+
+  /** Whether the tutor already reads a line in this thread: in its context (as `inContext`), or in a note of a message it still gets. */
+  private reads(threadId: string, line: string, inContext = line): boolean {
     const thread = this.db.select({ context: t.threads.context, after: t.threads.summarizedUpTo }).from(t.threads).where(eq(t.threads.id, threadId)).get();
     if (!thread) return false;
-    if (thread.context?.includes(line)) return true;
+    if (thread.context?.includes(inContext)) return true;
     return this.db
       .select({ meta: t.threadMessages.meta })
       .from(t.threadMessages)
@@ -1016,13 +1133,14 @@ export class ChatTutor {
   /** Applies the reply's blocks through the same tool definitions (validation, Undo, live push) and reports each as a tool step. */
   private async applyBlocks(
     text: string,
+    threadId: string,
     topicId: string,
     mode: string,
     ending: boolean,
     port: BrainPort,
     emit: (e: TurnEvent) => void,
     steps: { name: string; ok: boolean }[],
-  ): Promise<{ next: { topicId: string; title: string } | null }> {
+  ): Promise<{ next: { topicId: string; title: string } | null; recorded: boolean }> {
     const run = async (name: string, args: unknown) => {
       emit({ type: 'tool', name, phase: 'start' });
       const result = await this.callTool(name, args, port);
@@ -1041,8 +1159,9 @@ export class ChatTutor {
       const id = actions.next ? resolveTopicRef(actions.next, graph) : null;
       if (id && id !== topicId) next = { topicId: id, title: graph.topics.find((x) => x.id === id)!.title };
     }
-    // S-126: the tutor's plan for the level (once), and the step the learner has just shown.
-    if (!ending && (mode === 'learn' || mode === 'relearn')) {
+    // S-126: the tutor's plan for the level (once), and the step the learner has just shown. Not in a relearn: its
+    // steps would be the next level's (a plan for relearning Basics was kept as the plan for Mastered, for good).
+    if (!ending && mode === 'learn') {
       const toward = this.steps.progress(topicId)?.level;
       const plan = toward ? parseStepsBlock(text) : null;
       if (plan && toward) {
@@ -1055,17 +1174,41 @@ export class ChatTutor {
         steps.push({ name: 'step_done', ok: res.status === 200 });
       }
     }
+    // Only the end turn records. A `session` or `note` block in any other reply is left alone: it used to be recorded
+    // too, so one review was saved up to four times, each on one answer, and shown as ended while it went on.
+    if (!ending) return { next, recorded: false };
     const { session, note } = parseSessionBlocks(text);
-    if (session || ending) {
-      const level = this.db.select({ level: t.mastery.level }).from(t.mastery).where(eq(t.mastery.topicId, topicId)).get()?.level ?? 0;
-      const type = mode === 'quiz' ? 'quiz' : mode === 'review' || mode === 'practice' ? 'review' : 'learn';
-      const given = cleanSessionPayload(session, (ref) => resolveTopicRef(ref, graph));
-      // The topic is always this thread's; a missing level keeps the current one.
-      const recorded = await run('record_session', { type, levelAfter: level, ...given, topicId });
-      if (!recorded.ok) await run('record_session', { topicId, type, levelAfter: given.levelAfter ?? level, ...(typeof given.summary === 'string' ? { summary: given.summary } : {}) });
+    const here = this.sessionHere(threadId);
+    const answered = here?.answered ?? false;
+    // The learner answered and the result cannot be read (no block, one cut off, JSON that does not mend): nothing is
+    // recorded and the session stays as it was, so End can be pressed again. (It was saved as a session that showed
+    // nothing, with success, and End was gone.)
+    if (answered && (!session || typeof session !== 'object' || Array.isArray(session))) {
+      emit({ type: 'tool', name: 'record_session', phase: 'end', ok: false });
+      steps.push({ name: 'record_session', ok: false });
+      return { next, recorded: false };
     }
-    if (note) await run('save_note', { topicId, markdown: note });
-    return { next };
+    const held = this.db.select({ level: t.mastery.level, evidence: t.mastery.evidence }).from(t.mastery).where(eq(t.mastery.topicId, topicId)).get();
+    const level = held?.level ?? 0;
+    const type = mode === 'quiz' ? 'quiz' : mode === 'review' || mode === 'practice' ? 'review' : 'learn';
+    const said = cleanSessionPayload(session, (ref) => resolveTopicRef(ref, graph));
+    // The time is the app's own count.
+    delete said.minutes;
+    // Nothing was answered: only the write-up is kept. A prerequisite's level, a misconception, a rating or a note
+    // cannot be the learner's (the topic's own level was protected, and a prerequisite still became "verified").
+    const given = answered ? said : Object.fromEntries(Object.entries(said).filter(([key]) => key === 'summary' || key === 'nextSteps'));
+    // A result without a level means "too little to tell" (the End message says so): a rating alone moves the memory
+    // card of a level that is already verified, and never turns a guess into a checked level.
+    const unshown = given.levelAfter === undefined && (given.fsrsRating === undefined || held?.evidence !== 'verified');
+    const kept = !answered || unshown ? { levelAfter: level, untested: true } : {};
+    // The topic and the type are this thread's (a quiz is a quiz whatever the block says); a missing level keeps the current one.
+    const first = await run('record_session', { levelAfter: level, ...given, ...kept, type, topicId });
+    const recorded = first.ok
+      ? first
+      : await run('record_session', { topicId, type, levelAfter: given.levelAfter ?? level, ...kept, ...(given.fsrsRating ? { fsrsRating: given.fsrsRating } : {}), ...(typeof given.summary === 'string' ? { summary: given.summary } : {}) });
+    // The note is the cheat sheet of what was learned: a session that teaches adds to it, when the learner took part.
+    if (note && answered && recorded.ok && (mode === 'learn' || mode === 'relearn')) await run('save_note', { topicId, markdown: note });
+    return { next, recorded: recorded.ok };
   }
 
   /** Keeps beating for this topic's open session, so the app shows it as in progress between turns. */
@@ -1125,13 +1268,15 @@ export class ChatTutor {
     // A fold has to take something out: while the recent messages alone are long (two long pastes), folding the two
     // short ones before them ran on every turn, and each fold writes the thread's prefix again.
     if (sizeOf(old) < SUMMARIZE_AFTER / 4) return false;
-    const transcript = old.map((m) => `${m.role === 'user' ? 'Learner' : 'Tutor'}: ${said(m)}`).join('\n\n');
+    // The app's own lines (a session's opening, the End message) are not the learner's words.
+    const who = (m: (typeof rows)[number]) => (m.role !== 'user' ? 'Tutor' : (m.meta as { hidden?: boolean } | null)?.hidden ? 'App' : 'Learner');
+    const transcript = old.map((m) => `${who(m)}: ${said(m)}`).join('\n\n');
     const model = this.modelFor(provider, 'cheap');
     let summary = '';
     const started = Date.now();
     for await (const delta of provider.chat(
       {
-        system: 'You compress tutoring transcripts. Write at most 12 short lines: what was taught, what the learner got right, where they broke and which misconceptions came up, any level reached, and where the session stopped. Plain text; LaTeX for formulas.',
+        system: 'You compress tutoring transcripts. Write at most 12 short lines: the kind of session and its target (the lines marked App say), what was taught, what the learner got right, where they broke and which misconceptions came up, any level reached, and where the session stopped. Plain text; LaTeX for formulas.',
         context: thread.summary ? `Summary so far:\n${thread.summary}` : 'No earlier summary.',
         history: [],
         user: transcript,

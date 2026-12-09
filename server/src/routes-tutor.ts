@@ -119,6 +119,15 @@ export function registerTutorRoutes(app: FastifyInstance, { store, tutor, editor
     return { ok: true, closed };
   });
 
+  /** Takes up a session that was closed without a result: the learner goes on in its chat, or ends it there. */
+  app.post('/api/sessions/resume', async (request, reply) => {
+    const body = z.object({ topicId: z.string(), since: z.string() }).safeParse(request.body);
+    if (!body.success) return bad(reply);
+    const resumed = tutor.resumeSession(body.data.topicId, body.data.since);
+    if (resumed) broadcast({ type: 'session', session: tutor.openSession() });
+    return { ok: true, resumed };
+  });
+
   const reaper = setInterval(() => {
     if (tutor.reapSilent() > 0) broadcast({ type: 'session', session: tutor.openSession() });
   }, 10_000);
@@ -132,7 +141,8 @@ export function registerTutorRoutes(app: FastifyInstance, { store, tutor, editor
       const result = tutor.record(body.data);
       const unlocked = result.diff.unlocked.length;
       announce(result, unlocked > 0 ? `${result.label}. ${unlocked} more ${unlocked === 1 ? 'topic is' : 'topics are'} ready.` : result.label);
-      broadcast({ type: 'session', session: null });
+      // Another topic's session may still be open (a result recorded for a session that was closed earlier).
+      broadcast({ type: 'session', session: tutor.openSession() });
       return { ok: true, ...result };
     } catch (error) {
       return refuse(reply, error);

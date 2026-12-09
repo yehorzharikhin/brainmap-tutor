@@ -322,7 +322,7 @@ export function TodayScreen() {
           <p className="tdy-session tdy-walk">
             <Icon name="map" size={14} />
             {/* S-249: the line itself goes back to the walk; no separate Continue. */}
-            <button className="tdy-walk-go" onClick={() => useWalk.getState().next(null)} title="Go on where you left off">
+            <button className="tdy-walk-go" onClick={() => void useWalk.getState().next(null)} title="Go on where you left off">
               {walk.mode === 'review' ? 'Studying for' : walk.kind === 'exam' ? 'Preparing for' : 'Learning'} {walk.title}
             </button>
             <span className="mono">

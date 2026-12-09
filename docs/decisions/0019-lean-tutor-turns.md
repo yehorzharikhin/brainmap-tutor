@@ -41,4 +41,43 @@ thinking on Opus adding 2-3k output tokens.
 - The in-app tutor no longer fills in draft level definitions or proposes
   map changes by tool; the learner uses Add to map, and the tutor points to it.
 - The blocks are a reply convention any model can follow; a malformed
-  session block is mended or recorded minimally, never lost.
+  session block is mended where it can be (amended below).
+
+## Amended 2026-12-08: what the End turn records
+- **Only the End turn records a session, once.** A `session` or `note` block
+  in any other reply is ignored (a model that wrote one early closed the
+  session in the middle of it, and End then recorded a second one). End on a
+  session that is already saved, or in a chat that holds none, is refused.
+- **The app decides what it knows.** The kind of session comes from the
+  thread's mode, the topic and the time from the session itself (minutes the
+  tutor names are dropped); the End message (`endMessage(mode)`) asks the
+  tutor only for what it can judge. A note is asked for after learn and
+  relearn sessions, and saved when the learner took part; a review, a quiz
+  and practice add nothing to the note.
+- **A session that showed nothing changes no level.** When the learner sent
+  nothing in the session, only its write-up is kept (the summary, the next
+  steps). When they answered and the result names no level, a rating moves
+  the memory card of a level that is already verified and nothing else. Both
+  are recorded as `untested`: the level, how it is known and (but for that
+  rating) the memory card stay as they were, and the session is stored
+  without a level. Before, End on an untouched session stamped the estimated
+  level as verified, and verified levels lift prerequisites; a rating alone
+  did the same.
+- **A result that cannot be read is not recorded.** JSON written with LaTeX's
+  single backslashes is mended first. If the learner answered and the block
+  is still missing or unreadable, nothing is written, the reply says so and
+  End stays available. It used to be recorded as an empty result, which
+  could not be told from a session that showed nothing.
+- **A stopped session can still be ended.** A session closed without a result
+  (a stop, half an hour of silence, another topic's session starting) is
+  taken up again when the learner goes on in its chat or presses End there
+  (`Tutor.resumeSession`): the result lands on the session they were in, with
+  its measured time. End used to disappear with the open session, and the
+  conversation's work with it.
+- **A relearn has no steps.** Steps lead to the next level; a relearn repairs
+  the level already held, so its prompt, context and notes carry none and its
+  replies tick none.
+- **The context is read again** when a session ends, on a fresh start and
+  after an hour without a message (0030 has the cache side); it used to stay
+  as it was built at the first kickoff, so a second session read the level
+  from before the first.
