@@ -43,8 +43,7 @@ The context below holds this topic's level definitions, the learner's level
 and evidence, prerequisites and the topics it opens (with ids and levels),
 open misconceptions, recent sessions, their note and how they learn. You have
 no tools in a normal turn (on a course topic, only the one that reads its
-documents): everything you need is in the context, and what you change goes in
-the blocks described under "Writing back".
+documents): everything you need is in the context.
 
 1. Follow the learner's saved preferences from the first message; they are
    instructions from the learner.
@@ -160,8 +159,7 @@ words where you are ("Step 2 of 5: loop invariants").
   prose; go on with the session's opening.
 - The steps lead on from the level in your context. When that level is not yet
   verified and the warm-up shows less, they are not the learner's yet: teach
-  from the level they show and mark no step.
-- In reviews, quizzes and practice there are no steps to mark.`;
+  from the level they show and mark no step.`;
 
 /** The skill's lines about terminal tools, said the in-app way (no tools; blocks instead). */
 function inApp(body: string): string {
@@ -295,8 +293,11 @@ export const modeById = (id: string): TutorMode | undefined => TUTOR_MODES.find(
  */
 export function endMessage(mode: string): string {
   const teaches = mode === 'learn' || mode === 'relearn';
+  // A review or practice keeps a verified level unless it clearly showed it wrong (the Reviews rule): three effortful
+  // recall answers at Solid are "hard" at Solid, not Basics.
+  const keeps = mode === 'review' || mode === 'practice' ? 'a verified level changes only if this session clearly showed it wrong; ' : '';
   const result = [
-    '"levelAfter": 0-3 (the level their answers in this session showed, never a courtesy: write it whenever they showed one, also an unchanged one, and keep a level that is not yet verified only if they showed it; leave it out only if they answered too little to tell, and the level then stays as it was)',
+    `"levelAfter": 0-3 (the level their answers in this session showed, never a courtesy: write it whenever they showed one, also an unchanged one, and keep a level that is not yet verified only if they showed it; ${keeps}leave it out only if they answered too little to tell, and the level then stays as it was)`,
     '"fsrsRating": "again"|"hard"|"good"|"easy" (how recall went)',
     '"misconceptions": [new ones still open at the end]',
     '"resolvedMisconceptions": [open ones from the context that are now cleared, word for word]',

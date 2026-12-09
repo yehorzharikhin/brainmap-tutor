@@ -136,20 +136,44 @@ const droppedDocument = (name: string, thisSession = false) =>
 
 /** A learner's message with each attached document named in a line instead of carried. */
 const withoutDocuments = (content: string) => content.replace(ATTACHED_DOCUMENT, '[Attached document: $1]');
+/**
+ * Whether a message was sent with attachments: only those hold documents the app framed. Text a learner typed or
+ * pasted that looks like one (a piece of an exported chat) is theirs, and was replaced by a line naming a document
+ * that was never attached.
+ */
+const attached = (meta: unknown) => Boolean((meta as { attachments?: unknown } | null)?.attachments);
 
 /** S-292: the one-off request that repairs a visual spec. */
 const REPAIR_SYSTEM = 'You fix visual specs for a tutoring app. You get a JSON spec the app could not draw, the reason, and the JSON shapes of the kinds it uses. Answer with the corrected JSON object only: keep its content and intent, change only what the reason and the shapes require (an explorer stage needs title, text and a panel holding a full spec of another kind; a composite needs 2-3 panels). Formulas are arithmetic over the names the spec declares.';
 
-/** 8C: a topic where a derivation is likely to help (its words or its domain). */
-const MATHY = /\b(?:(?:math|quant|formula|equation|derivative|integral|theorem|proof|probabilit|statistic|matrix|matrices|vector|gradient|calculus|algebra|transform|regression|estimat|likelihood|entropy|energy)\w*|(?:sciences?|ai|series|forces?|rates?|laws?)\b)/i;
-
-/** S-292: a message that asks for the whole idea as one large visual (the explorer). */
 /**
- * A learner's message that may be a skip: "skip this", "I already know it", "I've done this before". Not the things
- * named with the word ("a skip list", "the skip connection"), and not a denial ("I have not seen this before").
+ * 8C: a topic where a derivation is likely to help: its own words (title, summary, cluster), or its domain's id, where
+ * "science" and "AI" count too. In a topic's words they gave the shape to "Stress and mental health" and "Sleep science".
  */
-const DENIED = "(?<!\\b(?:not|never|(?:do|does|did|have|has|had)n[’']?t)\\s(?:\\w+\\s){0,2})";
-const SAYS_KNOWN = new RegExp(`\\b(skip(?![ -](?:lists?|connections?|grams?|links?|pointers?|counts?)\\b)|${DENIED}already (?:know|knew|done|did|covered|learned|learnt)|${DENIED}(?:know|knew|done|did|seen) (?:this|that|it|these|those) (?:already|before))\\b`, 'i');
+const MATH_WORDS = '(?:math|quant|formula|equation|derivative|integral|theorem|proof|probabilit|statistic|matrix|matrices|vector|gradient|calculus|algebra|transform|regression|estimat|likelihood|entropy|energy)\\w*|(?:series|forces?|rates?|laws?)\\b';
+const MATHY = new RegExp(`\\b(?:${MATH_WORDS})`, 'i');
+const MATHY_DOMAIN = new RegExp(`\\b(?:${MATH_WORDS}|(?:sciences?|ai)\\b)`, 'i');
+
+/**
+ * A learner's message that may be a skip: "skip this", "I already know it", "I've seen this before", "I'm familiar with
+ * this". Not the things named with the word ("a skip list", "a skip scan"), not "don't skip the proof", and not a denial
+ * ("I have not seen this before", "I'm not familiar with it", "I can't say I already know this").
+ */
+const NOT_SKIP = "(?<!\\b(?:not|never|cannot|without|(?:do|does|did|ca|wo|could|should|would|must)n[’']?t)\\s)";
+const DENIED = "(?<!\\b(?:not|never|(?:do|does|did|have|has|had|is|are|was|were|ca|wo|could|should|would)n[’']?t)\\s(?:\\w+\\s){0,2})";
+const THING = '(?:lists?|connections?|grams?|links?|pointers?|counts?|counting|scans?)';
+const IT = '(?:this|that|it|these|those)';
+const SAYS_KNOWN = new RegExp(
+  `\\b(?:${[
+    `${NOT_SKIP}skip(?:ping)?(?![ -]${THING}\\b)`,
+    `${DENIED}I(?:[’']ve| have|[’']d| had|[’']m| am)? (?:\\w+ )?already (?:know|knew|done|did|covered|learned|learnt|seen|studied|understand|familiar)`,
+    `${DENIED}already (?:know|knew|done|did|covered|learned|learnt|studied) ${IT}`,
+    `${DENIED}(?:know|knew|done|did|seen|covered|studied|learned|learnt) (?:(?:all|most) of )?${IT}(?: (?:in|at) \\w+)? (?:already|before)`,
+    `${DENIED}I (?:\\w+ )?know [\\w ,]{1,40}? already`,
+    `${DENIED}familiar with ${IT}`,
+  ].join('|')})\\b`,
+  'i',
+);
 /** Said once to the tutor when the learner goes on talking after End. */
 const SESSION_OVER = 'This session is over and saved; the learner is now just talking with you. Answer what they ask: mark no step and do not point at End (a new session starts from the buttons above the message field).';
 /** Said once to the tutor in a chat with no session: never started, started fresh, or stopped by the learner (S-333). */
@@ -166,6 +190,7 @@ const markOf = (role: string, meta: unknown): Mark => {
   if (role === 'event') return m.mode ? 'mode' : m.fresh ? 'fresh' : m.stopped ? 'stopped' : null;
   return role === 'user' && m.end ? 'end' : null;
 };
+/** S-292: a message that asks for the whole idea as one large visual (the explorer). */
 const ASKS_FOR_EXPLORER = /\b(explorer|whole (?:idea|thing|concept|process|of)|big picture|all of it|end to end|step by step from)\b/i;
 
 /** S-282: a learner message reads next turn as it was sent, the app's notes included, so the cached prefix holds. */
@@ -603,8 +628,8 @@ export class ChatTutor {
     const suited = suitedKinds({ title: data.topic.title, cluster: data.cluster?.name, summary: data.topic.summary }, ranked, this.learningMode().shapes);
     // S-292: Max learning asks for an explorer when a level hangs together, so its shape must be at hand (without it, stages came without their panel).
     // 8C (S-297, S-298): the big picture and the contrast carry the owner's teaching principles on any topic; a derivation where the topic is mathematical.
-    const topicText = `${data.topic.title} ${data.topic.summary ?? ''} ${data.cluster?.name ?? ''} ${domainId ?? ''}`;
-    const always: VisualKind[] = ['concept-map', 'contrast', ...(MATHY.test(topicText) ? (['derivation'] as VisualKind[]) : [])];
+    const mathy = MATHY.test(`${data.topic.title} ${data.topic.summary ?? ''} ${data.cluster?.name ?? ''}`) || MATHY_DOMAIN.test(domainId ?? '');
+    const always: VisualKind[] = ['concept-map', 'contrast', ...(mathy ? (['derivation'] as VisualKind[]) : [])];
     const base = [...new Set([...always, ...suited.filter((k) => !always.includes(k))])];
     const kinds: VisualKind[] = this.learningModeId() === 'max' ? [...base, 'explorer'] : base;
     // Steps belong to a learning session: a review, a quiz and practice mark none, and a relearn's would be those of the
@@ -764,7 +789,7 @@ export class ChatTutor {
    * more than that again on every turn; once one does not fit, no older one comes back (one did, and pushed a newer
    * one out).
    */
-  private carriedDocuments(threadId: string): { began: number; whole: Set<string> } {
+  private carriedDocuments(threadId: string): { began: number; whole: Set<string>; names: Set<string> } {
     const began = this.documentsFrom(threadId);
     const rows = this.db
       .select({ id: t.threadMessages.id, content: t.threadMessages.content })
@@ -773,19 +798,21 @@ export class ChatTutor {
       .orderBy(desc(t.threadMessages.id))
       .all();
     const whole = new Set<string>();
+    const names = new Set<string>();
     // The text alone counts, as it did when the message was sent: with the two lines around it counted too, two
     // documents that filled the limit together lost the older one on the next turn.
     const size = (doc: string) => doc.lastIndexOf('\n') - doc.indexOf('\n') - 1;
     let room = MAX_ATTACHED_CHARS;
     newest: for (const m of rows) {
-      const docs = m.content.match(ATTACHED_DOCUMENT) ?? [];
+      const docs = [...m.content.matchAll(ATTACHED_DOCUMENT)];
       for (let i = docs.length - 1; i >= 0; i--) {
-        if (size(docs[i]!) > room) break newest;
-        room -= size(docs[i]!);
+        if (size(docs[i]![0]) > room) break newest;
+        room -= size(docs[i]![0]);
         whole.add(`${m.id}:${i}`);
+        names.add(docs[i]![1]!);
       }
     }
-    return { began, whole };
+    return { began, whole, names };
   }
 
   /**
@@ -806,10 +833,14 @@ export class ChatTutor {
   }
 
   private history(threadId: string, after: number, exclude: number, carried = this.carriedDocuments(threadId)): ChatTurn[] {
-    // A learner's message is read back as it was sent, but for the documents the tutor no longer carries.
-    const said = (m: { id: number; content: string }) => {
+    // A learner's message is read back as it was sent, but for the documents the tutor no longer carries. A document
+    // attached again later is named as such: "not sent again, ask for it" stood right above its whole text.
+    const said = (m: { id: number; content: string; meta: unknown }) => {
+      if (!attached(m.meta)) return m.content;
       let place = 0;
-      return m.content.replace(ATTACHED_DOCUMENT, (doc, name: string) => (carried.whole.has(`${m.id}:${place++}`) ? doc : droppedDocument(name, m.id > carried.began)));
+      return m.content.replace(ATTACHED_DOCUMENT, (doc, name: string) =>
+        carried.whole.has(`${m.id}:${place++}`) ? doc : carried.names.has(name) ? `[Attached document: ${name}; attached again later in this chat]` : droppedDocument(name, m.id > carried.began),
+      );
     };
     return this.db
       .select()
@@ -1367,7 +1398,7 @@ export class ChatTutor {
       .filter((m) => m.role !== 'event');
     // An attached document is not conversation: it neither brings a fold nearer nor goes to the summary (it stays
     // with the session, see `foldedDocuments`).
-    const said = (m: { role: string; content: string }) => (m.role === 'user' ? withoutDocuments(m.content) : m.content);
+    const said = (m: { role: string; content: string; meta: unknown }) => (m.role === 'user' && attached(m.meta) ? withoutDocuments(m.content) : m.content);
     const sizeOf = (list: typeof rows) => list.reduce((n, m) => n + said(m).length, 0);
     if (sizeOf(rows) < SUMMARIZE_AFTER || rows.length <= KEEP_RECENT) return false;
     const old = rows.slice(0, rows.length - KEEP_RECENT);

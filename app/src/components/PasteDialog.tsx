@@ -175,6 +175,8 @@ export function PasteDialog() {
   };
 
   const p = preview?.payload;
+  // The level the result leaves: one marked too little to tell (untested) changes none.
+  const after = p && preview ? (p.untested ? preview.levelBefore : p.levelAfter) : 0;
   const facts = p
     ? [
         p.minutes > 0 ? `${p.minutes} min` : null,
@@ -250,16 +252,16 @@ export function PasteDialog() {
             <p className="paste-title" title={preview.by === 'model' ? 'Read by your AI: check it before you apply' : undefined}>
               {preview.title}
             </p>
-            {/* The level change in the level marks, with the words beside them. */}
+            {/* The level change in the level marks, with the words beside them; a result marked too little to tell changes no level. */}
             <p className="paste-change">
               <LevelMark level={preview.levelBefore} size={14} />
-              {preview.levelBefore !== p.levelAfter && (
+              {preview.levelBefore !== after && (
                 <>
                   <span aria-hidden="true">→</span>
-                  <LevelMark level={p.levelAfter} size={14} />
+                  <LevelMark level={after} size={14} />
                 </>
               )}
-              <span>{preview.levelBefore === p.levelAfter ? `Stays at ${levelLabel(p.levelAfter)}` : `${levelLabel(preview.levelBefore)} → ${levelLabel(p.levelAfter)}`}</span>
+              <span>{preview.levelBefore === after ? `Stays at ${levelLabel(after)}` : `${levelLabel(preview.levelBefore)} → ${levelLabel(after)}`}</span>
             </p>
             {facts.length > 0 && <p className="paste-facts">{facts.join(' · ')}</p>}
             {p.summary && (

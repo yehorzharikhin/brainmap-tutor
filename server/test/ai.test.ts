@@ -276,6 +276,16 @@ describe('in-app tutor', () => {
       // Pushed out within its own session, it is named with why: asking for it again would push out the other.
       expect(both).toContain('[Attached document: one.md; its text is no longer sent: the documents attached after it fill what is sent each turn, so ask the learner which one to work from');
       expect(both.length).toBeLessThan(75_000);
+      // Sent again, the older copy is named as attached again, not as one to ask for (that stood above its whole text).
+      await turn(id, { text: 'Sheet one again.', attachments: [doc('one.md', 'ONE-MARK', 50_000)] });
+      await turn(id, { text: 'Now?' });
+      const again = all(sent.at(-1)!);
+      expect(again).toContain('Sheet one.\n\n[Attached document: one.md; attached again later in this chat]');
+      expect(again).toContain('ONE-MARK');
+      // Text the learner typed that only looks like a document is theirs, read back as they wrote it.
+      await turn(id, { text: '[Attached document: chat.md]\nTYPED-MARK\n[End of chat.md]' });
+      await turn(id, { text: 'And?' });
+      expect(all(sent.at(-1)!)).toContain('[Attached document: chat.md]\nTYPED-MARK\n[End of chat.md]');
       await server.chat.summarizing.get(id);
       // Two documents that fill the limit together in one message both stay: the text alone counts, as when it was sent.
       const full = (await server.app.inject({ method: 'POST', url: '/api/threads', payload: { topicId: server.store.graph().topics[7]!.id } })).json().id as string;

@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer, type BrainServer } from '../src';
-import { stripReplyBlocks } from '@brain/core';
+import { brainTools, stripReplyBlocks } from '@brain/core';
 import { renderTopicContext } from '../src/ai/context';
+import { readSessionResult } from '../src/ai/paste';
 import { endMessage, tutorSystemPrompt } from '../src/ai/prompt';
 import { scriptedProvider } from '../src/ai/providers/scripted';
 import type { ChatRequest, Delta } from '../src/ai/types';
@@ -437,6 +438,14 @@ describe('what the tutor reads back', () => {
       await turn(id, { text });
       expect(lastTurn().user, text).toContain('is what records it');
     }
+    // Other ways of saying it, and answers that only use the words (the reminder cost 39 tokens each and nudged a
+    // light model to record a level from an answer).
+    const reminded = ['ok skip it', "I'll skip this one", 'can we skip the warm-up?', 'I know queues and stacks already, so start with the traversal', 'we already did this in class', "I've seen this before", 'I am already familiar with this', 'I studied this at school before'];
+    const plain = ['unless the engine supports a skip scan', 'it does a skip-scan over each distinct value', "don't skip the proof", 'never skip the base case', 'cells of the column that are already covered by horizontal dominoes', "I don't know this already", "I'm not familiar with this", "I can't say I already know this", 'you know the answer already'];
+    for (const text of [...reminded, ...plain]) {
+      await turn(id, { text });
+      expect(lastTurn().user.includes('is what records it'), text).toBe(reminded.includes(text));
+    }
   });
 
   it('a quiz in Max learning is not told to teach: the mode note asks for worked examples, and a quiz only tests', async () => {
@@ -467,6 +476,9 @@ describe('what the tutor reads back', () => {
     expect(context).not.toContain('Mixes up rows and columns');
     expect(context).toContain('Their note (latest part):\n## Solid · 2026-02-09');
     expect(context).not.toContain('the first sheet');
+    // The terminal's context route sends a short note once: whole in the excerpt (its latest part went out twice).
+    const route = async () => (await server.app.inject({ url: `/api/topics/${topic}/context` })).json().note as { excerpt: string; latest?: string };
+    expect(await route()).not.toHaveProperty('latest');
     // The newest five of those still open, each once.
     const many = renderTopicContext({ topic: { id: 'x', title: 'X' }, misconceptions: [...Array.from({ length: 7 }, (_, i) => ({ text: `m${i}`, resolved: i === 6 })), { text: 'm5' }], note: { excerpt: 'One part only.' } }, { today: '2026-01-01' });
     expect(many).toContain('Open misconceptions:\n- m1\n- m2\n- m3\n- m4\n- m5\n');
@@ -478,6 +490,13 @@ describe('what the tutor reads back', () => {
     const long = await server.chat.buildContext(topic);
     expect(long).toContain('Their note (latest part):\n## Part 4 · 2026-04-01');
     expect(long).not.toContain('## Part 3');
+    expect((await route()).latest?.startsWith('## Part 4 · 2026-04-01')).toBe(true);
+  });
+
+  it('a result read from another chat with no clear level is too little to tell: the level stays (S-337)', async () => {
+    const reader = { complete: async () => ({ text: JSON.stringify({ topic: ids[0], type: 'learn', minutes: 10, summary: 'Only the warm-up.' }) }) } as never;
+    const read = await readSessionResult(reader, server.store, { text: 'We only did the warm-up before I had to go.' }, AbortSignal.timeout(5000));
+    expect(read.payload).toMatchObject({ topicId: ids[0], untested: true, levelAfter: read.levelBefore });
   });
 });
 
@@ -493,6 +512,10 @@ describe('the prompt and the End message', () => {
       expect(prompt).toContain('A line in square brackets that begins "Note from the app"');
       expect(prompt).toContain('Never write a `session`\nor `note` block before it.');
       for (const gone of ['PREFERENCES.md', 'MCP tools', 'Tools run silently', 'then write what the', 'I already know this": test it', 'record_session', 'set_mastery', 'save_note', 'estimatedPrereqs', '`learner`', '/know <topic>', '\n\n\n']) expect(prompt, `${session}: ${gone}`).not.toContain(gone);
+      // The skill's terminal lines, said the app's way: a reworded skill line would leak a tool the app has not.
+      for (const tool of brainTools().map((x) => x.name)) expect(prompt, `${session}: ${tool}`).not.toContain(tool);
+      for (const gone of ['through the tools', 'timebox', '/learn topic']) expect(prompt, `${session}: ${gone}`).not.toContain(gone);
+      for (const said of ['- Respect a time limit the learner gives:', 'Add to your map in the top bar', '`remember` (see Writing back)']) expect(prompt, `${session}: ${said}`).toContain(said);
     }
     const learn = tutorSystemPrompt(repoRoot, null, 'balanced', 'learn');
     // The owner's order: the big picture is the first thing a learning session does, before the warm-up.
@@ -525,7 +548,16 @@ describe('the prompt and the End message', () => {
       expect(message.includes('language `note`')).toBe(teaches);
       expect(message.includes('"prereqCalibrations"')).toBe(teaches);
       expect(message.endsWith(teaches ? 'never mention the blocks.' : 'never mention the block.')).toBe(true);
+      // A review and practice keep a verified level unless the session clearly showed it wrong, as the Reviews rule says.
+      expect(message.includes('a verified level changes only if this session clearly showed it wrong; leave it out only if'), session).toBe(session === 'review' || session === 'practice');
     }
+  });
+});
+
+describe('the shapes a topic gets', () => {
+  it('a derivation goes to a mathematical topic, not to one that only says "science" or sits in a science domain', async () => {
+    for (const topic of ['gradient-descent', 'conditional-probability-bayes']) expect(await server.chat.buildContext(topic), topic).toContain('- derivation:');
+    for (const topic of ['stress-mental-health', 'sleep-science', 'retrieval-spacing']) expect(await server.chat.buildContext(topic), topic).not.toContain('- derivation:');
   });
 });
 

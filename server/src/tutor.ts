@@ -33,10 +33,13 @@ import { topicView } from './views';
 
 const newId = (prefix: string) => `${prefix}_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA');
-/** The part of a note its last session added (from its last `## ` heading on), when the note has more than one part. */
+/**
+ * The part of a note its last session added (from its last `## ` heading on), when the note has more than one part and
+ * runs past the excerpt: a shorter one is whole in the excerpt, and its latest part went out twice.
+ */
 const latestPart = (body: string): { latest?: string } => {
   const at = body.lastIndexOf('\n## ');
-  return at > 0 ? { latest: body.slice(at + 1, at + 2401) } : {};
+  return at > 0 && body.length > 2400 ? { latest: body.slice(at + 1, at + 2401) } : {};
 };
 /**
  * The calendar day `back` days before `now`, on this computer. By the calendar, not by 24 hours: around a clock change
@@ -1012,7 +1015,7 @@ export class Tutor {
         2,
       ),
       '```',
-      '`levelAfter` is the level I actually reached, which may be below the target (0 New, 1 Basics, 2 Solid, 3 Mastered). `fsrsRating` is again, hard, good or easy, from how the recall went. The values above only show the shape.',
+      '`levelAfter` is the level I actually reached, which may be below the target (0 New, 1 Basics, 2 Solid, 3 Mastered). `fsrsRating` is again, hard, good or easy, from how the recall went. The values above only show the shape. If we stop before I have answered enough to tell, add `"untested": true` and write my current level as `levelAfter`: my level then stays as it is.',
     ];
     return lines.join('\n');
   }

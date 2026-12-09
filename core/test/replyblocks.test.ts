@@ -199,6 +199,42 @@ describe('lean visuals prompt (S-73)', () => {
     expect(suitedKinds('Vanishing and exploding gradients')[0]).toBe('computation-graph');
     expect(suitedKinds('Kepler orbits')[0]).toBe('scene-3d');
     expect(suitedKinds('Time value of money and compounding')[0]).toBe('explorable');
+    // A word with another field's meaning is a cue only in a phrase (S-337): Python's functions, memory's heap, the
+    // Spring framework, testing's regression, a string's interpolation, chemistry's compounds call for nothing.
+    const top = (title: string) => (suitedKinds(title).join() === fill.join() ? null : suitedKinds(title)[0]);
+    const elsewhere: [string, string][] = [
+      ['Nested loops', 'zoom-stack'],
+      ['Functions and scope in Python', 'plot-lab'],
+      ['Heap memory and the stack', 'graph'],
+      ['Random access memory', 'distribution-lab'],
+      ['The coin change problem', 'distribution-lab'],
+      ['Spring Boot services', 'sim-sandbox'],
+      ['Particle physics and the standard model', 'sim-sandbox'],
+      ['Buffer solutions and pH', 'memory-layout'],
+      ['Attack vectors and threat models', 'mini-lab'],
+      ['Kinematics in one dimension', 'scene-3d'],
+      ['Social determinants of health', 'transform'],
+      ['Regression testing', 'plot-lab'],
+      ['String interpolation', 'plot-lab'],
+      ['Parametric polymorphism', 'plot-lab'],
+      ['Padding and margins in CSS', 'memory-layout'],
+      ['Gibbs free energy', 'distribution-lab'],
+      ['Chemical compounds', 'explorable'],
+    ];
+    for (const [title, kind] of elsewhere) expect(top(title), title).not.toBe(kind);
+    const phrases: [string, string][] = [
+      ['Polynomial interpolation', 'plot-lab'],
+      ['Graphs of functions', 'plot-lab'],
+      ['Binary heaps', 'graph'],
+      ['Gibbs sampling', 'distribution-lab'],
+      ['Coin flips and dice', 'distribution-lab'],
+      ['Inverse kinematics', 'scene-3d'],
+      ['Spring-mass systems', 'sim-sandbox'],
+      ['Finite automata', 'state-machine'],
+    ];
+    for (const [title, kind] of phrases) expect(suitedKinds(title)[0], title).toBe(kind);
+    // On a tie a cue in the title wins over one only in the cluster's name.
+    expect(suitedKinds({ title: 'Sorting', cluster: 'Algorithms' })[0]).toBe('array');
     // The three kinds the context adds on its own are never picked here; the two large ones neither.
     for (const [title] of first) for (const k of suitedKinds(title, [], 6)) expect(['concept-map', 'contrast', 'derivation', 'composite', 'explorer'], title).not.toContain(k);
   });

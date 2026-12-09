@@ -30,7 +30,7 @@ export class ReadError extends Error {}
 const MAX_CHARS = 60_000;
 
 export const READ_SYSTEM = `You read the end of a study session a learner held in another AI chat (Claude, ChatGPT, Cursor or any other) and turn it into one record for their learning map. You get the chat's text, pages or screenshots, and candidate topics from their map (id | title | their level now).
-Levels: 0 New, 1 Basics (can explain the idea), 2 Solid (solves standard problems unaided), 3 Mastered (fast, transfers it). Judge levelAfter only from what the learner showed in the chat; when that is unclear, keep their level now.
+Levels: 0 New, 1 Basics (can explain the idea), 2 Solid (solves standard problems unaided), 3 Mastered (fast, transfers it). Judge levelAfter only from what the learner showed in the chat; when that is unclear, leave levelAfter out.
 Answer with one JSON object and nothing else:
 {"topic": "the id of the candidate the session belongs to (a broader candidate that covers it counts: a session on cache associativity belongs to a cache topic); the topic's own name only when no candidate is close", "type": "learn | review | quiz", "minutes": 0, "levelAfter": 0, "fsrsRating": "again | hard | good | easy", "objectivesMet": [], "struggles": [], "misconceptions": [], "summary": "one or two plain sentences on what was covered and how it went"}
 Leave out what the chat does not show. If it is not a study session at all, answer {"topic": null}.`;
@@ -107,7 +107,10 @@ export async function readSessionResult(chat: ChatTutor, store: Store, source: R
   const topicId = topicFor(store, raw.topic.trim());
   if (!topicId) throw new ReadError(`"${raw.topic.trim().slice(0, 60)}" is not on your map. Add it first, then paste the result again.`);
   const clean = cleanSessionPayload(raw, (ref) => topicFor(store, ref));
-  const parsed = SessionPayloadSchema.safeParse({ type: 'learn', levelAfter: store.ctx().level(topicId), ...clean, topicId });
+  // No level read from the chat is "too little to tell": the level, how it is known and its card stay (the level held
+  // was written as the result, and an estimated level became a checked one).
+  const untested = clean.levelAfter === undefined ? { untested: true } : {};
+  const parsed = SessionPayloadSchema.safeParse({ type: 'learn', levelAfter: store.ctx().level(topicId), ...clean, ...untested, topicId });
   if (!parsed.success) throw new ReadError('Your AI could not read a session result from that.');
   return view(parsed.data, 'model');
 }

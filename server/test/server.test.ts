@@ -571,6 +571,11 @@ describe('tutor loop', () => {
     expect(applied.body).toMatchObject({ applied: true, label: 'D: Basics to Solid' });
     expect((await call('POST', '/api/sessions/paste', { text: 'just chatting' })).status).toBe(422);
     expect((await call('POST', '/api/sessions/paste', { text: '{"topicId":"nope","type":"learn","levelAfter":1}' })).status).toBe(422);
+    // A result marked too little to tell changes no level, however it is written.
+    const before = (await get('/api/graph')).body.mastery.d;
+    const early = 'We stopped early.\n```json\n{"topicId":"d","type":"learn","minutes":5,"levelAfter":3,"untested":true,"fsrsRating":"easy","summary":"Only the warm-up."}\n```';
+    expect((await call('POST', '/api/sessions/paste', { text: early, apply: true })).body).toMatchObject({ applied: true });
+    expect((await get('/api/graph')).body.mastery.d).toMatchObject({ level: before.level, evidence: before.evidence });
   });
 
   it('builds a self-contained prompt for use elsewhere', async () => {
@@ -579,6 +584,8 @@ describe('tutor loop', () => {
     expect(body.prompt).toContain('- B: Basics (needs Solid)');
     expect(body.prompt).toContain('examples first');
     expect(body.prompt).toContain('"topicId": "c"');
+    // The other chat can say "too little to tell", as the app and the terminal can.
+    expect(body.prompt).toContain('add `"untested": true` and write my current level as `levelAfter`');
   });
 
   it('applies evidence that names topics and parks the rest', async () => {
