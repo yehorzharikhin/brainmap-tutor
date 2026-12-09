@@ -1,10 +1,11 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hasErrors, validateGraph } from '@brain/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer, loadInputs, readSeed, type BrainServer } from '../src';
 import { scriptedProvider } from '../src/ai/providers/scripted';
+import { publicSeedParsed, resolveConfig } from '../src/config';
 import { extractSource } from '../src/sources';
 
 type Event = { type: string; [k: string]: unknown };
@@ -439,6 +440,24 @@ describe('lean drafts (S-67)', () => {
     expect(shown[0]).not.toEqual(shown[1]);
     expect(draftPrompt({ kind: 'build', request: '', sources: [] }, server.store, seed).context).not.toContain('Reference topic titles');
     await server.close();
+    rmSync(d, { recursive: true, force: true });
+  }, 60_000);
+
+  it('a map of the learner\'s own starts without reading the seed (and with a broken one); a seed map does not', async () => {
+    const d = mkdtempSync(join(tmpdir(), 'brain-noseed-'));
+    mkdirSync(join(d, 'seed', 'math'), { recursive: true });
+    writeFileSync(join(d, 'seed', 'math', '_domain.yaml'), 'id: [unclosed');
+    const options = { demo: true, seedDir: join(d, 'seed'), vaultDir: join(d, 'vault') };
+    const server = await buildServer({ ...options, dbPath: join(d, 'own.db'), map: 'own', providers: [scriptedProvider()] });
+    expect((await server.app.inject({ method: 'GET', url: '/api/health' })).json()).toMatchObject({ ok: true, map: 'own' });
+    // A draft still works: the seed is only a reference for it, and there is none here.
+    const proposal = await proposalOf(server, { kind: 'build', request: 'I want to learn sorting algorithms' });
+    expect(proposal.plan.topics.length).toBeGreaterThan(0);
+    await server.close();
+    await expect(buildServer({ ...options, dbPath: join(d, 'seed.db'), map: 'seed' })).rejects.toThrow(/Seed files failed to load/);
+    // The parsed seed is kept with the installed packages for the public seed only: another folder's is not kept.
+    expect(resolveConfig({ demo: true }).seedParsed).toBe(publicSeedParsed(repoRoot));
+    expect(resolveConfig(options).seedParsed).toBeNull();
     rmSync(d, { recursive: true, force: true });
   }, 60_000);
 });

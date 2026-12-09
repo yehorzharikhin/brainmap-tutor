@@ -184,6 +184,13 @@ export const messageText = (request: ChatRequest) => (request.thread ? threadPar
 /** The prompt file of a CLI that has no separate system prompt for the thread's context (Codex, Cursor). */
 export const promptWithContext = (request: ChatRequest) => [request.system, request.context, request.thread ? THREAD_FRAME : ''].filter(Boolean).join('\n\n');
 
+/**
+ * How long a CLI's answer about its sign-in is kept. "Signed in" for five minutes: the app asks after every reply and
+ * each check starts the CLI once more; a sign-out in between shows as the next reply's failure, which drops the kept
+ * answer. "Not signed in" for three seconds, so Check again sees a new sign-in at once.
+ */
+export const statusKeptMs = (ready: boolean) => (ready ? 5 * 60_000 : 3_000);
+
 /** The last lines of a CLI's error output, in one line. */
 export const lastLines = (text: string, n = 3) => text.trim().split('\n').slice(-n).join(' ').trim();
 

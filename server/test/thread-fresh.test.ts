@@ -62,6 +62,20 @@ describe('chats (S-320)', () => {
     expect(((await call('GET', '/api/threads?q=ZEBRA-striped')).body as { id: string }[]).map((x) => x.id)).toEqual([id]);
     expect(((await call('GET', `/api/threads?q=${encodeURIComponent(other!.title.slice(0, 6))}`)).body as { id: string }[]).map((x) => x.id)).toContain(id);
     expect((await call('GET', '/api/threads?q=nothing-matches-this')).body).toEqual([]);
+    // The signs a search pattern would read as "anything" stand for themselves, and a capital outside a to z is found.
+    const db = server.store.db;
+    const iso = new Date().toISOString();
+    db.insert(t.threadMessages).values({ threadId: id, role: 'user', content: 'It is 100% done, Über die Größe of a_b', meta: {}, createdAt: iso }).run();
+    const found = async (q: string) => ((await call('GET', `/api/threads?q=${encodeURIComponent(q)}`)).body as { id: string }[]).map((x) => x.id);
+    expect(await found('100% done')).toEqual([id]);
+    expect(await found('100_ done')).toEqual([]);
+    expect(await found('a_b')).toEqual([id]);
+    expect(await found('axb')).toEqual([]);
+    expect(await found('über die größe')).toEqual([id]);
+    // The list itself: the newest first, each with the start of its last reply.
+    const list = (await call('GET', '/api/threads')).body as { id: string; title: string; level: number; mode: string; preview: string }[];
+    expect(list.map((x) => x.id)).toEqual(all.map((x) => x.id));
+    expect(list.every((x) => x.title && x.mode && typeof x.level === 'number' && x.preview.length > 0)).toBe(true);
   });
 
   it('a summary that finishes after a fresh start does not bring the old conversation back', async () => {

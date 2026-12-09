@@ -2,9 +2,10 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildServer } from '../src';
 import * as t from '../src/db/schema';
+import { Snapshots } from '../src/snapshot';
 import { backup, checkAfterUpdate, compareStates, exportTo, KEEP_BACKUPS, readBackup, removeBackups, restoreBackupFiles, restoreFrom } from '../src/maintenance';
 
 const LEVELS = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'snapshot-v1.json'), 'utf8')).ownTopics[0].levels;
@@ -136,6 +137,39 @@ describe('backups, the after-update check and restore (A21)', { timeout: 30_000 
     rmSync(join(info.dir, 'brain.db'));
     expect(() => restoreBackupFiles(info.dir, join(dir, 'private', 'data', 'brain.db'))).toThrow();
     expect(sessions()).toBe(1);
+  });
+
+  it('the snapshot is one write for a burst of changes, at most two an hour, and one at a stop', async () => {
+    const s = await buildServer({});
+    delete process.env.BRAIN_NO_SNAPSHOT;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      const snapshots = new Snapshots(s.store, s.config);
+      const write = vi.spyOn(snapshots, 'write');
+      for (let i = 0; i < 3; i++) snapshots.touch();
+      vi.advanceTimersByTime(19_000);
+      expect(write).toHaveBeenCalledTimes(0);
+      vi.advanceTimersByTime(2000);
+      expect(write).toHaveBeenCalledTimes(1);
+      expect(readdirSync(join(dir, 'private', 'data', 'snapshots'))).toHaveLength(1);
+      // Changes in the half hour after it wait for its end (the whole state was written 20 s after each one).
+      snapshots.touch();
+      vi.advanceTimersByTime(10 * 60_000);
+      snapshots.touch();
+      expect(write).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(20 * 60_000);
+      expect(write).toHaveBeenCalledTimes(2);
+      // A stop writes what is waiting, and nothing when nothing is.
+      snapshots.flush();
+      expect(write).toHaveBeenCalledTimes(2);
+      snapshots.touch();
+      snapshots.flush();
+      expect(write).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+      process.env.BRAIN_NO_SNAPSHOT = '1';
+      await s.close();
+    }
   });
 
   it('lets an update add rows and topics, but not lose them', () => {

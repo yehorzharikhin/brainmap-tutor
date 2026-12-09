@@ -20,7 +20,7 @@ import {
   type Profile,
 } from '@brain/core';
 import { loadSeedDir } from '@brain/core/node';
-import { desc, eq, inArray, isNull } from 'drizzle-orm';
+import { desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Db } from './db/open';
 import * as t from './db/schema';
 import type { LearnerInputs } from './inputs';
@@ -42,9 +42,12 @@ export interface SeedSyncResult {
   removed: number;
 }
 
-/** Reads and validates the seed directory. Throws with a readable list when it is broken. */
-export function readSeed(seedDir: string): GraphData {
-  const loaded = loadSeedDir(seedDir);
+/**
+ * Reads and validates the seed directory. Throws with a readable list when it is broken.
+ * `parsedFile` keeps the parsed YAML between starts (`loadSeedDir`).
+ */
+export function readSeed(seedDir: string, parsedFile?: string | null): GraphData {
+  const loaded = loadSeedDir(seedDir, parsedFile ?? undefined);
   if (loaded.errors.length > 0) {
     throw new Error(`Seed files failed to load:\n${loaded.errors.map((e) => `  ${e.file}: ${e.message}`).join('\n')}`);
   }
@@ -371,15 +374,15 @@ export class Store {
     if (entries.length === 0 && regions.length === 0) return;
     const known = this.index().topicById;
     const clusters = this.index().clusterById;
+    const places = regions.filter((r) => clusters.has(r.id)).map((r) => ({ id: r.id, x: r.x, y: r.y }));
+    const spots = entries.filter((e) => known.has(e.topicId)).map((e) => ({ topicId: e.topicId, x: e.x, y: e.y, pinned: e.pinned }));
+    // The app sends every topic's place after each drag: a statement for 500 rows at a time, not one a row (which took
+    // 25 to 57 ms for a map of 600 topics).
+    const parts = <T>(rows: T[]) => Array.from({ length: Math.ceil(rows.length / 500) }, (_, i) => rows.slice(i * 500, (i + 1) * 500));
     this.db.transaction((tx) => {
-      for (const r of regions) {
-        if (!clusters.has(r.id)) continue;
-        tx.insert(t.regions).values(r).onConflictDoUpdate({ target: t.regions.id, set: { x: r.x, y: r.y } }).run();
-      }
-      for (const e of entries) {
-        if (!known.has(e.topicId)) continue;
-        const row = { x: e.x, y: e.y, pinned: e.pinned };
-        tx.insert(t.layout).values({ topicId: e.topicId, ...row }).onConflictDoUpdate({ target: t.layout.topicId, set: row }).run();
+      for (const part of parts(places)) tx.insert(t.regions).values(part).onConflictDoUpdate({ target: t.regions.id, set: { x: sql`excluded.x`, y: sql`excluded.y` } }).run();
+      for (const part of parts(spots)) {
+        tx.insert(t.layout).values(part).onConflictDoUpdate({ target: t.layout.topicId, set: { x: sql`excluded.x`, y: sql`excluded.y`, pinned: sql`excluded.pinned` } }).run();
       }
     });
   }

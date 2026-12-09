@@ -11,9 +11,17 @@ import type { Store } from './store';
  * together with the seed. It is committed and pushed to the private
  * repository only; in demo mode nothing is written.
  */
+/**
+ * At least this long between two writes. A write exports the whole learner state and saves it in one go, which holds
+ * the server for a moment that grows with the history (a quarter of a second after a year of use); it ran 20 seconds
+ * after every change. The file is pushed at most this often anyway.
+ */
+export const SNAPSHOT_GAP_MS = 30 * 60_000;
+
 export class Snapshots {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private lastPush = 0;
+  private lastWrite = 0;
 
   constructor(
     private readonly store: Store,
@@ -50,19 +58,24 @@ export class Snapshots {
     }
   }
 
-  /** Call after anything worth keeping changed; the write is batched. */
+  /**
+   * Call after anything worth keeping changed. The write waits 20 seconds (a burst of changes is one write), and for
+   * half an hour since the last one.
+   */
   touch(): void {
-    if (!this.enabled) return;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      const now = new Date();
-      this.write(now);
-      this.push(now);
-    }, 20_000);
+    if (!this.enabled || this.timer) return;
+    this.timer = setTimeout(() => this.flush(), Math.max(20_000, this.lastWrite + SNAPSHOT_GAP_MS - Date.now()));
     this.timer.unref?.();
   }
 
-  stop(): void {
+  /** Writes now what a change left waiting. Also at a stop, so the day's file holds the whole session. */
+  flush(): void {
+    if (!this.timer) return;
     clearTimeout(this.timer);
+    this.timer = undefined;
+    const now = new Date();
+    this.lastWrite = now.getTime();
+    this.write(now);
+    this.push(now);
   }
 }

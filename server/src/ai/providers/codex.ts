@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { cleanEnv } from '../../launch';
 import { estimateCost } from '../pricing';
 import { emptyUsage, ProviderError, type ChatRequest, type Delta, type Provider, type ProviderStatus } from '../types';
-import { brainMcpServer, cliCandidates, extensionBinaries, findCli, lastLines, messageText, promptWithContext, runCli, runCliOnce, textFile, type CliCommand } from './cli';
+import { brainMcpServer, cliCandidates, extensionBinaries, findCli, lastLines, messageText, promptWithContext, runCli, runCliOnce, statusKeptMs, textFile, type CliCommand } from './cli';
 
 /**
  * A ChatGPT subscription through the learner's own Codex CLI (S-167, ADR 0024).
@@ -254,7 +254,7 @@ export function codexProvider(options: CodexOptions): Provider {
     async status(): Promise<ProviderStatus> {
       const cli = findCodex(options.bin);
       if (!cli) return { ready: false, cli: 'missing', detail: 'Codex is not installed. Install it, sign in once with “codex login”, then come back.' };
-      if (checked && Date.now() - checked.at < (checked.status.ready ? 15_000 : 3_000)) return checked.status;
+      if (checked && Date.now() - checked.at < statusKeptMs(checked.status.ready)) return checked.status;
       mkdirSync(options.workDir, { recursive: true });
       const login = codexLogin(await runCliOnce(cli, ['login', 'status'], { cwd: options.workDir, env: childEnv(), timeoutMs: 8_000 }).catch(() => null));
       const status: ProviderStatus =

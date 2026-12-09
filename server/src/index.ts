@@ -14,7 +14,7 @@ import { eq } from 'drizzle-orm';
 import { EditError, Editor, type EditResult } from './edits';
 import { registerGuard } from './guard';
 import { loadInputs } from './inputs';
-import { brainTools } from '@brain/core';
+import { brainTools, type GraphData } from '@brain/core';
 import { BudgetError, ChatTutor } from './ai/chat';
 import { providerRegistry } from './ai/providers';
 import { ProviderError, type Provider } from './ai/types';
@@ -136,11 +136,23 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
   const snapshots = new Snapshots(store, config);
 
   const inputs = loadInputs(config.inputsDir);
-  const seed = readSeed(config.seedDir);
   const origin = mapOrigin(store, config, options.map);
-  // An own map is built by the learner (A16); the generic seed is then only a reference for level definitions.
-  const sync = origin === 'seed' ? store.syncSeed(seed, inputs) : store.startOwnMap(inputs);
+  // An own map is built by the learner (A16); the generic seed is then only a reference for the level definitions of
+  // familiar topics, read when a map change first asks for it (not at every start), and done without when it is broken.
+  let seedRead: GraphData | null | undefined;
+  const seed = (): GraphData | null => {
+    if (seedRead !== undefined) return seedRead;
+    try {
+      seedRead = readSeed(config.seedDir, config.seedParsed);
+    } catch (error) {
+      if (origin === 'seed') throw error;
+      seedRead = null;
+    }
+    return seedRead;
+  };
+  const sync = origin === 'seed' ? store.syncSeed(seed()!, inputs) : store.startOwnMap(inputs);
   store.backfillMemory();
+  editor.prune();
   if (options.reapplyInputs) store.reapplyInputs(inputs);
 
   const app = Fastify({ logger: options.logger ?? false });
@@ -487,11 +499,11 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
   app.addHook('onResponse', async (request, reply) => {
     if (request.method === 'POST' && request.url === '/api/sessions/record' && reply.statusCode === 200) void autoTune.maybeRun();
   });
-  const mapEditor = new MapEditor(store, editor, () => seed);
+  const mapEditor = new MapEditor(store, editor, seed);
   registerLearnerRoutes(app, config, options.onSwitch, () => tutor.closeSession());
   const upkeep = registerAppRoutes(app, { tutor, config, onSwitch: options.onSwitch, onUpdate: options.onUpdate });
   registerHelpRoutes(app, { store, chat, config, origin: () => origin, learnerRun: options.learnerRun, feedback: options.feedback });
-  registerMapRoutes(app, { store, map: mapEditor, chat, seed: () => seed, origin: () => origin, snapshots, broadcast });
+  registerMapRoutes(app, { store, map: mapEditor, chat, seed, origin: () => origin, snapshots, broadcast });
   registerFileRoutes(app, { store, files: new TopicFiles(tutor, join(dirname(config.dbPath), 'attachments', 'files')), chat, broadcast });
 
   // Browser tests need memory that has aged. Only on demo data, and only when asked for.
@@ -548,7 +560,7 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
     config,
     broadcast,
     async close() {
-      snapshots.stop();
+      snapshots.flush();
       upkeep.stop();
       chat.stop();
       clearTimeout(vaultTimer);

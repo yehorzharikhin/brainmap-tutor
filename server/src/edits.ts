@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { planLevels, writeLevels } from './levels';
 import { LEVEL_NAMES, draftLevels, findPrereqCycle, slugify, type Level, type MasteryLevel, type Profile } from '@brain/core';
-import { and, eq, inArray, or } from 'drizzle-orm';
+import { and, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import * as t from './db/schema';
 import type { Store } from './store';
 
@@ -340,6 +340,19 @@ export class Editor {
         tombstones: original.createdBy === 'seed' ? [{ kind: 'topic' as const, key: topicId }] : [],
       };
     });
+  }
+
+  /**
+   * Undo is offered for a few seconds after a change, and for a map change while the change is listed. An entry
+   * older than a month that no map change points to can never be asked for again, so it goes (each holds the rows
+   * as they were before, and nothing else ever removed one).
+   */
+  prune(now: Date = new Date(), keepDays = 30): number {
+    const before = new Date(now.getTime() - keepDays * 86_400_000).toISOString();
+    return this.db
+      .delete(t.undoLog)
+      .where(and(lt(t.undoLog.createdAt, before), sql`${t.undoLog.id} not in (select undo_id from map_proposals where undo_id is not null)`))
+      .run().changes;
   }
 
   /** Puts everything back the way it was before an edit. */

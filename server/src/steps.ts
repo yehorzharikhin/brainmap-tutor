@@ -38,6 +38,8 @@ export interface StepProgress {
   next: { position: number; title: string } | null;
 }
 
+type StepRow = typeof t.topicSteps.$inferSelect;
+
 export class Steps {
   constructor(private readonly store: Store) {}
 
@@ -53,12 +55,12 @@ export class Steps {
     return this.store.state().mastery.get(topicId)?.level ?? 0;
   }
 
-  /** One level's steps, stored or derived. */
-  level(topicId: string, level: Level): LevelSteps | null {
+  /** One level's steps, stored or derived. `known` are the level's rows when the caller has read them already. */
+  level(topicId: string, level: Level, known?: StepRow[]): LevelSteps | null {
     const topic = this.store.index().topicById.get(topicId);
     if (!topic) return null;
     const reached = this.levelOf(topicId) >= level;
-    const stored = this.rows(topicId, level);
+    const stored = known ?? this.rows(topicId, level);
     const steps: StepView[] = stored.length
       ? stored.map((r) => ({ position: r.position, title: r.title, note: r.note, minutes: r.minutes, done: reached || r.doneAt !== null }))
       : deriveSteps(topic, level).map((s, i) => ({ position: i + 1, title: s.title, note: s.note, minutes: s.minutes, done: reached }));
@@ -71,12 +73,13 @@ export class Steps {
     return ([1, 2, 3] as const).map((level) => this.level(topicId, level)!);
   }
 
-  /** Where the learner stands on the way to the next level. */
-  progress(topicId: string): StepProgress | null {
+  /** Where the learner stands on the way to the next level. `known` are all the topic's rows, when already read. */
+  progress(topicId: string, known?: StepRow[]): StepProgress | null {
     if (!this.store.index().topicById.has(topicId)) return null;
     const current = this.levelOf(topicId);
     if (current >= 3) return { level: null, done: 0, total: 0, minutesLeft: 0, next: null };
-    const toward = this.level(topicId, (current + 1) as Level)!;
+    const next = (current + 1) as Level;
+    const toward = this.level(topicId, next, known?.filter((r) => r.level === next))!;
     const open = toward.steps.filter((s) => !s.done);
     return { level: toward.level, done: toward.done, total: toward.steps.length, minutesLeft: open.reduce((n, s) => n + s.minutes, 0), next: open[0] ? { position: open[0].position, title: open[0].title } : null };
   }
@@ -84,9 +87,15 @@ export class Steps {
   /** Step progress for every topic that has rows (the map and Today show it; other topics have none yet). */
   progressOfStarted(): Record<string, { level: number; done: number; total: number }> {
     const out: Record<string, { level: number; done: number; total: number }> = {};
-    const ids = new Set(this.db.selectDistinct({ topicId: t.topicSteps.topicId }).from(t.topicSteps).all().map((r) => r.topicId));
-    for (const id of ids) {
-      const p = this.progress(id);
+    // Every row in one read, grouped here: a query per topic made this the slowest part of the map's data.
+    const byTopic = new Map<string, StepRow[]>();
+    for (const row of this.db.select().from(t.topicSteps).orderBy(asc(t.topicSteps.position)).all()) {
+      const rows = byTopic.get(row.topicId);
+      if (rows) rows.push(row);
+      else byTopic.set(row.topicId, [row]);
+    }
+    for (const [id, rows] of byTopic) {
+      const p = this.progress(id, rows);
       if (p?.level && p.done > 0) out[id] = { level: p.level, done: p.done, total: p.total };
     }
     return out;

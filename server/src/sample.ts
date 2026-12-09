@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { publicSeedParsed } from './config';
 import { openDb } from './db/open';
 import * as t from './db/schema';
 import { loadInputs } from './inputs';
@@ -24,7 +25,7 @@ export function sampleViews(repoRoot: string, migrationsDir: string, now: Date =
   const { db, close } = openDb(':memory:', migrationsDir);
   try {
     const store = new Store(db);
-    store.syncSeed(readSeed(join(repoRoot, 'seed')), loadInputs(join(repoRoot, 'demo')));
+    store.syncSeed(readSeed(join(repoRoot, 'seed'), publicSeedParsed(repoRoot)), loadInputs(join(repoRoot, 'demo')));
     // The sample learner has shown these levels, so the land stands at its full height.
     db.update(t.mastery).set({ evidence: 'self' }).run();
     store.invalidate();

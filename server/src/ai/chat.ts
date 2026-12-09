@@ -3,7 +3,7 @@ import { renderTopicContext, type TopicContextData } from './context';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { and, asc, desc, eq, gt, gte, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { BrainConfig } from '../config';
 import * as t from '../db/schema';
@@ -340,39 +340,47 @@ export class ChatTutor {
 
   // ----- threads -----
 
-  /** The chats, newest first; with `query`, only those whose topic name or any message holds it (S-320). */
+  /**
+   * The chats, newest first; with `query`, only those whose topic name or any message holds it (S-320).
+   * One statement for the list: a chat's own columns (not the context kept with it, several kB a chat), whether it
+   * has been used, and its last reply. (A query per chat made the list 13 to 32 ms at a year of chats.)
+   */
   threads(query?: string) {
     const rows = this.db
-      .select({ thread: t.threads, title: t.topics.title, level: t.mastery.level })
+      .select({
+        id: t.threads.id,
+        topicId: t.threads.topicId,
+        mode: t.threads.mode,
+        updatedAt: t.threads.updatedAt,
+        title: t.topics.title,
+        level: t.mastery.level,
+        last: sql<string | null>`(select m.content from thread_messages m where m.thread_id = ${t.threads.id} and m.role = 'assistant' order by m.id desc limit 1)`,
+      })
       .from(t.threads)
       .leftJoin(t.topics, eq(t.topics.id, t.threads.topicId))
       .leftJoin(t.mastery, eq(t.mastery.topicId, t.threads.topicId))
+      // A thread that was only opened, never used, stays out of the list.
+      .where(sql`exists (select 1 from thread_messages m where m.thread_id = ${t.threads.id})`)
       .orderBy(desc(t.threads.updatedAt))
       .all();
-    // A thread that was only opened, never used, stays out of the list.
-    const used = new Set(this.db.selectDistinct({ id: t.threadMessages.threadId }).from(t.threadMessages).all().map((r) => r.id));
     const q = query?.trim().toLowerCase();
+    // The database folds only the letters a to z, so a word with others is also looked for in capitals and with a
+    // capital first ("über" finds "Über"); %, _ and \ in the words stand for themselves.
+    const forms = q ? [...new Set(/[^\x00-\x7f]/.test(q) ? [q, q.toUpperCase(), q.replace(/(^|\s)\S/g, (c) => c.toUpperCase())] : [q])] : [];
+    const holds = (words: string) => sql`${t.threadMessages.content} like ${`%${words.replace(/[\\%_]/g, '\\$&')}%`} escape '\\'`;
     const said = q
       ? new Set(
           this.db
             .selectDistinct({ id: t.threadMessages.threadId })
             .from(t.threadMessages)
-            .where(and(inArray(t.threadMessages.role, ['user', 'assistant']), sql`instr(lower(${t.threadMessages.content}), ${q}) > 0`))
+            .where(and(inArray(t.threadMessages.role, ['user', 'assistant']), or(...forms.map(holds))))
             .all()
             .map((r) => r.id),
         )
       : null;
-    const wanted = ({ thread, title }: { thread: { id: string; topicId: string }; title: string | null }) => !q || said!.has(thread.id) || (title ?? thread.topicId).toLowerCase().includes(q);
-    return rows.filter((row) => used.has(row.thread.id) && wanted(row)).map(({ thread, title, level }) => {
-      const last = this.db
-        .select()
-        .from(t.threadMessages)
-        .where(and(eq(t.threadMessages.threadId, thread.id), eq(t.threadMessages.role, 'assistant')))
-        .orderBy(desc(t.threadMessages.id))
-        .limit(1)
-        .get();
-      return { id: thread.id, topicId: thread.topicId, title: title ?? thread.topicId, level: level ?? 0, mode: thread.mode, updatedAt: thread.updatedAt, preview: last ? preview(last.content) : '' };
-    });
+    return rows
+      .filter((row) => !q || said!.has(row.id) || (row.title ?? row.topicId).toLowerCase().includes(q))
+      .map(({ last, title, level, ...row }) => ({ ...row, title: title ?? row.topicId, level: level ?? 0, preview: last ? preview(last) : '' }));
   }
 
   thread(id: string) {

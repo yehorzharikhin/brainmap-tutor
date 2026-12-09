@@ -5,6 +5,11 @@ import { fileURLToPath } from 'node:url';
 export interface BrainConfig {
   repoRoot: string;
   seedDir: string;
+  /**
+   * Where the seed's parsed YAML is kept between starts (`loadSeedDir`): the public seed's with the installed
+   * packages, the main learner's own seed's beside their database; null for any other folder.
+   */
+  seedParsed: string | null;
   /** Directory holding priors.yaml, goals.yaml and profile.yaml. */
   inputsDir: string;
   dbPath: string;
@@ -37,6 +42,9 @@ export interface ConfigOverrides {
 
 const serverRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/** The public seed's parsed YAML: with the installed packages, so every Brain and test run of this copy shares it. */
+export const publicSeedParsed = (repoRoot: string) => join(repoRoot, 'node_modules', '.cache', 'brain', 'seed-parsed.json');
+
 /**
  * Personal data is read only through BRAIN_PRIVATE_DIR (default ./private).
  * Without one, or with `demo`, the app runs entirely on the public demo data.
@@ -51,11 +59,13 @@ export function resolveConfig(overrides: ConfigOverrides = {}): BrainConfig {
   const learner = demo ? MAIN_LEARNER : (overrides.learner ?? process.env.BRAIN_LEARNER ?? currentLearner(privateDir));
   const dataDir = learnerDir(privateDir, learner);
   const main = learner === MAIN_LEARNER;
+  // The main learner's own seed in the private folder (an older install's map, kept as it was) wins over the public one.
+  // Never for another learner: their map would be drafted against the main learner's topics.
+  const seedDir = overrides.seedDir ?? (main ? process.env.BRAIN_SEED_DIR : undefined) ?? (!demo && main && existsSync(join(privateDir, 'seed')) ? join(privateDir, 'seed') : join(repoRoot, 'seed'));
   return {
     repoRoot,
-    // The main learner's own seed in the private folder (an older install's map, kept as it was) wins over the public one.
-    // Never for another learner: their map would be drafted against the main learner's topics.
-    seedDir: overrides.seedDir ?? (main ? process.env.BRAIN_SEED_DIR : undefined) ?? (!demo && main && existsSync(join(privateDir, 'seed')) ? join(privateDir, 'seed') : join(repoRoot, 'seed')),
+    seedDir,
+    seedParsed: seedDir === join(repoRoot, 'seed') ? publicSeedParsed(repoRoot) : !demo && overrides.seedDir === undefined && overrides.dbPath === undefined ? join(dataDir, 'data', 'seed-parsed.json') : null,
     // Starting files (priors, goals, profile) belong to the main learner; another learner starts with a map of their own.
     inputsDir: overrides.inputsDir ?? (demo ? join(repoRoot, 'demo') : dataDir),
     dbPath: overrides.dbPath ?? (demo ? join(demoData, 'brain.db') : join(dataDir, 'data', 'brain.db')),

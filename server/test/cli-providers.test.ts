@@ -1,7 +1,7 @@
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix as posixPath } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { CODEX_OVERRIDES, codexCandidates, codexLogin, codexModels, codexProvider } from '../src/ai/providers/codex';
 import { geminiAuth, geminiCandidates, geminiCliProvider } from '../src/ai/providers/gemini-cli';
 import { cursorCandidates, cursorModels, cursorProvider, cursorSignedIn, CURSOR_PERMISSIONS } from '../src/ai/providers/cursor';
@@ -160,6 +160,19 @@ describe('cursor cli (S-168)', () => {
     const cli = fakeCli('cursor-agent', { status: { stdout: '✓ Logged in as a@b.c\n' }, models: { stdout: 'Available models\n\nauto - Auto\ncomposer-2.5 - Composer 2.5 (current)\ngrok-4.7 - Grok 4.7\n' } });
     const provider = cursorProvider({ workDir: join(root, 'cursor-status'), repoRoot, brainUrl: () => '', bin: cli.bin });
     expect(await provider.status({})).toEqual({ ready: true, cli: 'ready', detail: expect.any(String) });
+    // The app asks after every reply: the CLI is not started again for each (once in five minutes while signed in).
+    const checks = () => cli.calls().filter((c) => c.argv[0] === 'status').length;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(Date.now() + 4 * 60_000);
+      expect(await provider.status({})).toMatchObject({ ready: true });
+      expect(checks()).toBe(1);
+      vi.setSystemTime(Date.now() + 2 * 60_000);
+      expect(await provider.status({})).toMatchObject({ ready: true });
+      expect(checks()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
     expect(await provider.listModels!({}, new AbortController().signal)).toEqual(['default', 'auto', 'composer-2.5', 'grok-4.7']);
     expect(provider.subscription!.setup('win32').install).toContain('win32=true');
     expect(provider.subscription!.setup('linux').install).toBe('curl https://cursor.com/install -fsS | bash');

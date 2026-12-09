@@ -1,9 +1,11 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inArray } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildServer, loadInputs, readSeed, type BrainServer } from '../src';
 import * as schema from '../src/db/schema';
+import { Editor } from '../src/edits';
 
 const LEVELS = `
     levels:
@@ -181,6 +183,9 @@ describe('api', () => {
     expect(res.statusCode).toBe(200);
     const { body } = await get('/api/graph');
     expect(body.layout).toEqual({ b: { x: 1.5, y: 2.5, pinned: false } });
+    // A second save moves what is there and adds the rest; the last of two places for one topic is the one kept.
+    await server.app.inject({ method: 'PUT', url: '/api/layout', payload: { entries: [{ topicId: 'b', x: 9, y: 9 }, { topicId: 'a', x: -3, y: 4, pinned: true }, { topicId: 'b', x: 7, y: 8, pinned: true }] } });
+    expect((await get('/api/graph')).body.layout).toEqual({ a: { x: -3, y: 4, pinned: true }, b: { x: 7, y: 8, pinned: true } });
     const bad = await server.app.inject({ method: 'PUT', url: '/api/layout', payload: { entries: [{ topicId: 'b' }] } });
     expect(bad.statusCode).toBe(400);
   });
@@ -243,6 +248,21 @@ describe('edits', () => {
     server = await start();
     expect((await get('/api/topics/c')).body.prereqs).toEqual([]);
     expect((await get('/api/topics/d')).body.prereqs.map((p: { topicId: string }) => p.topicId).sort()).toEqual(['a', 'b']);
+  });
+
+  it('an undo entry nobody can ask for any more goes: older than a month, and no map change points to it', async () => {
+    const db = server.store.db;
+    const edit = async () => (await post('/api/topics/c/mastery', { level: 2 })).body.undoId as number;
+    const [old, kept, recent] = [await edit(), await edit(), await edit()];
+    const longAgo = new Date(Date.now() - 40 * 86_400_000).toISOString();
+    db.update(schema.undoLog).set({ createdAt: longAgo }).where(inArray(schema.undoLog.id, [old, kept])).run();
+    db.insert(schema.mapProposals).values({ id: 'p1', origin: 'add', sources: [], change: {}, plan: {}, status: 'applied', undoId: kept, createdAt: longAgo }).run();
+    expect(new Editor(server.store).prune()).toBe(1);
+    expect(db.select({ id: schema.undoLog.id }).from(schema.undoLog).all().map((r) => r.id)).toEqual(expect.arrayContaining([kept, recent]));
+    expect((await post(`/api/undo/${old}`)).status).toBe(400);
+    expect((await post(`/api/undo/${recent}`)).status).toBe(200);
+    // A number is never given twice, so an old page's Undo cannot take back a newer change.
+    expect(await edit()).toBeGreaterThan(recent);
   });
 
   it('undoing a removal brings the link back for good', async () => {

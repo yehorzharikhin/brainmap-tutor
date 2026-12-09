@@ -17,7 +17,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -148,10 +148,17 @@ function ensureDataFolder() {
 
 // --- Running Brain's own commands --------------------------------------------
 
+/**
+ * Node's arguments for Brain's own script: TypeScript through tsx's loader, in the one process. (tsx's own command
+ * starts a second process and stays beside it: 70 MB and a quarter of a second more at every start.)
+ */
+function brainScript() {
+  return ['--import', pathToFileURL(join(root, 'node_modules', 'tsx', 'dist', 'loader.mjs')).href, join(root, 'scripts', 'brain.ts')];
+}
+
 /** Runs scripts/brain.ts; `options.main` pins the main learner (an update backs up and checks from there, whoever is current). */
 function brainTs(tsArgs, options = {}) {
-  const tsx = join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs');
-  return spawnSync(process.execPath, [tsx, join(root, 'scripts', 'brain.ts'), ...tsArgs], {
+  return spawnSync(process.execPath, [...brainScript(), ...tsArgs], {
     cwd: root,
     stdio: options.capture ? ['inherit', 'pipe', 'inherit'] : 'inherit',
     encoding: 'utf8',
@@ -165,9 +172,8 @@ const UPDATE_EXIT = 75;
 function startBrain() {
   ensureDataFolder();
   if (oldHome()) say('Brain has a new home: https://github.com/yehorzharikhin/brainmap-tutor. Run node brain.mjs update once to follow it; your data stays as it is.\n');
-  const tsx = join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs');
   // A child that lives as long as this launcher: a stop sent to the launcher reaches Brain too.
-  const child = spawn(process.execPath, [tsx, join(root, 'scripts', 'brain.ts'), ...args.filter((a) => a !== 'start')], {
+  const child = spawn(process.execPath, [...brainScript(), ...args.filter((a) => a !== 'start')], {
     cwd: root,
     stdio: 'inherit',
     env: { ...process.env, BRAIN_PNPM: JSON.stringify(pnpm()) },

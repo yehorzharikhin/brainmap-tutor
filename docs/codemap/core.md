@@ -26,7 +26,7 @@ Pure, unit-tested domain logic. No I/O, no DB, no clock reads (time comes in thr
 - `fuzzy.ts` (S-137): `fuzzyScore(query, text, keywords)` 0..1 (exact, prefix, substring, words in any order with one slip per four letters via `slips` (a swap counts once), letters in order), `fuzzyFind`. Test `core/test/fuzzy.test.ts`.
 - `offmap.ts` (S-72): `parseOffMap(text)` (the last ```offmap block, up to `MAX_OFF_MAP` 3 titles), `notOnMap(names, graph)`, `normalizeTitle`. Test `core/test/offmap.test.ts`.
 - `exams.ts` (S-226): `examReadiness(topics, need = EXAM_LEVEL 2)` → {percent, ready, total, topics[{id, credit, r}]}: the share of the work up to the exam's level that is done, each level weighted by its hours, from effective levels (a faded Solid counts as Basics); `weakestFirst(topics, need)` (least done, then lowest recall, then as given). Input `ExamTopicState` {id, eff, r?, hours?}. Test `core/test/exams.test.ts`.
-- `node/`: `loadSeedDir` (reads `<domain>/_domain.yaml` + cluster files), `seedCheck.ts` (the `pnpm seed:check` CLI).
+- `node/`: `loadSeedDir(seedDir, parsedFile?)` (reads `<domain>/_domain.yaml` + cluster files; with `parsedFile` the parsed YAML of each file is kept there under the sha256 of its text and the YAML library's version, since parsing is nine tenths of a seed read (0.4 s for the generic seed); written in one move, only when it reads back the same, and never used for anything after the parse: schemas, normalising and checks run on every read), `seedCheck.ts` (the `pnpm seed:check` CLI, always a full parse).
 
 ## Concepts
 - Levels: 0 New, 1 Basics, 2 Solid, 3 Mastered. Missing mastery row = level 0, estimated.

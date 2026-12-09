@@ -141,8 +141,15 @@ async function start(): Promise<void> {
     console.log(`\nBrain is running at ${url} (${what}${process.env.BRAIN_DEV === '1' ? ', developer mode' : ''}).`);
     console.log('Keep this window open while you use Brain. Press Ctrl+C here to stop it.\n');
     if (!flags.has('--no-open')) openBrowser(url);
-    for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-      process.on(signal, () => void server.close().then(() => process.exit(0)));
+    // One stop: a Ctrl+C reaches Brain from the terminal and once more through the launcher. A second one a moment
+    // later means the first did not finish, and ends Brain at once.
+    let stopping = 0;
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+      process.on(signal, () => {
+        if (stopping) return void (Date.now() - stopping > 1500 && process.exit(1));
+        stopping = Date.now();
+        void server.close().then(() => process.exit(0));
+      });
     }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'EADDRINUSE') {

@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
 import { estimateCost } from '../pricing';
 import { emptyUsage, ProviderError, type ChatRequest, type Delta, type Provider, type ProviderSettings, type Usage } from '../types';
 
@@ -7,12 +7,18 @@ const MAX_ROUNDS = 12;
 const FALLBACK_MODELS = /claude-(opus-5-5|sonnet-5-5|fable-5|opus-5\b)/;
 
 /**
+ * The SDK, loaded when a reply is first asked for: it was 0.15 s of every start, and most learners teach with another
+ * provider.
+ */
+let sdk: Promise<typeof Anthropic> | undefined;
+const loadSdk = () => (sdk ??= import('@anthropic-ai/sdk').then((m) => m.default));
+
+/**
  * Anthropic API with the learner's own key. Pedagogy and thread context are
  * cached (two system blocks), and the growing conversation is cached by the
  * top-level breakpoint, so a long session pays mostly for the new turn.
  */
 export function anthropicProvider(options: { client?: (settings: ProviderSettings) => Anthropic } = {}): Provider {
-  const make = options.client ?? ((settings: ProviderSettings) => new Anthropic({ apiKey: settings.apiKey, maxRetries: 2 }));
   return {
     id: 'anthropic',
     label: 'Anthropic API key',
@@ -28,7 +34,8 @@ export function anthropicProvider(options: { client?: (settings: ProviderSetting
 
     async *chat(request: ChatRequest, settings: ProviderSettings): AsyncIterable<Delta> {
       if (!settings.apiKey) throw new ProviderError('Add an Anthropic API key in Settings first.');
-      const client = make(settings);
+      const Sdk = await loadSdk();
+      const client = options.client ? options.client(settings) : new Sdk({ apiKey: settings.apiKey, maxRetries: 2 });
       const tools: Anthropic.Beta.BetaToolUnion[] = request.tools.map((t) => ({
         name: t.name,
         description: t.description,
@@ -81,7 +88,7 @@ export function anthropicProvider(options: { client?: (settings: ProviderSetting
           response = await stream.finalMessage();
         } catch (error) {
           if (request.signal.aborted) return;
-          throw new ProviderError(describe(error));
+          throw new ProviderError(describe(error, Sdk));
         }
         total.inputTokens += response.usage.input_tokens ?? 0;
         total.outputTokens += response.usage.output_tokens ?? 0;
@@ -126,14 +133,14 @@ export function anthropicProvider(options: { client?: (settings: ProviderSetting
   };
 }
 
-function describe(error: unknown): string {
-  if (error instanceof Anthropic.AuthenticationError) return 'Anthropic did not accept the API key. Check it in Settings.';
-  if (error instanceof Anthropic.PermissionDeniedError) return 'This Anthropic key may not use that model.';
-  if (error instanceof Anthropic.NotFoundError) return 'Anthropic does not know that model. Pick another in Settings.';
-  if (error instanceof Anthropic.RateLimitError) return 'Anthropic is rate limiting this key. Wait a minute and try again.';
-  if (error instanceof Anthropic.BadRequestError) return `Anthropic refused the request: ${error.message}`;
-  if (error instanceof Anthropic.APIConnectionError) return 'Could not reach Anthropic. Check the connection.';
-  if (error instanceof Anthropic.APIError) return `Anthropic answered ${error.status ?? 'with an error'}: ${error.message}`;
+function describe(error: unknown, Sdk: typeof Anthropic): string {
+  if (error instanceof Sdk.AuthenticationError) return 'Anthropic did not accept the API key. Check it in Settings.';
+  if (error instanceof Sdk.PermissionDeniedError) return 'This Anthropic key may not use that model.';
+  if (error instanceof Sdk.NotFoundError) return 'Anthropic does not know that model. Pick another in Settings.';
+  if (error instanceof Sdk.RateLimitError) return 'Anthropic is rate limiting this key. Wait a minute and try again.';
+  if (error instanceof Sdk.BadRequestError) return `Anthropic refused the request: ${error.message}`;
+  if (error instanceof Sdk.APIConnectionError) return 'Could not reach Anthropic. Check the connection.';
+  if (error instanceof Sdk.APIError) return `Anthropic answered ${error.status ?? 'with an error'}: ${error.message}`;
   return (error as Error).message ?? 'The request failed.';
 }
 

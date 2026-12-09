@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { cleanEnv } from '../../launch';
 import { estimateCost } from '../pricing';
 import { emptyUsage, ProviderError, type ChatRequest, type Delta, type Provider, type ProviderStatus } from '../types';
-import { brainMcpServer, cliCandidates, findCli, lastLines, messageText, promptWithContext, runCli, runCliOnce, type CliCommand } from './cli';
+import { brainMcpServer, cliCandidates, findCli, lastLines, messageText, promptWithContext, runCli, runCliOnce, statusKeptMs, type CliCommand } from './cli';
 
 /**
  * The learner's own Cursor CLI, as they signed in to it (S-168, ADR 0024).
@@ -192,8 +192,7 @@ export function cursorProvider(options: CursorOptions): Provider {
     async status(): Promise<ProviderStatus> {
       const cli = findCursor(options.bin);
       if (!cli) return { ready: false, cli: 'missing', detail: 'The Cursor CLI is not installed. Install it, sign in once with “agent login”, then come back.' };
-      // A ready answer is kept a while (Settings asks often); a signed-out one only briefly, so Check again sees a new sign-in.
-      if (checked && Date.now() - checked.at < (checked.status.ready ? 15_000 : 3_000)) return checked.status;
+      if (checked && Date.now() - checked.at < statusKeptMs(checked.status.ready)) return checked.status;
       mkdirSync(options.workDir, { recursive: true });
       const signedIn = cursorSignedIn(await runCliOnce(cli, ['status'], { cwd: options.workDir, env: childEnv(), timeoutMs: 8_000 }).catch(() => null));
       const status: ProviderStatus =
