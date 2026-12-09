@@ -53,6 +53,15 @@ describe('brain mcp server', () => {
     await only.connect(b);
     expect((await only.listTools()).tools.map((t) => t.name)).toEqual(['get_course_materials']);
     await only.close();
+    // The whole server tells the terminal tutor how to write results; the in-app tutor's one lookup carries no such instructions.
+    expect(client.getInstructions()).toContain('record_session');
+    const [c, d] = InMemoryTransport.createLinkedPair();
+    await createBrainMcp(new BrainClient({ baseUrl, autostart: false }), ['get_course_materials']).connect(c);
+    const narrowed = new Client({ name: 'narrowed', version: '0' });
+    await narrowed.connect(d);
+    expect(narrowed.getInstructions()).toBeUndefined();
+    expect((await narrowed.listTools()).tools.map((t) => t.name)).toEqual(['get_course_materials']);
+    await narrowed.close();
   });
 
   it('lists the tutor tools with input schemas', async () => {

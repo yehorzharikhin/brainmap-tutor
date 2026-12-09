@@ -50,10 +50,11 @@ function childEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-function mcpConfig(options: ClaudeCodeOptions): string {
+/** Brain's MCP server with only the tools this turn offers: all 25 definitions were about 5,000 tokens in front of every turn on a course topic. */
+function mcpConfig(options: ClaudeCodeOptions, names: string[]): string {
   mkdirSync(options.workDir, { recursive: true });
   const file = join(options.workDir, 'mcp.json');
-  writeFileSync(file, JSON.stringify({ mcpServers: { brain: brainMcpServer(options.repoRoot, options.brainUrl()) } }, null, 1));
+  writeFileSync(file, JSON.stringify({ mcpServers: { brain: brainMcpServer(options.repoRoot, options.brainUrl(), names) } }, null, 1));
   return file;
 }
 
@@ -78,7 +79,7 @@ export function claudeCodeArgs(request: ChatRequest, options: ClaudeCodeOptions)
   const web = request.web ? ['WebSearch', 'WebFetch'] : [];
   args.push('--tools', web.join(','), '--strict-mcp-config', '--no-session-persistence');
   const allowed = [...web, ...request.tools.map((tool) => `mcp__brain__${tool.name}`)];
-  if (request.tools.length > 0) args.push('--mcp-config', mcpConfig(options));
+  if (request.tools.length > 0) args.push('--mcp-config', mcpConfig(options, request.tools.map((tool) => tool.name)));
   if (allowed.length > 0) args.push('--allowedTools', allowed.join(','));
   args.push('--permission-mode', 'dontAsk');
   // Images (S-63) and a thread's parts (S-282) need a structured message on stdin instead of plain text.

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildServer, type BrainServer } from '../src';
+import { estimateCost } from '../src/ai/pricing';
 import { anthropicProvider } from '../src/ai/providers/anthropic';
 import { claudeCodeArgs, claudeCodeProvider } from '../src/ai/providers/claude-code';
 import { THREAD_FRAME } from '../src/ai/providers/cli';
@@ -399,6 +400,13 @@ async function collect(iter: AsyncIterable<Delta>): Promise<Delta[]> {
 }
 
 describe('providers', () => {
+  it('prices a cache read at each model\'s own rate (a tenth of input unless the model reads for less, or for half)', () => {
+    const read = (model: string) => estimateCost(model, { inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000, cacheWriteTokens: 0, costUsd: null });
+    expect([read('claude-opus-5-5'), read('claude-sonnet-5-5'), read('claude-fable-5-2'), read('claude-sonnet-5'), read('claude-haiku-5-5'), read('gpt-5.2'), read('gpt-4o'), read('a-local-model')]).toEqual([0.2, 0.1, 0.2, 0.2, 0.01, 0.125, 1.25, null]);
+    // A write kept for an hour costs twice the input, a five-minute one a quarter more.
+    expect(estimateCost('claude-opus-5-5', { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 2_000_000, cacheWrite1hTokens: 1_000_000, costUsd: null })).toBe(13);
+  });
+
   it('anthropic: streams text, runs a tool round and caches the prompt', async () => {
     const sent: Record<string, unknown>[] = [];
     const rounds = [
@@ -428,6 +436,23 @@ describe('providers', () => {
     // The second round carries the tool result.
     expect(JSON.stringify(sent[1]!.messages)).toContain('"tool_use_id":"t1"');
     await expect(collect(provider.chat(request(), {}))).rejects.toThrow(/API key/);
+  });
+
+  it('anthropic: a one-off call (a plan, a summary, the connection test) sends no empty block and writes no cache; a web call keeps the short one', async () => {
+    const sent: Record<string, unknown>[] = [];
+    const fake = { beta: { messages: { stream: (params: Record<string, unknown>) => (sent.push(structuredClone(params)), { async *[Symbol.asyncIterator]() {}, finalMessage: async () => ({ stop_reason: 'end_turn', content: [], usage: { input_tokens: 1, output_tokens: 1 } }) }) } } };
+    const provider = anthropicProvider({ client: () => fake as never });
+    await collect(provider.chat(request({ context: '', thread: false, history: [], tools: [] }), { apiKey: 'k' }));
+    expect(sent[0]!.system).toEqual([{ type: 'text', text: 'S' }]);
+    expect(JSON.stringify(sent[0])).not.toContain('cache_control');
+    await collect(provider.chat(request({ thread: false, history: [], tools: [], web: true }), { apiKey: 'k' }));
+    expect(sent[1]!.system).toEqual([{ type: 'text', text: 'S' }, { type: 'text', text: 'C' }]);
+    expect(sent[1]!.cache_control).toEqual({ type: 'ephemeral' });
+    // A page the model opens is read up to a limit, not whole.
+    expect(sent[1]!.tools).toContainEqual({ type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 4, max_content_tokens: 8000 });
+    // A thread keeps its hour, on both blocks and on the conversation.
+    await collect(provider.chat(request({ summary: 'earlier' }), { apiKey: 'k' }));
+    expect(sent[2]).toMatchObject({ cache_control: { type: 'ephemeral', ttl: '1h' }, system: [{ text: 'S', cache_control: { ttl: '1h' } }, { text: 'C', cache_control: { ttl: '1h' } }, { text: 'Earlier in this thread (summary):\nearlier' }] });
   });
 
   it('images go to each provider in its own format (S-63)', async () => {
@@ -613,6 +638,8 @@ describe('providers', () => {
     expect(a1).not.toContain('--resume');
     expect(a1).not.toContain('--session-id');
     expect(a1![a1!.indexOf('--allowedTools') + 1]).toBe('mcp__brain__get_course_materials');
+    // Brain's MCP server lists only that tool (all 25 definitions were about 5,000 tokens in front of every such turn).
+    expect(JSON.parse(readFileSync(a1![a1!.indexOf('--mcp-config') + 1]!, 'utf8')).mcpServers.brain.env.BRAIN_TOOLS).toBe('get_course_materials');
     // Without lookup tools there is no MCP server at all.
     expect(a2).not.toContain('--mcp-config');
     expect(claudeCodeArgs(request(), options)).toContain('stream-json');

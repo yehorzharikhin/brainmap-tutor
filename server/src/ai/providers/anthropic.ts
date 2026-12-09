@@ -3,6 +3,8 @@ import { estimateCost } from '../pricing';
 import { emptyUsage, ProviderError, type ChatRequest, type Delta, type Provider, type ProviderSettings, type Usage } from '../types';
 
 const MAX_ROUNDS = 12;
+/** How much of a page the model's own web fetch reads (S-231): about 30,000 characters. */
+const FETCHED_PAGE_TOKENS = 8000;
 /** Models that accept the server-side refusal fallback. */
 const FALLBACK_MODELS = /claude-(opus-5-5|sonnet-5-5|fable-5|opus-5\b)/;
 
@@ -14,9 +16,12 @@ let sdk: Promise<typeof Anthropic> | undefined;
 const loadSdk = () => (sdk ??= import('@anthropic-ai/sdk').then((m) => m.default));
 
 /**
- * Anthropic API with the learner's own key. Pedagogy and thread context are
- * cached (two system blocks), and the growing conversation is cached by the
- * top-level breakpoint, so a long session pays mostly for the new turn.
+ * Anthropic API with the learner's own key. In a tutor thread the pedagogy and
+ * the thread context are cached (two system blocks), and the growing
+ * conversation is cached by the top-level breakpoint, so a long session pays
+ * mostly for the new turn. A one-off call (a plan, a draft, a summary, the
+ * connection test) is read back by nobody, so it writes no cache: a write
+ * costs up to twice the input.
  */
 export function anthropicProvider(options: { client?: (settings: ProviderSettings) => Anthropic } = {}): Provider {
   return {
@@ -42,16 +47,22 @@ export function anthropicProvider(options: { client?: (settings: ProviderSetting
         input_schema: t.inputSchema as Anthropic.Beta.BetaTool.InputSchema,
         eager_input_streaming: true,
       }));
-      // S-231: the server-side web tools; the dynamic-filtering versions where the model has them.
+      // S-231: the server-side web tools; the dynamic-filtering versions where the model has them. A page it opens is
+      // read up to a limit: enough to judge a material, and a long page no longer comes in whole at the input price.
       if (request.web) {
         const dynamic = !/haiku/.test(request.model);
         tools.push(
           { type: dynamic ? 'web_search_20260209' : 'web_search_20250305', name: 'web_search', max_uses: 6 } as Anthropic.Beta.BetaToolUnion,
-          ...(dynamic ? [{ type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 4 } as Anthropic.Beta.BetaToolUnion] : []),
+          ...(dynamic ? [{ type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 4, max_content_tokens: FETCHED_PAGE_TOKENS } as Anthropic.Beta.BetaToolUnion] : []),
         );
       }
       const messages: Anthropic.Beta.BetaMessageParam[] = [...request.history.map((m) => ({ role: m.role, content: m.content })), { role: 'user' as const, content: userContent(request) }];
       const fallback = FALLBACK_MODELS.test(request.model);
+      // S-291: an hour for a thread, as Claude Code does on a plan: a learner's pause of more than five minutes then
+      // reads the thread back instead of writing it again. A web call keeps the default five minutes, which its later
+      // search rounds read.
+      const kept = request.thread ? ({ type: 'ephemeral', ttl: '1h' } as const) : null;
+      const rounds = kept ?? (request.web ? ({ type: 'ephemeral' } as const) : null);
       const total: Usage = emptyUsage();
       let wrote = false;
 
@@ -62,15 +73,15 @@ export function anthropicProvider(options: { client?: (settings: ProviderSetting
             {
               model: request.model,
               max_tokens: 16000,
+              // The API refuses an empty text block, so a call without a context sends one block.
               system: [
-                { type: 'text', text: request.system, cache_control: { type: 'ephemeral', ttl: '1h' } },
-                { type: 'text', text: request.context, cache_control: { type: 'ephemeral', ttl: '1h' } },
+                { type: 'text', text: request.system, ...(kept ? { cache_control: kept } : {}) },
+                ...(request.context ? [{ type: 'text', text: request.context, ...(kept ? { cache_control: kept } : {}) }] : []),
                 ...(request.summary ? [{ type: 'text', text: `Earlier in this thread (summary):\n${request.summary}` }] : []),
               ],
               tools,
               messages,
-              // S-291: an hour, as Claude Code does on a plan: a learner's pause of more than five minutes then reads the thread back instead of writing it again.
-              cache_control: { type: 'ephemeral', ttl: '1h' },
+              ...(rounds ? { cache_control: rounds } : {}),
               output_config: { effort: request.effort },
               ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
             } as Anthropic.Beta.MessageCreateParamsStreaming,

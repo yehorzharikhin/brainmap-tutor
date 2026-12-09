@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { BrainClient } from './client';
-import { registerTools } from './tools';
+import { registerTools, toolList } from './tools';
 
 export { BrainClient, BrainError } from './client';
 
@@ -9,8 +9,13 @@ export const INSTRUCTIONS =
   'never guess a topic id, look it up. Write results only through these tools: record_session at the end of a session, ' +
   'save_note for the cheat sheet, save_feedback when the learner comments on the teaching. Levels: 0 New, 1 Basics, 2 Solid, 3 Mastered.';
 
-export function createBrainMcp(brain: BrainClient = new BrainClient()): McpServer {
-  const server = new McpServer({ name: 'brain', version: '0.1.0' }, { instructions: INSTRUCTIONS });
-  registerTools(server, brain);
+/**
+ * `only` (from `BRAIN_TOOLS`): the in-app tutor's one lookup. That server says nothing about itself: the
+ * instructions above describe the terminal tutor's whole set ("write results only through these tools"), the
+ * opposite of what the app asks of its own tutor.
+ */
+export function createBrainMcp(brain: BrainClient = new BrainClient(), only: string[] | null = toolList(process.env.BRAIN_TOOLS)): McpServer {
+  const server = new McpServer({ name: 'brain', version: '0.1.0' }, only ? {} : { instructions: INSTRUCTIONS });
+  registerTools(server, brain, only);
   return server;
 }

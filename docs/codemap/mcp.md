@@ -4,9 +4,9 @@
 
 ## Layout (`mcp/src`)
 - `main.ts`: stdio entry. Connects `createBrainMcp(new BrainClient())` to `StdioServerTransport`; on stdin end/close or SIGTERM/SIGHUP/SIGINT calls `brain.release()` then exits. Never print to stdout (it is the protocol).
-- `index.ts`: `createBrainMcp(client)` builds the `McpServer` (name `brain`, `INSTRUCTIONS` string shown to the model); exports `BrainClient`, `BrainError`.
+- `index.ts`: `createBrainMcp(client, only)` builds the `McpServer` (name `brain`, `INSTRUCTIONS` string shown to the model; none when `BRAIN_TOOLS` narrows it to the in-app tutor's lookup, whose app has its own); exports `BrainClient`, `BrainError`.
 - `client.ts`: `BrainClient` HTTP client (`get/post/put/request`), autostart, heartbeat.
-- `tools.ts`: `registerTools(server, brain, only)` loops over `brainTools()` from `@brain/core` (`core/src/tools.ts`, shared with the in-app tutor) and registers each (`def.shape`, `readOnlyHint`); errors become `isError` text results, results are JSON text. `only` comes from `BRAIN_TOOLS` (`toolList`, a comma list): the in-app tutor on Codex or the Cursor CLI gets only its lookup tool (S-167). `BrainClient` satisfies core's `BrainPort`.
+- `tools.ts`: `registerTools(server, brain, only)` loops over `brainTools()` from `@brain/core` (`core/src/tools.ts`, shared with the in-app tutor) and registers each (`def.shape`, `readOnlyHint`); errors become `isError` text results, results are JSON text. `only` comes from `BRAIN_TOOLS` (`toolList`, a comma list): the in-app tutor on Claude Code, Codex, the Cursor CLI or the Gemini CLI gets only its lookup tool (S-167). `BrainClient` satisfies core's `BrainPort`.
 - `.mcp.json` (repo root): `node --import tsx mcp/src/main.ts` as server `brain`.
 
 ## Starting and finding the server

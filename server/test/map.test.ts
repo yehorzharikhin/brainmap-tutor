@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { hasErrors, validateGraph } from '@brain/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer, loadInputs, readSeed, type BrainServer } from '../src';
+import { examPassages } from '../src/ai/exams';
 import { scriptedProvider } from '../src/ai/providers/scripted';
 import { publicSeedParsed, resolveConfig } from '../src/config';
 import { extractSource } from '../src/sources';
@@ -249,6 +250,28 @@ describe('map editing on the demo map', () => {
     expect((await post(server, `/api/undo/${applied.undoId}`)).json().ok).toBe(true);
     expect((await server.app.inject({ url: '/api/courses' })).json()).toEqual([]);
     await post(server, `/api/map/proposals/${proposal.id}/drop`);
+  });
+
+  it('S-183: only the passages of a material that name an exam go to the model, and a handout that names none goes nowhere', () => {
+    const handout = `Worked examples for week 3.\n${'Testing the greatest common divisor on the shortest inputs; the final step of each example is checked by hand. '.repeat(40)}`;
+    expect(examPassages(handout)).toBeNull();
+    // An exam named after 60,000 characters of other text is still found, with the lines around it and not the whole document.
+    const long = `${'Week by week: readings, examples and problem sets for the contests of ideas in this course.\n'.repeat(700)}Assessment\nMidterm (weeks 1-6), 2027-03-04\nFinal (weeks 1-12)\n${'Office hours are on Tuesdays.\n'.repeat(400)}`;
+    const passages = examPassages(long)!;
+    expect(long.indexOf('Midterm')).toBeGreaterThan(60_000);
+    expect(passages).toContain('Midterm (weeks 1-6), 2027-03-04\nFinal (weeks 1-12)');
+    expect(passages.length).toBeLessThan(2500);
+    expect(passages.startsWith('Week by week')).toBe(true);
+    // Mentions far apart come as separate passages, in order, within the limit.
+    const two = `Quiz 1 is in week 2.\n${'x'.repeat(5000)}\nThe final exam is cumulative.`;
+    const pieces = examPassages(two)!.split('\n[…]\n');
+    expect(pieces).toHaveLength(2);
+    expect(pieces[0]!.startsWith('Quiz 1 is in week 2.')).toBe(true);
+    expect(pieces[1]!.endsWith('The final exam is cumulative.')).toBe(true);
+    expect(pieces.join('').length).toBeLessThan(1800);
+    expect(examPassages(`${'Unit test 3 covers chapter 2. '.repeat(2000)}`)!.length).toBeLessThanOrEqual(12_000);
+    for (const names of ['Test 2 on Friday', 'Final: 12 May', '- Final — 2027-05-10', 'the written test', 'Finals week', 'Mid-term review', 'Examination rules']) expect(examPassages(names), names).not.toBeNull();
+    for (const none of ['the final step', 'we test the function', 'a contest of examples', 'finally, the latest result']) expect(examPassages(none), none).toBeNull();
   });
 
   it('S-226: Canvas material brings its dated exams in without a model, in a draft and added later', async () => {

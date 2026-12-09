@@ -29,8 +29,49 @@ const Found = z.object({
 });
 export type FoundExam = { title: string; date: string | null; scope: string; topicIds: string[] };
 
-export async function findExams(chat: ChatTutor, material: string, topics: { id: string; title: string }[], signal: AbortSignal): Promise<FoundExam[]> {
-  const user = `Course topics, in order:\n${topics.map((t, i) => `${i + 1}. ${t.title} (${t.id})`).join('\n')}\n\nMaterial:\n${material.slice(0, 40_000)}`;
+/**
+ * Words that name an exam. "Test" and "final" count only where they read as one ("Test 2", "unit test", "Final
+ * exam", a line that begins "Final:"): on their own they are in every handout ("examples", "testing", "the final
+ * step"), and every document added to a course went to the model, about ten thousand tokens each, to answer "none".
+ */
+const NAMES_EXAM = /\b(?:exam(?:ination)?s?|mid-?terms?|finals|quiz(?:zes)?|final (?:exam|test|assessment|paper|retake)|(?:unit|class|written|term|chapter) tests?|tests? \d+)\b|^\s*(?:[-*•]\s*)?(?:final|test)\b\s*[:(–—-]/gim;
+
+/** The start and the end of the line a place is in, when they are near (text read from a PDF can be one long line). */
+const lineStart = (text: string, at: number) => (at - text.lastIndexOf('\n', at - 1) <= 200 ? text.lastIndexOf('\n', at - 1) + 1 : at);
+const lineEnd = (text: string, at: number) => {
+  const end = text.indexOf('\n', at) < 0 ? text.length : text.indexOf('\n', at);
+  return end - at <= 200 ? end : at;
+};
+
+/**
+ * The parts of a material that may name an exam: each mention with the lines around it, in order, joined where they
+ * overlap. `null` when nothing names one, so no model is asked. An exam named late in a long syllabus is found too
+ * (the first 40,000 characters used to be sent, whatever they held).
+ */
+export function examPassages(material: string, around = 800, most = 12_000): string | null {
+  const spans: [number, number][] = [];
+  for (const m of material.matchAll(NAMES_EXAM)) {
+    const from = lineStart(material, Math.max(0, m.index - around));
+    const to = lineEnd(material, Math.min(material.length, m.index + m[0].length + around));
+    const last = spans.at(-1);
+    if (last && from <= last[1]) last[1] = Math.max(last[1], to);
+    else spans.push([from, to]);
+  }
+  if (!spans.length) return null;
+  const pieces: string[] = [];
+  let room = most;
+  for (const [from, to] of spans) {
+    if (room <= 0) break;
+    const piece = material.slice(from, to).trim().slice(0, room);
+    pieces.push(piece);
+    room -= piece.length;
+  }
+  return pieces.join('\n[…]\n');
+}
+
+/** `passages`: what `examPassages` kept of the material. */
+export async function findExams(chat: ChatTutor, passages: string, topics: { id: string; title: string }[], signal: AbortSignal): Promise<FoundExam[]> {
+  const user = `Course topics, in order:\n${topics.map((t, i) => `${i + 1}. ${t.title} (${t.id})`).join('\n')}\n\nMaterial:\n${passages}`;
   const { text } = await chat.complete({ system: EXAM_FINDER, user, tier: 'light', purpose: 'exams', signal });
   const json = /\{[\s\S]*\}/.exec(text)?.[0];
   if (!json) return [];

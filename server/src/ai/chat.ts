@@ -91,7 +91,11 @@ type Inject = (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown) => P
  * routes, so validation, Undo and the live push are the same), compact
  * context, cached prompts, summaries of long threads, and a usage ledger.
  */
-/** A past message as the next turn reads it (S-73): no app blocks, visuals named instead of carried, clipped. */
+/**
+ * A past reply of the tutor as the next turn reads it (S-73): no app blocks, visuals named instead of carried,
+ * clipped. A learner's message is never compacted: it is read back exactly as it was sent, so an attached document
+ * or a long paste stays whole (cut after one turn, the tutor lost it and the cached prefix broke at that message).
+ */
 function compactMessage(content: string): string {
   const text = stripReplyBlocks(content).replace(/```visual[^\n]*\n([\s\S]*?)(?:```|$)/g, (_, body: string) => {
     const kind = /"kind"\s*:\s*"([a-z-]+)"/.exec(body)?.[1] ?? 'visual';
@@ -611,7 +615,7 @@ export class ChatTutor {
       .orderBy(asc(t.threadMessages.id))
       .all()
       .filter((m) => m.id !== exclude && (m.role === 'user' || m.role === 'assistant') && m.content.trim())
-      .map((m) => ({ role: m.role as 'user' | 'assistant', content: withNotes(compactMessage(m.content), m.meta) }));
+      .map((m) => ({ role: m.role as 'user' | 'assistant', content: withNotes(m.role === 'user' ? m.content : compactMessage(m.content), m.meta) }));
   }
 
   /**
@@ -657,7 +661,7 @@ export class ChatTutor {
       }
 
       // S-282: the app's notes are kept with the learner's message, so the next turn reads it back exactly as it was sent.
-      const notes = this.turnNotes(threadId, thread.topicId, freshContext, thread.mode === 'learn' || thread.mode === 'relearn', input.text);
+      const notes = this.turnNotes(threadId, thread.topicId, freshContext, thread.mode === 'learn' || thread.mode === 'relearn', input.text, Boolean(input.end));
       const noted = notes ? { notes } : {};
       let userText: string;
       let userId: number;
@@ -722,7 +726,9 @@ export class ChatTutor {
             ...(images.length ? { images } : {}),
             model,
             effort: 'low',
-            tools: input.end ? [] : this.lookups(thread.topicId),
+            // The same tools on every turn of a thread, the end turn too: they come first in the cached prefix, and a turn
+            // without them wrote the whole thread again.
+            tools: this.lookups(thread.topicId),
             runTool: (name, args) => this.callTool(name, args, port),
             externalId: resume,
             signal,
@@ -826,12 +832,13 @@ export class ChatTutor {
    * the context was built, and now and then a less-tried visual kind to use if
    * it fits (A3).
    */
-  private turnNotes(threadId: string, topicId: string, freshContext: boolean, learning = false, typed = ''): string {
+  private turnNotes(threadId: string, topicId: string, freshContext: boolean, learning = false, typed = '', ending = false): string {
     const notes: string[] = [];
     // S-292: an explorer asked for where its shape is not in the context.
-    if (this.learningModeId() !== 'max' && ASKS_FOR_EXPLORER.test(typed)) notes.push(`The learner asks for the whole idea at once; the explorer's shape: ${visualShapes(['explorer'])}`);
-    // 8C: a kind asked for by name travels with its shape (the context holds only a few).
-    const asked = askedKinds(typed);
+    if (this.learningModeId() !== 'max' && ASKS_FOR_EXPLORER.test(typed) && !this.readsShape(threadId, 'explorer')) notes.push(`The learner asks for the whole idea at once; the explorer's shape: ${visualShapes(['explorer'])}`);
+    // 8C: a kind asked for by name travels with its shape (the context holds only a few), once: an answer that merely
+    // says "softmax" or "determinant" carried the shape again on every such message.
+    const asked = askedKinds(typed).filter((kind) => !this.readsShape(threadId, kind));
     if (asked.length) notes.push(`If you draw it: ${visualShapes(asked)}`);
     // S-126: the context was built when the thread started; where the learner stands in the steps travels with each message.
     const progress = learning && !freshContext ? this.steps.progress(topicId) : null;
@@ -846,9 +853,24 @@ export class ChatTutor {
     // S-157: how rich to be, said with each message so the cached prompt never changes.
     const rich = this.learningMode().note;
     if (rich) notes.push(rich);
-    const explore = this.learningMode() === modeEffect('efficient') ? null : this.visuals.exploration(topicId, this.random());
+    // Not in a session's closing message: three lines and the record are no place to try a picture.
+    const explore = ending || this.learningMode() === modeEffect('efficient') ? null : this.visuals.exploration(topicId, this.random());
     if (explore) notes.push(`If a visual fits this reply, try the kind ${explore}: the learner has rated it less, and it helps to learn what works.`);
     return notes.length ? `[Note from the app, not from the learner: ${notes.join(' ')}]` : '';
+  }
+
+  /** Whether the tutor already reads a kind's shape in this thread: in its context, or in a note of a message it still gets. */
+  private readsShape(threadId: string, kind: VisualKind): boolean {
+    const line = `- ${kind}: ${VISUAL_SHAPES[kind]}`;
+    const thread = this.db.select({ context: t.threads.context, after: t.threads.summarizedUpTo }).from(t.threads).where(eq(t.threads.id, threadId)).get();
+    if (!thread) return false;
+    if (thread.context?.includes(line)) return true;
+    return this.db
+      .select({ meta: t.threadMessages.meta })
+      .from(t.threadMessages)
+      .where(and(eq(t.threadMessages.threadId, threadId), gt(t.threadMessages.id, thread.after), eq(t.threadMessages.role, 'user')))
+      .all()
+      .some((m) => String((m.meta as { notes?: unknown } | null)?.notes ?? '').includes(line));
   }
 
   /** The visuals in the thread's last tutor reply, by the key the app rates and reports them with (A23). */
