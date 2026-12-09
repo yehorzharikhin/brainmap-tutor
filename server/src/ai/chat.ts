@@ -120,6 +120,9 @@ function withNotes(content: string, meta: unknown): string {
 /** S-295: how long a deleted chat can still be put back (the toast offers Undo for 6 s). */
 export const HOLD_MS = 5 * 60_000;
 
+/** A session left open in the app ends this long after its last turn. */
+export const IDLE_MS = 30 * 60_000;
+
 export class ChatTutor {
   readonly keys: Keys;
   private readonly tools: ToolDef[] = brainTools().filter((d) => d.inApp);
@@ -129,6 +132,10 @@ export class ChatTutor {
   });
   private systemCache: Map<string, string> | null = null;
   private readonly beats = new Map<string, ReturnType<typeof setInterval>>();
+  /** Stops a thread's beat half an hour after its last turn: a session left open in the app then ends. */
+  private readonly idle = new Map<string, ReturnType<typeof setTimeout>>();
+  /** One per reply in progress: `stop()` ends them all. */
+  private readonly replies = new Set<AbortController>();
   private readonly running = new Set<string>();
 
   constructor(
@@ -560,8 +567,7 @@ export class ChatTutor {
         beat();
         timer.unref?.();
         this.beats.set(threadId, timer);
-        // A session left open in the app ends after half an hour without a turn.
-        setTimeout(() => this.unbeat(threadId, timer), 30 * 60_000).unref?.();
+        this.touch(threadId);
       },
       unwatch: () => this.unbeat(threadId),
     };
@@ -572,6 +578,21 @@ export class ChatTutor {
     if (!timer || (only && timer !== only)) return;
     clearInterval(timer);
     this.beats.delete(threadId);
+    clearTimeout(this.idle.get(threadId));
+    this.idle.delete(threadId);
+  }
+
+  /**
+   * The half hour a session left open in the app has before it ends starts again: at its start, when a turn begins and
+   * when its reply is done. (It ran once from the session's start, and ended a session at minute 30 under a learner
+   * who was still answering.)
+   */
+  private touch(threadId: string): void {
+    if (!this.beats.has(threadId)) return;
+    clearTimeout(this.idle.get(threadId));
+    const timer = setTimeout(() => this.unbeat(threadId), IDLE_MS);
+    timer.unref?.();
+    this.idle.set(threadId, timer);
   }
 
   private history(threadId: string, after: number, exclude: number): ChatTurn[] {
@@ -589,7 +610,7 @@ export class ChatTutor {
    * Runs one turn: a new session (mode) or a learner message. Emits events as
    * they happen; resolves when the reply is stored.
    */
-  async turn(threadId: string, input: { text?: string; mode?: string; target?: number; end?: boolean; confirm?: boolean; attachments?: Attachment[] }, emit: (e: TurnEvent) => void, signal: AbortSignal): Promise<void> {
+  async turn(threadId: string, input: { text?: string; mode?: string; target?: number; end?: boolean; confirm?: boolean; attachments?: Attachment[] }, emit: (e: TurnEvent) => void, caller: AbortSignal): Promise<void> {
     let thread = this.db.select().from(t.threads).where(eq(t.threads.id, threadId)).get();
     if (!thread) return emit({ type: 'error', message: 'No such thread.' });
     if (this.running.has(threadId)) return emit({ type: 'error', message: 'The tutor is still answering in this thread.' });
@@ -606,6 +627,12 @@ export class ChatTutor {
     const topic = this.db.select({ title: t.topics.title }).from(t.topics).where(eq(t.topics.id, thread.topicId)).get();
 
     this.running.add(threadId);
+    this.touch(threadId);
+    // The reply stops when the learner stops it, and when Brain itself stops (a restart, another learner, an update):
+    // that used to wait until the reply had run to its end.
+    const ending = new AbortController();
+    this.replies.add(ending);
+    const signal = AbortSignal.any([caller, ending.signal]);
     try {
       // A provider change mid-thread cannot resume the other provider's conversation; the history is replayed as text instead.
       const switched = thread.providerId !== provider.id;
@@ -736,6 +763,7 @@ export class ChatTutor {
       await this.keepAlive(threadId, thread.topicId, port);
     } finally {
       this.running.delete(threadId);
+      this.replies.delete(ending);
     }
   }
 
@@ -970,7 +998,7 @@ export class ChatTutor {
 
   /** Keeps beating for this topic's open session, so the app shows it as in progress between turns. */
   private async keepAlive(threadId: string, topicId: string, port: BrainPort): Promise<void> {
-    if (this.beats.has(threadId)) return;
+    if (this.beats.has(threadId)) return this.touch(threadId);
     const res = await this.inject('GET', '/api/sessions/open').catch(() => null);
     const open = (res?.data as { session?: { id: string; topicId: string } | null } | null)?.session;
     if (open && open.topicId === topicId) port.watch?.(open.id);
@@ -1041,8 +1069,14 @@ export class ChatTutor {
       if (delta.type === 'usage') this.record(provider.id, delta.model, threadId, 'summary', delta.usage, { sessionMode: thread.mode, ms: Date.now() - started });
     }
     if (!summary.trim()) return false;
-    this.db.update(t.threads).set({ summary: summary.trim(), summarizedUpTo: old[old.length - 1]!.id }).where(eq(t.threads.id, threadId)).run();
-    return true;
+    // Only when the thread still stands where this summary started: a fresh start made meanwhile moved the mark, and
+    // a summary written over it brought the old conversation back into the tutor's context.
+    const kept = this.db
+      .update(t.threads)
+      .set({ summary: summary.trim(), summarizedUpTo: old[old.length - 1]!.id })
+      .where(and(eq(t.threads.id, threadId), eq(t.threads.summarizedUpTo, thread.summarizedUpTo)))
+      .run();
+    return kept.changes > 0;
   }
 
   /**
@@ -1097,6 +1131,9 @@ export class ChatTutor {
   stop(): void {
     for (const timer of this.beats.values()) clearInterval(timer);
     this.beats.clear();
+    for (const timer of this.idle.values()) clearTimeout(timer);
+    this.idle.clear();
+    for (const reply of this.replies) reply.abort();
   }
 }
 

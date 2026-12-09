@@ -366,7 +366,14 @@ export class Editor {
         if (extra.misconceptions?.length) tx.delete(t.misconceptions).where(inArray(t.misconceptions.id, extra.misconceptions)).run();
         if (extra.resolved?.length) tx.update(t.misconceptions).set({ resolvedAt: null }).where(inArray(t.misconceptions.id, extra.resolved)).run();
         if (extra.inbox?.length) tx.delete(t.inboxItems).where(inArray(t.inboxItems.id, extra.inbox)).run();
-        if (extra.profileBefore) tx.update(t.profile).set({ data: extra.profileBefore }).where(eq(t.profile.id, 1)).run();
+        if (extra.profileBefore) {
+          // Only what such an edit writes goes back: who the learner is and what the tutor learned about teaching them.
+          // The rest of the profile holds the settings (the AI, the app, the budget), and whatever was changed there
+          // since stays. (The whole profile was written back, and an Undo reverted them.)
+          const now = tx.select().from(t.profile).where(eq(t.profile.id, 1)).get()?.data;
+          const { about, learningStyle, learnedPreferences } = extra.profileBefore;
+          tx.update(t.profile).set({ data: now ? { ...now, about, learningStyle, learnedPreferences } : extra.profileBefore }).where(eq(t.profile.id, 1)).run();
+        }
         if (extra.clustersCreated?.length) {
           tx.delete(t.clusters).where(inArray(t.clusters.id, extra.clustersCreated)).run();
           tx.delete(t.regions).where(inArray(t.regions.id, extra.clustersCreated)).run();

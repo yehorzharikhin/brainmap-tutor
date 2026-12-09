@@ -174,7 +174,8 @@ export function todayView(store: Store, now: Date = new Date()) {
   }
 
   return {
-    date: now.toISOString().slice(0, 10),
+    // The learner's day, not Greenwich's: in the evening west of it the tutor was told tomorrow's date.
+    date: now.toLocaleDateString('en-CA'),
     items: [...reviews, ...suggestions],
     more,
     readyCount: frontier(ctx).length,

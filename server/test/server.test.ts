@@ -387,7 +387,11 @@ describe('tutor loop', () => {
 
   it('undoes a whole session: levels, new topics, inbox, misconceptions, preferences', async () => {
     const res = await call('POST', '/api/sessions/record', session);
+    // A setting changed after the session is not the session's to take back (the Undo wrote the whole profile back).
+    expect((await call('PUT', '/api/ai/settings', { dailyBudget: 123_456 })).body.settings.dailyBudget).toBe(123_456);
     await call('POST', `/api/undo/${res.body.undoId}`);
+    expect((await call('PUT', '/api/ai/settings', {})).body.settings.dailyBudget).toBe(123_456);
+    await call('PUT', '/api/ai/settings', { dailyBudget: 0 });
     const graph = (await get('/api/graph')).body;
     expect(graph.mastery.b).toMatchObject({ level: 1, evidence: 'estimated' });
     expect(graph.mastery.a).toMatchObject({ level: 2, evidence: 'estimated' });
@@ -420,6 +424,20 @@ describe('tutor loop', () => {
     await call('POST', '/api/sessions/start', { topicId: 'b', type: 'learn' });
     expect(server.tutor.reapSilent(-1)).toBe(0);
     expect((await get('/api/sessions/open')).body.session).not.toBeNull();
+  });
+
+  it('ends nobody on waking: a session silent only because the computer slept gets its time again', async () => {
+    const started = await call('POST', '/api/sessions/start', { topicId: 'b', type: 'learn' });
+    await call('POST', '/api/sessions/beat', { sessionId: started.body.sessionId });
+    const at = Date.now();
+    expect(server.tutor.reapSilent(40_000, at)).toBe(0);
+    // Ten minutes with no look in between: the computer slept, and the session could not report in either.
+    expect(server.tutor.reapSilent(40_000, at + 600_000)).toBe(0);
+    expect((await get('/api/sessions/open')).body.session).not.toBeNull();
+    // Awake and still silent for over forty seconds: its terminal is gone.
+    for (const s of [10, 20, 30, 40]) expect(server.tutor.reapSilent(40_000, at + 600_000 + s * 1000)).toBe(0);
+    expect(server.tutor.reapSilent(40_000, at + 650_000)).toBe(1);
+    expect((await get('/api/sessions/open')).body.session).toBeNull();
   });
 
   it('counts only active time: a pause, an idle tab or a gap adds nothing (S-66)', async () => {
@@ -502,6 +520,12 @@ describe('tutor loop', () => {
     expect((await get('/api/topics/b/note')).body.note.body).toBe('## Key ideas\n\nTiles of 32.');
     await call('POST', `/api/undo/${first.body.undoId}`);
     expect((await get('/api/topics/b/note')).body.note).toBeNull();
+  });
+
+  it('reads a note only from the notes folder: an address that leads out of it finds nothing', async () => {
+    writeFileSync(join(dir, 'vault', 'outside.md'), 'Not a note.');
+    writeFileSync(join(dir, 'outside.md'), 'Not a note either.');
+    for (const id of ['..%2Foutside', '..%2F..%2Foutside', '%2E%2E%2Foutside']) expect((await get(`/api/topics/${id}/note`)).body, id).toEqual({ note: null });
   });
 
   it('keeps learned preferences that can be edited, switched off and deleted', async () => {

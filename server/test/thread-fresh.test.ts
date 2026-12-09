@@ -63,4 +63,27 @@ describe('chats (S-320)', () => {
     expect(((await call('GET', `/api/threads?q=${encodeURIComponent(other!.title.slice(0, 6))}`)).body as { id: string }[]).map((x) => x.id)).toContain(id);
     expect((await call('GET', '/api/threads?q=nothing-matches-this')).body).toEqual([]);
   });
+
+  it('a summary that finishes after a fresh start does not bring the old conversation back', async () => {
+    const topic = server.store.graph().topics[2]!;
+    const { id } = (await call('POST', '/api/threads', { topicId: topic.id })).body;
+    const db = server.store.db;
+    const iso = new Date().toISOString();
+    for (let i = 0; i < 10; i++) db.insert(t.threadMessages).values({ threadId: id, role: i % 2 ? 'assistant' : 'user', content: 'x'.repeat(5000), meta: {}, createdAt: iso }).run();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow = {
+      ...scriptedProvider(),
+      async *chat() {
+        await gate;
+        yield { type: 'text' as const, text: 'What the old conversation was about.' };
+      },
+    };
+    const pending = (server.chat as unknown as { maybeSummarize(threadId: string, provider: unknown): Promise<boolean> }).maybeSummarize(id, slow);
+    expect((await call('POST', `/api/threads/${id}/fresh`)).body).toEqual({ ok: true });
+    const mark = db.select().from(t.threads).where(eq(t.threads.id, id)).get()!.summarizedUpTo;
+    release();
+    expect(await pending).toBe(false);
+    expect(db.select().from(t.threads).where(eq(t.threads.id, id)).get()).toMatchObject({ summary: null, summarizedUpTo: mark });
+  });
 });

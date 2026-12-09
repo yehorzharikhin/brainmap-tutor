@@ -2,7 +2,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildServer, type BrainServer } from '../src';
 import { anthropicProvider } from '../src/ai/providers/anthropic';
 import { claudeCodeArgs, claudeCodeProvider } from '../src/ai/providers/claude-code';
@@ -208,6 +208,71 @@ describe('in-app tutor', () => {
     expect((await server.app.inject({ url: '/api/ai' })).json().connected).toBe(false);
     await server.app.inject({ method: 'PUT', url: '/api/ai/settings', payload: { provider: 'scripted' } });
   });
+});
+
+describe('a session in the app', () => {
+  it('stays open while the learner answers and ends half an hour after the last turn (it ended at minute 30 from its start)', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'brain-idle-'));
+    // The clock is the test's from before the server starts, so the server's own look for silent sessions runs on it too.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+    const own = await buildServer({ demo: true, dbPath: join(home, 'brain.db'), vaultDir: join(home, 'vault'), providers: [scriptedProvider()] });
+    await own.app.inject({ method: 'PUT', url: '/api/ai/settings', payload: { provider: 'scripted' } });
+    const say = async (threadId: string, payload: object) => expect((await own.app.inject({ method: 'POST', url: `/api/threads/${threadId}/turn`, payload })).statusCode).toBe(200);
+    const open = async () => (await own.app.inject({ url: '/api/sessions/open' })).json().session;
+    // The clock runs in steps of one report (8 s), with real turns of the loop between them so each report lands.
+    const pass = async (minutes: number) => {
+      for (let s = 0; s < minutes * 60; s += 8) {
+        await vi.advanceTimersByTimeAsync(8000);
+        for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r));
+      }
+    };
+    try {
+      const { id } = (await own.app.inject({ method: 'POST', url: '/api/threads', payload: { topicId: own.store.graph().topics[0]!.id } })).json();
+      await say(id, { mode: 'learn', target: 1 });
+      expect(await open()).not.toBeNull();
+      await pass(29);
+      await say(id, { text: 'D is last' });
+      await pass(3);
+      // Minute 32 from the start, three minutes after the last answer.
+      expect(await open()).not.toBeNull();
+      await pass(29);
+      // Over half an hour since the last turn: the session left open has ended.
+      expect(await open()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+      await own.close();
+      rmSync(home, { recursive: true, force: true });
+    }
+  }, 60_000);
+});
+
+describe('stopping Brain', () => {
+  it('ends a reply in progress at once (a restart, a learner switch or an update waited until it had finished)', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'brain-stop-'));
+    // A model that has begun to answer and then says nothing more until it is stopped.
+    const silent = {
+      ...scriptedProvider(),
+      async *chat(request: ChatRequest): AsyncGenerator<Delta> {
+        yield { type: 'text', text: 'To begin with' };
+        await new Promise<void>((resolve) => request.signal.addEventListener('abort', () => resolve(), { once: true }));
+      },
+    };
+    const own = await buildServer({ demo: true, dbPath: join(home, 'brain.db'), vaultDir: join(home, 'vault'), providers: [silent] });
+    try {
+      await own.app.inject({ method: 'PUT', url: '/api/ai/settings', payload: { provider: 'scripted' } });
+      const { id } = (await own.app.inject({ method: 'POST', url: '/api/threads', payload: { topicId: own.store.graph().topics[0]!.id } })).json();
+      const reply = own.app.inject({ method: 'POST', url: `/api/threads/${id}/turn`, payload: { text: 'A question' } });
+      await expect.poll(() => (own.chat as unknown as { replies: Set<unknown> }).replies.size).toBe(1);
+      const at = Date.now();
+      await own.close();
+      expect(Date.now() - at).toBeLessThan(5000);
+      const events = (await reply).body.trim().split('\n').map((line) => JSON.parse(line));
+      expect(events.at(-1)).toMatchObject({ type: 'error', message: 'Stopped.' });
+    } finally {
+      await own.close().catch(() => {});
+      rmSync(home, { recursive: true, force: true });
+    }
+  }, 30_000);
 });
 
 describe('visuals adapt without ratings (A23)', () => {

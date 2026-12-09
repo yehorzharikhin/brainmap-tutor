@@ -3,6 +3,7 @@ import { openDb } from './db/open';
 import * as t from './db/schema';
 import { loadInputs } from './inputs';
 import { readSeed, Store } from './store';
+import { dayBack } from './tutor';
 import { graphView, todayView } from './views';
 
 /**
@@ -18,7 +19,7 @@ let cached: { day: string; graph: unknown; today: unknown } | null = null;
 
 /** What `/api/graph` and `/api/today` would answer for the sample learner. Built once a day (the dates in it move). */
 export function sampleViews(repoRoot: string, migrationsDir: string, now: Date = new Date()): { graph: unknown; today: unknown } {
-  const day = now.toISOString().slice(0, 10);
+  const day = now.toLocaleDateString('en-CA');
   if (cached?.day === day) return cached;
   const { db, close } = openDb(':memory:', migrationsDir);
   try {
@@ -31,8 +32,8 @@ export function sampleViews(repoRoot: string, migrationsDir: string, now: Date =
     const today = todayView(store, now);
     // A lively week: some days met the goal, today is under way.
     const minutes = [35, 0, 30, 45, 20, 30, 15];
-    const days = minutes.map((m, i) => ({ date: new Date(now.getTime() - (6 - i) * 86_400_000).toISOString().slice(0, 10), minutes: m }));
-    const history = Array.from({ length: 35 }, (_, i) => ({ date: new Date(now.getTime() - (34 - i) * 86_400_000).toISOString().slice(0, 10), minutes: i >= 28 ? minutes[i - 28]! : [30, 0, 45, 20, 0, 35, 30][i % 7]! }));
+    const days = minutes.map((m, i) => ({ date: dayBack(now, 6 - i), minutes: m }));
+    const history = Array.from({ length: 35 }, (_, i) => ({ date: dayBack(now, 34 - i), minutes: i >= 28 ? minutes[i - 28]! : [30, 0, 45, 20, 0, 35, 30][i % 7]! }));
     cached = {
       day,
       graph: { ...graphView(store, now), gaps: {}, courses: [], steps: {}, picks: [...today.items.filter((x) => x.kind !== 'review').map((x) => x.topicId), ...today.more.map((x) => x.topicId)].slice(0, 10) },

@@ -12,6 +12,7 @@ import {
   LEVEL_NAMES,
   LevelDefSchema,
   ProjectMetaSchema,
+  SLUG_RE,
   type EvidenceEvent,
   type Level,
   type MasteryLevel,
@@ -32,6 +33,11 @@ import { topicView } from './views';
 
 const newId = (prefix: string) => `${prefix}_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA');
+/**
+ * The calendar day `back` days before `now`, on this computer. By the calendar, not by 24 hours: around a clock change
+ * that count named one day twice and skipped the next, so a streak or the week's strip was a day off for an hour.
+ */
+export const dayBack = (now: Date, back: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 12).toLocaleDateString('en-CA');
 
 /** Models a tutoring session may run on. Sessions default to Opus. */
 export const TUTOR_MODELS = ['opus', 'sonnet', 'haiku', 'fable'] as const;
@@ -91,6 +97,9 @@ interface NoteFile {
  */
 /** Two activity reports further apart than this count as a pause (S-66). */
 export const ACTIVE_GAP_MS = 45_000;
+
+/** The silent sessions are looked for every ten seconds; three times that between two looks means the computer slept. */
+export const REAP_GAP_MS = 30_000;
 /** Active milliseconds as minutes with one decimal, at least a tenth. */
 const activeMinutes = (ms: number) => Math.max(0.1, Math.round(ms / 6000) / 10);
 
@@ -235,6 +244,8 @@ export class Tutor {
   }
 
   readNote(topicId: string): NoteFile | null {
+    // The id comes from the address: only a topic's own kind of name is looked up, so nothing leads out of the notes.
+    if (!SLUG_RE.test(topicId)) return null;
     const path = this.notePath(topicId);
     if (!existsSync(path)) return null;
     const raw = readFileSync(path, 'utf8');
@@ -270,7 +281,7 @@ export class Tutor {
       cluster: cluster?.name ?? '',
       level: mastery?.level ?? 0,
       evidence: mastery?.evidence ?? 'estimated',
-      updated: new Date().toISOString().slice(0, 10),
+      updated: new Date().toLocaleDateString('en-CA'),
       public: existing?.front.public === true,
     };
     const body = mode === 'replace' || !existing?.body ? markdown.trim() : `${existing.body}\n\n${markdown.trim()}`;
@@ -333,11 +344,25 @@ export class Tutor {
     return ended.length;
   }
 
-  /** Sessions that were reporting in and have gone silent: their terminal is gone. Ends them; returns how many. */
-  reapSilent(silentMs = 40_000): number {
+  /** When the silent sessions were last looked for. */
+  private lastReap = 0;
+
+  /**
+   * Sessions that were reporting in and have gone silent: their terminal is gone. Ends them; returns how many.
+   * Called every ten seconds. A much longer gap since the last call means the computer slept (or the process stood
+   * still): nobody could report in meanwhile, so nobody is judged on waking and every session gets its time again.
+   * (On waking, this and the sessions' own reports come due together; when this ran first, the session was ended.)
+   */
+  reapSilent(silentMs = 40_000, now = Date.now()): number {
+    const slept = this.lastReap > 0 && now - this.lastReap > REAP_GAP_MS;
+    this.lastReap = now;
+    if (slept) {
+      for (const id of this.beats.keys()) this.beats.set(id, now);
+      return 0;
+    }
     let ended = 0;
     for (const [id, at] of this.beats) {
-      if (Date.now() - at > silentMs) ended += this.closeSession(id) || (this.beats.delete(id), 0);
+      if (now - at > silentMs) ended += this.closeSession(id) || (this.beats.delete(id), 0);
     }
     return ended;
   }
@@ -850,23 +875,23 @@ export class Tutor {
       const day = dayOf(r.startedAt);
       perDay.set(day, (perDay.get(day) ?? 0) + r.minutes);
     }
-    const today = dayOf(now.toISOString());
+    const today = dayBack(now, 0);
     let week = 0;
-    for (let i = 0; i < 7; i++) week += perDay.get(dayOf(new Date(now.getTime() - i * 86_400_000).toISOString())) ?? 0;
+    for (let i = 0; i < 7; i++) week += perDay.get(dayBack(now, i)) ?? 0;
     // A streak survives until the end of the day after the last session.
     let streak = 0;
     for (let i = perDay.has(today) ? 0 : 1; ; i++) {
-      if (!perDay.has(dayOf(new Date(now.getTime() - i * 86_400_000).toISOString()))) break;
+      if (!perDay.has(dayBack(now, i))) break;
       streak++;
     }
     // The last seven days, oldest first, for the week strip on Today (S-144).
     const days = Array.from({ length: 7 }, (_, i) => {
-      const day = dayOf(new Date(now.getTime() - (6 - i) * 86_400_000).toISOString());
+      const day = dayBack(now, 6 - i);
       return { date: day, minutes: Math.round(perDay.get(day) ?? 0) };
     });
     // S-174: six weeks, oldest first, for the streak calendar (which days met the goal).
     const history = Array.from({ length: 42 }, (_, i) => {
-      const day = dayOf(new Date(now.getTime() - (41 - i) * 86_400_000).toISOString());
+      const day = dayBack(now, 41 - i);
       return { date: day, minutes: Math.round(perDay.get(day) ?? 0) };
     });
     return { todayMinutes: Math.round(perDay.get(today) ?? 0), weekMinutes: Math.round(week), streak, days, history };
