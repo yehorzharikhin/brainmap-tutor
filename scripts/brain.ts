@@ -17,6 +17,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readLearners, writeLearners } from '../server/src/config';
 import { resolveConfig, startServer } from '../server/src/index';
 import { backup, checkAfterUpdate, exportTo, restoreFrom, whoIsRunning } from '../server/src/maintenance';
 import { formatUsageReport, readUsageRows, reportWindow, usageReport } from '../server/src/ai/usage-report';
@@ -103,19 +104,35 @@ async function start(): Promise<void> {
   buildApp();
   let server: Awaited<ReturnType<typeof startServer>>;
   // S-77: switching learners restarts the server on the other learner's folder; the app reloads when it reconnects.
+  let switching = false;
   const onSwitch = (learner: string, prepare?: () => void) => {
+    // One restart at a time: a second request while the first is under way found the port taken and stopped Brain.
+    if (switching) return;
+    switching = true;
     void (async () => {
+      const { learner: was, privateDir } = server.config;
       await server.close();
-      prepare?.();
-      server = await startServer({ demo, onSwitch, onUpdate, learnerRun: true });
-      console.log(`Switched to ${learner === 'main' ? 'your own data' : `learner "${learner}"`} (${server.store.graph().topics.length} topics).`);
+      try {
+        prepare?.();
+        server = await startServer({ demo, onSwitch, onUpdate, learnerRun: true });
+        console.log(`Switched to ${learner === 'main' ? 'your own data' : `learner "${learner}"`} (${server.store.graph().topics.length} topics).`);
+      } catch (error) {
+        // A backup that cannot be read, a learner whose data does not open: Brain goes on with the learner it had
+        // (and says so here), where it used to stop and then start on the same failure every time.
+        console.error(`Could not ${learner === was ? 'do that' : 'switch learners'}: ${(error as Error).message}`);
+        if (privateDir && learner !== was) writeLearners(privateDir, { ...readLearners(privateDir), current: was });
+        server = await startServer({ demo, onSwitch, onUpdate, learnerRun: true });
+        console.log(`Brain goes on with ${was === 'main' ? 'your own data' : `learner "${was}"`} as it was.`);
+      }
+      switching = false;
     })().catch((error) => {
-      console.error(`Could not switch learners: ${(error as Error).message}`);
+      console.error(`Brain could not start again: ${(error as Error).message}`);
       process.exit(1);
     });
   };
-  // S-106: the launcher (brain.mjs) sees this exit code, runs the safe update and starts Brain again.
-  const onUpdate = () => void server.close().then(() => process.exit(UPDATE_EXIT));
+  // S-106: the launcher (brain.mjs) sees this exit code, runs the safe update and starts Brain again. Started without
+  // it (by the terminal tutor's connection, or `pnpm brain`) nothing would: the app then says how to update instead.
+  const onUpdate = process.env.BRAIN_PNPM ? () => void server.close().then(() => process.exit(UPDATE_EXIT)) : undefined;
   try {
     server = await startServer({ demo, reapplyInputs: flags.has('--reapply-inputs'), onSwitch, onUpdate, learnerRun: true });
     const topics = server.store.graph().topics.length;

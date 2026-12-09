@@ -267,9 +267,12 @@ your computer except to talk to the AI you connected.
   **Settings → Advanced → Backups** lists them, each with **Restore** (what is
   there now is kept first). From a terminal: `node brain.mjs backup`.
 - **Move to another computer:** copy the whole `private` folder into the new
-  `brain` folder. Or save one file with `node brain.mjs export` (it goes into
-  `private/exports`) and load it there with `node brain.mjs restore <file>`.
-  Restoring replaces the data there, after a backup of it in `private/backups`.
+  `brain` folder: that takes everything. Or save one file with
+  `node brain.mjs export` (it goes into `private/exports`) and load it there
+  with `node brain.mjs restore <file>`: the file holds your map, levels,
+  conversations and settings, but not your notes, pictures and uploaded files,
+  which travel only with the folder. Restoring replaces the data there, after
+  a backup of it in `private/backups`.
 - **Just looking?** `node brain.mjs --demo` opens a made-up learner's map and
   leaves your own data alone.
 

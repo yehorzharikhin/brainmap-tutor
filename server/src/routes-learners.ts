@@ -1,9 +1,10 @@
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { learnerDir, learnersFile, MAIN_LEARNER, readLearners, type BrainConfig, type LearnersFile } from './config';
+import { learnerDir, MAIN_LEARNER, readLearners, writeLearners as write, type BrainConfig, type LearnersFile } from './config';
 import { openDb } from './db/open';
+import { removeBackups } from './maintenance';
 import { endOpenSessions } from './tutor';
 
 /**
@@ -22,11 +23,6 @@ interface LearnerView {
   id: string;
   name: string;
   kind: 'main' | 'guest' | 'sandbox' | 'learner';
-}
-
-function write(privateDir: string, file: LearnersFile): void {
-  mkdirSync(privateDir, { recursive: true });
-  writeFileSync(learnersFile(privateDir), `${JSON.stringify(file, null, 1)}\n`);
 }
 
 function views(file: LearnersFile): LearnerView[] {
@@ -109,7 +105,12 @@ export function registerLearnerRoutes(app: FastifyInstance, config: BrainConfig,
     else if (id !== MAIN_LEARNER && !file.learners.some((l) => l.id === id)) return reply.code(404).send({ error: 'No such learner.' });
     if (fresh && id !== GUEST) return reply.code(400).send({ error: 'Only the guest can start over.' });
     if (id === config.learner && !fresh) return { ok: true, restarting: false };
-    switchTo(id, fresh ? () => rmSync(learnerDir(privateDir, GUEST), { recursive: true, force: true }) : undefined);
+    // A guest who starts over leaves nothing behind: the folder, and the backups made of it.
+    const wipe = () => {
+      rmSync(learnerDir(privateDir, GUEST), { recursive: true, force: true });
+      removeBackups(privateDir, GUEST);
+    };
+    switchTo(id, fresh ? wipe : undefined);
     return { ok: true, restarting: true };
   });
 
@@ -124,6 +125,7 @@ export function registerLearnerRoutes(app: FastifyInstance, config: BrainConfig,
     file.learners = file.learners.filter((l) => l.id !== id);
     write(privateDir, file);
     rmSync(learnerDir(privateDir, id), { recursive: true, force: true });
+    removeBackups(privateDir, id);
     return { ok: true };
   });
 

@@ -94,6 +94,10 @@ describe('state format', () => {
     db.delete(t.layout).run();
     db.insert(t.layout).values([{ topicId: 'a', x: 1, y: 2, pinned: true }, { topicId: 'b', x: 3, y: 4, pinned: false }]).run();
     db.update(t.goals).set({ priority: 0.3 }).run();
+    // A page the tutor wrote, a material it found and a topic set aside: a move to another computer by export lost them.
+    db.insert(t.topicPages).values({ id: 'pg1', topicId: 'a', title: 'A page', html: '<h1>A</h1>', createdAt: '2026-02-01T00:00:00.000Z' }).run();
+    db.insert(t.topicMaterials).values({ id: 'mt1', topicId: 'b', title: 'A lecture', url: 'https://example.org/lecture', source: 'Example', kind: 'video', length: '18 min', why: 'Fits', paid: false, verdict: 'useful', current: true, createdAt: '2026-02-01T00:00:00.000Z' }).run();
+    db.insert(t.skips).values({ topicId: 'b', at: '2026-02-01T00:00:00.000Z' }).run();
 
     const snap = JSON.parse(JSON.stringify(exportState(a.store)));
     expect(snap).toMatchObject({ format: 'brain-state', version: FORMAT_VERSION });
@@ -106,9 +110,11 @@ describe('state format', () => {
     const out = JSON.parse(JSON.stringify(exportState(b.store)));
     const byTopic = (rows: { topicId: string }[]) => [...rows].sort((x, y) => x.topicId.localeCompare(y.topicId));
     expect(byTopic(out.mastery)).toEqual(byTopic(snap.mastery));
-    for (const key of ['sessions', 'misconceptions', 'goals', 'inbox', 'visuals', 'ownTopics', 'profile', 'threads', 'threadMessages', 'aiUsage'] as const) {
+    for (const key of ['sessions', 'misconceptions', 'goals', 'inbox', 'visuals', 'ownTopics', 'profile', 'threads', 'threadMessages', 'aiUsage', 'topicPages', 'topicMaterials', 'skips'] as const) {
       expect(out[key], key).toEqual(snap[key]);
     }
+    expect(out.topicPages).toHaveLength(1);
+    expect(result.restored).toMatchObject({ topicPages: 1, topicMaterials: 1, skips: 1 });
     expect(byTopic(out.layout)).toEqual(byTopic(snap.layout));
     expect(out.ownEdges.map(({ id: _i, ...e }: { id: number }) => e)).toEqual(snap.ownEdges.map(({ id: _i, ...e }: { id: number }) => e));
     expect(b.store.state().mastery.get('a')!.fsrs).toEqual(fsrs);

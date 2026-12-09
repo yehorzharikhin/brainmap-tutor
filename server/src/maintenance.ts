@@ -15,7 +15,7 @@ import type { Store } from './store';
  * (one writer, ADR 0003).
  */
 
-/** Backups kept in `<private>/backups`; older ones are removed. */
+/** Backups kept per learner in `<private>/backups`; that learner's older ones are removed. */
 export const KEEP_BACKUPS = 10;
 
 export interface BackupInfo {
@@ -32,7 +32,8 @@ export interface BackupInfo {
 /** Learner rows that an update must never lose. */
 const KEPT: (keyof StateSnapshot)[] = [
   'mastery', 'sessions', 'misconceptions', 'goals', 'inbox', 'resources', 'visuals', 'threads', 'threadMessages',
-  'aiUsage', 'visualFeedback', 'visualSignals', 'courses', 'courseTopics', 'courseMaterials', 'courseExams', 'topicSteps', 'ownTopics', 'ownEdges', 'layout',
+  'aiUsage', 'visualFeedback', 'visualSignals', 'courses', 'courseTopics', 'courseMaterials', 'courseExams', 'topicSteps', 'topicPages', 'topicMaterials',
+  'ownTopics', 'ownEdges', 'layout',
 ];
 
 function stamp(now: Date): string {
@@ -68,9 +69,11 @@ function dataConfig(): BrainConfig {
 /**
  * Copies the database (SQLite online backup), the notes and kept images into
  * `<private>/backups/<time>[-label]/`, with a `state.json` export next to it.
- * Returns null on demo data or when there is no database yet.
+ * Returns null on demo data or when there is no database yet. `keep` names a
+ * backup folder that making room for this one must not remove (the one about
+ * to be restored).
  */
-export async function backup(label = '', now = new Date(), appVersion?: string, config: BrainConfig = resolveConfig({})): Promise<BackupInfo | null> {
+export async function backup(label = '', now = new Date(), appVersion?: string, config: BrainConfig = resolveConfig({}), keep?: string): Promise<BackupInfo | null> {
   if (config.demo || !config.privateDir || !existsSync(config.dbPath)) return null;
   const root = join(config.privateDir!, 'backups');
   const who = config.learner === 'main' ? '' : `-${config.learner}`;
@@ -102,15 +105,36 @@ export async function backup(label = '', now = new Date(), appVersion?: string, 
     learner: config.learner,
   };
   writeFileSync(join(dir, 'backup.json'), `${JSON.stringify(info, null, 1)}\n`);
-  pruneBackups(root);
+  pruneBackups(root, config.learner, keep);
   return info;
 }
 
-function pruneBackups(root: string): void {
+/** Whose backup a folder is; null when it is not a backup. */
+function backupLearner(dir: string): string | null {
+  try {
+    return (JSON.parse(readFileSync(join(dir, 'backup.json'), 'utf8')) as BackupInfo).learner ?? MAIN_LEARNER;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Removes one learner's oldest backups beyond the ten kept. Each learner's are counted alone (a guest's daily backups
+ * pushed out the main learner's), and the folder named `keep` stays whatever its age (a restore of the oldest of ten
+ * removed it while making its safety copy, then failed and stopped Brain).
+ */
+function pruneBackups(root: string, learner: string, keep?: string): void {
   const dirs = readdirSync(root)
-    .filter((d) => existsSync(join(root, d, 'backup.json')))
+    .filter((d) => d !== keep && backupLearner(join(root, d)) === learner)
     .sort();
   for (const old of dirs.slice(0, Math.max(0, dirs.length - KEEP_BACKUPS))) rmSync(join(root, old), { recursive: true, force: true });
+}
+
+/** A learner who is deleted, or a guest who starts over, leaves no backups for the next one to find and restore. */
+export function removeBackups(privateDir: string, learner: string): void {
+  const root = join(privateDir, 'backups');
+  if (learner === MAIN_LEARNER || !existsSync(root)) return;
+  for (const d of readdirSync(root)) if (backupLearner(join(root, d)) === learner) rmSync(join(root, d), { recursive: true, force: true });
 }
 
 /** The backups of one learner, newest first (for Settings → Your data). */
@@ -196,13 +220,22 @@ function removeDb(dbPath: string): void {
   for (const suffix of ['', '-wal', '-shm']) rmSync(`${dbPath}${suffix}`, { force: true });
 }
 
-/** Puts a backup's database back (and its notes and images when the current ones are missing). */
-export function restoreBackupFiles(dir: string, dbPath?: string): void {
+/**
+ * Puts a backup's database back, and its notes and kept images where the current ones are missing (a file that is
+ * there stays as it is). The database is copied beside the current one first and swapped in after, so a copy that
+ * fails leaves the current data where it was.
+ */
+export function restoreBackupFiles(dir: string, dbPath?: string, vaultDir?: string): void {
   const info = JSON.parse(readFileSync(join(dir, 'backup.json'), 'utf8')) as BackupInfo;
   const target = dbPath ?? info.dbPath;
-  removeDb(target);
   mkdirSync(dirname(target), { recursive: true });
-  copyFileSync(join(dir, 'brain.db'), target);
+  const incoming = `${target}.restoring`;
+  copyFileSync(join(dir, 'brain.db'), incoming);
+  removeDb(target);
+  renameSync(incoming, target);
+  const missing = (from: string, to: string) => existsSync(from) && cpSync(from, to, { recursive: true, force: false });
+  if (vaultDir) missing(join(dir, 'vault'), vaultDir);
+  missing(join(dir, 'attachments'), join(dirname(target), 'attachments'));
 }
 
 /** Writes the learner state as one JSON file (a portable, versioned export). */
@@ -237,9 +270,10 @@ export async function restoreFrom(path: string, appVersion?: string): Promise<{ 
   if (isBackup && !existsSync(join(source, 'brain.db'))) throw new Error(`${basename(source)} is not a Brain backup folder (no brain.db inside).`);
   const snapshot = isBackup ? null : upgrade(JSON.parse(readFileSync(source, 'utf8')));
 
-  const safety = await backup('before-restore', new Date(), appVersion);
+  // The safety copy must not push out the backup being restored (it may be the oldest of the ten kept).
+  const safety = await backup('before-restore', new Date(), appVersion, config, isBackup ? basename(source) : undefined);
   if (isBackup) {
-    restoreBackupFiles(source, config.dbPath);
+    restoreBackupFiles(source, config.dbPath, config.vaultDir);
     return { from: 'backup', safety: safety?.dir ?? null };
   }
   const aside = `${config.dbPath}.replaced`;

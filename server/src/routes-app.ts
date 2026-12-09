@@ -102,8 +102,8 @@ export function registerAppRoutes(app: FastifyInstance, { tutor, config, onSwitc
     const dir = join(config.privateDir!, 'backups', name);
     if (!/^[\w.-]+$/.test(name) || !listBackups(config).some((b) => b.name === name) || !existsSync(join(dir, 'brain.db'))) return reply.code(404).send({ error: 'No such backup.' });
     // What is there now is kept first, then the server restarts on the restored database.
-    await backup('before-restore', new Date(), version ?? undefined, config);
-    setTimeout(() => onSwitch(config.learner, () => restoreBackupFiles(dir, config.dbPath)), 50);
+    await backup('before-restore', new Date(), version ?? undefined, config, name);
+    setTimeout(() => onSwitch(config.learner, () => restoreBackupFiles(dir, config.dbPath, config.vaultDir)), 50);
     return { ok: true, restarting: true };
   });
 

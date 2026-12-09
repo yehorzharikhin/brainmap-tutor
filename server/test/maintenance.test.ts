@@ -1,11 +1,11 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer } from '../src';
 import * as t from '../src/db/schema';
-import { backup, checkAfterUpdate, compareStates, exportTo, readBackup, restoreFrom } from '../src/maintenance';
+import { backup, checkAfterUpdate, compareStates, exportTo, KEEP_BACKUPS, readBackup, removeBackups, restoreBackupFiles, restoreFrom } from '../src/maintenance';
 
 const LEVELS = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'snapshot-v1.json'), 'utf8')).ownTopics[0].levels;
 const AT = '2026-02-01T00:00:00.000Z';
@@ -84,6 +84,58 @@ describe('backups, the after-update check and restore (A21)', { timeout: 30_000 
     const out = await exportTo(null, undefined, new Date('2026-03-04T12:00:00Z'));
     expect(out.file).toBe(join(dir, 'private', 'exports', 'brain-state-2026-03-04.json'));
     expect(JSON.parse(readFileSync(out.file, 'utf8')).format).toBe('brain-state');
+  });
+
+  it('keeps ten backups per learner, and the one being restored whatever its age', async () => {
+    const root = join(dir, 'private', 'backups');
+    rmSync(root, { recursive: true, force: true });
+    // Another learner's backup, older than all of these: making room for the main learner's leaves it alone.
+    mkdirSync(join(root, '2026-01-01_000000-guest-daily'), { recursive: true });
+    writeFileSync(join(root, '2026-01-01_000000-guest-daily', 'backup.json'), JSON.stringify({ learner: 'guest' }));
+    const day = (n: number) => new Date(2026, 3, n, 9, 0, 0);
+    const made = [];
+    for (let n = 1; n <= KEEP_BACKUPS; n++) made.push((await backup('daily', day(n)))!.dir);
+    const oldest = made[0]!;
+    const mine = () => readdirSync(root).filter((d) => !d.includes('guest'));
+    expect(mine()).toHaveLength(KEEP_BACKUPS);
+
+    // The restore's own safety copy is the eleventh: it pushed out the oldest, the very one being restored.
+    const db = new Database(join(dir, 'private', 'data', 'brain.db'));
+    db.exec('delete from sessions');
+    db.close();
+    expect((await restoreFrom(oldest)).from).toBe('backup');
+    expect(sessions()).toBe(1);
+    expect(existsSync(join(oldest, 'brain.db'))).toBe(true);
+    expect(mine().some((d) => d.endsWith('before-restore'))).toBe(true);
+
+    // The next backup makes room again: the oldest goes now, and never the other learner's.
+    await backup('daily', day(20));
+    expect(existsSync(oldest)).toBe(false);
+    expect(mine()).toHaveLength(KEEP_BACKUPS);
+    expect(existsSync(join(root, '2026-01-01_000000-guest-daily'))).toBe(true);
+
+    // A learner who is deleted, or a guest who starts over, takes their backups along; nobody else's.
+    removeBackups(join(dir, 'private'), 'guest');
+    expect(existsSync(join(root, '2026-01-01_000000-guest-daily'))).toBe(false);
+    expect(mine()).toHaveLength(KEEP_BACKUPS);
+  });
+
+  it('a restore brings back the notes that are missing and leaves the ones that are there', async () => {
+    const vault = join(dir, 'private', 'vault', 'topics');
+    mkdirSync(vault, { recursive: true });
+    writeFileSync(join(vault, 'kept.md'), 'as backed up');
+    writeFileSync(join(vault, 'lost.md'), 'a note');
+    const info = (await backup('manual', new Date(2026, 4, 1, 9, 0, 0)))!;
+    rmSync(join(vault, 'lost.md'));
+    writeFileSync(join(vault, 'kept.md'), 'edited since');
+    restoreBackupFiles(info.dir, join(dir, 'private', 'data', 'brain.db'), join(dir, 'private', 'vault'));
+    expect(readFileSync(join(vault, 'lost.md'), 'utf8')).toBe('a note');
+    expect(readFileSync(join(vault, 'kept.md'), 'utf8')).toBe('edited since');
+    expect(sessions()).toBe(1);
+    // A backup whose database is missing fails before the current one is touched.
+    rmSync(join(info.dir, 'brain.db'));
+    expect(() => restoreBackupFiles(info.dir, join(dir, 'private', 'data', 'brain.db'))).toThrow();
+    expect(sessions()).toBe(1);
   });
 
   it('lets an update add rows and topics, but not lose them', () => {

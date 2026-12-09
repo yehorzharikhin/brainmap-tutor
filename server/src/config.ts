@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -92,6 +92,11 @@ export function readLearners(privateDir: string): LearnersFile {
   } catch {
     return { current: MAIN_LEARNER, learners: [] };
   }
+}
+
+export function writeLearners(privateDir: string, file: LearnersFile): void {
+  mkdirSync(privateDir, { recursive: true });
+  writeFileSync(learnersFile(privateDir), `${JSON.stringify(file, null, 1)}\n`);
 }
 
 function currentLearner(privateDir: string): string {

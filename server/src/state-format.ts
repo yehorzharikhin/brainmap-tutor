@@ -42,6 +42,14 @@ export interface StateSnapshot {
   courseExams: Row<typeof t.courseExams>[];
   /** S-126: planned steps and the ones done. Added within version 2; older files have none. */
   topicSteps: Row<typeof t.topicSteps>[];
+  /**
+   * S-230, S-231: the pages the tutor wrote and the materials it found, and the topics set aside on Today. Added within
+   * version 2; older files have none. (They were left out: a move to another computer by export lost them, while the
+   * chat still pointed at its pages.)
+   */
+  topicPages: Row<typeof t.topicPages>[];
+  topicMaterials: Row<typeof t.topicMaterials>[];
+  skips: Row<typeof t.skips>[];
   /** Every domain and cluster: a map of the learner's own has no seed to rebuild them from. Added within version 2; older files have none. */
   domains: Row<typeof t.domains>[];
   clusters: Row<typeof t.clusters>[];
@@ -65,6 +73,15 @@ function migrationCount(db: Db): number {
     return row?.n ?? 0;
   } catch {
     return 0;
+  }
+}
+
+/** A database last opened by an older Brain may lack a newer table (a read-only export does not migrate). */
+function rows<T>(read: () => T[]): T[] {
+  try {
+    return read();
+  } catch {
+    return [];
   }
 }
 
@@ -96,14 +113,10 @@ export function exportState(store: Store, now: Date = new Date(), appVersion?: s
     courseTopics: db.select().from(t.courseTopics).all(),
     courseMaterials: db.select().from(t.courseMaterials).all(),
     courseExams: db.select().from(t.courseExams).all(),
-    // A database last opened by an older Brain has no such table yet (a read-only export does not migrate).
-    topicSteps: (() => {
-      try {
-        return db.select().from(t.topicSteps).all();
-      } catch {
-        return [];
-      }
-    })(),
+    topicSteps: rows(() => db.select().from(t.topicSteps).all()),
+    topicPages: rows(() => db.select().from(t.topicPages).all()),
+    topicMaterials: rows(() => db.select().from(t.topicMaterials).all()),
+    skips: rows(() => db.select().from(t.skips).all()),
     domains: db.select().from(t.domains).all(),
     clusters: db.select().from(t.clusters).all(),
     // The seed rebuilds everything else; only the learner's own changes are kept here.
@@ -158,6 +171,9 @@ export function upgrade(raw: unknown): StateSnapshot {
     courseMaterials: list('courseMaterials'),
     courseExams: list('courseExams'),
     topicSteps: list('topicSteps'),
+    topicPages: list('topicPages'),
+    topicMaterials: list('topicMaterials'),
+    skips: list('skips'),
     domains: list('domains'),
     clusters: list('clusters'),
     ownTopics: list('ownTopics'),
@@ -279,7 +295,7 @@ export function restoreState(store: Store, input: unknown): RestoreResult {
       tx.insert(t.mastery).values(m).run();
       ok('mastery');
     }
-    const replaceAll = <K extends 'sessions' | 'misconceptions' | 'resources' | 'visuals' | 'layout' | 'threads'>(
+    const replaceAll = <K extends 'sessions' | 'misconceptions' | 'resources' | 'visuals' | 'layout' | 'threads' | 'topicPages' | 'topicMaterials' | 'skips'>(
       key: K,
       table: (typeof t)[K],
       rows: { topicId: string }[],
@@ -299,6 +315,9 @@ export function restoreState(store: Store, input: unknown): RestoreResult {
     replaceAll('misconceptions', t.misconceptions, snap.misconceptions);
     replaceAll('resources', t.resources, snap.resources);
     replaceAll('visuals', t.visuals, snap.visuals);
+    replaceAll('topicPages', t.topicPages, snap.topicPages);
+    replaceAll('topicMaterials', t.topicMaterials, snap.topicMaterials);
+    replaceAll('skips', t.skips, snap.skips);
     if (snap.layout.length > 0) replaceAll('layout', t.layout, snap.layout);
     // Threads hang off topics; their messages off threads; the usage ledger off nothing.
     if (snap.threads.length > 0) {
