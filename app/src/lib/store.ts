@@ -197,6 +197,12 @@ const savedTheme = (): ThemeName => {
 };
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
+/**
+ * The reload a change made elsewhere asks for (the tutor, another tab) waits a moment: a row of changes is then one
+ * load, and an edit made here, whose notice comes just ahead of its own reload, loads the map once and not twice.
+ */
+let liveReload: ReturnType<typeof setTimeout> | undefined;
+export const LIVE_RELOAD_MS = 100;
 
 export const useApp = create<AppState>((set, get) => ({
   ...readRoute(),
@@ -275,6 +281,8 @@ export const useApp = create<AppState>((set, get) => ({
   setSearchOpen: (searchOpen) => set({ searchOpen }),
 
   async loadGraph() {
+    clearTimeout(liveReload);
+    liveReload = undefined;
     try {
       set({ graph: await api.graph(), error: null });
     } catch (e) {
@@ -386,7 +394,7 @@ export const useApp = create<AppState>((set, get) => ({
       void useMapEdit.getState().loadOpen(event.id);
       if (event.id && get().screen !== 'graph' && !useMapEdit.getState().drafting) get().showToast('A change to your map is ready to look at on the Map.');
     } else if (event.type === 'state-changed') {
-      void get().loadGraph();
+      liveReload ??= setTimeout(() => void get().loadGraph(), LIVE_RELOAD_MS);
       // Changes made by the tutor arrive with their own line and Undo.
       if (event.toast) get().showToast(event.toast.text, { undoId: event.toast.undoId });
     }
