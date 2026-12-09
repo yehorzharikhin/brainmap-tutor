@@ -340,6 +340,8 @@ export const useApp = create<AppState>((set, get) => ({
       const { topicId, graph } = get();
       if (topicId && graph && !graph.topics.some((x) => x.id === topicId)) get().select(reply.topicIds[0] ?? null);
       get().showToast(reply.label);
+      // S-330: an undone session result leaves its session unsaved, so End is offered again without a reload.
+      void useLearn.getState().refresh();
       // Undo means the map as it was before (R2 friction 6): the draft does not come back as a preview.
       // Only a first map does, because without it there is nothing but an empty start page and a two-minute draft is lost.
       const mapEdit = useMapEdit.getState();
@@ -388,8 +390,14 @@ export const useApp = create<AppState>((set, get) => ({
   },
 
   onLive(event) {
-    if (event.type === 'session') {
+    if (event.type === 'hello') {
+      // S-331: a page that outlives a restart of Brain reads the session in progress again (the one it showed was
+      // closed at the start, and the bar's stop could not clear it).
+      void api.openSession().then(({ session }) => set({ session })).catch(() => {});
+    } else if (event.type === 'session') {
       set({ session: event.session });
+      // A stop, a pause or a save changes what the open chat offers (End, the starters).
+      void useLearn.getState().refresh();
     } else if (event.type === 'proposal') {
       void useMapEdit.getState().loadOpen(event.id);
       if (event.id && get().screen !== 'graph' && !useMapEdit.getState().drafting) get().showToast('A change to your map is ready to look at on the Map.');
@@ -405,7 +413,9 @@ export const useApp = create<AppState>((set, get) => ({
     const route: Route = { screen: 'learn', topicId };
     writeRoute(route, get().screen === 'learn' && get().topicId === topicId);
     set({ ...route, entry: false });
-    if (!mode) return;
+    // A topic already in session is gone on with: a start control (Today's walk line, a study round) started it over
+    // from the top, and the answers given could no longer be saved (S-332).
+    if (!mode || get().session?.topicId === topicId) return;
     // Open the thread, then start the session once it is loaded.
     void useLearn
       .getState()

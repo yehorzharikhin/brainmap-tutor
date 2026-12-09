@@ -11,6 +11,9 @@ export type ImageType = (typeof IMAGE_TYPES)[number];
 const TEXT_FILE = /\.(txt|md|markdown|text|csv|tsv|org|rst|tex|json|ya?ml)$/i;
 /** Past this, a paste becomes an attachment instead of filling the field. */
 export const LONG_PASTE = 2000;
+/** What one message carries (the server's `MAX_ATTACHMENTS`), and the most typed text it takes. */
+export const MAX_FILES = 6;
+export const MAX_TYPED = 20_000;
 const MAX_SIDE = 1600;
 
 export const readAsBase64 = (blob: Blob) =>

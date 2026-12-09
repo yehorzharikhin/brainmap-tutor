@@ -39,6 +39,15 @@ describe('sessionIn: where a chat’s session stands', () => {
     expect(sessionIn([...answered, msg('assistant', saved), msg('event', { mode: 'review' }), msg('assistant')], NOW)).toMatchObject({ began: true, answered: false, saved: false, unsaved: false });
   });
 
+  it('a result undone since leaves the session unsaved; a stop ends it for good', () => {
+    const answered = [msg('event', { mode: 'learn' }), msg('assistant'), msg('user'), msg('assistant')];
+    // Undo on the result's toast: End saves it again (S-330).
+    expect(sessionIn([...answered, msg('assistant', { tools: [{ name: 'record_session', ok: true, undone: true }] })], NOW)).toMatchObject({ saved: false, unsaved: true });
+    // The stop button is final (the owner, 2026-12-09): no End, nothing for a walk to write up.
+    expect(sessionIn([...answered, msg('event', { stopped: true })], NOW)).toMatchObject({ began: false, unsaved: false });
+    expect(sessionIn([...answered, msg('event', { stopped: true }), msg('user'), msg('assistant')], NOW)).toMatchObject({ began: false, unsaved: false });
+  });
+
   it('an old conversation is not a session to end: six hours after its last message', () => {
     const old = [msg('event', { mode: 'learn' }, 600), msg('assistant', {}, 600), msg('user', {}, 590), msg('assistant', {}, SESSION_KEPT_MS / 60_000 + 1)];
     expect(sessionIn(old, NOW)).toMatchObject({ began: true, answered: true, saved: false, unsaved: false });

@@ -220,7 +220,8 @@ export const api = {
   pastePreview: (text: string) => edit('/api/sessions/paste', json('POST', { text })) as unknown as Promise<PastePreview>,
   pasteApply: (text: string) => edit('/api/sessions/paste', json('POST', { text, apply: true })) as Promise<PasteApplied>,
   openSession: () => request<{ session: OpenSession | null }>('/api/sessions/open'),
-  closeSession: () => request<{ ok: true; closed: number }>('/api/sessions/close', json('POST', {})),
+  /** `stopped`: the learner's stop button, which is final (the session is not taken up or saved later). */
+  closeSession: (stopped = false) => request<{ ok: true; closed: number }>('/api/sessions/close', json('POST', stopped ? { stopped: true } : {})),
   profile: () => request<Profile>('/api/profile'),
   settings: () => request<Settings>('/api/settings'),
   saveSettings: (patch: Partial<Pick<Settings, 'tutorModel' | 'terminal'>>) => request<{ ok: true }>('/api/profile/settings', json('PUT', patch)),

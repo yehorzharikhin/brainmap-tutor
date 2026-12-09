@@ -35,7 +35,7 @@ import { canvasExamsIn } from './sources/canvas';
 import { Courses } from './courses';
 import { registerTutorRoutes, type TutorEvent } from './routes-tutor';
 import { Snapshots } from './snapshot';
-import { Tutor } from './tutor';
+import { endOpenSessions, Tutor } from './tutor';
 import { sampleViews } from './sample';
 import { readSeed, Store } from './store';
 import { frontierView, graphView, todayView, topicView } from './views';
@@ -152,6 +152,9 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
   };
   const sync = origin === 'seed' ? store.syncSeed(seed()!, inputs) : store.startOwnMap(inputs);
   store.backfillMemory();
+  // S-331: a session open when Brain stopped (shut down, restarted for an update) is closed with the time it counted;
+  // it stayed open, missing from Today and the streak, until another session started. Its chat takes it up again.
+  endOpenSessions(store.db);
   editor.prune();
   if (options.reapplyInputs) store.reapplyInputs(inputs);
 
@@ -469,7 +472,9 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
     }
   });
 
-  registerTutorRoutes(app, { store, tutor, editor, config, snapshots, broadcast });
+  // The in-app tutor exists only further down; a stop that lands before it does needs no chat line.
+  let stoppedInChat: (sessions: Array<{ id: string; topicId: string }>) => void = () => {};
+  registerTutorRoutes(app, { store, tutor, editor, config, snapshots, broadcast, onStopped: (sessions) => stoppedInChat(sessions) });
 
   // The in-app tutor calls the same routes as the MCP server, in-process.
   const inject = async (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown) => {
@@ -490,6 +495,7 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
       testing: config.demo && process.env.BRAIN_TEST_ROUTES === '1',
     });
   const chat = new ChatTutor(store, tutor, config, providers, inject);
+  stoppedInChat = (sessions) => chat.markStopped(sessions.map((s) => s.topicId));
   // Browser tests run on the scripted model, chosen as a learner would choose theirs.
   if (config.demo && process.env.BRAIN_TEST_ROUTES === '1' && !chat.settings().provider) chat.updateSettings({ provider: 'scripted' });
   const autoTune = new AutoTune(tutor, chat);

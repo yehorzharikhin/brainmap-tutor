@@ -194,7 +194,11 @@ export const useWalk = create<WalkState>((set, get) => ({
   },
 
   async next(current) {
-    if (!get().walk) return;
+    const going = get().walk;
+    if (!going) return;
+    // Today's line ("go on where you left off") goes back to a walk topic in session, whichever it is (S-332).
+    const before = useApp.getState();
+    if (!current && before.session && walkProgress(going, before.graph).topicIds.includes(before.session.topicId)) return before.learnTopic(before.session.topicId);
     const ended = await endFirst(current);
     const app = useApp.getState();
     if (ended !== true) {

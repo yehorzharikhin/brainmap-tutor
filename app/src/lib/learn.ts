@@ -68,7 +68,8 @@ export interface ThreadMessage {
   role: 'user' | 'assistant' | 'event';
   content: string;
   meta: {
-    tools?: { name: string; ok: boolean }[];
+    /** The reply's steps; `undone`: a saved result whose Undo was pressed since (S-330). */
+    tools?: { name: string; ok: boolean; undone?: boolean }[];
     error?: string;
     tokens?: number;
     costUsd?: number | null;
@@ -81,6 +82,8 @@ export interface ThreadMessage {
     offMap?: string[];
     /** S-320: the divider of a fresh start; what came before it is folded and no longer reaches the tutor. */
     fresh?: boolean;
+    /** The line of a session the learner stopped with the stop button: it is over, unsaved, for good. */
+    stopped?: boolean;
     /** S-75: where the tutor suggests going next after a skip. */
     next?: { topicId: string; title: string };
     /** The turn's tokens by kind and its duration (shown in developer mode). */
@@ -103,7 +106,8 @@ export function sessionIn(messages: ThreadMessage[], now = Date.now()): { began:
   const since = from < 0 ? [] : messages.slice(from + 1);
   const began = Boolean(messages[from]?.meta.mode);
   const answered = since.some((m) => m.role === 'user');
-  const saved = since.some((m) => (m.meta.tools ?? []).some((t) => t.name === 'record_session' && t.ok));
+  // A result undone since (Undo on its toast) leaves the session unsaved: End saves it again.
+  const saved = since.some((m) => (m.meta.tools ?? []).some((t) => t.name === 'record_session' && t.ok && !t.undone));
   // A message without a readable time is one just sent.
   const old = now - Date.parse(since.at(-1)?.createdAt ?? '') > SESSION_KEPT_MS;
   return { began, answered, saved, unsaved: began && answered && !saved && !old };
@@ -164,6 +168,8 @@ interface LearnState {
   restoreThread(id: string): Promise<void>;
   /** S-320: a fresh start in the open chat; the conversation so far stays, folded. */
   freshStart(): Promise<void>;
+  /** Reads the open chat again (a session stopped or undone elsewhere changes what it offers). */
+  refresh(): Promise<void>;
   stop(): void;
   dismissBudget(): void;
 }
@@ -218,7 +224,8 @@ export const useLearn = create<LearnState>((set, get) => ({
 
   async open(topicId) {
     if (get().thread?.topicId === topicId) return;
-    set({ thread: null, live: null, error: null, lastTurn: null });
+    // The budget's question belongs to the chat it was asked in ("Send anyway" sent its request to the next one).
+    set({ thread: null, live: null, error: null, lastTurn: null, budgetAsk: null });
     try {
       const { id } = await json<{ id: string }>('/api/threads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topicId }) });
       set({ thread: await json<ThreadView>(`/api/threads/${id}`) });
@@ -300,7 +307,19 @@ export const useLearn = create<LearnState>((set, get) => ({
     if (!id) return;
     await json<{ ok: true }>(`/api/threads/${encodeURIComponent(id)}/fresh`, { method: 'POST' });
     const next = await json<ThreadView>(`/api/threads/${encodeURIComponent(id)}`);
-    if (get().thread?.id === id) set({ thread: next, lastTurn: null });
+    if (get().thread?.id === id) set({ thread: next, lastTurn: null, budgetAsk: null });
+  },
+
+  async refresh() {
+    const id = get().thread?.id;
+    if (!id || get().live) return;
+    try {
+      const next = await json<ThreadView>(`/api/threads/${encodeURIComponent(id)}`);
+      // Not over a reply that began meanwhile: its own end reads the chat again.
+      if (get().thread?.id === id && !get().live) set({ thread: next });
+    } catch {
+      // keep what is shown
+    }
   },
 
   async restoreThread(id) {

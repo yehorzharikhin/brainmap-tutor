@@ -40,6 +40,8 @@ interface UndoData extends Record<string, unknown> {
 /** Things a session writes besides topics: rows to remove and files to put back on undo. */
 export interface UndoExtra {
   sessions?: string[];
+  /** Sessions a result finished: on undo each goes back to closed without a result, its counted minutes kept. */
+  sessionsKept?: Array<{ id: string; type: string; levelBefore: number | null; payload: Record<string, unknown> | null }>;
   misconceptions?: string[];
   /** Misconceptions the edit marked as resolved. */
   resolved?: string[];
@@ -376,6 +378,9 @@ export class Editor {
       const extra = data.extra;
       if (extra) {
         if (extra.sessions?.length) tx.delete(t.sessions).where(inArray(t.sessions.id, extra.sessions)).run();
+        for (const s of extra.sessionsKept ?? []) {
+          tx.update(t.sessions).set({ type: s.type, levelBefore: s.levelBefore, levelAfter: null, result: 'abandoned', summary: null, payload: s.payload }).where(eq(t.sessions.id, s.id)).run();
+        }
         if (extra.misconceptions?.length) tx.delete(t.misconceptions).where(inArray(t.misconceptions.id, extra.misconceptions)).run();
         if (extra.resolved?.length) tx.update(t.misconceptions).set({ resolvedAt: null }).where(inArray(t.misconceptions.id, extra.resolved)).run();
         if (extra.inbox?.length) tx.delete(t.inboxItems).where(inArray(t.inboxItems.id, extra.inbox)).run();

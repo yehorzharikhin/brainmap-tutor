@@ -22,6 +22,8 @@ let ids: string[];
 /** Every request the tutor got, and replies a test wants instead of the scripted ones (by the start of the message). */
 const sent: ChatRequest[] = [];
 const replies = new Map<string, string>();
+/** Something a test runs while the reply to a message is being written (by the start of the message). */
+const during = new Map<string, () => void>();
 
 const repoRoot = join(import.meta.dirname, '..', '..');
 const SESSION = '```session\n{"type": "learn", "levelAfter": 3, "fsrsRating": "easy", "misconceptions": ["Thinks a queue is a stack"], "summary": "Written too early."}\n```\n\n```note\n## Too early\n\n- nothing yet\n```';
@@ -37,6 +39,19 @@ const sessionsOf = (topicId: string) => server.store.db.select().from(t.sessions
 const thread = (id: string) => server.store.db.select().from(t.threads).where(eq(t.threads.id, id)).get()!;
 const lastTurn = () => sent.filter((r) => r.thread).at(-1)!;
 const recorded = (events: { type: string; name?: unknown }[]) => events.filter((e) => e.type === 'tool' && e.name === 'record_session').length;
+const SAVED = { type: 'tool', name: 'record_session', phase: 'end', ok: true };
+const openNow = async () => (await server.app.inject({ url: '/api/sessions/open' })).json().session as { id: string; topicId: string; type: string } | null;
+const stepsOf = async (topicId: string) => (await server.app.inject({ url: `/api/topics/${topicId}/steps` })).json();
+/** The chat and its session moved back in time, as if begun that long ago. */
+const backdate = (topicId: string, threadId: string, hours: number) => {
+  const at = new Date(Date.now() - hours * 3600_000).toISOString();
+  server.store.db.update(t.sessions).set({ startedAt: at }).where(eq(t.sessions.topicId, topicId)).run();
+  server.store.db.update(t.threadMessages).set({ createdAt: at }).where(eq(t.threadMessages.threadId, threadId)).run();
+  return at;
+};
+/** Topics no other test uses: those not at an estimated Solid, one each. */
+let spare = 0;
+const another = () => server.store.graph().topics.filter((x) => !ids.includes(x.id))[spare++]!.id;
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'brain-session-end-'));
@@ -44,6 +59,7 @@ beforeAll(async () => {
   const real = provider.chat;
   provider.chat = async function* (request, settings): AsyncIterable<Delta> {
     sent.push(request);
+    [...during].find(([start]) => request.user.startsWith(start))?.[1]();
     const own = [...replies].find(([start]) => request.user.startsWith(start));
     if (own) yield { type: 'text', text: own[1] };
     else yield* real.call(provider, request, settings);
@@ -481,5 +497,257 @@ describe('the prompt and the End message', () => {
       expect(message.includes('"prereqCalibrations"')).toBe(teaches);
       expect(message.endsWith(teaches ? 'never mention the blocks.' : 'never mention the block.')).toBe(true);
     }
+  });
+});
+
+describe('sessions over time: a later day, a stop, an Undo, a restart', () => {
+  it('going on in a chat whose session began over six hours ago begins a new session, and End stores its measured minutes there', async () => {
+    const topic = another();
+    const id = await open(topic);
+    await turn(id, { mode: 'learn' });
+    await turn(id, { text: 'D is last' });
+    server.store.db.update(t.sessions).set({ activeMs: 12 * 60_000 }).where(eq(t.sessions.topicId, topic)).run();
+    await server.app.inject({ method: 'POST', url: '/api/sessions/close', payload: {} });
+    const [old] = sessionsOf(topic);
+    expect(old).toMatchObject({ result: 'abandoned', minutes: 12 });
+    // The next morning: the session and its chat are older than a session is shown in progress.
+    backdate(topic, id, 7);
+    await turn(id, { text: 'back the next morning' });
+    const shown = await openNow();
+    expect(shown).toMatchObject({ topicId: topic, type: 'learn' });
+    expect(shown!.id).not.toBe(old!.id);
+    // Forty minutes measured in it, then End: the result and the time land on it (they went to a line of 0 minutes).
+    server.store.db.update(t.sessions).set({ activeMs: 40 * 60_000 }).where(eq(t.sessions.id, shown!.id)).run();
+    expect(await turn(id, { end: true })).toContainEqual(SAVED);
+    const rows = sessionsOf(topic);
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.id === old!.id)).toMatchObject({ result: 'abandoned', minutes: 12 });
+    expect(rows.find((r) => r.id === shown!.id)).toMatchObject({ result: 'good', levelAfter: 1, minutes: 40 });
+    expect(await turn(id, { end: true })).toEqual([{ type: 'error', message: 'This session is already saved.' }]);
+    await turn(id, { text: 'thanks' });
+    expect(await openNow()).toBeNull();
+  });
+
+  it('End alone in such a chat begins nothing; a session left open past six hours is closed with its time and a message begins a new one', async () => {
+    const topic = another();
+    const id = await open(topic);
+    await turn(id, { mode: 'review' });
+    await turn(id, { text: 'D is last' });
+    await server.app.inject({ method: 'POST', url: '/api/sessions/close', payload: {} });
+    backdate(topic, id, 7);
+    expect(await turn(id, { end: true })).toContainEqual(SAVED);
+    expect(await openNow()).toBeNull();
+    expect(sessionsOf(topic).map((r) => [r.result, r.minutes]).sort()).toEqual([
+      ['abandoned', null],
+      ['good', 0],
+    ]);
+    // Left open for twenty hours (shown nowhere): closed with what it counted; the message begins a new session.
+    const other = another();
+    const chat = await open(other);
+    await turn(chat, { mode: 'learn' });
+    await turn(chat, { text: 'D is last' });
+    server.store.db.update(t.sessions).set({ activeMs: 15 * 60_000 }).where(eq(t.sessions.topicId, other)).run();
+    const long = backdate(other, chat, 20);
+    await turn(chat, { text: 'and C' });
+    const rows = sessionsOf(other);
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.startedAt === long)).toMatchObject({ result: 'abandoned', minutes: 15 });
+    expect(await openNow()).toMatchObject({ topicId: other });
+  });
+
+  it('a stop is final: the chat says so, End is no longer offered for it, and talking on begins no session', async () => {
+    const topic = another();
+    const id = await open(topic);
+    await turn(id, { mode: 'learn' });
+    await turn(id, { text: 'D is last' });
+    expect((await server.app.inject({ method: 'POST', url: '/api/sessions/close', payload: { stopped: true } })).json()).toMatchObject({ closed: 1 });
+    expect(server.chat.thread(id)!.messages.at(-1)).toMatchObject({ role: 'event', content: 'Stopped, not saved', meta: { stopped: true } });
+    expect(sessionsOf(topic)).toMatchObject([{ result: 'abandoned', payload: { stopped: true } }]);
+    expect(await turn(id, { end: true })).toEqual([{ type: 'error', message: 'There is no session to end here.' }]);
+    await turn(id, { text: 'one more question' });
+    expect(await openNow()).toBeNull();
+    expect(sessionsOf(topic)).toHaveLength(1);
+    // Told once that no session is open, and no step rides along.
+    expect(lastTurn().user).toContain('No session is open in this chat');
+    expect(lastTurn().user).not.toContain('Steps: ');
+    await turn(id, { text: 'and another' });
+    expect(lastTurn().user).not.toContain('No session is open in this chat');
+  });
+
+  it('Undo of an End result keeps the time studied and leaves the session unsaved: End saves it again, once, on the same session', async () => {
+    const topic = another();
+    const id = await open(topic);
+    await turn(id, { mode: 'learn' });
+    await turn(id, { text: 'D is last' });
+    server.store.db.update(t.sessions).set({ activeMs: 25 * 60_000 }).where(eq(t.sessions.topicId, topic)).run();
+    expect(await turn(id, { end: true })).toContainEqual(SAVED);
+    const [row] = sessionsOf(topic);
+    expect(row).toMatchObject({ result: 'good', minutes: 25 });
+    const today = async () => (await server.app.inject({ url: '/api/today' })).json().time.todayMinutes as number;
+    const atEnd = await today();
+    const saveLine = () => (server.chat.thread(id)!.messages.filter((m) => m.role === 'assistant').at(-1)!.meta as { tools: { name: string; undoId?: number; undone?: boolean }[] }).tools.find((x) => x.name === 'record_session')!;
+    const undoId = saveLine().undoId!;
+    expect(undoId).toBeGreaterThan(0);
+    await server.app.inject({ method: 'POST', url: `/api/undo/${undoId}` });
+    // The level and the write-up go back; the session and its minutes stay, unsaved (they left the day and the streak).
+    expect(sessionsOf(topic)).toMatchObject([{ id: row!.id, result: 'abandoned', minutes: 25, levelAfter: null, summary: null }]);
+    expect(await today()).toBe(atEnd);
+    expect(saveLine()).toMatchObject({ ok: true, undone: true });
+    // Talking on takes it up again, with no word that it is over; End saves it, once, where the time is.
+    await turn(id, { text: 'one more answer' });
+    expect(lastTurn().user).not.toContain('This session is over and saved');
+    expect(await openNow()).toMatchObject({ id: row!.id });
+    expect(await turn(id, { end: true })).toContainEqual(SAVED);
+    expect(sessionsOf(topic)).toMatchObject([{ id: row!.id, result: 'good', minutes: 25 }]);
+    expect(await turn(id, { end: true })).toEqual([{ type: 'error', message: 'This session is already saved.' }]);
+    // A saved line from before undo ids were kept still counts as saved.
+    const last = server.store.db.select().from(t.threadMessages).where(eq(t.threadMessages.threadId, id)).all().filter((m) => m.role === 'assistant').at(-1)!;
+    const meta = last.meta as { tools: { name: string; undoId?: number }[] };
+    server.store.db.update(t.threadMessages).set({ meta: { ...meta, tools: meta.tools.map(({ undoId: _, ...x }) => x) } }).where(eq(t.threadMessages.id, last.id)).run();
+    expect(await turn(id, { end: true })).toEqual([{ type: 'error', message: 'This session is already saved.' }]);
+  });
+
+  it('an End sent just after the idle half hour lands on the session: the reaper does not close it under the reply', async () => {
+    const topic = another();
+    const id = await open(topic);
+    await turn(id, { mode: 'review' });
+    await turn(id, { text: 'D is last' });
+    const [row] = sessionsOf(topic);
+    server.store.db.update(t.sessions).set({ activeMs: 20 * 60_000 }).where(eq(t.sessions.id, row!.id)).run();
+    // The chat's half hour has passed: its beat has stopped, and the last one is a minute old.
+    (server.chat as unknown as { unbeat(threadId: string): void }).unbeat(id);
+    const tutor = server.tutor as unknown as { beats: Map<string, number>; lastReap: number };
+    tutor.beats.set(row!.id, Date.now() - 60_000);
+    // The reaper looks while End's reply is being written.
+    during.set('End the session', () => {
+      tutor.lastReap = Date.now();
+      server.tutor.reapSilent(40_000, Date.now());
+    });
+    const end = await turn(id, { end: true });
+    during.delete('End the session');
+    expect(end).toContainEqual(SAVED);
+    expect(sessionsOf(topic)).toMatchObject([{ id: row!.id, result: 'good', minutes: 20 }]);
+  });
+
+  it('an End answered with nothing says the session was not saved, and a later End saves it', async () => {
+    const topic = another();
+    const id = await open(topic);
+    await turn(id, { mode: 'review' });
+    await turn(id, { text: 'D is last' });
+    replies.set('End the session', '');
+    const empty = await turn(id, { end: true });
+    replies.delete('End the session');
+    expect(empty).toContainEqual({ type: 'error', message: 'The tutor returned nothing, so the session was not saved. Press End session again.' });
+    expect(server.chat.thread(id)!.messages.filter((m) => m.role === 'assistant').at(-1)!.meta).toMatchObject({ error: expect.stringContaining('returned nothing') });
+    expect(sessionsOf(topic).filter((s) => s.endedAt)).toHaveLength(0);
+    expect(await turn(id, { end: true })).toContainEqual(SAVED);
+  });
+
+  it('a session open when Brain stops is closed at the next start with the time it counted, and its chat takes it up again', async () => {
+    const own = mkdtempSync(join(tmpdir(), 'brain-session-restart-'));
+    const options = { demo: true, dbPath: join(own, 'brain.db'), vaultDir: join(own, 'vault'), providers: [scriptedProvider()] };
+    const first = await buildServer(options);
+    const topic = first.store.graph().topics[0]!.id;
+    await first.app.inject({ method: 'PUT', url: '/api/ai/settings', payload: { provider: 'scripted' } });
+    const id = (await first.app.inject({ method: 'POST', url: '/api/threads', payload: { topicId: topic } })).json().id as string;
+    await first.app.inject({ method: 'POST', url: `/api/threads/${id}/turn`, payload: { mode: 'learn' } });
+    await first.app.inject({ method: 'POST', url: `/api/threads/${id}/turn`, payload: { text: 'D is last' } });
+    first.store.db.update(t.sessions).set({ activeMs: 15 * 60_000 }).run();
+    await first.close();
+    const second = await buildServer(options);
+    try {
+      expect((await second.app.inject({ url: '/api/sessions/open' })).json().session).toBeNull();
+      const rows = second.store.db.select().from(t.sessions).where(eq(t.sessions.topicId, topic)).all();
+      expect(rows).toMatchObject([{ result: 'abandoned', minutes: 15 }]);
+      await second.app.inject({ method: 'POST', url: `/api/threads/${id}/turn`, payload: { text: 'and C before it' } });
+      expect((await second.app.inject({ url: '/api/sessions/open' })).json().session).toMatchObject({ id: rows[0]!.id, topicId: topic });
+    } finally {
+      await second.close();
+      rmSync(own, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('a chat with no session, and what it carries', () => {
+  it('plans and marks no step and is told so once; after a saved End a stray step moves nothing; a fresh start is told again', async () => {
+    const topic = another();
+    const id = await open(topic);
+    const before = await stepsOf(topic);
+    replies.set('plan it', '```steps\n1. One idea — say it\n2. Two ideas — join them\n```\n\nWhat do you know already?\n\n```brain\n{"step": 1}\n```');
+    const first = await turn(id, { text: 'plan it' });
+    replies.delete('plan it');
+    expect(first.some((e) => e.type === 'tool' && e.name === 'step_done')).toBe(false);
+    expect(await stepsOf(topic)).toEqual(before);
+    expect(lastTurn().user).toContain('No session is open in this chat');
+    expect(lastTurn().user).not.toContain('Steps: ');
+    expect(lastTurn().context).not.toContain('Steps to ');
+    // The scripted answer marks a step; with no session nothing moves, and the note is not said twice.
+    await turn(id, { text: 'go on' });
+    expect(lastTurn().user).not.toContain('No session is open in this chat');
+    expect(await stepsOf(topic)).toEqual(before);
+
+    await turn(id, { mode: 'learn' });
+    await turn(id, { text: 'D is last' });
+    await turn(id, { end: true });
+    const afterEnd = await stepsOf(topic);
+    replies.set('one more', 'Sure.\n\n```brain\n{"step": 2}\n```');
+    const stray = await turn(id, { text: 'one more' });
+    replies.delete('one more');
+    expect(stray.some((e) => e.type === 'tool' && e.name === 'step_done')).toBe(false);
+    expect(await stepsOf(topic)).toEqual(afterEnd);
+    expect(lastTurn().user).toContain('This session is over and saved');
+    // Said again once a summary folds the message that said it, and after a second session's End in the same chat.
+    const lastId = server.store.db.select().from(t.threadMessages).where(eq(t.threadMessages.threadId, id)).all().at(-1)!.id;
+    server.store.db.update(t.threads).set({ summarizedUpTo: lastId, summary: 'Earlier: a session on the topic, saved.' }).where(eq(t.threads.id, id)).run();
+    await turn(id, { text: 'and then?' });
+    expect(lastTurn().user).toContain('This session is over and saved');
+    await turn(id, { mode: 'review' });
+    await turn(id, { text: 'D is last' });
+    await turn(id, { end: true });
+    await turn(id, { text: 'thanks' });
+    expect(lastTurn().user).toContain('This session is over and saved');
+
+    // A fresh start after a quiz or a review runs as plain talk again: the learning prompt, told once that no session is open.
+    expect((await server.app.inject({ method: 'POST', url: `/api/threads/${id}/fresh` })).json()).toEqual({ ok: true });
+    expect(thread(id)).toMatchObject({ mode: 'learn', targetLevel: null });
+    await turn(id, { text: 'a new question' });
+    expect(lastTurn().user).toContain('No session is open in this chat');
+  });
+
+  it('a document attached just before a session is read whole in it; one of an earlier session only by name; an older one never comes back past a newer one', async () => {
+    const id = await open(another());
+    const doc = (name: string, size: number) => ({ kind: 'text' as const, name, text: `${name}: ${'x'.repeat(size)}` });
+    await turn(id, { text: 'here is the sheet', attachments: [doc('Sheet A', 1000)] });
+    await turn(id, { mode: 'learn' });
+    expect(lastTurn().history.some((m) => m.content.includes('[Attached document: Sheet A]\nSheet A: x'))).toBe(true);
+    await turn(id, { text: 'D is last' });
+    await turn(id, { end: true });
+    // The next session reads it only by name.
+    await turn(id, { mode: 'review' });
+    expect(lastTurn().history.some((m) => m.content.includes('[Attached document: Sheet A; its text is not sent again'))).toBe(true);
+    // In one session, newest first while they fit: the third fits, the second does not, and the first stays out too.
+    await turn(id, { text: 'one', attachments: [doc('First', 50_000)] });
+    await turn(id, { text: 'two', attachments: [doc('Second', 59_000)] });
+    await turn(id, { text: 'three', attachments: [doc('Third', 35_000)] });
+    await turn(id, { text: 'which one?' });
+    const history = lastTurn().history.map((m) => m.content).join('\n');
+    expect(history).toContain('[Attached document: Third]\nThird: x');
+    expect(history).toContain('[Attached document: Second; its text is no longer sent: the documents attached after it fill what is sent each turn');
+    expect(history).toContain('[Attached document: First; its text is no longer sent');
+    // (The scripted tutor quotes the first words of each document it reads; the whole of the first is not there.)
+    expect(history).not.toContain(`First: ${'x'.repeat(100)}`);
+  });
+
+  it('a long paste and a long name are cut, not refused; a message that cannot be taken says why', async () => {
+    const id = await open(another());
+    const events = await turn(id, { text: 'read this', attachments: [{ kind: 'text', name: `Pasted text (${'z'.repeat(300)})`, text: 'y'.repeat(61_000) }] });
+    expect(events.some((e) => e.type === 'error')).toBe(false);
+    expect(lastTurn().user).toContain(`[Attached document: Pasted text (${'z'.repeat(187)} (cut short: too long to send whole)]`);
+    expect(lastTurn().user).not.toContain('y'.repeat(60_001));
+    const refused = async (payload: object) => (await server.app.inject({ method: 'POST', url: `/api/threads/${id}/turn`, payload })).json().error;
+    expect(await refused({ mode: 'learn', end: true })).toBe('A session cannot start and end in one turn.');
+    expect(await refused({ text: 'x', attachments: Array.from({ length: 7 }, (_, i) => ({ kind: 'text', name: `f${i}`, text: 'a' })) })).toBe('One message takes at most 6 files.');
+    expect(await refused({ text: 'w'.repeat(20_001) })).toBe('That message is too long to send: attach it as a document instead.');
+    expect(await refused({ text: '   ' })).toBe('Nothing to send.');
   });
 });

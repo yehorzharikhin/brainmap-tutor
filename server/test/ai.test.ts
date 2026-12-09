@@ -273,7 +273,8 @@ describe('in-app tutor', () => {
       const both = all(sent.at(-1)!);
       expect(both).toContain('TWO-MARK');
       expect(both).not.toContain('ONE-MARK');
-      expect(both).toContain('[Attached document: one.md; its text is not sent again');
+      // Pushed out within its own session, it is named with why: asking for it again would push out the other.
+      expect(both).toContain('[Attached document: one.md; its text is no longer sent: the documents attached after it fill what is sent each turn, so ask the learner which one to work from');
       expect(both.length).toBeLessThan(75_000);
       await server.chat.summarizing.get(id);
       // Two documents that fill the limit together in one message both stay: the text alone counts, as when it was sent.

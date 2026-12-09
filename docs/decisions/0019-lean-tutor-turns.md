@@ -68,7 +68,7 @@ thinking on Opus adding 2-3k output tokens.
   is still missing or unreadable, nothing is written, the reply says so and
   End stays available. It used to be recorded as an empty result, which
   could not be told from a session that showed nothing.
-- **A stopped session can still be ended.** A session closed without a result
+- **A stopped session can still be ended** (a stop: amended below). A session closed without a result
   (a stop, half an hour of silence, another topic's session starting) is
   taken up again when the learner goes on in its chat or presses End there
   (`Tutor.resumeSession`): the result lands on the session they were in, with
@@ -81,3 +81,28 @@ thinking on Opus adding 2-3k output tokens.
   after an hour without a message (0030 has the cache side); it used to stay
   as it was built at the first kickoff, so a second session read the level
   from before the first.
+
+## Amended 2026-12-09: a later day, a stop, an Undo, a chat with no session
+- **A pause is taken up; a stop is final** (the owner's call). A session the
+  app closed after half an hour of silence is still taken up again by the next
+  message or by End, within the six hours a session is shown. The stop button
+  ends it for good: the row is marked `stopped`, its chat gets a "Stopped, not
+  saved" line, End is no longer offered and a walk's Next topic leaves it. The
+  button promised "without saving", and Next topic then saved it.
+- **Going on after six hours begins a new session.** A message in a chat whose
+  session began longer ago starts a session of the chat's kind, so the time
+  spent counts toward today; End alone begins nothing. The result used to land
+  on a line of 0 minutes, and the day and the streak got nothing.
+- **Undo of a result keeps the time studied** (the owner's call). It takes
+  back the level and the write-up; the session goes back to closed without a
+  result, its minutes kept, and End saves it again. Undo used to delete the
+  session with its minutes and left the chat "already saved" for good.
+- **Brain closes the sessions it stopped under** at its next start, with the
+  time they counted, and the session beats from the start of each turn.
+- **A chat with no session is plain talk.** Never started, started fresh or
+  stopped: the tutor is told once that no session is open, its context has no
+  steps, and no plan or step mark from its replies is applied; after a saved
+  End no step moves either.
+- **A document attached just before a session rides into it** (the owner's
+  call): the session reads the documents attached since the topic's last
+  session ended (End, a stop or a fresh start), within the usual limit.

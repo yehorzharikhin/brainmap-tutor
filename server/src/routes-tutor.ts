@@ -20,6 +20,8 @@ interface Deps {
   config: BrainConfig;
   snapshots: Snapshots;
   broadcast(event: TutorEvent): void;
+  /** The learner stopped these sessions with the stop button: their chats say so (set once the in-app tutor exists). */
+  onStopped?(sessions: Array<{ id: string; topicId: string }>): void;
 }
 
 const StartBody = z.object({ topicId: z.string(), type: SessionTypeSchema.default('learn'), targetLevel: LevelSchema.optional() });
@@ -53,7 +55,7 @@ const ResourcesBody = z.object({
 });
 
 /** Routes used by the tutor (through the MCP server) and by the app's session features. */
-export function registerTutorRoutes(app: FastifyInstance, { store, tutor, editor, config, snapshots, broadcast }: Deps): void {
+export function registerTutorRoutes(app: FastifyInstance, { store, tutor, editor, config, snapshots, broadcast, onStopped }: Deps): void {
   type Reply = { code(status: number): { send(body: unknown): unknown } };
   const refuse = (reply: Reply, error: unknown) => {
     if (error instanceof EditError) return reply.code(400).send({ error: error.message });
@@ -110,22 +112,33 @@ export function registerTutorRoutes(app: FastifyInstance, { store, tutor, editor
     return { ok: true, ...tutor.activity(body.data.sessionId, body.data.active) };
   });
 
-  /** Ends a session without a result: its terminal was closed, or the learner cleared it in the app. */
+  /**
+   * Ends a session without a result: its terminal was closed, or the learner stopped it in the app (`stopped`: the stop
+   * button, which is final: the session is not taken up or saved later, and its chat says so).
+   */
   app.post('/api/sessions/close', async (request, reply) => {
-    const body = z.object({ sessionId: z.string().optional() }).safeParse(request.body ?? {});
+    const body = z.object({ sessionId: z.string().optional(), stopped: z.boolean().optional() }).safeParse(request.body ?? {});
     if (!body.success) return bad(reply);
-    const closed = tutor.closeSession(body.data.sessionId);
-    if (closed > 0) broadcast({ type: 'session', session: tutor.openSession() });
-    return { ok: true, closed };
+    const closed = tutor.closeSession(body.data.sessionId, body.data.stopped === true);
+    if (closed.length > 0) broadcast({ type: 'session', session: tutor.openSession() });
+    if (closed.length > 0 && body.data.stopped) onStopped?.(closed);
+    return { ok: true, closed: closed.length };
   });
 
-  /** Takes up a session that was closed without a result: the learner goes on in its chat, or ends it there. */
+  /**
+   * The learner goes on in a chat whose session was closed without a result, or ends it there: a paused session is
+   * taken up again; past that, a learner's message (`begin`, the chat's kind of session) begins a new one (S-329).
+   */
   app.post('/api/sessions/resume', async (request, reply) => {
-    const body = z.object({ topicId: z.string(), since: z.string() }).safeParse(request.body);
+    const body = z.object({ topicId: z.string(), since: z.string(), begin: z.object({ type: SessionTypeSchema, targetLevel: LevelSchema.optional() }).optional() }).safeParse(request.body);
     if (!body.success) return bad(reply);
-    const resumed = tutor.resumeSession(body.data.topicId, body.data.since);
-    if (resumed) broadcast({ type: 'session', session: tutor.openSession() });
-    return { ok: true, resumed };
+    try {
+      const resumed = tutor.resumeSession(body.data.topicId, body.data.since, body.data.begin);
+      if (resumed) broadcast({ type: 'session', session: tutor.openSession() });
+      return { ok: true, resumed };
+    } catch (error) {
+      return refuse(reply, error);
+    }
   });
 
   const reaper = setInterval(() => {

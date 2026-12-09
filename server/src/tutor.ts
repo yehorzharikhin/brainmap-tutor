@@ -108,20 +108,38 @@ export const REAP_GAP_MS = 30_000;
 /** Active milliseconds as minutes with one decimal, at least a tenth. */
 const activeMinutes = (ms: number) => Math.max(0.1, Math.round(ms / 6000) / 10);
 
+/** How long after its start a session left open is shown as in progress (and can be taken up again after a pause). */
+export const SESSION_SHOWN_MS = 6 * 3600_000;
+
+/** A session the learner stopped with the stop button: unlike a pause, it is not taken up again or saved later. */
+export const stoppedRow = (payload: unknown): boolean => (payload as { stopped?: unknown } | null)?.stopped === true;
+
 /**
- * Ends the sessions left open in a database (or just one), as abandoned; active
- * time measured by the app still counts toward the day. Used by the tutor, and
- * on a learner switch for the database a learner comes back to. Returns their ids.
+ * Ends the sessions left open in a database (or just one), as abandoned; active time measured by the app still counts
+ * toward the day. `stopped`: the learner stopped it (the stop button), so it stays unsaved for good (the owner,
+ * 2026-12-09). Used by the tutor, at a start for the sessions Brain stopped under (S-331), and on a learner switch for
+ * the database a learner comes back to. Returns them.
  */
-export function endOpenSessions(db: Db, sessionId?: string): string[] {
-  const open = db.select({ id: t.sessions.id, activeMs: t.sessions.activeMs }).from(t.sessions).where(isNull(t.sessions.endedAt)).all().filter((r) => !sessionId || r.id === sessionId);
+export function endOpenSessions(db: Db, sessionId?: string, stopped = false): Array<{ id: string; topicId: string }> {
+  const open = db
+    .select({ id: t.sessions.id, topicId: t.sessions.topicId, activeMs: t.sessions.activeMs, minutes: t.sessions.minutes, payload: t.sessions.payload })
+    .from(t.sessions)
+    .where(isNull(t.sessions.endedAt))
+    .all()
+    .filter((r) => !sessionId || r.id === sessionId);
   for (const r of open) {
     db.update(t.sessions)
-      .set({ endedAt: new Date().toISOString(), result: 'abandoned', ...(r.activeMs > 0 ? { minutes: activeMinutes(r.activeMs) } : {}) })
+      .set({
+        endedAt: new Date().toISOString(),
+        result: 'abandoned',
+        // A session taken up again keeps what it counted before its pause until more is measured.
+        ...(r.activeMs > 0 ? { minutes: Math.max(r.minutes ?? 0, activeMinutes(r.activeMs)) } : {}),
+        ...(stopped ? { payload: { ...(r.payload ?? {}), stopped: true } } : {}),
+      })
       .where(eq(t.sessions.id, r.id))
       .run();
   }
-  return open.map((r) => r.id);
+  return open.map(({ id, topicId }) => ({ id, topicId }));
 }
 
 /** Sessions with the learner's feedback since the last /tune before it is suggested (S-84). */
@@ -335,17 +353,17 @@ export class Tutor {
   }
 
   /**
-   * Ends a session that will not be recorded: the terminal was closed, or the
-   * learner says it is over. Without an id, whatever is open is ended. Active
-   * time measured by the app still counts toward the day.
+   * Ends a session that will not be recorded now: the terminal was closed, the app's half hour passed, or the learner
+   * stopped it (`stopped`: for good). Without an id, whatever is open is ended. Active time measured by the app still
+   * counts toward the day. Returns the sessions ended.
    */
-  closeSession(sessionId?: string): number {
-    const ended = endOpenSessions(this.db, sessionId);
-    for (const id of ended) {
+  closeSession(sessionId?: string, stopped = false): Array<{ id: string; topicId: string }> {
+    const ended = endOpenSessions(this.db, sessionId, stopped);
+    for (const { id } of ended) {
       this.beats.delete(id);
       this.lastActive.delete(id);
     }
-    return ended.length;
+    return ended;
   }
 
   /** When the silent sessions were last looked for. */
@@ -366,14 +384,14 @@ export class Tutor {
     }
     let ended = 0;
     for (const [id, at] of this.beats) {
-      if (now - at > silentMs) ended += this.closeSession(id) || (this.beats.delete(id), 0);
+      if (now - at > silentMs) ended += this.closeSession(id).length || (this.beats.delete(id), 0);
     }
     return ended;
   }
 
   /** The session in progress, if one was started in the last six hours and not finished. */
   openSession() {
-    const since = new Date(Date.now() - 6 * 3600_000).toISOString();
+    const since = new Date(Date.now() - SESSION_SHOWN_MS).toISOString();
     const row = this.db
       .select()
       .from(t.sessions)
@@ -384,16 +402,29 @@ export class Tutor {
   }
 
   /**
-   * Takes up a topic's session that was closed without a result (a half-hour pause, a stop button), so that End in
-   * the app still lands on the session the learner was in, with the time the app measured, instead of adding a second
-   * line beside it; a learner who goes on in the chat is in the session again. Only the topic's newest session, one
-   * that began at or after `since` (when the chat's session began) and within the six hours a session is shown as in
-   * progress, and only while nothing else is open.
+   * The learner goes on in a topic's chat, or ends its session there. A session that was closed without a result (a
+   * half-hour pause) is taken up again, so that End still lands on the session the learner was in, with the time the
+   * app measured, instead of adding a second line beside it: the topic's newest session, begun at or after `since`
+   * (when the chat's session began) and within the six hours a session is shown as in progress. Past that (the chat's
+   * session began yesterday, or another session came in between) a learner's message begins a new session of the
+   * chat's kind (`begin`), so the time they spend now counts toward today (S-329: it was lost, and End saved a line of
+   * 0 minutes); End alone begins nothing. Nothing changes while a session is in progress; sessions left open longer
+   * than six hours (shown nowhere) are closed first, with the time they counted. True when a session was taken up or
+   * begun.
    */
-  resumeSession(topicId: string, since: string): boolean {
-    if (this.db.select({ id: t.sessions.id }).from(t.sessions).where(isNull(t.sessions.endedAt)).get()) return false;
+  resumeSession(topicId: string, since: string, begin?: { type: string; targetLevel?: number }): boolean {
+    const shown = Date.now() - SESSION_SHOWN_MS;
+    const open = this.db.select({ id: t.sessions.id, startedAt: t.sessions.startedAt }).from(t.sessions).where(isNull(t.sessions.endedAt)).all();
+    if (open.some((r) => Date.parse(r.startedAt) >= shown)) return false;
     const last = this.db.select().from(t.sessions).where(eq(t.sessions.topicId, topicId)).orderBy(desc(t.sessions.startedAt)).limit(1).get();
-    if (!last || last.result !== 'abandoned' || last.startedAt < since || Date.parse(last.startedAt) < Date.now() - 6 * 3600_000) return false;
+    // A stop is final (the owner, 2026-12-09): only a pause is taken up again.
+    const paused = last && last.result === 'abandoned' && !stoppedRow(last.payload) && last.startedAt >= since && Date.parse(last.startedAt) >= shown;
+    if (!paused && !begin) return false;
+    for (const r of open) this.closeSession(r.id);
+    if (!paused) {
+      this.startSession(topicId, begin!.type, begin!.targetLevel);
+      return true;
+    }
     // Its counted minutes stay while it is open again (cleared, Today and the streak dropped until it closed); a
     // close or a record writes the larger total from the active time.
     this.db.update(t.sessions).set({ endedAt: null, result: null, minutes: last.minutes ?? 0 }).where(eq(t.sessions.id, last.id)).run();
@@ -460,7 +491,7 @@ export class Tutor {
     diff.inferred = plan.inferred.map((c) => ({ topicId: c.topicId, title: this.titleOf(c.topicId), level: c.level }));
 
     const result = this.editor.run(label, affected, (tx) => {
-      const extra: UndoExtra = { sessions: [], misconceptions: [], resolved: [], inbox: [], profileBefore: this.profile() };
+      const extra: UndoExtra = { sessions: [], sessionsKept: [], misconceptions: [], resolved: [], inbox: [], profileBefore: this.profile() };
       const created: string[] = [];
       const iso = now.toISOString();
 
@@ -489,8 +520,10 @@ export class Tutor {
       };
       if (open) {
         tx.update(t.sessions).set(fields).where(eq(t.sessions.id, open.id)).run();
-        // Undoing the result removes the session with it, so its time is not counted.
-        extra.sessions!.push(open.id);
+        // Undoing the result takes back the level and the write-up, not the time studied (the owner, 2026-12-09: it
+        // took the minutes out of the day and the streak): the session goes back to closed without a result, so End
+        // can save it again. A line of its own (a pasted result, a terminal's) goes with its result, as before.
+        extra.sessionsKept!.push({ id: open.id, type: open.type, levelBefore: open.levelBefore, payload: open.payload ?? null });
       } else {
         const id = newId('ses');
         tx.insert(t.sessions)

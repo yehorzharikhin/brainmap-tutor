@@ -525,8 +525,8 @@ function PanelFoot({ id, view, inSession, isProject, progress, onEdit }: { id: s
               Go to it
             </button>
           )}
-          {/* Not "End": End session, in Learn, is what saves a session's result. */}
-          <button className="text-button" title="Stop this session without saving; End session in Learn still saves it" onClick={() => void api.closeSession()}>
+          {/* Not "End": End session, in Learn, is what saves a session's result; a stop is final. */}
+          <button className="text-button" title="Stop this session without saving" onClick={() => void api.closeSession(true)}>
             Stop
           </button>
           {/* The topic's own actions stay in reach during a session; another session waits until this one ends. */}

@@ -15,8 +15,8 @@ const TurnBody = z
     confirm: z.boolean().optional(),
     attachments: z.array(AttachmentSchema).max(MAX_ATTACHMENTS).optional(),
   })
-  .refine((b) => Boolean(b.text?.trim()) || Boolean(b.mode) || b.end === true || Boolean(b.attachments?.length), 'send text, a mode or end')
-  .refine((b) => !(b.mode && b.end), 'a session cannot start and end in one turn');
+  .refine((b) => Boolean(b.text?.trim()) || Boolean(b.mode) || b.end === true || Boolean(b.attachments?.length), 'Nothing to send.')
+  .refine((b) => !(b.mode && b.end), 'A session cannot start and end in one turn.');
 
 /** Routes of the in-app tutor (A18). A turn streams newline-delimited JSON events. */
 export function registerAiRoutes(app: FastifyInstance, chat: ChatTutor, autoTune: AutoTune): void {
@@ -183,7 +183,22 @@ export function registerAiRoutes(app: FastifyInstance, chat: ChatTutor, autoTune
 
   app.post<{ Params: { id: string } }>('/api/threads/:id/turn', { bodyLimit: 24 * 1024 * 1024 }, async (request, reply) => {
     const body = TurnBody.safeParse(request.body);
-    if (!body.success) return reply.code(400).send({ error: 'Nothing to send.' });
+    if (!body.success) {
+      // Says what was wrong: "Nothing to send." named another fault for a message too long or a seventh file.
+      const issue = body.error.issues[0];
+      const at = String(issue?.path[0] ?? '');
+      const error =
+        at === 'text'
+          ? 'That message is too long to send: attach it as a document instead.'
+          : at === 'attachments'
+            ? issue?.code === 'too_big' && issue.path.length === 1
+              ? `One message takes at most ${MAX_ATTACHMENTS} files.`
+              : 'An attached file could not be read.'
+            : issue?.code === 'custom'
+              ? issue.message
+              : 'That request was not understood.';
+      return reply.code(400).send({ error });
+    }
     if (!chat.thread(request.params.id)) return reply.code(404).send({ error: 'No such thread.' });
     reply.hijack();
     const res = reply.raw;

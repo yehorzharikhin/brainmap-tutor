@@ -9,7 +9,7 @@ import { LevelMark } from '../components/LevelMark';
 import { api } from '../lib/api';
 import { LEVEL_NAMES } from '../lib/format';
 import { sessionIn, TOOL_WORDS, useLearn, type ModeId, type ThreadMessage, type ThreadSummary, type TurnAttachment } from '../lib/learn';
-import { DOCUMENT_ACCEPT, fetchPage, IMAGE_TYPES, isImage, LONG_PASTE, readDocument, readImage, sizeNote } from '../lib/files';
+import { DOCUMENT_ACCEPT, fetchPage, IMAGE_TYPES, isImage, LONG_PASTE, MAX_FILES, MAX_TYPED, readDocument, readImage, sizeNote } from '../lib/files';
 import { UploadMenu } from '../components/UploadMenu';
 import { MenuButton } from '../components/Menu';
 import { FileList, FileView, useTopicFiles } from '../components/NoteFiles';
@@ -132,7 +132,8 @@ function DevMeter({ meta }: { meta: ThreadMessage['meta'] }) {
 function TutorBubble({ text, tools, live, children, foot }: { text: string; tools: Parameters<typeof ToolLine>[0]['tools']; live?: boolean; children?: ReactNode; foot?: Parameters<typeof RichText>[0]['visualFoot'] }) {
   return (
     <div className="msg msg-tutor" aria-live={live ? 'polite' : undefined} data-live={live || undefined}>
-      {text ? <RichText text={text} visualFoot={foot} /> : <p className="msg-wait mono">{tools.some((t) => t.phase === 'start') ? 'Reading your map…' : 'Thinking…'}</p>}
+      {/* A stored reply with no text (stopped before its first word, an empty answer) shows its error line, not a wait. */}
+      {text ? <RichText text={text} visualFoot={foot} /> : live ? <p className="msg-wait mono">{tools.some((t) => t.phase === 'start') ? 'Reading your map…' : 'Thinking…'}</p> : null}
       <ToolLine tools={tools} />
       {children}
     </div>
@@ -194,10 +195,17 @@ function useLearnFiles() {
   const [files, setFiles] = useState<LearnFile[]>([]);
   const update = (id: number, patch: Partial<LearnFile>) => setFiles((all) => all.map((f) => (f.id === id ? { ...f, ...patch } : f)));
   const add = (list: Iterable<File>) => {
+    // One message takes six: a seventh was refused only once Send had emptied the field and the files.
+    let taken = files.filter((f) => f.status !== 'failed').length;
     for (const file of list) {
       const id = ++learnFileIds;
       const kind = isImage(file) ? 'image' : 'text';
-      setFiles((all) => [...all, { id, name: file.name || (kind === 'image' ? 'Pasted image' : 'File'), kind, status: 'reading' }]);
+      const name = file.name || (kind === 'image' ? 'Pasted image' : 'File');
+      if (++taken > MAX_FILES) {
+        setFiles((all) => [...all, { id, name, kind, status: 'failed', error: `one message takes ${MAX_FILES} files` }]);
+        continue;
+      }
+      setFiles((all) => [...all, { id, name, kind, status: 'reading' }]);
       const read = kind === 'image' ? readImage(file).then((img) => ({ mime: img.mime, data: img.data, url: img.url })) : readDocument(file);
       read.then((out) => update(id, { status: 'ready', ...out })).catch((e: Error) => update(id, { status: 'failed', error: e.message }));
     }
@@ -234,9 +242,14 @@ function Composer({ disabled, inSession, running }: { disabled: boolean; inSessi
 
   const send = async () => {
     if (disabled || running || files.reading) return;
-    const value = (await dictation.settle()).trim();
+    let value = (await dictation.settle()).trim();
     const attachments = files.toSend();
     if (!value && !attachments.length) return;
+    // Text past what a message takes (dropped in, not pasted) goes as a document, as a long paste does.
+    if (value.length > MAX_TYPED && attachments.length < MAX_FILES) {
+      attachments.push({ kind: 'text', name: 'Your message', text: value });
+      value = '';
+    }
     setText('');
     files.clear();
     void turn({ text: value || undefined, ...(attachments.length ? { attachments } : {}) });
@@ -309,7 +322,7 @@ function Composer({ disabled, inSession, running }: { disabled: boolean; inSessi
           // A long paste goes along as a document, so the field stays readable.
           if (plain.length > LONG_PASTE) {
             e.preventDefault();
-            files.addText(`Pasted text (${plain.trim().split(/\s+/).slice(0, 4).join(' ')}…)`, plain);
+            files.addText(`Pasted text (${plain.trim().split(/\s+/).slice(0, 4).join(' ').slice(0, 60)}…)`, plain);
           }
         }}
         onKeyDown={(e) => {
@@ -1200,7 +1213,8 @@ export function LearnScreen() {
                 )}
               </div>
             </div>
-            <Composer disabled={!provider || !thread} inSession={inSession} running={Boolean(live)} />
+            {/* After a pause the answers above still make a session End can save: the field says to go on, not to start one (S-332). */}
+            <Composer disabled={!provider || !thread} inSession={inSession || unsaved} running={Boolean(live)} />
           </>
         )}
       </section>
