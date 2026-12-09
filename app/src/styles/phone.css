@@ -153,6 +153,11 @@
     background: color-mix(in oklab, var(--bg) 94%, transparent);
   }
 
+  /* The other panel's switch stays in reach on the veiled strip: one tap changes panels. */
+  .learn-edge {
+    z-index: 9;
+  }
+
   /* A cluster you know nearly all of: the short line, so it stands between the map key and the zoom. */
   .cluster-next-long {
     display: none;
