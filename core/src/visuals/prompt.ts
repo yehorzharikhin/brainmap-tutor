@@ -119,16 +119,83 @@ export const VISUAL_SHAPES = Object.fromEntries(
  */
 export const VISUAL_PROMPT_LEAN = `${promptHead}\n${promptRest.slice(everyAt + 1)}\n\nThe context gives the JSON shapes of the kinds that suit this topic. Prefer those; for another kind, write only the fields its line above implies, and the app tells you if it could not draw it.`;
 
-const words = (text: string) => new Set(text.toLowerCase().match(/[a-z]{4,}/g) ?? []);
+/**
+ * What in a topic calls for a kind: words and phrases, plurals and -ing forms folded. The picker used to count the
+ * words a topic shares with the kinds' descriptions above; those are prose, so "with", "from" and "that" decided
+ * most picks (binary search got a plot, TCP a matrix, a traversal a flow of supplies). The big picture, the contrast
+ * and the derivation have none: the tutor's context adds them on its own grounds.
+ */
+const SUITS: Partial<Record<VisualKind, string>> = {
+  explorable:
+    'compound interest, compounding, time value of money, interest rate, kelly, rc circuit, circuit, ohm law, op amp, elasticity, supply and demand, pricing, valuation, discounted cash flow, present value, inflation, mortgage, loan, saving, retirement, budget, break even, unit economics, growth rate, exponential growth, half life, decay, dose, amdahl, ideal gas, portfolio, option pricing, expected value, bayes, bayesian, tax, exchange rate, rate law, kinetics',
+  'plot-lab':
+    'function, curve, derivative, differentiation, integral, numerical integration, integration by, limit and continuity, continuity, epsilon delta, calculus, taylor, polynomial, exponential, logarithm, trigonometric, ode, differential equation, phase portrait, vector field, gradient descent, stochastic gradient, projected gradient, conjugate gradient, sgd, convex, convexity, lagrange, kkt, regression, interpolation, root finding, newton method, bisection, approximation, parametric, saddle, dynamical system, bifurcation, logistic, sigmoid, loss landscape, learning rate, asymptotic, big o, pendulum',
+  stepper:
+    'algorithm, recursion, recursive, dynamic programming, memoization, backtracking, greedy, divide and conquer, mathematical induction, proof by induction, proof, invariant, interpreter, bytecode, euclid, gcd, sieve, simplex, gaussian elimination, garbage collection, consensus, paxos, raft, two phase commit, handshake, protocol, loop invariant, for loop, call stack, stack frame, fetch decode execute, assembly language, control flow, pseudocode, lambda calculus, turing machine, knapsack, edit distance, longest common subsequence',
+  'system-flow':
+    'pipeline, bottleneck, throughput, latency, bandwidth, memory hierarchy, cache hierarchy, storage hierarchy, supply chain, load balancing, load balancer, backpressure, stream, message queue, queue, rate limiting, congestion, cdn, etl, ingestion, max flow, min cost flow, network flow, flow network, flow control, data flow, cash flow, heat flow, fluid flow, fluid mechanic, blood flow, power flow, flow rate, heat exchanger, feedback loop, funnel, value chain, logistics, inventory, data loading, cache, caching, pub sub, mapreduce, model serving, inference serving',
+  'memory-layout':
+    'byte, struct, padding, memory alignment, data alignment, cache line, false sharing, aos, soa, page table, tlb, huge page, ring buffer, buffer, pointer, allocator, malloc, stack frame, endianness, floating point, bitwise, bit manipulation, bit field, bitmap, two\'s complement, numa, simd, virtual memory, paging, memory layout, object layout, serialization, binary format, data representation, memory management, memory allocation, memory safety, memory model, address space, addressing mode, row store, column store, columnar, garbage collection, cpu register, register allocation',
+  'scene-3d':
+    'rotation, quaternion, kinematic, rigid body, crystal lattice, bravais lattice, crystal, crystallography, orbit, orbital, 3d, three dimensional, pose, camera model, camera, stereo, epipolar, cross product, torque, angular momentum, coordinate frame, reference frame, manipulator, robot arm, molecular geometry, spherical, solid geometry, slam, point cloud, gyroscope, attitude control, euler angle, homogeneous coordinate, projective geometry, perspective projection, ray tracing, rasterization, vsepr, stereochemistry, chirality, celestial, satellite, magnetic field, electric field',
+  graph:
+    'graph, tree, traversal, bfs, dfs, breadth first, depth first, shortest path, dijkstra, spanning tree, topological sort, topological order, trie, dag, connectivity, connected component, bipartite, clique, graph coloring, eulerian, hamiltonian path, hamiltonian cycle, union find, disjoint set, pagerank, dependency graph, call graph, causal, bayesian network, decision tree, b tree, linked list, binary tree, search tree, syntax tree, knowledge graph, social network, network analysis, centrality, minimum cut, heap, priority queue, phylogenetic, game tree, minimax, markov chain',
+  array:
+    'array, sort, sorting algorithm, binary search, parametric search, linear search, two pointer, sliding window, stack and queue, monotonic stack, queue, deque, quicksort, mergesort, heapsort, prefix sum, hash table, hash map, linked list, subsequence, substring, subarray, string matching, string algorithm, suffix array, bucket sort, radix sort, counting sort, order statistic, bloom filter, circular buffer, ring buffer, amortized, dynamic array',
+  'state-machine':
+    'state machine, finite automaton, automaton, dfa, nfa, regex, regular expression, regular language, formal language, context free grammar, lexer, lexical analysis, parser, parsing, tcp, handshake, fsm, turing machine, pushdown, markov chain, hidden markov, state transition, protocol, lifecycle, connection state, retry, circuit breaker, ui flow, user flow, interaction design, traffic light, statechart, state management, reducer, saga, sequential logic, flip flop, latch',
+  timeline:
+    'cpu pipeline, instruction pipeline, pipelining, pipeline hazard, data hazard, control hazard, scheduling, scheduler, schedule, concurrency, parallelism, thread, lock, mutex, semaphore, race condition, deadlock, transaction, isolation level, snapshot isolation, mvcc, interrupt, context switch, async, event loop, coroutine, logical clock, vector clock, lamport, happens before, linearizability, serializability, timeout, gantt, critical path, project plan, roadmap, milestone, deadline, sprint, history, chronology, timeline, out of order, speculative execution, branch prediction, superscalar, real time, rtos, preemption, sequence diagram, rpc, two phase commit, consensus, replication, heartbeat, cell cycle, circadian',
+  'sim-sandbox':
+    'gravity, gravitation, orbit, spring, diffusion, flocking, swarm, epidemic, sir model, contagion, herd immunity, particle, n body, elastic collision, conservation of momentum, kinetic theory, ideal gas, brownian motion, random walk, agent based, cellular automaton, game of life, predator, prey, population dynamics, population genetics, genetic drift, emergence, emergent, molecular dynamics, order book, market microstructure, percolation, ising, statistical mechanics, harmonic oscillator, planetary, simulation, evolutionary, natural selection, speciation, fitness landscape, ecology, reaction diffusion',
+  'zoom-stack':
+    'layer, layered, encapsulation, abstraction, osi, protocol stack, network stack, software stack, tech stack, nested, transistor, logic gate, organelle, cell, tissue, organ, anatomy, architecture, levels of organization, microarchitecture, datapath, boot, packet, atom, molecule, organism, hardware, system on chip, datacenter, virtualization, container, hypervisor, solar system, nucleus, org structure',
+  'mini-lab':
+    'vector, dot product, projection, geometry, triangle, circle, angle, coordinate, line fitting, least squares, linear regression, conic, ellipse, parabola, cosine similarity, euclidean, unit circle, centroid, convex hull, voronoi, nearest neighbor, k means, support vector, perceptron, decision boundary, bezier, barycentric, inner product, orthogonal, gram schmidt, embedding, linear classifier, logistic regression, pythagorean, trigonometry, free body, force diagram, vector addition, optics, ray diagram, thin lens, snell, complex plane, analytic geometry, linear programming, feasible region',
+  'computation-graph':
+    'backpropagation, backprop, chain rule, artificial neuron, neural network, neural, perceptron, autodiff, automatic differentiation, computation graph, computational graph, exploding gradient, loss function, forward pass, backward pass, activation function, mlp, multilayer, recurrent, rnn, lstm, gru, residual connection, vanishing gradient, expression tree, dataflow graph, logic circuit, arithmetic circuit, boolean circuit, combinational logic, logic gate, adder, deep learning, convolutional network, cnn, training loop',
+  transform:
+    'linear transformation, linear map, linear operator, transformation, determinant, eigenvalue, eigenvector, eigendecomposition, diagonalization, svd, singular value, change of basis, orthonormal basis, basis vector, rotation matrix, shear, conformal, complex function, complex analysis, analytic function, cauchy riemann, mobius transformation, jacobian, affine, homography, linear algebra, matrix, pca, principal component, orthogonal matrix, quadratic form, positive definite, spectral theorem, null space, column space, invertible, inverse matrix, linear system, lqr, quadratic regulator, coordinate transformation',
+  'distribution-lab':
+    'probability, probability distribution, normal distribution, binomial distribution, distribution function, histogram, central limit, law of large numbers, sampling distribution, random sample, p value, hypothesis test, confidence interval, variance, expected value, bayes, bayesian, base rate, random variable, random, binomial, poisson, estimator, maximum likelihood, likelihood, bootstrap, monte carlo, statistics, standard deviation, quantile, percentile, a b test, ab test, controlled experiment, randomized experiment, design of experiments, significance, false positive, conditional probability, resampling, importance sampling, mcmc, gibbs, posterior, chebyshev, dice, coin, lottery, benchmarking',
+  'matrix-view':
+    'matrix, matrix product, matrix multiplication, self attention, attention mechanism, attention weight, attention head, cross attention, softmax, logit, transformer block, transformer architecture, dp table, dynamic programming, edit distance, longest common subsequence, knapsack, confusion matrix, correlation matrix, covariance matrix, heatmap, heat map, convolution, adjacency matrix, tensor, payoff matrix, payoff, transition matrix, game theory, zero sum, normal form, spreadsheet, pixel, truth table, lookup table, contingency table, gram matrix, similarity matrix, distance matrix, floyd warshall, gaussian elimination, lu decomposition, sparse matrix, karnaugh',
+  phasor:
+    'fourier, frequency, spectrum, spectral analysis, spectral estimation, phasor, oscillation, oscillator, wave, ac circuit, alternating current, impedance, reactance, harmonic, fir, iir, filter design, low pass, high pass, band pass, digital filter, signal processing, signals and systems, sinusoid, sine, modulation, resonance, epicycle, complex exponential, euler formula, complex number, aliasing, nyquist, sampling theorem, fft, dft, laplace, bode, frequency response, transfer function, interference, standing wave, superposition, rlc, pll, antenna, acoustics, overtone, sound wave, radio, vibration, simple harmonic, z transform, phase shift, phase angle, power factor, three phase',
+};
 
-/** The kinds whose uses share the most words with a topic's text; ranked kinds (from what worked for this learner) come first. */
-export function suitedKinds(topicText: string, ranked: VisualKind[] = [], n = 3): VisualKind[] {
-  const topic = words(topicText);
-  const scored = (Object.keys(VISUAL_USES) as VisualKind[])
-    .filter((k) => k !== 'composite' && k !== 'explorer')
-    .map((k, order) => ({ k, order, score: [...words(VISUAL_USES[k])].filter((w) => topic.has(w)).length }))
+const IRREGULAR: Record<string, string> = { matrices: 'matrix', vertices: 'vertex', indices: 'index', automata: 'automaton', gases: 'gas', lenses: 'lens', buses: 'bus' };
+/** Words whose final "s" is no plural: "logistics" is not "logistic" (a regression got a flow of supplies). */
+const KEPT = new Set(['logistics', 'kinetics', 'optics']);
+/** A word without its plural or its -ing, so "graphs" is "graph", "mutexes" is "mutex" and "sorting" is "sort". Crude, and the same on both sides. */
+const fold = (word: string): string => {
+  if (KEPT.has(word)) return word;
+  let w = IRREGULAR[word] ?? word;
+  if (w.length > 4 && w.endsWith('ies')) w = `${w.slice(0, -3)}y`;
+  else if (w.length > 4 && /(?:ss|x|tch|sh)es$/.test(w)) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith('s') && !/(?:ss|us|is)$/.test(w)) w = w.slice(0, -1);
+  return w.length > 6 && w.endsWith('ing') ? w.slice(0, -3) : w;
+};
+/** A text as its folded words between spaces, so a cue is found as ` cue `. */
+const folded = (text: string): string => ` ${(text.toLowerCase().replace(/['’]s\b/g, '').match(/[a-z0-9]+/g) ?? []).map(fold).join(' ')} `;
+const CUES = (Object.entries(SUITS) as [VisualKind, string][]).map(([kind, cues]) => ({ kind, cues: cues.split(',').map((cue) => ({ text: folded(cue), words: folded(cue).trim().split(' ').length })) }));
+
+/** What `suitedKinds` reads of a topic; a bare string is its title. */
+export type TopicWords = string | { title: string; cluster?: string | null; summary?: string | null };
+
+/**
+ * The kinds a topic calls for, best first. Each cue found counts its words (a phrase says more than a word), twice
+ * in the title or the cluster's name; one stray word in the summary calls for nothing. Ranked kinds (what worked for
+ * this learner) come first; kinds nothing calls for fill the rest in their order above.
+ */
+export function suitedKinds(topic: TopicWords, ranked: VisualKind[] = [], n = 3): VisualKind[] {
+  const of = typeof topic === 'string' ? { title: topic } : topic;
+  const named = `${folded(of.title)}|${folded(of.cluster ?? '')}`;
+  const said = folded(of.summary ?? '');
+  const scored = CUES.map(({ kind, cues }, order) => ({ kind, order, score: cues.reduce((sum, cue) => sum + cue.words * (named.includes(cue.text) ? 2 : said.includes(cue.text) ? 1 : 0), 0) }))
+    .map((x) => (x.score < 2 ? { ...x, score: 0 } : x))
     .sort((a, b) => b.score - a.score || a.order - b.order)
-    .map((x) => x.k);
+    .map((x) => x.kind);
   return [...new Set([...ranked.filter((k) => k !== 'composite' && k !== 'explorer'), ...scored])].slice(0, n);
 }
 
