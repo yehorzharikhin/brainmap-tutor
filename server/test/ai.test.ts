@@ -186,6 +186,62 @@ describe('in-app tutor', () => {
     const after = db.get<{ n: number }>(sql`select count(*) as n from thread_messages where thread_id = ${id} and id > ${row.up}`)!;
     expect(after.n).toBe(6);
     expect(await server.chat.maybeSummarize(id, provider)).toBe(false);
+    // A fold has to take something out: two short messages before six long ones are left alone (it ran on every turn).
+    const other = server.chat.openThread(topics[0]!);
+    const say = (n: number, chars: number) => {
+      for (let i = 0; i < n; i++) db.run(sql`insert into thread_messages (thread_id, role, content, meta, created_at) values (${other}, ${i % 2 ? 'assistant' : 'user'}, ${'y'.repeat(chars)}, '{}', ${new Date().toISOString()})`);
+    };
+    say(2, 20);
+    say(6, 6000);
+    expect(await server.chat.maybeSummarize(other, provider)).toBe(false);
+    say(2, 6000);
+    expect(await server.chat.maybeSummarize(other, provider)).toBe(true);
+    server.chat.removeThread(other);
+  });
+
+  it('an attached document stays with its session: whole in the history, after the context once a summary folds its message, and not in the next session', async () => {
+    const sheet = Array.from({ length: 40 }, (_, i) => `Problem ${i + 1}. ${'Compute the expected value of the game and say which rule you used. '.repeat(16)}`).join('\n');
+    expect(sheet.length).toBeGreaterThan(40_000);
+    const provider = server.chat.providers.find((p) => p.id === 'scripted')!;
+    const real = provider.chat;
+    const sent: ChatRequest[] = [];
+    provider.chat = (request, settings) => (sent.push(request), real.call(provider, request, settings));
+    try {
+      const { id } = (await server.app.inject({ method: 'POST', url: '/api/threads', payload: { topicId: topics[0] } })).json();
+      await server.app.inject({ method: 'POST', url: `/api/threads/${id}/fresh` });
+      await turn(id, { mode: 'learn' });
+      await turn(id, { text: 'Here is my problem sheet.', attachments: [{ kind: 'text', name: 'sheet.md', text: sheet }] });
+      await server.chat.summarizing.get(id);
+      await turn(id, { text: 'Start with problem 1.' });
+      await server.chat.summarizing.get(id);
+      // The sheet is read back whole, and a document alone brings no summary.
+      expect(sent.filter((r) => r.thread).at(-1)!.history.some((m) => m.role === 'user' && m.content.includes('Problem 40.') && m.content.includes('[End of sheet.md]'))).toBe(true);
+      const db = server.store.db;
+      const upTo = () => db.get<{ up: number }>(sql`select summarized_up_to as up from threads where id = ${id}`)!.up;
+      const before = upTo();
+      expect(sent.some((r) => r.system.startsWith('You compress tutoring transcripts'))).toBe(false);
+      // An hour of conversation later the summary folds the message; the sheet itself is not sent to be summarised.
+      for (let i = 0; i < 14; i++) db.run(sql`insert into thread_messages (thread_id, role, content, meta, created_at) values (${id}, ${i % 2 ? 'assistant' : 'user'}, ${`step ${i} ` + 'x'.repeat(4000)}, '{}', ${new Date().toISOString()})`);
+      expect(await server.chat.maybeSummarize(id, provider)).toBe(true);
+      expect(upTo()).toBeGreaterThan(before);
+      const summarised = sent.find((r) => r.system.startsWith('You compress tutoring transcripts'))!;
+      expect(summarised.user).toContain('[Attached document: sheet.md]');
+      expect(summarised.user).not.toContain('Problem 7.');
+      await turn(id, { text: 'Now problem 39.' });
+      const now = sent.filter((r) => r.thread).at(-1)!;
+      expect(now.history.some((m) => m.content.includes('Problem 40.'))).toBe(false);
+      expect(now.context).toContain('Documents the learner attached earlier in this session:\n\n[Attached document: sheet.md]\nProblem 1.');
+      expect(now.context.endsWith('[End of sheet.md]')).toBe(true);
+      // The next turn sends the same context: the sheet is read from the cache, not written again.
+      await turn(id, { text: 'And problem 40.' });
+      expect(sent.filter((r) => r.thread).at(-1)!.context).toBe(now.context);
+      // A new session starts without it.
+      await turn(id, { end: true });
+      await turn(id, { mode: 'review' });
+      expect(sent.filter((r) => r.thread).at(-1)!.context).not.toContain('Documents the learner attached');
+    } finally {
+      provider.chat = real;
+    }
   });
 
   it('stores keys locally and never returns them', async () => {

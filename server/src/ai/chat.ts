@@ -3,7 +3,7 @@ import { renderTopicContext, type TopicContextData } from './context';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { and, asc, desc, eq, gt, gte, inArray, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, lte, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { BrainConfig } from '../config';
 import * as t from '../db/schema';
@@ -105,6 +105,12 @@ function compactMessage(content: string): string {
   return text.length > HISTORY_CLIP ? `${text.slice(0, HISTORY_CLIP)}… (cut)` : text;
 }
 
+
+/** An attached document inside a learner's message, as `withAttachments` wrote it. */
+const ATTACHED_DOCUMENT = /\[Attached document: (.*?)(?: \(cut short: too long to send whole\))?\]\n[\s\S]*?\n\[End of \1\]/g;
+
+/** A learner's message with each attached document named in a line instead of carried. */
+const withoutDocuments = (content: string) => content.replace(ATTACHED_DOCUMENT, '[Attached document: $1]');
 
 /** S-292: the one-off request that repairs a visual spec. */
 const REPAIR_SYSTEM = 'You fix visual specs for a tutoring app. You get a JSON spec the app could not draw, the reason, and the JSON shapes of the kinds it uses. Answer with the corrected JSON object only: keep its content and intent, change only what the reason and the shapes require (an explorer stage needs title, text and a panel holding a full spec of another kind; a composite needs 2-3 panels). Formulas are arithmetic over the names the spec declares.';
@@ -607,6 +613,40 @@ export class ChatTutor {
     this.idle.set(threadId, timer);
   }
 
+  /**
+   * The documents of this session whose messages the summary has folded out of the history: they travel after the
+   * thread's context, so the tutor still reads the problem sheet an hour in. (They used to go with the fold: twelve
+   * lines of summary cannot hold a sheet.) A document is for the session it was attached in: a new session or a
+   * fresh start begins without it. Newest first when they do not all fit.
+   */
+  private foldedDocuments(threadId: string, upTo: number): string {
+    if (!upTo) return '';
+    const of = eq(t.threadMessages.threadId, threadId);
+    // Where this session began: its opening line, or a fresh start. Nothing of it is folded when that is after the summary.
+    const began = this.db
+      .select({ id: t.threadMessages.id })
+      .from(t.threadMessages)
+      .where(and(of, eq(t.threadMessages.role, 'event'), sql`(json_extract(${t.threadMessages.meta}, '$.mode') is not null or json_extract(${t.threadMessages.meta}, '$.fresh') is not null)`))
+      .orderBy(desc(t.threadMessages.id))
+      .limit(1)
+      .get();
+    if (began && began.id >= upTo) return '';
+    const rows = this.db
+      .select({ content: t.threadMessages.content })
+      .from(t.threadMessages)
+      .where(and(of, eq(t.threadMessages.role, 'user'), gt(t.threadMessages.id, began?.id ?? 0), lte(t.threadMessages.id, upTo), sql`json_extract(${t.threadMessages.meta}, '$.attachments') is not null`))
+      .orderBy(desc(t.threadMessages.id))
+      .all();
+    const kept: string[] = [];
+    let room = MAX_ATTACHED_CHARS;
+    for (const doc of rows.flatMap((m) => (m.content.match(ATTACHED_DOCUMENT) ?? []).reverse())) {
+      if (doc.length > room) continue;
+      room -= doc.length;
+      kept.unshift(doc);
+    }
+    return kept.length ? `Documents the learner attached earlier in this session:\n\n${kept.join('\n\n')}` : '';
+  }
+
   private history(threadId: string, after: number, exclude: number): ChatTurn[] {
     return this.db
       .select()
@@ -701,7 +741,7 @@ export class ChatTutor {
 
       const resume = provider.keepsHistory && thread.externalId ? thread.externalId : null;
       const history = resume ? [] : this.history(threadId, thread.summarizedUpTo, userId);
-      const context = thread.context ?? '';
+      const context = [thread.context ?? '', this.foldedDocuments(threadId, thread.summarizedUpTo)].filter(Boolean).join('\n\n');
       const said = withNotes(userText, noted);
       // A resumed Claude Code session keeps its first system prompt; a refreshed context travels with the message instead.
       const user = resume && freshContext ? `${context}\n\n---\n\n${said}` : said;
@@ -787,9 +827,11 @@ export class ChatTutor {
 
   /**
    * A learner's message with what they attached (S-63). Documents become text
-   * the model reads in this turn and in the history after it; images go to the
-   * model with this turn and are kept as files, so the thread can show them
-   * again; later turns carry only a line naming them.
+   * the model reads in this turn and for the rest of the session (in the
+   * history, then after the context once a summary folds the message:
+   * `foldedDocuments`); images go to the model with this turn and are kept as
+   * files, so the thread can show them again; later turns carry only a line
+   * naming them.
    */
   private withAttachments(typed: string, attached: Attachment[]): { content: string; meta?: Record<string, unknown>; images: ChatImage[] } {
     if (!attached.length) return { content: typed, images: [] };
@@ -1074,10 +1116,16 @@ export class ChatTutor {
       .orderBy(asc(t.threadMessages.id))
       .all()
       .filter((m) => m.role !== 'event');
-    const size = rows.reduce((n, m) => n + m.content.length, 0);
-    if (size < SUMMARIZE_AFTER || rows.length <= KEEP_RECENT) return false;
+    // An attached document is not conversation: it neither brings a fold nearer nor goes to the summary (it stays
+    // with the session, see `foldedDocuments`).
+    const said = (m: { role: string; content: string }) => (m.role === 'user' ? withoutDocuments(m.content) : m.content);
+    const sizeOf = (list: typeof rows) => list.reduce((n, m) => n + said(m).length, 0);
+    if (sizeOf(rows) < SUMMARIZE_AFTER || rows.length <= KEEP_RECENT) return false;
     const old = rows.slice(0, rows.length - KEEP_RECENT);
-    const transcript = old.map((m) => `${m.role === 'user' ? 'Learner' : 'Tutor'}: ${m.content}`).join('\n\n');
+    // A fold has to take something out: while the recent messages alone are long (two long pastes), folding the two
+    // short ones before them ran on every turn, and each fold writes the thread's prefix again.
+    if (sizeOf(old) < SUMMARIZE_AFTER / 4) return false;
+    const transcript = old.map((m) => `${m.role === 'user' ? 'Learner' : 'Tutor'}: ${said(m)}`).join('\n\n');
     const model = this.modelFor(provider, 'cheap');
     let summary = '';
     const started = Date.now();

@@ -46,8 +46,23 @@ as an app note.
 - Total tokens per hour (cache reads counted in full) can rise while cost
   falls: reads replace writes. The report shows total, uncached and budget
   tokens side by side.
-- A message over 1,500 characters (clipped in history) or a new summary breaks
-  the prefix once; the next turn re-caches.
+- A new summary breaks the prefix once; the next turn re-caches. So did a
+  learner's message over 1,500 characters, which was clipped in the history
+  until 2026-12-08: the tutor lost an attached document after one turn. A
+  learner's message now reads back exactly as it was sent; only the tutor's
+  replies are compacted.
+- An attached document is not conversation (2026-12-08). It does not bring a
+  summary nearer and is not sent to be summarised; once its message is folded
+  the document travels after the thread's context for the rest of that session
+  (`foldedDocuments`), where later summaries leave it cached. Before, a large
+  document made the thread fold on every turn, and the fold then lost it. A
+  fold also has to take a quarter of the limit out of the history, or it does
+  not run.
+- The tool list comes first in the prefix, so every turn of a thread offers the
+  same tools, the end turn included (it dropped the course lookup until
+  2026-12-08 and wrote the whole thread again). `server/test/token-budget.test.ts`
+  checks the order itself: each turn of a session starts with the whole of the
+  turn before it.
 - Tried and reverted: check questions only for the held and next level and a
   shorter cluster list in the context (Max learning scored 3.75 with it). The
   final runs without it scored Max 3.64, and Max ranges 3.4-4.2 between runs,
