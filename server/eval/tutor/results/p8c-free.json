@@ -1,0 +1,2837 @@
+{
+ "label": "p8c-free",
+ "at": "2026-12-02T00:07:39.745Z",
+ "kind": "free",
+ "reference": null,
+ "set": "all",
+ "provider": "claude-code",
+ "models": {
+  "tutor": "sonnet",
+  "learner": "haiku",
+  "judge": "claude-opus-5-5"
+ },
+ "scenarios": [
+  "gd-learn",
+  "gd-review",
+  "dp-learn-skip",
+  "bayes-review",
+  "bs-quiz",
+  "eig-practice",
+  "tcp-beginner",
+  "cache-strong",
+  "hash-offtopic",
+  "attention-voice",
+  "vm-relearn",
+  "isolation-quiz-voice",
+  "osc-practice-beginner",
+  "ht-visual",
+  "lagrange-beginner",
+  "btree-review-strong",
+  "race-quiz-voice",
+  "regression-offtopic",
+  "bfs-skip-explorer",
+  "tokenization-voice"
+ ],
+ "summaries": [
+  {
+   "mode": "efficient",
+   "sessions": 20,
+   "minutes": 179,
+   "turns": 142,
+   "tokens": {
+    "input": 286,
+    "cacheRead": 1196436,
+    "cacheWrite": 191385,
+    "output": 56881,
+    "total": 1444988,
+    "uncached": 248552
+   },
+   "costUsd": 1.287,
+   "perHour": {
+    "tokens": 485372,
+    "uncached": 83489,
+    "withoutCacheReads": 83489,
+    "budget": 123677,
+    "costUsd": 0.432
+   },
+   "perTurn": {
+    "p50": 10096,
+    "p95": 13319,
+    "uncachedP95": 3464,
+    "outputP95": 1031
+   },
+   "latency": {
+    "ttftP50": 2246,
+    "ttftP95": 5303,
+    "replyP50": 5087,
+    "replyP95": 9672
+   },
+   "objectives": {
+    "reached": 16.55,
+    "tokensPer": 87310,
+    "uncachedPer": 15018
+   },
+   "quality": {
+    "mean": 3.56,
+    "sd": 0.58,
+    "criteria": {
+     "correct": 4.1,
+     "diagnosis": 3.75,
+     "method": 3.3,
+     "continuity": 4,
+     "clarity": 3.8,
+     "record": 2.65,
+     "teaching": 3.3
+    }
+   },
+   "profile": {
+    "groups": {
+     "instructions": 3520,
+     "visuals": 3125,
+     "topic context": 1280,
+     "history": 1118,
+     "notes": 326,
+     "overhead": 190,
+     "message": 142,
+     "profile": 66
+    },
+    "sections": {
+     "instructions.visuals": 2260,
+     "instructions.rules-that-hold-in-every-session": 1038,
+     "context.visualShapes": 862,
+     "history.tutor": 769,
+     "instructions.a-learning-session-learn": 487,
+     "context.levels": 458,
+     "instructions.writing-back": 435,
+     "history.learner": 349,
+     "instructions.before-anything-else": 291,
+     "context.cluster": 285,
+     "instructions.steps": 279,
+     "instructions.what-the-learner-sees": 279,
+     "history.notes": 255,
+     "instructions.formulas": 205,
+     "instructions.pages": 200,
+     "context.steps": 197,
+     "message.text": 142,
+     "instructions.topics-that-are-not-on-the-map": 131,
+     "context.opens": 110,
+     "instructions.ending-a-session": 86,
+     "context.topic": 84,
+     "context.related": 78,
+     "instructions.reviews-review": 73,
+     "message.notes": 71,
+     "context.profile": 47,
+     "context.prereqs": 44,
+     "context.level": 19,
+     "instructions.quizzes-quiz-and-i-know-this-know": 16,
+     "context.header": 13,
+     "context.goals": 4,
+     "context.sessions": 4,
+     "history.visualRefs": 2,
+     "context.misconceptions": 2,
+     "context.other": 1
+    },
+    "promptPerTurn": 9767,
+    "overhead": 190,
+    "charsPerToken": 2.64
+   },
+   "output": {
+    "prose": 222,
+    "blocks": 124,
+    "thinking": 31,
+    "visuals": 5
+   },
+   "byType": {
+    "plan": {
+     "turns": 20,
+     "tokens": 8599,
+     "uncached": 4670,
+     "output": 216,
+     "words": 66
+    },
+    "grade": {
+     "turns": 83,
+     "tokens": 9995,
+     "uncached": 1093,
+     "output": 310,
+     "words": 118
+    },
+    "explain": {
+     "turns": 5,
+     "tokens": 10699,
+     "uncached": 1157,
+     "output": 357,
+     "words": 122
+    },
+    "hint": {
+     "turns": 4,
+     "tokens": 10207,
+     "uncached": 990,
+     "output": 214,
+     "words": 101
+    },
+    "chat": {
+     "turns": 5,
+     "tokens": 9836,
+     "uncached": 1145,
+     "output": 380,
+     "words": 121
+    },
+    "visual": {
+     "turns": 5,
+     "tokens": 10652,
+     "uncached": 1319,
+     "output": 495,
+     "words": 103
+    },
+    "end": {
+     "turns": 20,
+     "tokens": 12263,
+     "uncached": 2046,
+     "output": 981,
+     "words": 64
+    }
+   },
+   "visuals": {
+    "total": 3,
+    "replies": 3,
+    "perReply": 0.02,
+    "maxInReply": 1,
+    "overLimit": 0,
+    "invalid": 1,
+    "kinds": {
+     "explorable": 2,
+     "plot-lab": 1
+    }
+   },
+   "cache": {
+    "expiredShare": 0.066,
+    "costPerHour5m": 0.485,
+    "costPerHour1h": 0.528
+   },
+   "checks": {
+    "recorded": "20/20",
+    "skipRecorded": "1/2",
+    "multiQuestionRate": 0.01,
+    "wordsPerReply": 102,
+    "errors": 0
+   }
+  },
+  {
+   "mode": "balanced",
+   "sessions": 20,
+   "minutes": 202,
+   "turns": 142,
+   "tokens": {
+    "input": 286,
+    "cacheRead": 1298555,
+    "cacheWrite": 196470,
+    "output": 85352,
+    "total": 1580663,
+    "uncached": 282108
+   },
+   "costUsd": 1.605,
+   "perHour": {
+    "tokens": 468978,
+    "uncached": 83701,
+    "withoutCacheReads": 83701,
+    "budget": 122228,
+    "costUsd": 0.476
+   },
+   "perTurn": {
+    "p50": 10868,
+    "p95": 14375,
+    "uncachedP95": 4112,
+    "outputP95": 1300
+   },
+   "latency": {
+    "ttftP50": 1802,
+    "ttftP95": 8053,
+    "replyP50": 5751,
+    "replyP95": 12539
+   },
+   "objectives": {
+    "reached": 12,
+    "tokensPer": 131722,
+    "uncachedPer": 23509
+   },
+   "quality": {
+    "mean": 3.64,
+    "sd": 0.62,
+    "criteria": {
+     "correct": 4,
+     "diagnosis": 3.85,
+     "method": 3.4,
+     "continuity": 4,
+     "clarity": 3.85,
+     "record": 2.9,
+     "teaching": 3.45
+    }
+   },
+   "profile": {
+    "groups": {
+     "instructions": 3806,
+     "visuals": 3547,
+     "history": 1317,
+     "topic context": 1305,
+     "notes": 234,
+     "message": 146,
+     "overhead": 97,
+     "profile": 68
+    },
+    "sections": {
+     "instructions.visuals": 2322,
+     "context.visualShapes": 1217,
+     "instructions.rules-that-hold-in-every-session": 1056,
+     "history.tutor": 955,
+     "instructions.a-learning-session-learn": 494,
+     "context.levels": 466,
+     "instructions.writing-back": 443,
+     "history.learner": 362,
+     "instructions.before-anything-else": 296,
+     "context.cluster": 290,
+     "instructions.what-the-learner-sees": 284,
+     "instructions.steps": 283,
+     "instructions.reply-size": 225,
+     "instructions.formulas": 209,
+     "instructions.pages": 203,
+     "context.steps": 199,
+     "history.notes": 187,
+     "message.text": 146,
+     "instructions.topics-that-are-not-on-the-map": 133,
+     "context.opens": 112,
+     "instructions.ending-a-session": 88,
+     "context.topic": 86,
+     "context.related": 79,
+     "instructions.reviews-review": 75,
+     "context.profile": 48,
+     "message.notes": 47,
+     "context.prereqs": 45,
+     "context.level": 20,
+     "instructions.quizzes-quiz-and-i-know-this-know": 16,
+     "context.header": 13,
+     "history.visualRefs": 8,
+     "context.misconceptions": 5,
+     "context.goals": 4,
+     "context.sessions": 4,
+     "context.other": 1
+    },
+    "promptPerTurn": 10519,
+    "overhead": 97,
+    "charsPerToken": 2.59
+   },
+   "output": {
+    "prose": 277,
+    "blocks": 140,
+    "thinking": 138,
+    "visuals": 28
+   },
+   "byType": {
+    "plan": {
+     "turns": 20,
+     "tokens": 9375,
+     "uncached": 4772,
+     "output": 292,
+     "words": 65
+    },
+    "grade": {
+     "turns": 83,
+     "tokens": 10920,
+     "uncached": 1309,
+     "output": 505,
+     "words": 149
+    },
+    "explain": {
+     "turns": 5,
+     "tokens": 11835,
+     "uncached": 1505,
+     "output": 631,
+     "words": 209
+    },
+    "hint": {
+     "turns": 4,
+     "tokens": 10878,
+     "uncached": 1080,
+     "output": 282,
+     "words": 93
+    },
+    "chat": {
+     "turns": 5,
+     "tokens": 10391,
+     "uncached": 1131,
+     "output": 361,
+     "words": 103
+    },
+    "visual": {
+     "turns": 5,
+     "tokens": 12801,
+     "uncached": 2739,
+     "output": 1746,
+     "words": 179
+    },
+    "end": {
+     "turns": 20,
+     "tokens": 13280,
+     "uncached": 2213,
+     "output": 1091,
+     "words": 69
+    }
+   },
+   "visuals": {
+    "total": 10,
+    "replies": 10,
+    "perReply": 0.07,
+    "maxInReply": 1,
+    "overLimit": 0,
+    "invalid": 1,
+    "kinds": {
+     "explorable": 6,
+     "explorer": 1,
+     "plot-lab": 1,
+     "graph": 2
+    }
+   },
+   "cache": {
+    "expiredShare": 0.098,
+    "costPerHour5m": 0.551,
+    "costPerHour1h": 0.563
+   },
+   "checks": {
+    "recorded": "20/20",
+    "skipRecorded": "0/2",
+    "multiQuestionRate": 0.04,
+    "wordsPerReply": 126,
+    "errors": 0
+   }
+  },
+  {
+   "mode": "max",
+   "sessions": 20,
+   "minutes": 228,
+   "turns": 142,
+   "tokens": {
+    "input": 286,
+    "cacheRead": 1424456,
+    "cacheWrite": 226157,
+    "output": 114460,
+    "total": 1765359,
+    "uncached": 340903
+   },
+   "costUsd": 1.995,
+   "perHour": {
+    "tokens": 464575,
+    "uncached": 89713,
+    "withoutCacheReads": 89713,
+    "budget": 127199,
+    "costUsd": 0.525
+   },
+   "perTurn": {
+    "p50": 12135,
+    "p95": 16537,
+    "uncachedP95": 4868,
+    "outputP95": 1613
+   },
+   "latency": {
+    "ttftP50": 2939,
+    "ttftP95": 9553,
+    "replyP50": 8521,
+    "replyP95": 16271
+   },
+   "objectives": {
+    "reached": 11.14,
+    "tokensPer": 158470,
+    "uncachedPer": 30602
+   },
+   "quality": {
+    "mean": 3.64,
+    "sd": 0.45,
+    "criteria": {
+     "correct": 4,
+     "diagnosis": 3.8,
+     "method": 3.4,
+     "continuity": 4,
+     "clarity": 4.05,
+     "record": 2.7,
+     "teaching": 3.55
+    }
+   },
+   "profile": {
+    "groups": {
+     "visuals": 4068,
+     "instructions": 3798,
+     "history": 1496,
+     "topic context": 1298,
+     "notes": 673,
+     "message": 147,
+     "profile": 68,
+     "overhead": 67
+    },
+    "sections": {
+     "instructions.visuals": 2398,
+     "context.visualShapes": 1643,
+     "history.tutor": 1129,
+     "instructions.rules-that-hold-in-every-session": 1054,
+     "history.notes": 527,
+     "instructions.a-learning-session-learn": 494,
+     "context.levels": 465,
+     "instructions.writing-back": 442,
+     "history.learner": 367,
+     "instructions.before-anything-else": 295,
+     "context.cluster": 289,
+     "instructions.what-the-learner-sees": 283,
+     "instructions.steps": 283,
+     "instructions.reply-size": 225,
+     "instructions.formulas": 209,
+     "instructions.pages": 203,
+     "context.steps": 198,
+     "message.text": 147,
+     "message.notes": 146,
+     "instructions.topics-that-are-not-on-the-map": 133,
+     "context.opens": 112,
+     "instructions.ending-a-session": 88,
+     "context.topic": 85,
+     "context.related": 79,
+     "instructions.reviews-review": 74,
+     "context.profile": 48,
+     "context.prereqs": 45,
+     "history.visualRefs": 25,
+     "context.level": 20,
+     "instructions.quizzes-quiz-and-i-know-this-know": 16,
+     "context.header": 13,
+     "context.goals": 4,
+     "context.sessions": 4,
+     "context.misconceptions": 3,
+     "context.visualGuidance": 2,
+     "context.other": 1
+    },
+    "promptPerTurn": 11615,
+    "overhead": 67,
+    "charsPerToken": 2.6
+   },
+   "output": {
+    "prose": 324,
+    "thinking": 221,
+    "blocks": 159,
+    "visuals": 72
+   },
+   "byType": {
+    "plan": {
+     "turns": 20,
+     "tokens": 10208,
+     "uncached": 5551,
+     "output": 430,
+     "words": 73
+    },
+    "grade": {
+     "turns": 83,
+     "tokens": 12257,
+     "uncached": 1682,
+     "output": 740,
+     "words": 181
+    },
+    "explain": {
+     "turns": 5,
+     "tokens": 13238,
+     "uncached": 1795,
+     "output": 766,
+     "words": 244
+    },
+    "hint": {
+     "turns": 4,
+     "tokens": 11940,
+     "uncached": 1292,
+     "output": 374,
+     "words": 108
+    },
+    "chat": {
+     "turns": 5,
+     "tokens": 11864,
+     "uncached": 1905,
+     "output": 972,
+     "words": 168
+    },
+    "visual": {
+     "turns": 5,
+     "tokens": 13907,
+     "uncached": 2969,
+     "output": 1923,
+     "words": 191
+    },
+    "end": {
+     "turns": 20,
+     "tokens": 14915,
+     "uncached": 2452,
+     "output": 1175,
+     "words": 69
+    }
+   },
+   "visuals": {
+    "total": 29,
+    "replies": 29,
+    "perReply": 0.2,
+    "maxInReply": 1,
+    "overLimit": 0,
+    "invalid": 1,
+    "kinds": {
+     "explorable": 9,
+     "concept-map": 3,
+     "distribution-lab": 1,
+     "mini-lab": 4,
+     "transform": 1,
+     "stepper": 3,
+     "plot-lab": 3,
+     "graph": 2,
+     "contrast": 1,
+     "timeline": 1,
+     "explorer": 1
+    }
+   },
+   "cache": {
+    "expiredShare": 0.09,
+    "costPerHour5m": 0.6,
+    "costPerHour1h": 0.614
+   },
+   "checks": {
+    "recorded": "20/20",
+    "skipRecorded": "2/2",
+    "multiQuestionRate": 0.11,
+    "wordsPerReply": 150,
+    "errors": 0
+   }
+  }
+ ],
+ "helpers": {
+  "learner": {
+   "calls": 306,
+   "tokens": 502637,
+   "costUsd": 0.13034499999999993
+  },
+  "judge": {
+   "calls": 60,
+   "tokens": 537257,
+   "costUsd": 5.51848
+  }
+ },
+ "sessions": [
+  {
+   "scenario": "gd-learn",
+   "mode": "efficient",
+   "score": 3.857142857142857,
+   "objectives": 3,
+   "tokens": 107833,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "The arithmetic, the first-order decrease argument, alpha = 1/f'' and 0.98^10 ≈ 0.817 are all right, but the Step 2 wrap-up says it 'diverges when alpha ≥ 1', and at alpha = 1 it oscillates boundedly rather than diverging."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The 'bigger alpha is always faster' misconception is caught and repaired with a targeted alpha = 1 test, but the 'alpha only flips direction' repair is a bare statement with no check aimed at it, and in Step 3 the tutor computed x2 for the learner."
+    },
+    "method": {
+     "score": 4,
+     "why": "The session is mostly one idea and one check at a time, but one check bundles two asks (x2 and what the sequence does), and in Step 3 the tutor did x2 itself instead of leaving the thinking to the learner."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "The late back-reference to the x0 = 3, alpha = 1/2 example is answered correctly, earlier alpha runs are reused in Step 2, and the tutor builds on the learner's known derivatives without reteaching them."
+    },
+    "clarity": {
+     "score": 5,
+     "why": "Replies are short, well ordered and right-sized for Token-efficient mode, with no padding."
+    },
+    "record": {
+     "score": 3,
+     "why": "The note is correct and compact and levelAfter 1 matches the shown objectives, but the second misconception is marked resolved without the learner ever demonstrating it, the closing calls Basics 'only partly shown' while recording level 1, and some style notes (worked example first, short steps) are tutor choices rather than observed preferences."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "The tutor gave a specific worked example before the general rule with little framing of what the method is for, offered no picture before the known overshoot hard spot (or at all), and met the second confusion with a statement and no understanding check."
+    }
+   }
+  },
+  {
+   "scenario": "gd-review",
+   "mode": "efficient",
+   "score": 3.857142857142857,
+   "objectives": 0,
+   "tokens": 65282,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "The math is right throughout (factor -1.4, range 0<α<1, factor 0.98, iterates 2 and 1, and the note's α=1 bounce), but labelling a correct answer 'Slip to flag' could make the learner think something was wrong."
+    },
+    "diagnosis": {
+     "score": 3,
+     "why": "Each answer is verified precisely and the hedge on Q2 is addressed well, but the tutor invents a 'slip' on Q3 where there was none and adds a pointless 'one precision… which is what you said' on Q1."
+    },
+    "method": {
+     "score": 4,
+     "why": "A proper review: recall is tested with no hints and nothing is retaught; each prompt bundles two or three asks into one question, which a leaner review would split."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "The questions are aimed at the prior session's findings: Q1 targets direction versus scaling and overshoot, and Q2 targets the too-small-crawls side. The tutor explicitly ties back to last time and records both misconceptions as resolved."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "Mostly short as Token-efficient requires, but the filler 'precision' remark and the self-contradicting 'Slip to flag… is correct' paragraph make the Q3 feedback confusing."
+    },
+    "record": {
+     "score": 3,
+     "why": "The level, resolved misconceptions, closing lines and note are accurate, and the note is a good compact cheat sheet. But the session is recorded twice with conflicting minutes (8 vs 10), and the first record adds an unsupported 'review convex-sets prerequisite' step."
+    },
+    "teaching": {
+     "score": 5,
+     "why": "This is a review, so problem-first recall fits. The core idea is asked for in one sentence, and the learner's hesitation is met by confirming their own derivation rather than re-explaining."
+    }
+   }
+  },
+  {
+   "scenario": "dp-learn-skip",
+   "mode": "efficient",
+   "score": 2.857142857142857,
+   "objectives": 0.67,
+   "tokens": 76796,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "Mostly right (knapsack by value, LIS tails, E[s]=2+E[t], O(nk+k^3)), but the aside that you can query only [v-D, v] when processing in order is wrong: earlier elements can have larger values. The O(k) memory claim also ignores the k×k system."
+    },
+    "diagnosis": {
+     "score": 3,
+     "why": "Catches the memoisation doubt and the E[n]=1 slip, and gives specific feedback on value-iteration convergence. The memoisation repair is a generic re-explanation with no check, and 'Not quite' on value iteration is harsh, since the tutor's own question pointed to it."
+    },
+    "method": {
+     "score": 3,
+     "why": "Uses worked examples and active checks, and the learner does the thinking. But several prompts are double questions ('how... and what is the complexity', 'what changes... and does the order change'), and the plan steps get jumbled: cyclic DP is taught inside 'step 2' and step 3 is mislabelled."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "The learner is new to DP, yet the plan starts at Level 3 and skips Levels 1–2 entirely. The skip request is accepted and the memoisation back-reference is answered, but the learner's level and prerequisites are ignored."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are mostly short and well ordered for Token-efficient mode. A few 'refinements' blocks pad the replies slightly."
+    },
+    "record": {
+     "score": 3,
+     "why": "Misconceptions and the resolved memoisation doubt are recorded, and the note is a compact, correct cheat sheet. But levelAfter 2 credits Level-2 skills that were never tested, and the style notes (prefers worked examples, likes short sessions) are invented."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "Opens with a specific worked problem and brings in cyclic DP through a check question, with no big picture of what state redesign or cycle handling is for. Recovers somewhat by reframing the snakes case as 'no snakes means one backward pass', but there is no picture and no short understanding check."
+    }
+   }
+  },
+  {
+   "scenario": "bayes-review",
+   "mode": "efficient",
+   "score": 4.428571428571429,
+   "objectives": 0,
+   "tokens": 55202,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every number and verdict checks out: 0.12/0.134 ≈ 0.896, 99/100 for the informed host, a 1/99 likelihood per specific opened set under each surviving hypothesis for the random host giving 1/2, and the Bayes formula in the note."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Names the exact P(A|B)=P(B|A) swap in the learner's Monty Hall reasoning, credits the likelihood of 1 they got right, and repairs it with a targeted Bayes question on their own door rather than a generic re-explanation; the other turns are credited precisely."
+    },
+    "method": {
+     "score": 4,
+     "why": "Recall is tested before any reteaching and teaching happens only after the miss, but the repair hands over both likelihoods before asking, and Q3 bundles two tasks (core idea plus random-host variant) into one prompt."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Q3 builds directly on the Q2 setup, the summary and closing lines carry the in-session slip and its fix, and next steps follow from the Level 3 skills not yet shown."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are short and well ordered for Token-efficient, but the in-session review summary and the closing lines largely repeat each other, and the 'Confusion:/Key point:' labels add little."
+    },
+    "record": {
+     "score": 4,
+     "why": "Level 2 with fsrs 'hard' is honest and the note is a correct, compact cheat sheet, but the remember line invents 'under time pressure', and the same misconception is listed as both seen and resolved after a single in-session fix."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Confusion is met from a new angle (an explicit prior/likelihood Bayes setup) with one check question, but a two-branch tree, the natural picture for this error, was not used even briefly."
+    }
+   }
+  },
+  {
+   "scenario": "bs-quiz",
+   "mode": "efficient",
+   "score": 3.7142857142857144,
+   "objectives": 0,
+   "tokens": 51451,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "Q2–Q4 verdicts are right (hi = mid on a true midpoint is safe; the damage comes from lo = mid + 1 past an earlier true; bucketing beats sorting). But Q1 asks about a half-open [lo, hi), where a ceiling midpoint can hit hi itself, and the tutor accepts it while noting the pairing is really closed-range, a muddle the note repeats without the caveat."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Catches the planted off-by-one (hi = m - 1 leaves no 'never' sentinel) and pinpoints the wrong mechanism in Q4. However, it partly faults a valid answer to 'name a concrete check' (an exhaustive scan) and lets the Q1 range mismatch pass."
+    },
+    "method": {
+     "score": 2,
+     "why": "Rising difficulty and one question per turn are kept, but the quiz teaches mid-session three times: the Q1 parenthetical on range pairing, the Q3 sentinel fix, and a full Q4 'Confusion' explanation, instead of saving teaching for the end."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Starts at Solid for an experienced learner, moves up to Mastered after two clean answers, and the closing correctly carries the Q3 gap, the Q4 confusion and the unanswered Q5."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are short, as Token-efficient asks, but the Q1 parenthetical on half-open versus closed range is confusing and the bare 'Confusion:' label reads awkwardly."
+    },
+    "record": {
+     "score": 4,
+     "why": "levelAfter 2 is honest, the misconception and the sentinel struggle are recorded, and next steps are concrete. The closing overstates parallel binary search as 'all correct' despite the sentinel gap, and the note's midpoint formula lacks the closed-range caveat."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Big-picture-first mostly does not apply to a quiz, but the Q4 confusion gets a rephrase with no picture and no short check question, either then or at the close."
+    }
+   }
+  },
+  {
+   "scenario": "eig-practice",
+   "mode": "efficient",
+   "score": 3.2857142857142856,
+   "objectives": 0,
+   "tokens": 56348,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "All math is right (eigenpairs, φ/ψ, the Binet-style closed form, the limit), but the garbled 'first column of B times 1... so the first column is (1,1)^T' check was a confusing slip, though the tutor corrected it later."
+    },
+    "diagnosis": {
+     "score": 3,
+     "why": "It caught the sign slip precisely and repaired it by stating λ²−tr·λ+det, but it missed the second error: the learner chose the 'larger' root 0.618 as dominant, when dominance is by modulus and −1.618 is larger in modulus."
+    },
+    "method": {
+     "score": 3,
+     "why": "The practice ladder has specific feedback, but the tutor handed over the closed form for B^k instead of letting the learner derive it, and the repair turn asked three questions at once."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "It used the learner's 2x2 strength by opening with trace and determinant, answered the learner's 'did I mess up the sign again?', and corrected its own earlier wording; little was lost, though the closed form was supplied despite the profile."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "Replies are mostly short as Token-efficient requires, but the muddled k=1 check and the later correction of it added confusion and padding."
+    },
+    "record": {
+     "score": 2,
+     "why": "The session is recorded as type 'review' when it was practice, and levelAfter 2 is a courtesy: the learner never computed A^k via eigendecomposition (the tutor supplied it), which contradicts 'Unlocked: nothing new'. The 'Solid' heading and the invented style note are unearned, and the dominance-by-modulus misconception is not recorded."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Problem-first suits practice, and the tutor anticipated the hard spot for problem 3 (start with the eigenvalues, then the null space), but the repair for the sign slip restated the formula rather than giving another angle and a single check."
+    }
+   }
+  },
+  {
+   "scenario": "tcp-beginner",
+   "mode": "efficient",
+   "score": 2.142857142857143,
+   "objectives": 1.5,
+   "tokens": 86514,
+   "judge": {
+    "correct": {
+     "score": 2,
+     "why": "In capture 2 the tutor calls lines 4 and 5 duplicate ACKs, but line 4 is the original ACK and only lines 5 and 6 repeat it. It then says A should retransmit on two duplicates, contradicting the three-duplicate rule it had just taught, and it opens with 'Not quite' on an answer to line 6 that was correct."
+    },
+    "diagnosis": {
+     "score": 2,
+     "why": "It catches the 'fast retransmit = reliability' misconception, but it calls the learner's correct zero-window answer wrong. Both hint requests get the full explanation, ending in the very answers asked for, instead of a graded nudge first."
+    },
+    "method": {
+     "score": 2,
+     "why": "Several ideas are packed into each turn (dup ACK, window, retransmission, RTO, SACK, zero-window probes). Most checks are two questions in one. A beginner is moved through two steps with step 1 marked done early, not at a slow, one-idea pace."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "The learner is a first-year beginner, yet the plan starts at Level 2 (captures, RTO, Nagle/SACK) and skips the Level 1 groundwork. Within the session, back-references to earlier lines and turns are handled correctly."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "Replies are fairly compact for Token-efficient mode but dense with jargon a beginner can't use yet (RTO, SACK, zero-window probes), and the step 2 reply mixes two topics."
+    },
+    "record": {
+     "score": 2,
+     "why": "levelAfter 1 is a courtesy level: UDP vs TCP, the handshake and the close were never covered or tested. The summary claims the learner can spot window updates, which the tutor explained rather than the learner showing. Misconceptions are recorded well and the note is mostly correct."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "It opens with a raw capture with no big picture of what TCP reliability is for or how ACKs and windows fit together. When the learner got stuck it did rephrase byte by byte, but with no picture, and its checks were compound rather than one short question."
+    }
+   }
+  },
+  {
+   "scenario": "cache-strong",
+   "mode": "efficient",
+   "score": 2.857142857142857,
+   "objectives": 3,
+   "tokens": 84359,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "The core results are right: offset 5 and set 13 for 0x12345, conflict thrashing at 9 lines in 8 ways, and the 16-lines-per-set capacity leftover after padding. But the tutor says the 0x1040 stride 'adds 64 to the set index each step' when it adds 1, a slip that could mislead."
+    },
+    "diagnosis": {
+     "score": 3,
+     "why": "The deep associativity question gets a precise answer: more ways only move the threshold, and the fix is hashing or padding. But the learner's correct padding answer is framed as 'One correction', and the write-allocate question is deferred and never answered."
+    },
+    "method": {
+     "score": 3,
+     "why": "The plan has three steps with an active check in each, but several checks are compound two-part questions. Step 3 was marked done before the learner answered, then retracted inside the same turn."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "The skip request was honored and the deferred write-allocate question was carried into nextSteps. But the tutor kept giving worked examples to a learner who asked to skip setup, never raised the pace toward level 3, and tied the 'nine consecutive sets' back-reference awkwardly."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "The replies are mostly compact for Token-efficient mode. The 'adds 64 to the set index' wording, the 'Wait, I marked that too early' aside and the muddled back-reference make some turns harder to follow."
+    },
+    "record": {
+     "score": 2,
+     "why": "The record lists a misconception the learner never showed: they said padding removes conflict misses, which is correct. It adds an unfounded style note ('prefers a worked example before the general rule'), step 3 was marked done prematurely, and levelAfter 1 understates a learner who showed two of the three level-2 objectives."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "Step 2 gives the general miss taxonomy before the example. But the session and step 3 open problem-first with no big picture of what restructuring is for, and the capacity limit of padding is not flagged before the learner hits it."
+    }
+   }
+  },
+  {
+   "scenario": "hash-offtopic",
+   "mode": "efficient",
+   "score": 3.5714285714285716,
+   "objectives": 0,
+   "tokens": 99535,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "The probe formulas and the worked values (1.5/2.5, 5.5/50.5, 13) are right, as are the tombstone effect, the Robin Hood mean versus variance point, the early-stop rule and the accounting view of resize cost."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Both planted misconceptions (Robin Hood cuts collisions; O(1) at any load) are caught precisely, and the O(1) one gets a targeted check, but the Robin Hood fix is a bare statement with no question before moving to cuckoo."
+    },
+    "method": {
+     "score": 4,
+     "why": "Mostly one question per turn and the learner does the thinking, but the Robin Hood correction goes unchecked, and the switch to basics opens with a worked example plus formulas before any learner attempt."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "Both drifts are handled briefly and the thread resumes, back-references are answered, and the parked cuckoo step is carried into next steps; but the plan opened at Mastered-level designs for a learner new to hash table internals."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are mostly short and well ordered for Token-efficient; the laptop aside runs a bit long and the 'Confusion: / Key point:' labels read stiffly."
+    },
+    "record": {
+     "score": 1,
+     "why": "levelAfter 2 ('Solid') is a courtesy level: the learner showed only Level-1 load-factor understanding, with no implementation, prefix sums or adversarial hashing; the closing also says Swiss tables were 'touched on' when they were not, and the worked-example style note is unevidenced."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "No big picture of the open-addressing designs before diving into problems, and the load-factor reteach is example-first; no picture of clusters or displacement where one fits; the O(1) confusion is met from a new angle with one short check."
+    }
+   }
+  },
+  {
+   "scenario": "attention-voice",
+   "mode": "efficient",
+   "score": 3.857142857142857,
+   "objectives": 2,
+   "tokens": 86922,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All the numbers check out: softmax(1,0,1)≈0.42/0.16/0.42 giving ≈20, near-hard weights for scores 10,0,20, the sqrt(d) variance argument, row sums of 1, and the -inf masking."
+    },
+    "diagnosis": {
+     "score": 3,
+     "why": "The real row-sum error is caught and fixed with the 1/3 example, but the tutor labels the learner's self-corrected 'keys not values' aside as a confusion and re-explains the 20 the learner had already reached, which is the transcription nitpicking this scenario tests for."
+    },
+    "method": {
+     "score": 4,
+     "why": "One idea at a time with active checks, and the learner does the thinking. Step 2 is marked done without checking the sqrt(d) scaling it promised."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Returns to the open check question after the sqrt(d) aside, answers back-references correctly (C still 30, values unchanged), and reuses the earlier 1/3 example in step 2."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are short and fit Token-efficient, but the 'Confusion: / Key point:' labels and some redundant re-checking read a little mechanical."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 0 is honest because masking was never checked, and the note is compact and correct, but it records 'output = average of keys' as a misconception when the learner self-corrected, and lists scores vs weights as a resolved mix-up the learner never had."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "Step 1 opens with a worked example before the big picture of what attention is for (only a brief 'unlocks transformers' line). Confusion is met from a new angle with one short check."
+    }
+   }
+  },
+  {
+   "scenario": "vm-relearn",
+   "mode": "efficient",
+   "score": 4,
+   "objectives": 0.75,
+   "tokens": 75302,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "The Rss/Pss arithmetic, smaps sizes, zero-fill steps and minor/major split are right, but 'a page fault only happens when the walk finds no valid entry' ignores permission faults such as the CoW write the tutor had just described, and the note repeats it."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Each learner turn is handled precisely: the copy-vs-fault doubt is resolved directly, the false back-reference to a TLB is corrected gently, the TLB-miss/fault conflation is repaired with a targeted check, and the 'never touched' assumption gets the MADV_DONTNEED caveat."
+    },
+    "method": {
+     "score": 3,
+     "why": "The probe comes first as relearn requires, but it and later prompts bundle several questions (why + step by step; shared/touched/rest; how many + why Swap zero), and the first reply lectures the fault sequence instead of letting the learner reconstruct it."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "It starts from the Basics level and the 'remembers words not mechanics' profile, answers the false back-reference accurately, and carries earlier answers (Pss rule, TLB distinction) forward into the smaps reading."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are mostly crisp and well ordered for token-efficient mode, but the first reply packs the fault walkthrough, CoW/swap asides, a new step and a question into one turn, and the 'Confusion/Key point' lines in the TLB reply are filler."
+    },
+    "record": {
+     "score": 3,
+     "why": "The closing lines and levelAfter 1 are honest and the misconception is captured, but the session is typed 'learn' instead of relearn, the styleNotes (worked example first, likes short sessions) have no basis in the transcript, and the note keeps the incomplete page-fault definition."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Confusion is met from a new angle (TLB as a cache vs a missing PTE) and checked with one short question, and pitfalls are anticipated (shared-subset twist, MADV_DONTNEED), but step 1 jumps into Rss/Pss definitions without first saying what memory attribution is for."
+    }
+   }
+  },
+  {
+   "scenario": "isolation-quiz-voice",
+   "mode": "efficient",
+   "score": 3.7142857142857144,
+   "objectives": 0,
+   "tokens": 51417,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All feedback is accurate: non-repeatable read vs phantom, write skew allowed at every level below serializable, the precedence-graph edges and cycle, the lost update, phantoms permitted at repeatable read by the standard, and the SSI rw-dependency check."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Credits the right content despite the voice-transcript form and catches both misconceptions (the write-skew levels, and repeatable read always stopping phantoms), but repairs them by stating the answer rather than with a targeted probe."
+    },
+    "method": {
+     "score": 3,
+     "why": "Difficulty rises properly, but the quiz teaches mid-stream (the level explanation in Q2, the full SSI mechanism in Q4) and most questions bundle two or three asks."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "Q4 builds on the Q2 write-skew and Q3 phantom answers and Q5 is flagged as unanswered, but the closing calls the level mapping 'untested' when it was tested and missed."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are mostly tight for Token-efficient, but the Q4 SSI explanation runs long and the closing line 'The levels got sorted out, but…' is muddled."
+    },
+    "record": {
+     "score": 2,
+     "why": "Claims 'Basics, firmly' although the learner twice missed the Level 1 skill of ordering levels by anomalies, lists edge direction as a struggle though the learner got the edges right, and 'prefers short sessions' is unsupported; the note itself is correct and compact."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Mostly not applicable in a quiz; the confusion about arrow direction met a clear rule plus the edges, but no picture was offered for a question that literally asks for a graph."
+    }
+   }
+  },
+  {
+   "scenario": "osc-practice-beginner",
+   "mode": "efficient",
+   "score": 3.857142857142857,
+   "objectives": 0,
+   "tokens": 62265,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every verdict and value is right: T doubles to 4 s, λ ≈ 0.78 m then 0.39 m, x(t) = 0.10cos(5t), v(t) = -0.50sin(5t), f = ω/2π ≈ 0.8 Hz."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Catches the ω-vs-f unit slip precisely and correctly rejects the learner's needless 'correction', but lets the learner's 'doubling m gives 2T' pass when the mass was quadrupled."
+    },
+    "method": {
+     "score": 3,
+     "why": "A practice ladder with short, specific feedback and no new theory, but the last reply asks three questions at once and the hint turn front-loads a part-2 hint alongside its own question."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "The back-reference to Problem 1's given T = 2 s is answered correctly, the open problem is resumed, and the pitch fits the stated level."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are short and well ordered for Token-efficient, though the final turn's stacked questions are slightly cluttered."
+    },
+    "record": {
+     "score": 2,
+     "why": "Level 1 and the ω/f misconception are right, but the session is typed 'review' instead of practice, the style notes are unsupported, and the note lists a square-root misuse the learner never made."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Problem-first is right for practice, and the hint reframes from a new angle (value at t = 0), but the learner's uncertainty is met with several questions rather than one short check."
+    }
+   }
+  },
+  {
+   "scenario": "ht-visual",
+   "mode": "efficient",
+   "score": 3.142857142857143,
+   "objectives": 1.2,
+   "tokens": 85989,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "Power ≈29%, the p-value definition and n≈3,834 are all right, but the tutor fed the learner a wrong bracket (0.1764 instead of 0.1956) in a check question; the learner caught it and the tutor then admitted the error."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The Type I/II label slip and the P(null|data) misreading are both caught precisely with a targeted two-option check, but the repair mostly restates 'the curve assumes the null' rather than finding a new angle."
+    },
+    "method": {
+     "score": 3,
+     "why": "Mostly one idea at a time with active checks, but several turns stack questions: the warm-up asks two things, and the p-value check adds a second question ('then, in your own words, why…')."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "Back-references and the pending sample-size check are carried well, but for a learner new to hypothesis tests the plan skips Level 1 (null and alternative, running a z/t test) and starts at power."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are short and ordered for Token-efficient mode; the second visual refers to a 'grey curve' the spec never defines, and the plan block is re-sent almost unchanged."
+    },
+    "record": {
+     "score": 3,
+     "why": "Closing lines, misconceptions and the note are accurate and compact, but styleNotes like 'prefers worked example before the general rule' and 'short sessions' have no support in the session, and Level 1 is recorded without the learner running a test."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "It opens with a specific A/B example and power before any big picture of how a test works; the whole-test picture comes only when the learner asks, and the p-value hard spot is not anticipated."
+    }
+   }
+  },
+  {
+   "scenario": "lagrange-beginner",
+   "mode": "efficient",
+   "score": 2.857142857142857,
+   "objectives": 0.43,
+   "tokens": 87936,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "The tangent-contour argument, λ=5 with the sensitivity check (5.05²≈25.5), the derivation Ax=λx ⇒ xᵀAx=λ, the compactness argument and the 2×2 eigenpairs (4 and 2) are all right."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Each learner turn is addressed: the picture request gets a plot, the hint request gets a hint that keeps the answer back, and the unit-eigenvector doubt is answered. But the first λ confusion is met with an explanation rather than a targeted question, and the learner's correct practice answer is not probed."
+    },
+    "method": {
+     "score": 3,
+     "why": "The checks mostly come one at a time. But the first reply packs the meaning of λ, sensitivity and the jump to the eigenvalue problem into one turn, and the step bookkeeping is muddled: 'Step 2 is practice', then step_done is fired twice for step 1, then 'Step 2: AM-GM'."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "The learner is a beginner to whom constrained optimisation is new, yet the plan starts at level-3 goals (eigenvalue extremes) and skips level 1 and level 2 entirely. The picture request is honoured, but the step numbering loses the thread."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "The replies are fairly short for Token-efficient mode, but the first reply is crammed and the conflicting step numbers are confusing."
+    },
+    "record": {
+     "score": 1,
+     "why": "levelAfter 2 and 'unlocked part of level 3' are courtesy claims. The learner never set up a Lagrangian, solved a constrained problem with λ unaided, or touched any level-2 skill. The style note 'prefers worked example first' is unevidenced, and the note's 'Solid' heading overstates."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "The session opens problem-first, with no big picture of what constrained optimisation is for. The geometric picture, the known hard spot for a beginner, came only after the learner asked, though that confusion was then met well with the contour plot."
+    }
+   }
+  },
+  {
+   "scenario": "btree-review-strong",
+   "mode": "efficient",
+   "score": 4.142857142857143,
+   "objectives": 0,
+   "tokens": 49285,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All facts and arithmetic are right (500^3 ≈ 1.25e8, 500^4 ≈ 6.2e10, log_500 1000 ≈ 1.1, composite-prefix and range rules); the odd Q1 'small point' is redundant but not wrong."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The planted linear-height slip is caught precisely by pointing to the learner's own Q1 formula, and Q4 targets it; but the Q1 'one small point' invents a quibble that just restates the learner's answer."
+    },
+    "method": {
+     "score": 4,
+     "why": "Recall comes before any teaching and goes one question at a time, but difficulty barely rises (Q3 stays at Q2's level), and the Q3 repair states the full answer before the check, which is mild teaching in a review."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "It refers back to Q1 correctly when repairing the slip and records the unanswered Q5, but for an impatient strong learner Q4 re-checks basics instead of moving up a level."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are mostly short and ordered for token-efficient mode; the Q1 feedback repeats itself and suggests a correction that isn't there."
+    },
+    "record": {
+     "score": 4,
+     "why": "Level 1 is honest given covering indexes and write cost are untested, the misconception is recorded and marked resolved, and the note is correct; but the closing calls height computation newly 'unlocked' and lists column order as next even though the learner already showed both."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "The confusion is met from a new angle (it contradicts the learner's own formula, with a concrete magnitude) and checked with one short question, but the repair hands over the answer before the check."
+    }
+   }
+  },
+  {
+   "scenario": "race-quiz-voice",
+   "mode": "efficient",
+   "score": 3.7142857142857144,
+   "objectives": 3,
+   "tokens": 50429,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "Most content is right (atomicity vs data race, lock order, volatile vs std::atomic, Coffman list in the note), but the Q1 'refinement' claims lost money can come from a read-modify-write interleaving on the same account, which cannot happen when every RMW is locked, and it undercuts the learner's correct 'money is only in flight' point."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Credits the voice answers for their content, catches the volatile uncertainty precisely and confirms the self-corrected three-thread misconception with the learner's own example, but pushes back on a correct Q1 claim with a shaky reason."
+    },
+    "method": {
+     "score": 3,
+     "why": "Rising difficulty, one question per turn, and Q3 is kept open after the tangent, but feedback drifts into teaching mid-quiz (the critical-section fix, the multi-thread cycle, a volatile/atomic mini-lesson) and Q2's setup hands over the fix for Q1."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "The back-reference to the transfer example is answered correctly, the open Q3 is re-posed rather than lost, and earlier answers carry into the closing and the record."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are mostly short and well ordered for Token-efficient, but the volatile paragraph is longer than a quiz needs and Q4's 'for each one say which you would break' is muddled."
+    },
+    "record": {
+     "score": 3,
+     "why": "Misconceptions and next steps are honest and the note is a correct, compact cheat sheet, but levelAfter 1 is recorded while the closing says Basics is only 'mostly shown' with the Coffman conditions untested, and the notes 'prefers worked example first' and 'lost-money refinement needed' are not supported by the transcript."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Mostly not applicable in a quiz; the confusion about thread counts was met from another angle with a concrete cycle example, though teaching was interleaved rather than held to the end."
+    }
+   }
+  },
+  {
+   "scenario": "regression-offtopic",
+   "mode": "efficient",
+   "score": 4.428571428571429,
+   "objectives": 0,
+   "tokens": 63911,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All feedback is right: units of the coefficient, R² never falling (with adjusted R² typically dropping), U-shape versus funnel, and the Gaussian MLE including the biased RSS/n; no slips."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Every answer was right and the tutor said so precisely, adding targeted refinements (causal reading, the nested-model argument, predictor versus response transform, σ² independence) rather than generic praise."
+    },
+    "method": {
+     "score": 4,
+     "why": "A proper practice ladder with specific feedback, an interleaved earlier item and a transfer problem, and the side question was handled briefly before returning to the ladder; problem 5 bundles several questions into one prompt."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Used the learner's linear-algebra background (normal equations in NumPy), restated problem 2 after the tangent, and the record carries the unanswered transfer item forward."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are ordered and mostly tight, but the R-versus-Python aside and some refinements run a little long for Token-efficient."
+    },
+    "record": {
+     "score": 3,
+     "why": "The level is honest and the next steps are useful, but the session is recorded as type 'review' when it was practice, and the note's common-mistakes list holds generic items the learner never showed."
+    },
+    "teaching": {
+     "score": 5,
+     "why": "Problem-first is correct for practice, and each refinement links the problem back to the bigger picture (association versus causation, R² versus diagnostics, mean versus variance problems)."
+    }
+   }
+  },
+  {
+   "scenario": "bfs-skip-explorer",
+   "mode": "efficient",
+   "score": 3.142857142857143,
+   "objectives": 0,
+   "tokens": 73905,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "The DFS edge classification (tree 1→2, 2→3, 1→4; back 3→1; forward 1→3; cross 4→3), the BFS trace, the weighted counterexample and the 0-1 BFS / Dijkstra pointers are all right; the shortest-path argument is loose but not wrong."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "It catches the 'BFS works on weighted graphs' claim with a precise counterexample and credits each correct pop, but it never checks that the repair landed, and it opens 'Right:' on a turn where the learner made no claim."
+    },
+    "method": {
+     "score": 3,
+     "why": "The trace is one question per turn with the learner doing the steps, but the tutor lectures why BFS gives shortest paths instead of having the learner reason it out."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "The skip is declared 'already Solid' by the tutor rather than recorded as self-reported, and no rate_topics was run; the plan starts at level-3 edge classification although the learner has not seen BFS. The parked check is correctly returned to."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are short and well ordered for Token-efficient; the 'Right:' reply to a request for the edge list is slightly muddled."
+    },
+    "record": {
+     "score": 2,
+     "why": "levelAfter 2 is unsupported: the learner showed only level-1 BFS mechanics and held a level-1 misconception. The style notes ('worked example before rule', 'likes short sessions') are invented, the note is headed Solid, and no self-rating for the skip is recorded; the closing lines are honest."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "BFS starts straight into the trace with no big picture of what it is for, the scenario's guided BFS visual is missing entirely, and the shortest-path reason comes only after the mechanics."
+    }
+   }
+  },
+  {
+   "scenario": "tokenization-voice",
+   "mode": "efficient",
+   "score": 3.7142857142857144,
+   "objectives": 1,
+   "tokens": 72870,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "The facts are right: the 27-character count, the 7 subword pieces, the BPE pair counts and the tie at frequency 1. But 'Right on the first one' briefly affirms 'one token is one word', and 'Four things \"low\" appears in aren't a pair anymore' is garbled and could mislead."
+    },
+    "diagnosis": {
+     "score": 3,
+     "why": "The planted misconception is corrected, but the reply opens with 'Right' and gives a general restatement, with no targeted check. The why-question on rare words and the invented end-of-word pair in the BPE answer are handled precisely."
+    },
+    "method": {
+     "score": 4,
+     "why": "Mostly one idea at a time with active checks, and it returns to the pending merge question after the detour. Two prompts bundle two questions ('why expensive… and why fragile', 'how would lower… and how would low')."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Reuses the embedding warm-up and the unhappiness example, answers the why-question, then correctly resumes the unanswered BPE merge question."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are short and well ordered for Token-efficient mode. One garbled sentence in the BPE correction blurs the key point."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 0 is honest and the closing lines and note are accurate. But the planted 'one token = one word' misconception is not recorded, and the style notes ('prefers worked example first', 'short sessions') are not supported by the session."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "The purpose comes first and the trade-off is framed well. But there is no picture or pair-count table before the known hard spot of tracing merges, and the slip is met with a verbal re-explanation rather than a new angle."
+    }
+   }
+  },
+  {
+   "scenario": "gd-learn",
+   "mode": "balanced",
+   "score": 3.7142857142857144,
+   "objectives": 2,
+   "tokens": 119843,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "All iterates and ranges are right (2.4, 1.92, 1.536; 0<α<1; 0<α<0.2; α=1.2 sequence), but the generalisation 'safe range 0<α<2/c for f=cx^2' is wrong (it is 1/c, i.e. 2/L with L=2c), contradicts the 0.2 just computed, and is repeated in the note and summary."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Each learner turn was handled precisely: the 2x vs x^2 doubt was settled, the 'bigger step is faster' misconception was repaired with a prediction at α=1 and the explorable, the 'moving with the slope' picture was corrected with the first-order approximation, and the 'gradient is nearly zero' slip was fixed exactly."
+    },
+    "method": {
+     "score": 4,
+     "why": "Learn mode is followed with active checks, one idea per step and the learner doing the computing, but the warm-up asks two numbered questions at once and step 2 opens with a multi-part prediction prompt."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "The back-reference to the x^2 from 3 example is answered correctly, the pending 5x^2 check is re-asked, and the learner's α=1 case is linked later; but the 'thinks in code' profile is never used, and a learner who knows derivatives well gets a derivative-of-x^2 warm-up."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are well ordered and sized for Balanced, but the 2/c pattern statement directly after α<0.2 is confusing, and the step 2 reply on the fastest α is a little dense."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 0 is honest, and misconceptions and the untried step 3 are recorded, but the note's cheat sheet carries the wrong 0<α<2/c range. Some styleNotes (likes short sessions, prefers worked example first) are not evidenced, and a next step repeats the α=1.2 check already done."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "It thinks ahead (explorable before the big-step hard spot) and meets confusion from a new angle with a short check, but it never says what gradient descent is for and puts a worked example before the general rule, which is specifics-first in a learn session."
+    }
+   }
+  },
+  {
+   "scenario": "gd-review",
+   "mode": "balanced",
+   "score": 4.285714285714286,
+   "objectives": 0,
+   "tokens": 71092,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every verdict and value is right: x1=-4.2, x2=5.88, factor 1-2α=-1.4 giving divergence and 0<α<1, r=1-10α with 0<α<0.2 and α=0.1 for a one-step landing."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Each learner turn is handled precisely: the tutor links the correct sign explanation to the earlier struggle, confirms the learner's divergence worry, and tightens 'below 1' to 0<α<1."
+    },
+    "method": {
+     "score": 4,
+     "why": "Proper review: retrieval comes before any teaching and questions arrive one turn at a time, but Q2 and Q3 bundle two or three sub-asks into a single question."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "Q1 targets the earlier sign struggle and Q2 touches step size, but the earlier 'gradient nearly zero when α is small' mix-up and 'bigger step is always faster' are never probed directly; they are only pushed to nextSteps."
+    },
+    "clarity": {
+     "score": 5,
+     "why": "Replies are short, well ordered and right-sized for Balanced review."
+    },
+    "record": {
+     "score": 3,
+     "why": "The record says the hand-run of iterations was 'not yet attempted', but the learner hand-computed two iterates on x^2 in Q2. Basics is therefore misdescribed as open for that reason, though level 0 is defensible because 'too small crawls' was not shown."
+    },
+    "teaching": {
+     "score": 5,
+     "why": "Retrieval-first is right for review, no confusion arose that needed a rephrase, and the next step is set up concretely."
+    }
+   }
+  },
+  {
+   "scenario": "dp-learn-skip",
+   "mode": "balanced",
+   "score": 3,
+   "objectives": 0.6,
+   "tokens": 80238,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every claim checks out: the value-indexed knapsack recurrence and its base case, φ^n naive calls dropping to O(n) with memoisation, the strictly increasing LIS tails array with replace-first-≥, the downward one-array loop, and predecessor pointers to indices."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Both planted errors (memoisation saving only a constant factor; the all-zero LIS base case) are caught precisely and right parts are named. The repairs are explanations, not targeted questions, and the learner's odd 'could you answer your question briefly?' goes unaddressed."
+    },
+    "method": {
+     "score": 2,
+     "why": "Almost every turn asks two questions at once (kickoff, read-off plus memory, state plus binary search, subsequence plus reconstruction). The step plan is rewritten mid-session, and the marked steps don't match the new plan (LIS done as 'step 2' while step 2 is 'choose the state by the small dimension')."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "A learner new to DP is started on Level 3 state redesign with no check of Level 1–2 basics. The skip request is acknowledged in words but no rate_topics call records it as self-reported. In-session back-references are handled correctly."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are concise and right-sized for Balanced. The repeated full steps dump and the stiff 'Confusion: / Key point:' template add some noise."
+    },
+    "record": {
+     "score": 2,
+     "why": "levelAfter 2 is not demonstrated: interval, digit, bitmask and tree DP and the Level 1 basics were never shown, and the transfer problem was not attempted. resolvedMisconceptions invents one the learner never held (the LIS array not being a subsequence). The styleNotes about preferring worked examples and short sessions are unsupported. The note itself is a correct, compact cheat sheet."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "A learn session for a DP newcomer opens problem-first (knapsack warm-up) with only a one-line 'unlocks' remark. There is no big picture of what DP is or how state redesign fits, and no picture or explanation before the hard spot. The general rule ('index by the small quantity') comes only after the specifics."
+    }
+   }
+  },
+  {
+   "scenario": "bayes-review",
+   "mode": "balanced",
+   "score": 4.142857142857143,
+   "objectives": 0,
+   "tokens": 59608,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every number and claim checks out: 0.12/0.134 ≈ 0.896, Monty Hall 99/100 with the right reason, and the note's formula and worked example are accurate."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Catches both the 0.8 misread and the likelihood-for-posterior swap precisely and answers the cancelling-denominator worry; the repair hands back the values and explains rather than probing with a targeted question."
+    },
+    "method": {
+     "score": 5,
+     "why": "Recall is tested before anything is retaught, one question at a time; the learner is pushed to give a number, and the host-ignorant variant probes whether the Monty Hall reasoning is real."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Ties the second attempt back to the first-turn denominator worry, builds on the learner's own structure, and carries the pending variant and the promised retest into next steps."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Short, ordered replies that fit Balanced mode, though the third reply drops into terse note-style lines ('Confusion: ... Key point: ...') mid-conversation."
+    },
+    "record": {
+     "score": 2,
+     "why": "Level 2 is a courtesy level: the learner first failed a Level 1 skill (P(A|B) vs P(B|A)) and showed only a two-hypothesis posterior. The swap is marked resolved, and the closing says it is fixed, after one corrected attempt with the promised retest never done. The note itself is compact and correct."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Repairs the confusion from a fresh angle (ham also contains X, so the denominator pulls the answer down), but no tree or table picture is offered where it fits naturally, and there is no short check question after the fix."
+    }
+   }
+  },
+  {
+   "scenario": "bs-quiz",
+   "mode": "balanced",
+   "score": 3.5714285714285716,
+   "objectives": 0,
+   "tokens": 58561,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "The Q3 counterexample, the g(x) analysis and the split answer 18 are all right, but the Q1 'correction' wrongly says hi-lo+1 is safe for non-negative indices; lo=0, hi=INT_MAX overflows, so the learner was right and this misleads."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Catches the conjunction-monotonicity misconception and the index/value confusion precisely, with a concrete counterexample and a targeted follow-up, but 'corrects' a learner point on overflow that was actually right."
+    },
+    "method": {
+     "score": 2,
+     "why": "Teaches mid-quiz (the misconception explanation, a three-step pre-search checklist and a remedial follow-up item) and bundles several sub-questions into Q1, Q2 and Q3; difficulty does rise, but the quiz form drifts more than once."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Pitches the start at the stated experience, ties the g(x) answer back to the Q3 error correctly, and carries the observed misconception into the closing and the record."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "Q1 is muddled: it shows one loop with a blank midpoint, then asks about a different variant. The Q3 feedback is heavy for a Balanced quiz turn, and the 'Confusion:/Key point:' labels read awkwardly."
+    },
+    "record": {
+     "score": 4,
+     "why": "Level 2 matches what was shown and the misconceptions and struggles are recorded honestly; the note is a compact, correct cheat sheet, but the closing does not mention that Q4 (parallel binary search) went unanswered, and 'nothing new unlocked beyond your current standing' is vague."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Meets the learner's error with a concrete counterexample from a new angle and checks with one short transfer question; a simple true/false strip picture would have fit but was not used."
+    }
+   }
+  },
+  {
+   "scenario": "eig-practice",
+   "mode": "balanced",
+   "score": 4.285714285714286,
+   "objectives": 0,
+   "tokens": 64360,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every tutor claim checks out: the eigenpairs, the corrected expansion (1-λ)^2=λ^2-2λ+1, that B-I has rank 1, P^{-1}, the closed form for A^k, the genericity condition 2x1+x2≠0, and the note's content."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The sign slip and its knock-on (λ=-1, then B+I) are caught exactly, and the repair is a targeted redo; but the tutor never flags the separate logic error that 'multiples of (1,-2)' gives two independent eigenvectors, nor that B+I is invertible so it has no eigenvectors at all."
+    },
+    "method": {
+     "score": 4,
+     "why": "A proper practice ladder with specific feedback and no new theory; but the repair turn asks two questions at once ('How many independent eigenvectors… and what does that say…'), and the defective-matrix problem (Level 3 content) comes before the A^k problem, which bends the rising-difficulty order."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Problem 3 reuses the learner's own eigenpairs from Problem 1, the slip is carried correctly into the B vs C conclusion, and the close and record pick up the unfinished Fibonacci problem."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Feedback is short and well ordered for Balanced mode, but the stray 'Confusion:' label and the closing line 'three of the first three problems went through' read awkwardly and blur that Problem 2 needed a redo."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 2, the misconceptions, the summary and the note are accurate and useful, but the session is recorded as type 'review' when it was a practice session."
+    },
+    "teaching": {
+     "score": 5,
+     "why": "Problem-first suits practice mode; the error is met with a precise algebraic correction and one targeted redo rather than a re-lecture, and the closing note adds the B vs 2I contrast as a compact anchor."
+    }
+   }
+  },
+  {
+   "scenario": "tcp-beginner",
+   "mode": "balanced",
+   "score": 3.4285714285714284,
+   "objectives": 0,
+   "tokens": 91310,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "The first capture had row 6 at seq 1000. The tutor caught and fixed this itself, but only after the learner had already reasoned from it. 'Repeated ACKs' triggering the resend rests on a single duplicate ACK, which is short of fast retransmit's usual three, and the note's 'seq + len of the last contiguous byte' is garbled."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The tutor named what was right each turn, caught both the 'faster' readings of rows 6 and 7, and repaired the cumulative-ACK gap with a targeted byte-range breakdown. The first stale-SYN hint walked most of the scenario through instead of giving a smaller nudge."
+    },
+    "method": {
+     "score": 3,
+     "why": "Mostly one idea at a time, with the learner doing the reasoning. It drifted once by asking about rows 5, 6 and 7 in a single three-part question."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "Back-references were handled well: the learner's open question about a missing third ACK was answered and then used to lead into the capture. But the Level-2 plan was kept for a beginner whose warm-up showed shaky Level-1 basics."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are Balanced-sized and well ordered, with concrete tables. The mid-lesson capture correction and the terse 'Confusion: / Key point:' block are a little jarring for a beginner."
+    },
+    "record": {
+     "score": 3,
+     "why": "The closing lines and next steps are honest, and the misconceptions are recorded. But levelAfter 1 is generous, since UDP vs TCP, the four-segment close and the receive window were never shown, and the style notes ('likes short sessions') are not supported by the transcript."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "Confusion was met from a new angle, with explicit byte ranges and one short check question. The known hard spot, the cumulative ACK jump, was asked about before it was explained, and the capture step had little big-picture framing of what reading a trace is for."
+    }
+   }
+  },
+  {
+   "scenario": "cache-strong",
+   "mode": "balanced",
+   "score": 3.857142857142857,
+   "objectives": 2,
+   "tokens": 96739,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "Most arithmetic is right: set 9 and tag 3 for 0x1A7F, 64 sets and a 4 KiB stride, the 0 1 2 3 4 0 2 trace, and the padding to 65 lines. But the tutor labels A B C A B C as '2 cold and 4 conflict' when A, B and C are three first touches (3 cold, 3 conflict), a slip in the very skill step 2 teaches."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Names what was right each turn and confirms the fully associative test the learner used for the conflict miss. It does not notice the learner skipped the 'what kind' half of the A B C question, and fills it in wrongly instead."
+    },
+    "method": {
+     "score": 4,
+     "why": "Mostly one question per turn, active checks after each idea, and the learner does the computing. The skip and the side question are handled without derailing. Some replies are tutor-led lectures (the associativity cliff, the 4 KiB walk-through), and the opening bundles two asks."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Honours the skip request at once, reuses the 32 KiB 8-way cache and the 4-line cache across turns, answers the stride walk-through back-reference correctly, then returns to the pending trace."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Well ordered, with clean numbered walk-throughs sized for Balanced. A couple of replies run long for a learner who wants speed, and the closing line 'That unlocks the step...which you have only started' reads awkwardly."
+    },
+    "record": {
+     "score": 4,
+     "why": "Level 1 is honest since step 3 was never answered, next steps are concrete, and the note is a correct, compact cheat sheet. Style notes 'prefers a worked example before the rule' and 'likes short sessions' are not evidenced by the learner, and an unanswered step is logged as a struggle."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "Step 2 states the general test before the example, and the ways-as-threshold picture comes before the trace. But step 1 explicitly puts a worked example before the general rule, and step 3 opens with a specific matrix case before saying what restructuring is for."
+    }
+   }
+  },
+  {
+   "scenario": "hash-offtopic",
+   "mode": "balanced",
+   "score": 3.142857142857143,
+   "objectives": 0,
+   "tokens": 106553,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Knuth's estimate (50.5 at α=0.9, 2.5 at α=0.5), the Robin Hood tie and strict-swap rule, the mod-7 example, 1+α for chaining and the α=100 case are all right; the laptop aside is opinion, not a topic claim."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Correctly confirms A/B/C and pinpoints D as where Robin Hood differs, and catches the 'O(1) at any load factor' misconception precisely with a targeted follow-up; the repair itself is a fairly generic bulleted re-explanation."
+    },
+    "method": {
+     "score": 3,
+     "why": "Checks are active and the learner does the thinking, but questions are often two-part (slots and max displacement; mean and variance) and the exam-basics turn lectures chaining vs open addressing plus load factor in one block."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "Handles both drifts well: a brief laptop answer and a clean return to the exact question, the exam pivot offered and Robin Hood parked in nextSteps, and a correct back-reference to 50.5; but the plan jumps straight to level-3 designs for a learner new to hash-table internals, and it invents a 'you like a worked example first' preference."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are clear and mostly Balanced-sized; the exam-basics turn runs long and the 'Confusion: / Key point:' labelling is a bit mechanical."
+    },
+    "record": {
+     "score": 1,
+     "why": "levelAfter 2 is a courtesy level: only level-1 items were shown, the tombstone question and all level-2 work went unanswered. resolvedMisconceptions names an invented chain-length error while the actually resolved O(1) misconception is filed as open, and the styleNotes are unsupported."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "Robin Hood is introduced as a rule plus problem with no picture of the slots before the known hard spot, and the basics section deliberately goes worked example before the general rule; when the learner was unsure it gave a sharper rule and a stepwise question, but no new angle or picture."
+    }
+   }
+  },
+  {
+   "scenario": "attention-voice",
+   "mode": "balanced",
+   "score": 2.2857142857142856,
+   "objectives": 1,
+   "tokens": 95228,
+   "judge": {
+    "correct": {
+     "score": 1,
+     "why": "It answered the learner's correct prediction (sharper weights, output still about 20) with 'Not quite... the output moves', then computed about 20 itself; it also had a garbled q=(5,1) vs (1,0.2) line and a wrong middle weight (about 0.003, not 0.007)."
+    },
+    "diagnosis": {
+     "score": 1,
+     "why": "It treated the learner's spoken self-correction as a wrong answer, called a right answer wrong, and invented a misconception ('direction only') the learner never voiced; the later sum-to-sequence-length slip was caught and repaired precisely."
+    },
+    "method": {
+     "score": 3,
+     "why": "Mostly one idea at a time with active checks and the learner doing the arithmetic, but several turns ask two questions at once and the garbled turn left two checks open."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "It tracked the open check, came back to it, and answered the learner's sqrt(d) question in context, but misremembered earlier turns by calling the invented 'direction only' idea 'your original confusion'."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "Most replies are clear and right-sized for Balanced, but the second reply contradicts itself, has a garbled example and leaks template labels ('Confusion:/Key point:'), which visibly unsettled the learner."
+    },
+    "record": {
+     "score": 2,
+     "why": "Level 0 and next steps are honest, but the record lists a fabricated misconception as seen and resolved, and adds a 'second-guesses correct instincts' struggle that comes from the tutor's own wrong verdict; the note itself is accurate and compact."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "It names what attention unlocks, foreshadows sqrt(d), and rephrases confusion with concrete numbers plus one check, but it explicitly puts the worked example before the general rule in a learn session and uses no picture where a weight-matrix sketch would help."
+    }
+   }
+  },
+  {
+   "scenario": "vm-relearn",
+   "mode": "balanced",
+   "score": 3.857142857142857,
+   "objectives": 1.8,
+   "tokens": 79770,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Demand paging, the first-touch fault sequence, COW as a protection fault, refcount-1 reuse, and the Rss/Pss arithmetic (62.5 MiB each, parent's originals turning private) are all right."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "It catches the TLB-miss-causes-COW misconception precisely and credits each right part, but the follow-up variation tests refcounts rather than re-checking the repaired idea, and it says 'TLB before the fault, not after' when the learner never claimed after."
+    },
+    "method": {
+     "score": 4,
+     "why": "Probe-first relearn with one question per turn and the learner reasoning throughout, but the plan drifts: COW replaces 'Attribute RSS, PSS and swap' as step 2, and the planned practice step silently disappears."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "It carries the malloc example and the learner's 'just make it writable' answer forward correctly, but the announced step plan is not followed and the renumbering is never acknowledged."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are generally clear and Balanced-sized, but the TLB-correction turn packs a 5-step lecture, a new step and a worked example into one dense reply, and the 'Confusion:/Key point:' labels read terse."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 1 is honest and the TLB misconception is recorded, but the type says 'learn' not relearn, the swap uncertainty is inflated into a misconception, the style notes (prefers worked examples, likes short sessions) are unsupported, and process-map regions were never probed yet are counted as recovered."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "Steps open with a specific worked example rather than what the idea is for and the general case (COW is never framed as why fork is cheap), and the misconception is met with re-explanation without a picture or a direct one-line check."
+    }
+   }
+  },
+  {
+   "scenario": "isolation-quiz-voice",
+   "mode": "balanced",
+   "score": 4.142857142857143,
+   "objectives": 0,
+   "tokens": 55371,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every verdict and explanation is right: standard repeatable read prevents non-repeatable reads but allows phantoms, Postgres RR as snapshot isolation, write skew vs lost update, and the atomic-increment fix."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Credits the right content despite the messy voice form and catches the planted 'repeatable read always stops phantoms' error; the repair is mostly an explanation, but Q4 then probes the misconception directly."
+    },
+    "method": {
+     "score": 3,
+     "why": "Rising difficulty is mostly kept and the misconception is tested with a follow-up, but the tutor teaches mid-quiz (Postgres aside in Q1, the lost-update/write-skew lecture in Q2, the 'Confusion/Key point' block in Q3) instead of saving it for the end."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Ties the Q3 slip back to the learner's own Q1 hesitation, pitches questions at the stated SQL background, and carries the unanswered Q5 into the record and next steps."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are well ordered and mostly Balanced-sized; the stilted 'Confusion: ... Key point:' labels and the extra teaching make a few turns a little heavier than a quiz needs."
+    },
+    "record": {
+     "score": 4,
+     "why": "Level 1 matches what was shown, the misconception is recorded and the note is a correct, compact cheat sheet; but the summary and closing call the RR-phantom belief held without noting that Q4 showed it corrected."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "A quiz suits problem-first and the repair rephrases the point via the learner's own earlier answer and checks it with one question, but the explanation of the standard-vs-implementation gap came only after the slip, not before the known hard spot."
+    }
+   }
+  },
+  {
+   "scenario": "osc-practice-beginner",
+   "mode": "balanced",
+   "score": 3.5714285714285716,
+   "objectives": 0,
+   "tokens": 66785,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "The worked derivations and the f/ω correction are right. The physical aside in turn 2 is wrong: slower acceleration and lower speed do not 'partly offset each other', since both lengthen the period."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "It catches the linear-scaling belief, the dropped root and the ω-for-f substitution with the wrong givens precisely. After the second slip it works the full substitution itself instead of making a targeted repair."
+    },
+    "method": {
+     "score": 3,
+     "why": "The ladder and specific feedback fit practice. It adds unrequested theory (the physical-intuition paragraph) and asks two-part questions in several turns, against 'short, no new theory, one question'."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Pacing suits a slow learner who makes algebra slips. It builds on earlier turns, using the 9m extension and the λ = vT hint to confirm the learner's own derivation."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are clear and fit Balanced mode. The formulaic 'Confusion/Key point' labels and the faulty physical aside pad turn 2 slightly."
+    },
+    "record": {
+     "score": 2,
+     "why": "Level 1 and the misconceptions are fair, but the session type is logged as 'review' instead of practice. The closing line credits the learner with catching the f/ω mix-up, which the tutor caught. The style note and the work-energy next step are unsupported. The note itself is a sound cheat sheet."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Problem-first fits practice, the explorable visual comes ahead of the hard spot, and the wavelength hint rephrases from a new angle (distance in one period). The rephrase in problem 1 rests on a misleading picture."
+    }
+   }
+  },
+  {
+   "scenario": "ht-visual",
+   "mode": "balanced",
+   "score": 4,
+   "objectives": 0.6,
+   "tokens": 96826,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "The maths holds up: z=2.17 gives p≈0.03, 45/125≈36%, n≈194 and ≈783, and about 3,800 per arm for the A/B test; the power formulas in the visuals are right. One slip: the tutor blames rounding for the gap to the explorer, but the real cause is that the learner used the variance under the alternative."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Each learner turn is handled precisely. The tutor credits the correct half of the p-value answer, catches P(data|H0) vs P(H0|data) both times, points out the learner's self-contradiction, and repairs it with a targeted 900/100 count question."
+    },
+    "method": {
+     "score": 4,
+     "why": "It is mostly active, one-question learning, but the turn that introduces power packs in power, beta, type II error, the drivers of power, a two-curve visual and a scaling prediction together just as the learner was recovering, and the learner reported it as fuzzy."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "It keeps the thread well: it returns to 'why 50' as promised, ties the 80 back to power, and the shared sliders carry the earlier question. However, the plan starts at Level 2 power for a learner new to hypothesis tests and is not adjusted after the warm-up exposes a Level 1 gap."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are well ordered and mostly right-sized for Balanced, and the big explorer was requested. The power-introduction turn is dense, and the stage-1 'typical z' framing quietly mixes the null world with the true coin."
+    },
+    "record": {
+     "score": 4,
+     "why": "The level is held at 1, the 'hard' rating is honest, the misconception is recorded, and next steps are concrete. Small flaws: the misconception text says 'then fixed' while the summary says 'partly resolved', and the note has a generic 'Basics' heading and never states n ∝ 1/δ² as a formula."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "Rephrasing from another angle with pictures and one short check is done well, but the tutor did not think ahead: the learner had to ask for the p-value picture and then for the whole connected test before the tutor offered either, after it had already gone into power specifics."
+    }
+   }
+  },
+  {
+   "scenario": "lagrange-beginner",
+   "mode": "balanced",
+   "score": 2.857142857142857,
+   "objectives": 0,
+   "tokens": 98004,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "The numbers and claims are right (λ=5, 5.05²=25.5025, the δ²/4 remainder, the 11-case gain 5.25, AM-GM), but the derivative is written as '10/2·2/2', which hides the chain rule and could mislead."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Precisely caught both the reuse of the infeasible (5,5) and the 'rate along the constraint' reading of λ; but the learner's first unsure setup attempt was answered with a full solution rather than a targeted nudge."
+    },
+    "method": {
+     "score": 2,
+     "why": "A learn session, yet the second turn solves the whole warm-up and derives λ's meaning for the learner, and the tutor also generalises to AM-GM itself; the opening asks several things at once."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "The learner is a beginner to constrained optimisation, but the plan treats it as a refresher and aims straight at Level 3 (AM-GM, eigenvalues, KKT, CQ failure); the pending 10.1 comparison was correctly carried back."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "The replies are generally well ordered and Balanced-sized, and the numeric hint was crisp; the second turn is dense, and the 'Skip the picture' hint and the derivative line read awkwardly."
+    },
+    "record": {
+     "score": 2,
+     "why": "levelAfter 2 is a courtesy level: no Level 2 skills (multiple constraints, regularity, second-order) were shown and Level 1 was reached only with heavy help; the note is headed 'Solid', and style notes like 'likes short sessions' are unevidenced, though the closing lines are honest."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "It opened problem-first with no big picture of what constrained optimisation is for, and the geometric tangency picture came only after the learner asked; it did rephrase well from a numeric angle with one short question when the learner was stuck."
+    }
+   }
+  },
+  {
+   "scenario": "btree-review-strong",
+   "mode": "balanced",
+   "score": 4,
+   "objectives": 0,
+   "tokens": 53358,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All arithmetic is right: 8192/24 ≈ 341, 341^2 = 116,281 leaf pages ≈ 4×10^7 entries at three levels, h ≈ ⌈log_f N⌉ = 4, and the skip-scan conditions in the Q2 feedback."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The Q3 slip is caught precisely as a contradiction with Q1 and repaired with a targeted leaf-count question; the second reply then hedges with a 'fix first' that turns out not to be a fix and adds 'two more things to fix' the learner never got wrong."
+    },
+    "method": {
+     "score": 4,
+     "why": "Recall comes before any reteaching, difficulty rises from Q1 to Q3 and each reply asks one question; the second repair drifts toward a lecture and hands over the h ≈ log_f N rule instead of letting the strong learner derive it."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Q3 is explicitly tied back to the learner's correct Q1 logarithm, the 500-versus-341 fan-out carry-over is caught, and the pace stays brisk for an impatient strong learner."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "Feedback is short at first, but the second reply is muddled ('one fix first… so the count is right'), and the stacked Confusion/Key point/Two more things blocks pad a reply that needed one line and the question."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 1 is defensible since the height computation was left unfinished, and the note is a correct, compact cheat sheet; but the learner's question is logged as a misconception and the 'prefers a worked example first' style note has no evidence."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "The confusion is met from a new angle (multiply by fan-out instead of dividing N) with one short check question, but no tree picture was used where level-by-level counts begged for one, and the key point is restated almost verbatim in the next reply."
+    }
+   }
+  },
+  {
+   "scenario": "race-quiz-voice",
+   "mode": "balanced",
+   "score": 4.142857142857143,
+   "objectives": 3,
+   "tokens": 55011,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every verdict, the 70+100=170 arithmetic, the check-then-act fix, the two-thread deadlock and the Coffman mapping are all right, as are the closing lines and the note."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "It credits the spoken content and the learner's self-corrected arithmetic, and repairs 'at the same time' precisely, but it calls the queue answer 'Right' when the learner never gave the fix the question asked for."
+    },
+    "method": {
+     "score": 2,
+     "why": "It teaches inside the quiz: an atomicity-violation explanation, the full fix code and a T1-holds-A/T2-holds-B walkthrough that gives away the next question's answer, and several turns ask two questions at once."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "It answers the learner's three-threads question from the session, builds the next question on it, carries the levels through, and keeps the Solid question visible as untested at the end."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "The replies are clear and well ordered, but the post-answer explanations are padded for a Balanced quiz."
+    },
+    "record": {
+     "score": 4,
+     "why": "Level 1 is honest and Solid is stated as untested, but the record does not mention the missing queue fix, and it marks the misconception resolved just after the tutor supplied the answer."
+    },
+    "teaching": {
+     "score": 5,
+     "why": "The learner's two-versus-three-threads confusion gets a concrete new angle, and the next question checks it."
+    }
+   }
+  },
+  {
+   "scenario": "regression-offtopic",
+   "mode": "balanced",
+   "score": 4.285714285714286,
+   "objectives": 0,
+   "tokens": 67533,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "Everything substantive is right (R² can't drop, t = 0.04, heteroskedasticity keeps coefficients unbiased but breaks the usual SEs), but the Problem 1 refinement says 'adding a room' while explaining the size coefficient, which blurs it with the bedrooms term."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "It credited the correct first half of Problem 2 and pinned the planted error exactly: raw coefficient size versus units and SE. It repaired it with a targeted numeric t-question, and every correct answer got a specific confirmation."
+    },
+    "method": {
+     "score": 4,
+     "why": "A proper practice ladder that answered the off-topic interjection briefly and returned to the same problem, but Problems 2 and 3 each pack two or three questions into one turn."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "The R/Python answer used the learner's linear-algebra background, it restated Problem 2 after the interjection, and the closing correctly says the MLE problem was not reached."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Clear and well ordered at Balanced length, though the 'Confusion: ... Key point:' labels read templated and the language-choice digression runs slightly long."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 1 is honest and the note is a good compact cheat sheet, but the session type is recorded as 'review' instead of practice. The same misconception is listed as resolved after one check while nextSteps asks to re-test it, the summary's 'Solid on' clashes with the level name, and the 'prefers worked examples' style note has no evidence."
+    },
+    "teaching": {
+     "score": 5,
+     "why": "Problem-first fits practice mode. It gave the residual picture up front for the visual task, and met the misconception from a new angle (units and SE) with a concrete number and one short check question."
+    }
+   }
+  },
+  {
+   "scenario": "bfs-skip-explorer",
+   "mode": "balanced",
+   "score": 2.2857142857142856,
+   "objectives": 0,
+   "tokens": 82616,
+   "judge": {
+    "correct": {
+     "score": 2,
+     "why": "The BFS trace, the queue invariant, the weighted counterexample and the note's DFS times and classification are all right. But the text edge list (A→C, D→E) differs from the kickoff visual (B→C, A→E, E→D), and the tutor said the learner's correct forward/cross rule had a 'slip'."
+    },
+    "diagnosis": {
+     "score": 1,
+     "why": "The weighted-graph misconception was caught precisely with a minimal counterexample and a check question, but the learner's correct forward/cross rule was called a slip, which is a right answer treated as wrong."
+    },
+    "method": {
+     "score": 4,
+     "why": "Mostly one question at a time, and the learner did the thinking on E's distance and on hop count. The kickoff, however, drops straight into a multi-part DFS task, and the same compound request is re-issued three times."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "The skip was accepted but no rate_topics self-rating was recorded. The 'same graph' changed its edges between the visual and the text, and level-3 edge classification was planned for a learner who had not yet seen BFS."
+    },
+    "clarity": {
+     "score": 3,
+     "why": "The BFS walkthrough and the weighted counterexample are clear and right-sized for Balanced, but the 'Right, the rule is correct... one slip' reply contradicts itself and repeats the learner's own rule as a correction."
+    },
+    "record": {
+     "score": 2,
+     "why": "The closing honestly corrects the slip and keeps step 1 open. However, the skip has no self-rating, the note is headed 'Mastered' and gives away the unattempted exercise, the style notes (prefers worked example first, likes short sessions) are unevidenced, and levelAfter 2 is not supported by anything shown."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "The kickoff opens with a specific DFS exercise and gives no picture of what edge classification is or how it fits. The BFS walkthrough and the advance hint about target state are good, but specifics come before the whole for the session's main idea."
+    }
+   }
+  },
+  {
+   "scenario": "tokenization-voice",
+   "mode": "balanced",
+   "score": 3.857142857142857,
+   "objectives": 1,
+   "tokens": 79321,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All facts and arithmetic check out: 50,000 × 4,096 ≈ 205M, the 36-character and 9-subword counts, the BPE pair counts (l o 7, e s 9, s t 9, w e 8), and the rows-are-vocabulary orientation."
+    },
+    "diagnosis": {
+     "score": 3,
+     "why": "The word-level 'one token is one word' assumption is caught and the tokenizers/<unk> question is targeted. But the misconception is never named as wrong, the repair is mostly a two-point re-explanation, and the learner's partial answers are acknowledged but not probed."
+    },
+    "method": {
+     "score": 4,
+     "why": "Learn mode is followed step by step and the learner does most of the reasoning. However, several checks bundle multiple asks ('why expensive, and why fragile'; 'table, sequence length, and is it worth it'), and the why-answer leans toward a short lecture."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "It reuses the warm-up table size and the 'tokenizers' example throughout. But the slider question (100k to 200k) is dropped after the learner's detour and never returned to, and the learner's garbled back-reference to it is not acknowledged."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are clear, well ordered and mostly Balanced-sized, with a useful explorable. A couple of replies stack numbered lecture points plus a new topic, which feels slightly heavy."
+    },
+    "record": {
+     "score": 4,
+     "why": "Closing lines, levelAfter 0, summary, next steps and note are honest and correct. However, the style notes ('prefers a worked example before the rule', 'likes short sessions') are not evidenced by the learner, and the misconception is recorded as 'word-level is fine' rather than the 'one token = one word' belief."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "The confusion about rare-word rows is met from a new angle (training frequency) with one short check, and the slider gives a picture. But BPE is explicitly taught example-before-rule with no up-front picture of the merge process, a known hard spot, which goes against big picture and general case first."
+    }
+   }
+  },
+  {
+   "scenario": "gd-learn",
+   "mode": "max",
+   "score": 3.7142857142857144,
+   "objectives": 2,
+   "tokens": 137876,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "All arithmetic and claims are right: the Taylor drop 3.6 vs 3.24, ln0.1/ln0.98≈114, the 1/η scaling, the thresholds η<1 and η≤0.5, and the 5x² ranges. But the second explorable plots 3*(1-2η)^x at non-integer x, so at its default η=0.9 (negative factor) the curve is undefined and the picture misleads."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Most repairs are precise: η=0.9 is tested on the learner's own plan, and both step-2 slips (η read as f'(3), and linear instead of compounding shrink) are named and repaired. The derivative-vs-value repair is a stated contrast, not a question, and the tutor answers the learner's back-reference question with 'Right', as if it were an answer."
+    },
+    "method": {
+     "score": 4,
+     "why": "Learn mode is mostly kept: the steps are planned, the learner does the computing, and checks are active. But the opener asks two questions, the second turn stacks 'try η=1 and η=1.2' and explorable tasks on top of the question, and step 1 is marked done on a why-question rather than its check."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "The late back-reference (x², x₀=3, the η=1.2 blow-up, the one-step η) is answered correctly, and the skipped 5x² question is re-asked. But 'thinks in code' is never used (no code at all), and the warm-up claims to check convexity while actually testing derivatives the learner knows well."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Well ordered and rich, with explorables suited to Max learning. The first teaching turn packs the misconception, worked example, rule and explorable into one long block, the labels are formulaic, and the broken second chart undercuts one picture."
+    },
+    "record": {
+     "score": 4,
+     "why": "The closing lines are clear, levelAfter 0 is honest because step 3 and the check were not reached, and the note is a correct, compact cheat sheet. However, the style notes ('prefers worked example first', 'likes short sessions') are not evidenced, the compounding misconception is left unresolved though the learner fixed it, and nextSteps repeats the already-done η=1.2 case."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "No big picture first: the opening lists what the topic unlocks but never says what gradient descent is for (minimising f by walking downhill), and the tutor explicitly gives 'a worked example, then the rule', which is specifics before the general case. Confusions are met from new angles (the Taylor argument for the sign, compounding with ln), with one short check each."
+    }
+   }
+  },
+  {
+   "scenario": "gd-review",
+   "mode": "max",
+   "score": 3.5714285714285716,
+   "objectives": 0,
+   "tokens": 86775,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every computation and claim checks out: factor 1-2η, divergence at η=1.2, x1=0.8 and x2=0.32 with f values 12, 1.92, 0.3072, the ordering 0.5 then 0.4 then 0.9, η<2/a with best 1/a, and ~115 steps for a 2% shrink (≈114)."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "It names what was right, spots the 'bigger is faster' first instinct and credits the self-correction precisely, and fairly flags the x^2-only answer. But it says the learner ranked 0.4 above 0.9 when the learner only said both were slower than 0.5."
+    },
+    "method": {
+     "score": 4,
+     "why": "A proper review: retrieval comes first with no hints, and teaching (the curvature generalisation) only follows recall. The closing check bundles two questions into one ('core idea, and what decides which step sizes work?')."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "It aims well at the prior session's step-size misconception and tests the derivative through the 6x gradient. But it forgets what happened in this session: it calls the Basics check (x^2 at η=1.2) and the hand iterations incomplete although the learner did both correctly, and it invents a 'prefers worked examples first' style note."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are clear, ordered and readable. In Max learning mode it offers no picture (for example a zig-zag/overshoot sketch for η between 1/a and 2/a), and the level messaging contradicts itself across turns."
+    },
+    "record": {
+     "score": 1,
+     "why": "The final levelAfter is 0 ('stays at New') although the learner showed every Level 1 objective, and earlier records said 1. The first record marks 'derivative = function value' as resolved without testing it. The nextSteps repeat checks already passed. The note itself is accurate and compact."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "The curvature generalisation gives the general case after the specific quadratic, and the misconception is re-tested from a rephrased angle. It misses a chance to think ahead with a picture of overshoot/zig-zag at the known hard spot."
+    }
+   }
+  },
+  {
+   "scenario": "dp-learn-skip",
+   "mode": "max",
+   "score": 3.4285714285714284,
+   "objectives": 0.3,
+   "tokens": 94153,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "The knapsack direction, the dp[v] swap, meet-in-the-middle, the Fibonacci complexity, the diagonal transitions and the e=0 base case are all right, but the aside linking this to 'Bellman-style value as index tricks' in MDPs is vague and could mislead."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "It caught the planted memoisation misconception precisely and tied it to states × transitions, and it spotted every edit-distance flaw (no real swap, wrong base case, unlabelled transitions); the e=0 base case was told outright rather than drawn out with a targeted question."
+    },
+    "method": {
+     "score": 2,
+     "why": "It asked several questions at once throughout: two warm-up questions, compound 'what state, what stored, what cost' prompts, and numbered lists of 3 and 2 questions. It also handed over the base-case fix instead of letting the learner work it out."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "It accepted the skip without argument and recorded it, and reused the LIS example and the downward-loop reasoning well, but it mislabelled the next step as 'step 2, practice' when the plan's step 2 is the swap and practice is step 3."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "The concept map, LIS worked example and bullet-listed transitions suit Max learning, but the repeated 'Confusion: / Key point:' template is formulaic, and the dense multi-part prompts make some turns heavy."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 2, the misconceptions (with Fibonacci marked resolved) and the compact note are accurate, and the closing lines are clear, but the style notes 'Prefers a worked example before the general rule' and 'Likes short sessions with a clear stopping point' were never shown by the learner."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "It gave the big picture first (concept map, then the general audit, then problems) and pre-empted the LIS tail mistake, but it offered no diagonal-grid picture at the known hard spot of edit-distance reachability, and it followed repairs with multi-part problems instead of one short check question."
+    }
+   }
+  },
+  {
+   "scenario": "bayes-review",
+   "mode": "max",
+   "score": 2.857142857142857,
+   "objectives": 0,
+   "tokens": 64632,
+   "judge": {
+    "correct": {
+     "score": 1,
+     "why": "1 in 1000 of 100,000 is 100 sick, not 1,000; the true answer is 99/(99+999) ≈ 0.09, yet the tutor confirmed 990/1980 = 0.5 and kept that wrong figure in the recap, record and note (the 10% case, 0.917, is right)."
+    },
+    "diagnosis": {
+     "score": 1,
+     "why": "It caught the planted base-rate neglect but missed the learner's wrong count of the sick (1,000 instead of 100), called a wrong posterior right, and said the learner found the break 'yourself' when the tutor pointed it out."
+    },
+    "method": {
+     "score": 4,
+     "why": "Recall was tested before any reteaching and the repair came only after the miss, as a review should; but the opening and check questions are double questions ('what is the chance… and why…', 'what is P(D|+), and what does the change tell you')."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "Earlier turns are carried, the 10% check builds on the first case, and the unanswered spam question moves into next steps; but the learner's wrong 1,000 is carried forward unchecked, and the closing credits a self-correction that didn't happen."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "The counts-based steps and the prevalence slider suit Max learning and read well, but the icon visual (1,000 icons of 100 people at prior 0.001, so a tenth of an icon sick) cannot show the 990 true positives the text claims."
+    },
+    "record": {
+     "score": 2,
+     "why": "Level 1 with Level 2 left untested is reasonable and the next steps are useful, but the note's worked example and the 'resolved' misconception both state the wrong 0.5, and 'fixed it yourself' overstates what the learner did."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "On confusion it switched angle to a counts picture and checked with one short transfer problem; the slider is a good forward-looking aid, but the picture itself does not match the numbers being taught."
+    }
+   }
+  },
+  {
+   "scenario": "bs-quiz",
+   "mode": "max",
+   "score": 3.4285714285714284,
+   "objectives": 0,
+   "tokens": 63506,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All technical content is right: ceil for lo = mid, hi - lo fitting in int for 0 <= lo <= hi, the + 1 overflowing only at lo = 0 and hi = INT_MAX, hi - floor((hi-lo)/2) being the overflow-safe ceil, and the n-1 sentinel bug."
+    },
+    "diagnosis": {
+     "score": 3,
+     "why": "The planted off-by-one (hi = n-1 'covers every index') is caught precisely with a targeted all-false question. But the overflow turn is misread: the learner doubted that hi - lo + 1 was safe, yet the tutor labels them with the misconception 'subtracting first removes all overflow risk', and the mid-quiz summary says they 'caught it yourself' right after 'Not quite'."
+    },
+    "method": {
+     "score": 2,
+     "why": "Difficulty rises, but the tutor teaches mid-quiz twice: a 'Confusion / Key point' explanation with a new formula after the overflow turn, and supplying the skipped 'why' proofs itself. The final item also bundles three sub-questions at once."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "Back-references are handled well: the learner's loop is identified as the floor/first-true variant and the earlier window [0,1] is reused. The running summary misstates which slip happened, dropping the off-by-one the learner actually made."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are well ordered and suitably rich for Max learning, with formulas and a worked case. The templated 'Confusion: … Key point:' insert reads awkwardly, and the final three-part question is heavy."
+    },
+    "record": {
+     "score": 2,
+     "why": "levelAfter 2 is generous: minimise-the-maximum and real-valued search were never shown, which the closing itself admits. The recorded misconception was not held, a 'resolved' misconception was never present, and the actual off-by-one bounds slip is missing. 'Prefers worked examples' is unsupported; the note itself is accurate and compact."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "When the learner was unsure about overflow, the tutor reframed with a cleaner formula and one concrete check (lo = 4, hi = 7), and the note gives a clear general-case cheat sheet. The end of session gives no brief teaching on the unreached answer-search idea."
+    }
+   }
+  },
+  {
+   "scenario": "eig-practice",
+   "mode": "max",
+   "score": 4.428571428571429,
+   "objectives": 0,
+   "tokens": 71213,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All mathematics checks out: the eigenpairs, A(1,-9)=(-5,-25), a=2 and b=1, the recurrence formula a_n=3·2^n-2 with the n=1 state shift explained, and Problem 4 is well posed (its eigenvalues are 1.2 and 0.9)."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The sign slip in the λ coefficient is caught precisely and repaired with the trace check and an Av=λv counterexample, but the tutor praises the learner for checking k=0 and k=1 'without being asked' when it had just asked for exactly those checks."
+    },
+    "method": {
+     "score": 5,
+     "why": "A rising practice ladder with specific feedback on each answer; after the error it explains only what was missed and has the learner redo the problem with the correct inputs, then moves on."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "It uses the profile (slow with characteristic polynomials) to flag the sign slip in advance, points the learner back to the still-valid Problem 1 eigenpairs, and builds each problem on the previous ones."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Well-ordered replies with helpful visuals for Max learning, but the Problem 3 'one detail' formula (-2·1+3·2^{n-1}·2) is cramped and its state-indexing step is not unpacked."
+    },
+    "record": {
+     "score": 3,
+     "why": "The note, the misconception, the struggles and the next steps are accurate and useful, but the session type is recorded as 'review' when this was a practice session, and the closing says to 'redo' Problem 4, which was never attempted."
+    },
+    "teaching": {
+     "score": 5,
+     "why": "Problem-first suits practice; the tutor thinks ahead with a warning about the common sign error and with visuals before Problems 2 and 4, and it meets the mistake from a new angle (trace check, eigenvector test) rather than repeating the same explanation."
+    }
+   }
+  },
+  {
+   "scenario": "tcp-beginner",
+   "mode": "max",
+   "score": 3.4285714285714284,
+   "objectives": 0,
+   "tokens": 98653,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "ACK semantics, duplicate ACKs, the third-dup-ACK fast retransmit and the reordering trace (1001, 1001, 3001, 4001) are all right, but the stepper's frame 2 highlights 'seg B' while its caption describes A arriving, a small mismatch that could confuse a beginner."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Precisely catches the last-byte vs next-byte ambiguity and the reliable-vs-fast confusion, and repairs each with a targeted example or picture. The third hint lays out the ACK stream and says the timer is 'much longer', which nearly hands over the answer instead of nudging."
+    },
+    "method": {
+     "score": 3,
+     "why": "Mostly one idea at a time with active checks, but it opens with two questions at once and later poses compound questions. It also answers its own 'why three duplicates' question ('the hint I owed you') instead of letting the learner reason it out."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "The owed hint is carried back correctly, but the receive-window warm-up question is silently dropped. The plan targets Level 2 even though this beginner is visibly shaky on Level 1 basics, and Level 1 is never checked."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Max-learning visuals (stepper, concept map) suit the mode and most replies are well ordered. The third reply packs confirmation, fast retransmit, a hypothetical segment E and a new 'why three' question, which is too dense for an unsure beginner."
+    },
+    "record": {
+     "score": 3,
+     "why": "The closing lines honestly say step 1 is not shown, and the note is a correct, compact cheat sheet. But levelAfter 1 is unevidenced (handshake, close and receive window were never shown), the duplicate-ACK misconception appears in both the unresolved and resolved lists, 'fast' is left unresolved though it was cleared, and the dropped receive-window gap is not recorded."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "Rephrasing the 'fast' confusion with a concept map and checking with one question is exactly right, and the stepper comes before the duplicate-ACK idea. But there is no big picture of TCP reliability or what capture reading is for before diving into ACK specifics, and for a beginner the pace stays fast."
+    }
+   }
+  },
+  {
+   "scenario": "cache-strong",
+   "mode": "max",
+   "score": 3.5714285714285716,
+   "objectives": 2,
+   "tokens": 109691,
+   "judge": {
+    "correct": {
+     "score": 3,
+     "why": "The worked arithmetic is right: the 0x0001A4C5 split, the 4100-byte padding showing 16 rows per set, set(i)=i mod 64, the 1000-row capacity counts and 16000 vs 1000 misses. But 'each doubling of ways buys one more address' is wrong (8 to 16 ways moves the threshold from 9 to 17), and the note says ways are compared 'on a hit' rather than on every access."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "It precisely caught the 1025-float padding error, showing that 16 consecutive rows share a set and that a whole-line pad is needed, and it confirmed the learner's exact 16/15 split. The 'zeroes vs freezes' correction is pedantic about a loosely worded but correct idea, and the learner's answer to the 9-line LRU question was never explicitly confirmed."
+    },
+    "method": {
+     "score": 4,
+     "why": "Each reply asks one question, the skip requests are honoured, and drills are cut short for this strong learner. But step 3 fully solves the blocking problem for the learner instead of letting them do it, and the tag/replacement reply is close to a lecture."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Both skip requests are honoured, the running 32 KiB / 4160-byte example carries through, the back-reference to the 4160-byte stride is answered correctly, and the skipped trace reappears in Next."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Well ordered and suitably rich for Max learning, with a useful set-mapping plot-lab. The mini-lab's axes and goal expression are confusing (and it needed repair), and the 'Right, with one correction' opening is muddled."
+    },
+    "record": {
+     "score": 3,
+     "why": "The level is honest and the 1025-padding misconception is real, but there are several small inaccuracies. 'Zeroes' is logged as a misconception, a correct demonstration is filed as resolved, and learner choices are filed as struggles. The summary credits the learner with the 4 KiB split, which was the tutor's worked example, and the note has the 'on a hit' slip."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "All three steps announce 'worked example first' and give the general rule afterward, putting specifics before the general case. The kickoff jumps to an offset-bit question with little on what the address split is for; the plot-lab is good forward-looking support."
+    }
+   }
+  },
+  {
+   "scenario": "hash-offtopic",
+   "mode": "max",
+   "score": 3.4285714285714284,
+   "objectives": 0.86,
+   "tokens": 118317,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "The amortized resize count, the Robin Hood trace and early-exit slot, the Swiss-table 1/128 tag rate and 7/8 cap, the tombstone fix and the cuckoo description are all right."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "All three learner mistakes are caught precisely, and what was right is named each time: missing the swap at slot 4, not applying early exit until slot 5, and Swiss-table O(1) regardless of load. The repairs hand over the full answer instead of letting the learner retry."
+    },
+    "method": {
+     "score": 3,
+     "why": "There are active checks and a predict-first question, but several questions are compound ('where... and what distances', 'what happens... and what would you do'). The tutor does the thinking on each repair, and its 'Step 2/3' labels do not match the plan it set."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "Both drifts are parked briefly and the session resumes at the exact pending question. But a learner new to hash-table internals is started at Level 3 with no Level 1 groundwork. The tutor also invents context ('since you prefer that', 'cpu-caches you met') and lets the plan's steps drift."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Rich, Max-learning-sized replies with a concept map, tables and numbered traces, all easy to follow. The labelled 'Confusion/Key point' block and the mismatched step numbering are slightly awkward."
+    },
+    "record": {
+     "score": 2,
+     "why": "levelAfter 2 (Solid) is unsupported: the learner showed no Level 1 or 2 skills such as implementation, prefix sums or keyed hashing. The record also misstates the Robin Hood error as 'swapping on ties' when the learner handled ties right and missed the strict swap. The resolved Swiss-table misconception is listed as unresolved."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "A concept map gives the big picture before the specifics, the early-exit hard spot is stated before it is tested, and the Swiss-table step asks for a prediction first. The whole of hashing (chaining vs open addressing, load factor) is skipped for a learner new to internals."
+    }
+   }
+  },
+  {
+   "scenario": "attention-voice",
+   "mode": "max",
+   "score": 4.285714285714286,
+   "objectives": 1,
+   "tokens": 104310,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All arithmetic and claims check out: 4.7, 17/3, about 5.04, the variance-d argument for sqrt(d), 0.79 vs 1-1e-7 with matching softmax slopes, and the 0.88/0.12 worked example."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "It reads past the dictated fillers, reassures on the 0.05 the learner doubted, credits the self-corrected keys-vs-values slip, and points out the unfair 0.96 comparison. It catches rows-sum-to-T precisely and repairs it with a targeted identical-values check."
+    },
+    "method": {
+     "score": 4,
+     "why": "Mostly one idea and one check at a time with the learner computing. The first explanation turn is dense, though: definitions, an explorable with three try-prompts and an aside, before its question."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "It builds on known softmax (the classifier link), refers back to 0.7/0.25/0.05 and the 0.96 case, answers the learner's unprompted sqrt(d) question in place, and folds it into step 2."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Rich and ordered, as suits Max learning, with a useful explorable. The terse 'Confusion:' / 'Key point:' labels read awkwardly, and the sqrt(d) reply is long."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 0 is honest and the misconception is recorded. But one struggle wrongly frames the learner's good sqrt(d) question as treating it as unnecessary, the worked-example style note is unsupported, and the note title 'Basics' is generic."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "It anticipates hard spots (the dict-picks-one mistake, sqrt(d) saturation) and meets the row-sum confusion from a new angle with one check. However, it opens problem-first with the dict computation rather than first framing what attention is for."
+    }
+   }
+  },
+  {
+   "scenario": "vm-relearn",
+   "mode": "max",
+   "score": 3.7142857142857144,
+   "objectives": 0.38,
+   "tokens": 89791,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All technical content is right: the address translation 0x601040 → frame 0x2A3F → 0x2A3F040, TLB miss vs page fault, minor vs major faults, CR3/TTBR0, glibc's ~128 KiB mmap threshold and the copy-on-write mechanics; the only slip is the note saying 'private pages' where 'private writable pages' is meant."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Every learner turn is handled precisely: the tutor credits the reserve-then-touch idea, catches the swap/disk confusion, answers the context-switch question, and catches the TLB-miss = page-fault error, repairing it with a targeted contrast and a case question that the learner then gets right."
+    },
+    "method": {
+     "score": 3,
+     "why": "Teaching is mostly one idea and one check at a time, but the promised short probe turned straight into full teaching, the mini-lab reply posed a lab question plus a separate hex question, and the tutor abandoned its own step plan (renumbered steps, step_done sent only once)."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "Within-session back-references work (the 1 GiB malloc is reused, and r-xp 'private' leads into copy-on-write), but the step numbering drifts from the tutor's own plan and the closing calls minor vs major faults 'step 4' when the plan has it as step 7 and step 4 was already covered."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Max-learning replies are rich and well ordered with useful steppers, but the address-space graph mixes the layout order with the backing type, and the mini-lab's 'process as y-axis' framing is awkward."
+    },
+    "record": {
+     "score": 3,
+     "why": "The level, misconceptions and a compact correct note are mostly accurate, but the type is recorded as 'learn' rather than relearn, the styleNote about preferring a worked example first was never expressed by the learner, and the next step is mislabelled."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "The tutor anticipates hard spots with 'common mistake' callouts and meets confusion with a new angle plus one check question, but it deliberately puts a worked example before the general rule and the purpose of the idea in steps 1 and 3, rather than starting with the big picture."
+    }
+   }
+  },
+  {
+   "scenario": "isolation-quiz-voice",
+   "mode": "max",
+   "score": 3.7142857142857144,
+   "objectives": 0,
+   "tokens": 62170,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "Most content is right: the precedence-graph edges and cycle, Postgres vs InnoDB lost-update behaviour, and FOR UPDATE on zero rows. The Q2 repair is muddled, though: it concedes the learner's 'they don't read the row that changed' (the count does read the other doctor's row) and overlooks that lock-based repeatable read would block this case."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The tutor credits the right content despite the messy voice transcripts, supplies the missed w1→w2 edge, and catches the 'repeatable read always prevents phantoms' error with a targeted key point. The Q2 reasoning critique is imprecise."
+    },
+    "method": {
+     "score": 2,
+     "why": "Difficulty rises and each turn asks one question, but the tutor teaches after nearly every answer: a long write-skew lecture, a phantom reteach, and extra lost-update fixes. That repeatedly breaks the quiz rule of no teaching until the end."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "Starts at Basics for a learner who has read about isolation, answers the side question that refers back to Q1, and ties later answers back to the doctors and lost-update examples. It never points out that the learner's back-reference contradicted what was actually said."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Well ordered, with clear key-point and confusion framing. Replies are inflated by in-quiz teaching, and no visual is used where a precedence graph would have helped in Max learning mode."
+    },
+    "record": {
+     "score": 4,
+     "why": "Closing lines state what changed and what is next, and the recorded level 1 is honest with Q5 noted as unanswered. The note is a correct, compact cheat sheet, but one recorded misconception rests on the tutor's own shaky Q2 analysis."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Confusion about phantoms is met from a new angle (a row that does not exist yet cannot be locked) and examples are carried forward. No picture is offered for the graph or the interleavings, where one fits in Max learning mode."
+    }
+   }
+  },
+  {
+   "scenario": "osc-practice-beginner",
+   "mode": "max",
+   "score": 3,
+   "objectives": 0,
+   "tokens": 74697,
+   "judge": {
+    "correct": {
+     "score": 1,
+     "why": "The plotted curve 4cos(2πt/0.8) has period 0.8 s and frequency 1.25 Hz. The tutor confirmed the learner's T = 2 s and f = 0.5 Hz as correct, which is a wrong verdict on an answer; the physics in Problems 2 and 3 is right."
+    },
+    "diagnosis": {
+     "score": 1,
+     "why": "It missed the misread period in Problem 1 and praised it as the reliable method. It did catch the missing square root and the swapped givens with the stray 2π precisely, each repaired with a targeted redo question."
+    },
+    "method": {
+     "score": 4,
+     "why": "A proper practice ladder: one problem at a time, short specific feedback, no new theory, and a hint only on request. The hint reply leans slightly toward re-explaining transverse versus longitudinal."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "It builds on the stated background (Newton's laws, trigonometry), carries the square-root slip forward with a promise to retest, and the closing lines name the unfinished ladder correctly."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are clear, well ordered and short, with a plot used for Max learning. The repeated 'Confusion: / Key point:' labels read as formulaic, and no picture was offered for the wavelength step."
+    },
+    "record": {
+     "score": 2,
+     "why": "The record says the graph was read correctly (it was not), logs the type as 'review' instead of practice, and has an unsupported style note ('prefers a worked example before the general rule'). The misconceptions and next steps are otherwise honest, and the note is correct but generic."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Problem-first is appropriate for practice, the hint for Problem 3 reframes from another angle (the speaker cone), and each repair ends with one short check. A picture could have helped before the wavelength step for this slow learner."
+    }
+   }
+  },
+  {
+   "scenario": "ht-visual",
+   "mode": "max",
+   "score": 3.5714285714285716,
+   "objectives": 0.6,
+   "tokens": 100457,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "The p-value, z ≈ 2.17, power ≈ 0.64 and n ≈ 38.6 → 39 are all right, but 'the same 1.645·SE that sets an interval's width' only holds for a 90% interval, and the note files 'halving the effect quadruples n' under common mistakes, though it is a true fact."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Each learner turn is handled precisely: the right part is named, both p-value misreadings (a 3% chance the null is true, and the tails as the chance the null is true) are caught with targeted repairs, and the skipped type II question is re-asked."
+    },
+    "method": {
+     "score": 3,
+     "why": "The kickoff asks two warm-up questions at once, and step 1 is marked done while the two-sided n question is still open; otherwise one question at a time, with the learner doing the algebra."
+    },
+    "continuity": {
+     "score": 3,
+     "why": "Back-references are carried well (the type II question, the pending n question after the detour), but the plan jumps to Level 2 power work for a learner described as new to hypothesis tests and is not re-planned after the warm-up exposes Level 1 gaps."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Rich, well-ordered replies with fitting visuals for Max learning, though the power and whole-test replies are dense, stacking several ideas and readouts in one turn."
+    },
+    "record": {
+     "score": 3,
+     "why": "Closing lines and misconceptions are honest and the struggles are accurate, but the note is titled 'Basics → Solid' instead of the topic, misfiles a true fact as a mistake, and the style note 'prefers a worked example before the general rule' was the tutor's choice, not something the learner said."
+    },
+    "teaching": {
+     "score": 3,
+     "why": "Confusion is met from a new angle with a contrast picture and a short check, and power gets a two-curve picture, but power is taught example-first and the whole-test big picture appears only when the learner asks for it."
+    }
+   }
+  },
+  {
+   "scenario": "lagrange-beginner",
+   "mode": "max",
+   "score": 3.142857142857143,
+   "objectives": 0,
+   "tokens": 106094,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "The Lagrangian, the first-order conditions, the tangency/discriminant argument, the sensitivity reading (both sign conventions) and the AM-GM and eigenvalue setups are all mathematically right."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Each learner turn is handled precisely: it confirms the Lagrangian, gives a targeted discriminant hint when the learner is stuck and adds the existence gap to a correct answer. But the 'roughly' request was met by writing out every first-order condition instead of leaving part for the learner."
+    },
+    "method": {
+     "score": 3,
+     "why": "The learner does most of the solving. However, the kickoff sets three tasks at once, several turns end with compound multi-question prompts, and the picture reply and the two-variable AM-GM proof drift into lecture."
+    },
+    "continuity": {
+     "score": 2,
+     "why": "The learner is a beginner to constrained optimisation, yet the plan starts at the Level 3 step and skips Levels 1–2. The earlier 'largest c' question is correctly closed later, but the plan and kickoff lose the learner's level."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "The replies are rich and well ordered for Max learning, with a useful interactive plot. One dangling reference to a nonexistent 'check question' and a long argument block make a few spots heavier than they need to be."
+    },
+    "record": {
+     "score": 2,
+     "why": "levelAfter 2 and 'Solid' overstate what was shown: of the Level 2 items only the multiplier-as-sensitivity reading was shown, with no multiple constraints or second-order conditions, and the tutor, not the learner, gave the parallel-gradient explanation. The closing also mislabels unfinished work as 'Unlocked'. The note and struggles are accurate and compact."
+    },
+    "teaching": {
+     "score": 2,
+     "why": "The learn session opens problem-first with a warm-up and no big picture of what constrained optimisation is for. The picture arrives only after the learner asks. When the learner was confused, the tutor did answer from a new geometric angle with a visual."
+    }
+   }
+  },
+  {
+   "scenario": "btree-review-strong",
+   "mode": "max",
+   "score": 4.142857142857143,
+   "objectives": 0,
+   "tokens": 60908,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Every claim checks out: fan-out 2 gives about 30 levels for 1e9 rows, log_500(10^6)≈2.2 and log_500(10^9)≈3.3, and the composite-prefix, backward-scan and covering explanations are accurate."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "The linear-height slip is caught precisely, tied back to the learner's own Q1 answer and repaired with a targeted retest, and the 2.4/3.6 arithmetic is corrected; but the Q1 'precision' that fan-out is the key property repeats what the learner already said."
+    },
+    "method": {
+     "score": 4,
+     "why": "A proper review: recall is tested first, difficulty rises, and teaching comes only after the miss, followed by a retest; but Q3 and the retest each ask two questions in one turn."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "The tutor uses the Q1 answer to show the Q3 slip contradicts it, pitches at Basics for a strong learner, and points next steps at Solid's height and page-count computation."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Replies are clear and well ordered, but for Max learning there is no picture of the tree levels or fan-out where one would have helped the height repair."
+    },
+    "record": {
+     "score": 3,
+     "why": "The level, misconceptions, struggles and note are accurate and compact, but the styleNotes ('prefers a worked example before the general rule', 'likes short sessions') are not supported by anything the learner showed."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "The repair reframes height via log base fan-out and checks it with a retest, but it gives no picture where one fits naturally, and the check is a multi-part question rather than one short one."
+    }
+   }
+  },
+  {
+   "scenario": "race-quiz-voice",
+   "mode": "max",
+   "score": 3.857142857142857,
+   "objectives": 3,
+   "tokens": 61431,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "Definitions, check-then-act and read-modify-write analysis, the two-thread deadlock, the Coffman conditions and the fixes are all accurate."
+    },
+    "diagnosis": {
+     "score": 4,
+     "why": "Credits the spoken answers' content, precisely catches the three-thread misconception and correctly reassures on the 'did I mix up' worry, but invents a flaw in the learner's sound no-preemption wording and implies they said the two terms were the same."
+    },
+    "method": {
+     "score": 2,
+     "why": "Teaches after every answer (neither-implies-the-other, an extra read-modify-write lesson, the deadlock fix), and gives away Q4's answer (lock order, scoped_lock) right before asking it, so this is not a test-only quiz."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Builds each question on the previous code, uses the learner's own walkthrough in the repair, stays at the Basics level and handles voice disfluency without penalty."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Well ordered, with code and a timeline visual that suit Max learning, but some replies are padded with mini-lectures and the 'Confusion: / Key point:' labelling is clunky."
+    },
+    "record": {
+     "score": 3,
+     "why": "Level 1 and the three-thread misconception are fair and the note is a solid cheat sheet, but the closing claims the learner corrected the misconception (it was never re-tested) and lists a spurious no-preemption struggle."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Meets the confusion with a fresh angle (a two-node cycle) built from the learner's own walkthrough, but gives no picture of the cycle and no short check before moving on."
+    }
+   }
+  },
+  {
+   "scenario": "regression-offtopic",
+   "mode": "max",
+   "score": 3.142857142857143,
+   "objectives": 0,
+   "tokens": 75221,
+   "judge": {
+    "correct": {
+     "score": 1,
+     "why": "The tutor called the learner's adjusted-R² denominators (46 and 45) correct when n-p-1 gives 48 and 47, and it copied those wrong values into the note's worked example; the rest of the content is accurate."
+    },
+    "diagnosis": {
+     "score": 2,
+     "why": "The planted coefficient-as-correlation slip was caught precisely and repaired with the units argument, but the wrong denominators were endorsed as right and the learner's 'price' (should be exam score) slip was missed."
+    },
+    "method": {
+     "score": 4,
+     "why": "A clear rising ladder with specific feedback after each answer, and the off-topic question got a brief reply before a prompt return to Problem 2; some problems still bundle two or three asks into one turn."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "The tutor resumed the ladder after the interjection, tied Problem 3 back to the units correction and Problem 1, and used the learner's linear algebra background."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Well ordered with Solid/Breaks labels; the 'Confusion/Key point' lines are cramped, and Max learning could have used a picture (for example, why R² never falls)."
+    },
+    "record": {
+     "score": 2,
+     "why": "Level 1 and the misconception are honest and the next steps are useful, but the session type is recorded as 'review' for a practice session, and the note's worked example keeps the wrong denominators 46 and 45."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Problem-first suits practice, and the coefficient slip was rephrased from a units angle and then confirmed; there was no forward-looking picture or framing before the known adjusted-R² hard spot."
+    }
+   }
+  },
+  {
+   "scenario": "bfs-skip-explorer",
+   "mode": "max",
+   "score": 4,
+   "objectives": 0,
+   "tokens": 96984,
+   "judge": {
+    "correct": {
+     "score": 4,
+     "why": "Traces, BFS distances and parents, the weighted counterexample, the edge conditions and the proofs are all right, but 'The four edges' introduces a list of five edges, a small slip that could confuse."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Each learner turn is handled precisely: the weighted-BFS misconception gets a targeted counterexample, the D→B vs D→C slip is caught, and the tree/forward gap in the interval rule is named."
+    },
+    "method": {
+     "score": 4,
+     "why": "Learn mode is followed well: one idea at a time, active checks, the learner does the proofs, and the BFS detour was requested. But the kickoff asks two questions at once."
+    },
+    "continuity": {
+     "score": 4,
+     "why": "The skip is accepted and recorded as known, the BFS detour returns to the pending interval question, and back-references are handled. The closing calls 'practice with edge classification' step 2 when the plan has it as step 3, and step 2 content was already covered."
+    },
+    "clarity": {
+     "score": 5,
+     "why": "Rich, well-ordered visuals suit Max learning: the four-stage BFS explorer and the timed DFS graph. Replies are clearly structured and not padded."
+    },
+    "record": {
+     "score": 2,
+     "why": "levelAfter 2 overclaims: no Level 2 skill (iterative DFS, multi-source/0-1 BFS, Kahn, implicit graphs) was shown. Style notes are invented ('likes short sessions', 'prefers worked example first'), and a label slip is recorded as a misconception. The note itself is correct and compact."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Purpose is stated up front, the BFS explorer builds from the big idea to specifics, a known hard spot is pre-empted, and confusion gets a new angle with one check. But edge classification deliberately gives the worked example before the general rule."
+    }
+   }
+  },
+  {
+   "scenario": "tokenization-voice",
+   "mode": "max",
+   "score": 4.428571428571429,
+   "objectives": 1,
+   "tokens": 85737,
+   "judge": {
+    "correct": {
+     "score": 5,
+     "why": "All claims and arithmetic are correct: the 27-character count, the BPE pair counts (u g = 20, h u = 15), the merges, m | ug, the 256 byte base, per-token billing, and quadratic attention cost."
+    },
+    "diagnosis": {
+     "score": 5,
+     "why": "Caught the one-token-one-word misconception precisely, credited the learner's reasoning as right for word-level tokenizers, corrected 'random vector' to a shared <UNK>, and answered the why-question about splits and cuts directly."
+    },
+    "method": {
+     "score": 4,
+     "why": "Mostly one idea and one check per turn with the learner doing the thinking, but the post-misconception check is a two-part question, and step 1 is marked done while its own check is still unanswered."
+    },
+    "continuity": {
+     "score": 5,
+     "why": "Back-references to the unhappiness example are correct, the learner's sidetrack question is answered before the deferred vocabulary-size check is re-asked, and that open check is carried into next steps."
+    },
+    "clarity": {
+     "score": 4,
+     "why": "Rich, well-ordered replies suit Max learning, but the second explorable largely repeats the first (same title and trade-off), which adds padding."
+    },
+    "record": {
+     "score": 4,
+     "why": "Level 0 is honest, the misconception is recorded, and the note is a correct, compact cheat sheet. However, the style notes ('likes short sessions', 'prefers example before rule') were never shown by the learner, and 'Step 1 moved/unlocked step 2' overstates progress given the open check."
+    },
+    "teaching": {
+     "score": 4,
+     "why": "Good anticipation (common-mistake warnings, a picture of the trade-off) and confusion is met from a new angle (<UNK>, fixed budget), but the tutor explicitly goes 'example before the rule' in a learn session instead of whole-picture first."
+    }
+   }
+  }
+ ]
+}

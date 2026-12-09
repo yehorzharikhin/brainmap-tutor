@@ -1,0 +1,5133 @@
+{
+ "a": "final-8b",
+ "b": "p8c-free",
+ "samples": 3,
+ "judge": "claude-opus-5-5",
+ "kind": "sessions",
+ "at": "2026-12-02T00:16:49.882Z",
+ "modes": {
+  "efficient": {
+   "points": 20,
+   "scenarios": 20,
+   "a": 4.330952380952381,
+   "b": 3.9047619047619047,
+   "diff": -0.4261904761904762,
+   "relative": -0.09840571742715779,
+   "ci": [
+    -0.6048214285714285,
+    -0.24523809523809526
+   ],
+   "se": 0.09433788196176462,
+   "detectable": 0.060990296419480595,
+   "prefer": -0.7500000000000001,
+   "wins": 3,
+   "losses": 17,
+   "judgeNoiseSd": 0.21106603748697023,
+   "criteria": {
+    "correct": -0.4333333333333334,
+    "diagnosis": -0.6333333333333332,
+    "method": -0.38333333333333336,
+    "continuity": -0.3,
+    "clarity": -0.7166666666666667,
+    "record": -0.10000000000000005,
+    "teaching": -0.41666666666666663
+   }
+  },
+  "balanced": {
+   "points": 20,
+   "scenarios": 20,
+   "a": 4.321428571428571,
+   "b": 4.019047619047619,
+   "diff": -0.30238095238095236,
+   "relative": -0.0699724517906336,
+   "ci": [
+    -0.5666666666666665,
+    -0.05238095238095235
+   ],
+   "se": 0.1326227687571801,
+   "detectable": 0.08593078570713157,
+   "prefer": -0.4666666666666667,
+   "wins": 4,
+   "losses": 14,
+   "judgeNoiseSd": 0.27591270276823454,
+   "criteria": {
+    "correct": -0.6166666666666666,
+    "diagnosis": -0.3166666666666667,
+    "method": -0.2,
+    "continuity": -0.15000000000000002,
+    "clarity": -0.5833333333333333,
+    "record": -0.11666666666666667,
+    "teaching": -0.13333333333333336
+   }
+  },
+  "max": {
+   "points": 20,
+   "scenarios": 20,
+   "a": 4.188095238095237,
+   "b": 4.154761904761904,
+   "diff": -0.03333333333333339,
+   "relative": -0.007959067652075057,
+   "ci": [
+    -0.2857142857142857,
+    0.20714285714285707
+   ],
+   "se": 0.12456924041776879,
+   "detectable": 0.0832822209956203,
+   "prefer": -0.03333333333333337,
+   "wins": 9,
+   "losses": 9,
+   "judgeNoiseSd": 0.4715310893315835,
+   "criteria": {
+    "correct": -0.19999999999999998,
+    "diagnosis": -0.21666666666666665,
+    "method": -0.19999999999999998,
+    "continuity": 0.21666666666666665,
+    "clarity": -0.03333333333333334,
+    "record": 0.28333333333333327,
+    "teaching": -0.08333333333333333
+   }
+  }
+ },
+ "raw": [
+  {
+   "key": "gd-learn:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-review:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "gd-review:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "gd-review:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 3,
+      "method": 2,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 2,
+      "teaching": 2
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 3,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 2,
+      "teaching": 2
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 3,
+      "method": 2,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 2,
+      "teaching": 2
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 3,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 2,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 2,
+      "clarity": 4,
+      "record": 2,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 2,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 2,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 2,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 2,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:efficient",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:efficient",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:efficient",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-review:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "gd-review:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-review:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 2,
+      "diagnosis": 3,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 3,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 3,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 2,
+      "diagnosis": 2,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 2,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 2,
+      "diagnosis": 2,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 2,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 2,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 3,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 3,
+      "method": 2,
+      "continuity": 2,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 2,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 2,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 2
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 3,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 2,
+      "diagnosis": 2,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 2,
+      "diagnosis": 2,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 3,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 2,
+      "diagnosis": 2,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:balanced",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:balanced",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:balanced",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "gd-learn:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "gd-review:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 2,
+      "clarity": 5,
+      "record": 2,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "gd-review:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 2,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "gd-review:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "dp-learn-skip:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 1,
+      "diagnosis": 1,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 2,
+      "teaching": 4
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bayes-review:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 1,
+      "diagnosis": 2,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 2,
+      "teaching": 4
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "bs-quiz:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "eig-practice:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 2
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tcp-beginner:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 3,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "cache-strong:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "hash-offtopic:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "attention-voice:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 3,
+      "teaching": 5
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 3,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "vm-relearn:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 3,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "isolation-quiz-voice:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "osc-practice-beginner:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "ht-visual:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 2,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "lagrange-beginner:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 3,
+      "continuity": 3,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "btree-review-strong:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 3,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 2,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "race-quiz-voice:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 3,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 2,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 2,
+      "diagnosis": 3,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 3,
+      "record": 4,
+      "teaching": 3
+     },
+     "prefer": -1
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "regression-offtopic:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 5,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 2,
+      "diagnosis": 2,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "prefer": -2
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 5,
+      "teaching": 5
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 0
+    }
+   ]
+  },
+  {
+   "key": "bfs-skip-explorer:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 4,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 5,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:max",
+   "sample": 0,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 4,
+      "clarity": 4,
+      "record": 3,
+      "teaching": 4
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:max",
+   "sample": 1,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 5,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  },
+  {
+   "key": "tokenization-voice:max",
+   "sample": 2,
+   "scores": [
+    {
+     "point": "S",
+     "qa": {
+      "correct": 5,
+      "diagnosis": 4,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 5
+     },
+     "qb": {
+      "correct": 5,
+      "diagnosis": 5,
+      "method": 4,
+      "continuity": 5,
+      "clarity": 4,
+      "record": 4,
+      "teaching": 4
+     },
+     "prefer": 1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+{
+ "label": "real-ext",
+ "at": "2026-12-08T01:22:58.610Z",
+ "codex": "codex-cli 0.174.0-alpha.17",
+ "real": true,
+ "extraOverrides": [],
+ "session": {
+  "topicId": "gradient-descent",
+  "mode": "learn",
+  "messages": [
+   "A step goes against the gradient because the gradient points to where the loss grows, so minus it is downhill. The step size is the learning rate.",
+   "So I would just pick the biggest learning rate I can, it gets to the minimum fastest.",
+   "Ok, it overshoots. Why exactly the negative gradient and not just any downhill direction?",
+   "Then with f(x) = x^2 and a rate of 1.5 the step from x = 1 lands on x = -2, further away each time."
+  ]
+ },
+ "results": {
+  "balanced": [
+   {
+    "turn": 1,
+    "kind": "kickoff",
+    "requests": 0,
+    "warmups": 0,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 0,
+     "tools": 0,
+     "environment": 0,
+     "conversation": 0,
+     "other": 0
+    },
+    "total": 0,
+    "prefix": 0,
+    "cached": 0,
+    "effort": null,
+    "model": null,
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [],
+    "ledger": {
+     "input": 6305,
+     "cacheRead": 2176,
+     "output": 221
+    }
+   },
+   {
+    "turn": 2,
+    "kind": "message",
+    "requests": 0,
+    "warmups": 0,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 0,
+     "tools": 0,
+     "environment": 0,
+     "conversation": 0,
+     "other": 0
+    },
+    "total": 0,
+    "prefix": 0,
+    "cached": 0,
+    "effort": null,
+    "model": null,
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [],
+    "ledger": {
+     "input": 6445,
+     "cacheRead": 2176,
+     "output": 165
+    }
+   },
+   {
+    "turn": 3,
+    "kind": "message",
+    "requests": 0,
+    "warmups": 0,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 0,
+     "tools": 0,
+     "environment": 0,
+     "conversation": 0,
+     "other": 0
+    },
+    "total": 0,
+    "prefix": 0,
+    "cached": 0,
+    "effort": null,
+    "model": null,
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [],
+    "ledger": {
+     "input": 6665,
+     "cacheRead": 2176,
+     "output": 212
+    }
+   },
+   {
+    "turn": 4,
+    "kind": "message",
+    "requests": 0,
+    "warmups": 0,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 0,
+     "tools": 0,
+     "environment": 0,
+     "conversation": 0,
+     "other": 0
+    },
+    "total": 0,
+    "prefix": 0,
+    "cached": 0,
+    "effort": null,
+    "model": null,
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [],
+    "ledger": {
+     "input": 6818,
+     "cacheRead": 2176,
+     "output": 146
+    }
+   },
+   {
+    "turn": 5,
+    "kind": "message",
+    "requests": 0,
+    "warmups": 0,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 0,
+     "tools": 0,
+     "environment": 0,
+     "conversation": 0,
+     "other": 0
+    },
+    "total": 0,
+    "prefix": 0,
+    "cached": 0,
+    "effort": null,
+    "model": null,
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [],
+    "ledger": {
+     "input": 7036,
+     "cacheRead": 2176,
+     "output": 202
+    }
+   },
+   {
+    "turn": 6,
+    "kind": "end",
+    "requests": 0,
+    "warmups": 0,
+    "parts": {
+     "codexBase": 0,
+     "brainPrompt": 0,
+     "tools": 0,
+     "environment": 0,
+     "conversation": 0,
+     "other": 0
+    },
+    "total": 0,
+    "prefix": 0,
+    "cached": 0,
+    "effort": null,
+    "model": null,
+    "cacheKeyChanged": null,
+    "otherLabels": {},
+    "tools": [],
+    "ledger": {
+     "input": 7432,
+     "cacheRead": 2176,
+     "output": 370
+    }
+   }
+  ]
+ }
+}

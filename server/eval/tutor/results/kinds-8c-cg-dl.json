@@ -1,0 +1,122 @@
+[
+ {
+  "kind": "computation-graph",
+  "topicId": "gradient-descent",
+  "ask": "Can you show me how backpropagation computes the gradient for a single neuron, as a graph I can step through?",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "computation-graph"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"computation-graph\",\"title\":\"One neuron: loss = (sigmoid(w*x+b) - t)^2\",\"params\":[{\"id\":\"w\",\"min\":-3,\"max\":3,\"value\":0.5},{\"id\":\"x\",\"min\":-3,\"max\":3,\"value\":2},{\"id\":\"b\",\"min\":-3,\"max\":3,\"value\":-1},{\"id\":\"t\",\"min\":0,\"max\":1,\"value\":1}],\"nodes\":[{\"id\":\"w\",\"op\":\"input\",\"param\":\"w\"},{\"id\":\"x\",\"op\":\"input\",\"param\":\"x\"},{\"id\":\"b\",\"op\":\"input\",\"param\":\"b\"},{\"id\":\"t\",\"op\":\"input\",\"param\":\"t\"},{\"id\":\"p\",\"op\":\"mul\",\"of\":[\"w\",\"x\"]},{\"id\":\"s\",\"op\":\"add\",\"of\":[\"p\",\"b\"]},{\"id\":\"a\",\"op\":\"sigmoid\",\"of\":[\"s\"]},{\"id\":\"e\",\"op\":\"sub\",\"of\":[\"a\",\"t\"]},{\"id\":\"L\",\"op\":\"square\",\"of\":[\"e\"]}],\"output\":\"L\",\"notes\":{\"p\":\"weight times input\",\"a\":\"the neuron's output\",\"L\":\"the loss we want to shrink\"},\"try\":[\"Step backward: at the multiply gate, why does the gradient for w involve x?\",\"Set t = 1 and make w*x+b large. What happens to the gradient on w, and why?\"]}"
+  ]
+ },
+ {
+  "kind": "computation-graph",
+  "topicId": "gradient-descent",
+  "ask": "Can you show me how backpropagation computes the gradient for a single neuron, as a graph I can step through?",
+  "mode": "balanced",
+  "visuals": 1,
+  "kinds": [
+   "computation-graph"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"computation-graph\",\"title\":\"One neuron: loss = (sigmoid(w*x + b) - t)^2\",\"params\":[{\"id\":\"w\",\"min\":-3,\"max\":3,\"value\":0.5},{\"id\":\"x\",\"min\":-3,\"max\":3,\"value\":2},{\"id\":\"b\",\"min\":-3,\"max\":3,\"value\":-0.5},{\"id\":\"t\",\"min\":0,\"max\":1,\"value\":1}],\"nodes\":[{\"id\":\"w\",\"op\":\"input\",\"param\":\"w\"},{\"id\":\"x\",\"op\":\"input\",\"param\":\"x\"},{\"id\":\"b\",\"op\":\"input\",\"param\":\"b\"},{\"id\":\"t\",\"op\":\"input\",\"param\":\"t\"},{\"id\":\"p\",\"op\":\"mul\",\"of\":[\"w\",\"x\"]},{\"id\":\"z\",\"op\":\"add\",\"of\":[\"p\",\"b\"]},{\"id\":\"a\",\"op\":\"sigmoid\",\"of\":[\"z\"]},{\"id\":\"d\",\"op\":\"sub\",\"of\":[\"a\",\"t\"]},{\"id\":\"L\",\"op\":\"square\",\"of\":[\"d\"]}],\"output\":\"L\",\"notes\":{\"p\":\"weight times input\",\"a\":\"the neuron's output\",\"L\":\"the loss we want to shrink\"},\"try\":[\"Step forward, then backward. What sign does the gradient at w have?\",\"Set t to 0 and look again: does the sign flip?\"]}"
+  ]
+ },
+ {
+  "kind": "computation-graph",
+  "topicId": "attention-mechanism",
+  "ask": "Show me the chain rule through a small calculation, as a circuit with values going forward and gradients coming back.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "computation-graph"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"computation-graph\",\"title\":\"Chain rule on f = (x + y) * z\",\"params\":[{\"id\":\"x\",\"min\":-3,\"max\":3,\"value\":-2},{\"id\":\"y\",\"min\":-3,\"max\":6,\"value\":5},{\"id\":\"z\",\"min\":-5,\"max\":3,\"value\":-4}],\"nodes\":[{\"id\":\"x\",\"op\":\"input\",\"param\":\"x\"},{\"id\":\"y\",\"op\":\"input\",\"param\":\"y\"},{\"id\":\"z\",\"op\":\"input\",\"param\":\"z\"},{\"id\":\"q\",\"op\":\"add\",\"of\":[\"x\",\"y\"]},{\"id\":\"f\",\"op\":\"mul\",\"of\":[\"q\",\"z\"]}],\"output\":\"f\",\"notes\":{\"q\":\"Intermediate value: the sum of x and y\"},\"try\":[\"Step forward, then back. Which input has the biggest gradient, and why?\",\"Change z. Which gradients change, and which stay the same?\"]}"
+  ]
+ },
+ {
+  "kind": "computation-graph",
+  "topicId": "attention-mechanism",
+  "ask": "Show me the chain rule through a small calculation, as a circuit with values going forward and gradients coming back.",
+  "mode": "balanced",
+  "visuals": 1,
+  "kinds": [
+   "computation-graph"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"computation-graph\",\"title\":\"Chain rule as a circuit: f = (x + y) · z\",\"params\":[{\"id\":\"x\",\"min\":-3,\"max\":3,\"value\":-2},{\"id\":\"y\",\"min\":-3,\"max\":6,\"value\":5},{\"id\":\"z\",\"min\":-5,\"max\":3,\"value\":-4}],\"nodes\":[{\"id\":\"x\",\"op\":\"input\",\"param\":\"x\"},{\"id\":\"y\",\"op\":\"input\",\"param\":\"y\"},{\"id\":\"z\",\"op\":\"input\",\"param\":\"z\"},{\"id\":\"q\",\"op\":\"add\",\"of\":[\"x\",\"y\"]},{\"id\":\"f\",\"op\":\"mul\",\"of\":[\"q\",\"z\"]}],\"output\":\"f\",\"notes\":{\"q\":\"q = x + y\",\"f\":\"f = q · z\"},\"try\":[\"Step forward, then back. At the multiply gate, which input's value becomes the gradient of the other?\",\"Step back through the add gate: what does it do to the gradient it receives?\",\"Change z and watch how the gradient reaching x changes.\"]}"
+  ]
+ },
+ {
+  "kind": "distribution-lab",
+  "topicId": "hypothesis-testing",
+  "ask": "Show me the central limit theorem: let me draw samples and watch the means.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "distribution-lab"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"distribution-lab\",\"title\":\"Means of skewed draws\",\"mode\":\"clt\",\"dist\":{\"type\":\"exponential\",\"rate\":1},\"params\":[{\"id\":\"n\",\"label\":\"n\",\"min\":1,\"max\":30,\"step\":1,\"value\":1}],\"n\":\"n\",\"try\":[\"Start at n = 1 and draw many samples: the histogram copies the skewed source.\",\"Raise n to 5, then 30. Note where the histogram is centred and how wide it is.\",\"Goal: find the smallest n where the histogram looks bell-shaped to you.\"]}"
+  ]
+ },
+ {
+  "kind": "distribution-lab",
+  "topicId": "hypothesis-testing",
+  "ask": "Show me the central limit theorem: let me draw samples and watch the means.",
+  "mode": "balanced",
+  "visuals": 1,
+  "kinds": [
+   "distribution-lab"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"distribution-lab\",\"title\":\"Sample means of a skewed distribution\",\"mode\":\"clt\",\"dist\":{\"type\":\"exponential\",\"rate\":1},\"params\":[{\"id\":\"n\",\"label\":\"n\",\"min\":1,\"max\":30,\"step\":1,\"value\":1}],\"n\":\"n\",\"try\":[\"Set n=1 and draw: the means look as skewed as the raw data.\",\"Raise n to 5, then 30: how does the shape change, and how does the width change?\",\"Predict before sliding: if you quadruple n, what happens to the spread of the means?\"]}"
+  ]
+ },
+ {
+  "kind": "distribution-lab",
+  "topicId": "conditional-probability-bayes",
+  "ask": "Show me a test with a 1% base rate as a picture of 1000 people: how many positives really have it?",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "distribution-lab"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"distribution-lab\",\"title\":\"1000 people, 1% base rate\",\"mode\":\"icons\",\"icons\":{\"total\":1000,\"prior\":0.01,\"hit\":0.9,\"falseAlarm\":0.1,\"labels\":[\"has it\",\"tests positive\"]},\"caption\":\"Count the positives, then count how many of them have it.\",\"try\":[\"Read off how many positives there are in total and how many of them truly have it.\",\"Before moving anything, guess what happens to that share if the base rate rises to 10%.\"]}"
+  ]
+ },
+ {
+  "kind": "distribution-lab",
+  "topicId": "conditional-probability-bayes",
+  "ask": "Show me a test with a 1% base rate as a picture of 1000 people: how many positives really have it?",
+  "mode": "balanced",
+  "visuals": 1,
+  "kinds": [
+   "distribution-lab"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"distribution-lab\",\"title\":\"1000 people, 1% base rate\",\"mode\":\"icons\",\"icons\":{\"total\":1000,\"prior\":0.01,\"hit\":0.9,\"falseAlarm\":0.09,\"labels\":[\"has it\",\"tests positive\"]},\"caption\":\"Sensitivity 90%, false-alarm rate 9%.\",\"try\":[\"Raise the base rate and watch how the share of real cases among positives changes.\"]}"
+  ]
+ }
+]

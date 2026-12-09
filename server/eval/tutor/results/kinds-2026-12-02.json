@@ -1,0 +1,92 @@
+[
+ {
+  "kind": "transform",
+  "topicId": "eigenvalues-eigenvectors",
+  "ask": "Can you show me what this matrix does to the plane, and which directions stay put?",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "transform"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"transform\",\"title\":\"From A (k=0) to B (k=1)\",\"params\":[{\"id\":\"k\",\"min\":0,\"max\":2,\"step\":0.1,\"value\":1}],\"matrix\":[[2,\"k\"],[0,2]],\"show\":{\"basis\":true,\"square\":true,\"eigen\":true,\"det\":true},\"vectors\":[{\"x\":1,\"y\":1,\"label\":\"v\"},{\"x\":1,\"y\":0,\"label\":\"e1\"}],\"caption\":\"The unit square is scaled by 2 and, for k above 0, sheared.\",\"try\":[\"Set k=0. Which vectors stay on their own line?\",\"Set k=1. How many distinct directions stay put now?\",\"Compare the determinant at k=0 and k=1.\"]}"
+  ]
+ },
+ {
+  "kind": "transform",
+  "topicId": "vectors-matrices",
+  "ask": "Show me a rotation matrix acting on the grid, and what the determinant means as area.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "transform"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"transform\",\"title\":\"Rotation, then stretching the first column\",\"params\":[{\"id\":\"a\",\"label\":\"Angle\",\"min\":0,\"max\":3.14,\"step\":0.05,\"value\":0.8,\"unit\":\"rad\"},{\"id\":\"s\",\"label\":\"Stretch s\",\"min\":-2,\"max\":2,\"step\":0.1,\"value\":1}],\"matrix\":[[\"s*cos(a)\",\"-sin(a)\"],[\"s*sin(a)\",\"cos(a)\"]],\"show\":{\"basis\":true,\"square\":true,\"det\":true},\"vectors\":[{\"x\":1,\"y\":1,\"label\":\"v\"}],\"interp\":\"rotate\",\"try\":[\"Keep s = 1 and change the angle: does the unit square's area change?\",\"Set the angle to 0 and slide s from 1 down to 0, then to negative values: what happens to the square and the determinant?\"]}"
+  ]
+ },
+ {
+  "kind": "matrix-view",
+  "topicId": "attention-mechanism",
+  "ask": "Show me the attention weights as a matrix: the scores, then the softmax by row.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "matrix-view"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"matrix-view\",\"title\":\"Scores, then softmax by row\",\"params\":[{\"id\":\"T\",\"label\":\"Temperature\",\"min\":0.2,\"max\":3,\"step\":0.1,\"value\":1}],\"matrices\":[{\"id\":\"S\",\"label\":\"Scores (query x key)\",\"rows\":[[\"2/T\",\"0.5/T\",\"0.1/T\"],[\"1.5/T\",\"2/T\",\"0.3/T\"],[\"0.2/T\",\"2.5/T\",\"1/T\"]],\"rowLabels\":[\"the\",\"cat\",\"sat\"],\"colLabels\":[\"the\",\"cat\",\"sat\"],\"scale\":\"div\",\"show\":\"both\"}],\"op\":{\"type\":\"softmax-rows\",\"a\":\"S\",\"label\":\"Attention weights\"},\"caption\":\"Step through the softmax: raw scores, exponentials, division by the row sum.\",\"try\":[\"Step through the 'sat' row and watch what happens to the biggest score.\",\"Drag temperature down to 0.2, then up to 3. What does the row turn into at each end?\"]}"
+  ]
+ },
+ {
+  "kind": "matrix-view",
+  "topicId": "vectors-matrices",
+  "ask": "Show me how a matrix product is computed, cell by cell.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "matrix-view"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"matrix-view\",\"title\":\"A·B, one cell at a time\",\"matrices\":[{\"id\":\"A\",\"label\":\"A (2x3)\",\"rows\":[[1,2,0],[3,1,2]],\"scale\":\"seq\",\"show\":\"both\"},{\"id\":\"B\",\"label\":\"B (3x2)\",\"rows\":[[2,1],[0,1],[1,3]],\"scale\":\"seq\",\"show\":\"both\"}],\"op\":{\"type\":\"matmul\",\"a\":\"A\",\"b\":\"B\",\"label\":\"AB (2x2)\"},\"try\":[\"Step to the cell in row 2, column 1: which row of A and which column of B does it use?\",\"Look at the whole second column of the result: which columns of B does it depend on?\"]}"
+  ]
+ },
+ {
+  "kind": "phasor",
+  "topicId": "fourier-series",
+  "ask": "Show me how circles add up to a square wave.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "phasor"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"phasor\",\"title\":\"Circles adding up to a square wave\",\"params\":[{\"id\":\"N\",\"label\":\"Terms\",\"min\":1,\"max\":12,\"step\":1,\"value\":1}],\"series\":{\"k\":{\"from\":1,\"to\":\"2*N-1\",\"step\":2},\"amp\":\"4/(pi*k)\",\"freq\":\"k\"},\"view\":\"wave\",\"target\":\"if(t%1<0.5,1,-1)\",\"show\":{\"components\":true},\"try\":[\"Start at 1 term: what shape does the trace have?\",\"Raise Terms to 2, then 3. What happens to the flat parts and to the corners?\",\"Go to 12. Where does the sum still misbehave?\"]}"
+  ]
+ },
+ {
+  "kind": "phasor",
+  "topicId": "oscillations-waves",
+  "ask": "Show me two oscillations with a phase difference as rotating arrows, and their sum.",
+  "mode": "max",
+  "visuals": 1,
+  "kinds": [
+   "phasor"
+  ],
+  "hasKind": true,
+  "invalid": [],
+  "specs": [
+   "{\"kind\":\"phasor\",\"title\":\"Two oscillations, 60° apart\",\"phasors\":[{\"freq\":1,\"amp\":1,\"phase\":0,\"label\":\"A\"},{\"freq\":1,\"amp\":1,\"phase\":60,\"label\":\"B\"}],\"view\":\"both\",\"show\":{\"components\":true},\"caption\":\"Both arrows turn at the same rate, so the angle between them never changes.\",\"try\":[\"Watch the angle between A and B as they turn. Does it change?\",\"Compare the height of the summed wave with the heights of A and B alone.\"]}"
+  ]
+ }
+]
