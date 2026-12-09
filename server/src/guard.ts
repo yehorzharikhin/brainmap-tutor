@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 
 /**
- * Brain answers its own page on this computer and nothing else (SECURITY.md).
+ * Brain answers its own page on this computer and nothing else (SECURITY.md, ADR 0037).
  *
  * A page of another site, open in the same browser, could not read an answer
  * (no CORS headers are sent), but its requests arrived: every `POST` that

@@ -69,3 +69,4 @@ What gets easier, what gets harder, what to watch.
 | [0034](0034-no-personal-data-in-the-public-repo.md) | No personal data in the public repo, checked from the data itself; the release is a fresh repo | Accepted |
 | [0035](0035-the-public-repo-is-the-main-line.md) | The public repo is the main line; old installs move on their next update | Accepted |
 | [0036](0036-gemini-by-key-and-by-cli.md) | Gemini by API key, and through the learner's own Gemini CLI | Accepted |
+| [0037](0037-brain-answers-only-its-own-page.md) | Brain answers only its own page on this computer | Accepted |

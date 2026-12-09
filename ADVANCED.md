@@ -39,7 +39,7 @@ pushed quietly at most twice an hour).
 | `data/attachments/` | Images you attached in Learn |
 | `data/snapshots/YYYY-MM-DD.json` | A daily JSON export of your learner state |
 | `vault/topics/<id>.md` | Your notes, one Markdown file per topic (an Obsidian vault if you like) |
-| `backups/` | Made by `backup`, `update` and `restore`; the newest 10 are kept |
+| `backups/` | Made by `backup`, `update` and `restore`; the newest 10 of each learner are kept |
 | `.env` | API keys you entered (never sent to the browser) |
 | `priors.yaml`, `goals.yaml`, `profile.yaml` | Optional starting files; with `priors.yaml` present, a new database starts on the generic seed map instead of an empty one. `demo/` shows the format. |
 
