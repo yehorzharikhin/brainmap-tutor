@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isCalendarDay } from './exams';
 import { findPrereqCycle } from './graph';
 import { SLUG_RE, type GraphData, type LevelDef, type MasteryLevel, type TopicKind, type TopicTier } from './schema';
 import { MAX_HOURS } from './validate';
@@ -79,7 +80,7 @@ export const MapChangeSchema = z.object({
         .array(
           z.object({
             title: name,
-            date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
+            date: z.string().refine(isCalendarDay).optional().catch(undefined),
             scope: z.string().max(200).optional().catch(undefined),
             covers: z.array(ref).max(150).default([]),
           }),

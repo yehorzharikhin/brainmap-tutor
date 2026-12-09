@@ -14,7 +14,7 @@ import { eq } from 'drizzle-orm';
 import { EditError, Editor, type EditResult } from './edits';
 import { registerGuard } from './guard';
 import { loadInputs } from './inputs';
-import { brainTools, type GraphData } from '@brain/core';
+import { brainTools, isCalendarDay, type GraphData } from '@brain/core';
 import { BudgetError, ChatTutor } from './ai/chat';
 import { providerRegistry } from './ai/providers';
 import { ProviderError, type Provider } from './ai/types';
@@ -224,7 +224,7 @@ export async function buildServer(options: BuildOptions = {}): Promise<BrainServ
   // S-79, S-139: exams inside a course (which of its topics an exam covers); S-141: more material anytime.
   const ExamBody = z.object({
     title: z.string().trim().min(1).max(120),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    date: z.string().refine(isCalendarDay, 'That date is not on the calendar.').nullable().optional(),
     scope: z.string().trim().max(240).optional(),
     topicIds: z.array(z.string()).max(400).optional(),
     /** S-213: how it went, once sat (the learner's words or the grade); empty clears it. */

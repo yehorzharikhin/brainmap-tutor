@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { effectiveLevel, examReadiness, weakestFirst, type Mastery } from '../src';
+import { effectiveLevel, examReadiness, isCalendarDay, weakestFirst, type Mastery } from '../src';
 import { NOW } from './helpers';
 
 describe('exam readiness (S-226)', () => {
@@ -47,5 +47,12 @@ describe('exam readiness (S-226)', () => {
       { id: 'new-2', eff: 0 },
     ]);
     expect(order).toEqual(['new-1', 'new-2', 'basics', 'solid-fading', 'solid']);
+  });
+});
+
+describe('a day on the calendar', () => {
+  it('has the shape and is a real day', () => {
+    expect(['2027-02-28', '2028-02-29', '2027-12-31'].map(isCalendarDay)).toEqual([true, true, true]);
+    expect(['2027-02-29', '2027-02-30', '2027-13-45', '2027-00-10', '2027-5-10', '10.05.2027', ''].map(isCalendarDay)).toEqual(Array(7).fill(false));
   });
 });

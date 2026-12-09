@@ -1,3 +1,4 @@
+import { isCalendarDay } from '@brain/core';
 import { z } from 'zod';
 import type { ChatTutor } from './chat';
 
@@ -17,11 +18,15 @@ Answer with JSON only: {"exams": [{"title": "Midterm", "date": "YYYY-MM-DD", "sc
 /** One exam of the list. A title or a scope that runs long is cut, and an entry that cannot be read is left out: either used to fail the whole list. */
 const FoundOne = z.object({
   title: z.string().trim().min(1).transform((title) => title.slice(0, 120)),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
+  // A day that is not on the calendar (2027-02-30) is no date.
+  date: z.string().refine(isCalendarDay).optional().catch(undefined),
   scope: z.string().optional().catch(undefined),
-  covers: z.array(z.string()).catch([]),
+  // Ids or titles; anything else in the list is passed over (one number emptied it, and the exam then covered the whole course).
+  covers: z
+    .array(z.unknown())
+    .catch([])
+    .transform((list) => list.filter((c): c is string => typeof c === 'string')),
 });
-const Found = z.object({ exams: z.array(z.unknown()).default([]) });
 /** The most exams one material adds (the prompt says so too): a ninth used to fail the whole list, the midterm and the final included. */
 const MOST_EXAMS = 8;
 export type FoundExam = { title: string; date: string | null; scope: string; topicIds: string[] };
@@ -29,8 +34,11 @@ export type FoundExam = { title: string; date: string | null; scope: string; top
 const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 /** After a day's number "may" is the month only where a date can end ("2 May", "2 May at 9"): "the final 2 may be skipped" names none. */
 const MONTH_AFTER_DAY = `(?:${MONTH.replace('|may|', '|')}\\b|may\\b(?=[ \\t]*(?:$|[^a-z \\t\\n]|(?:at|in|from|to|on|and|or|until)\\b)))`;
-/** A day as a syllabus writes it: an ISO date, a weekday, a month with a day, a week by its number. */
-const WHEN = `(?:\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)days?\\b|\\b${MONTH}\\.? \\d{1,2}\\b|\\b\\d{1,2}(?:st|nd|rd|th)? (?:of )?${MONTH_AFTER_DAY}|\\bweeks? \\d{1,2}\\b)`;
+/**
+ * A day as a syllabus writes it: an ISO date, a weekday, a month with a day ("May 15th" too), a day with a month, a
+ * day in numbers ("15/05", "15.05.2027"), a week by its number.
+ */
+const WHEN = `(?:\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)days?\\b|\\b${MONTH}\\.? \\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}(?:st|nd|rd|th)? (?:of )?${MONTH_AFTER_DAY}|\\b\\d{1,2}[./]\\d{1,2}(?:[./]\\d{2,4})?\\b|\\bweeks? \\d{1,2}\\b)`;
 /** The words that may stand between "test" or "final" and its day: "The final is on May 10", "Test 2: Friday", "Final (cumulative), week 14". */
 const LEADS_TO_DAY = '(?:is|are|will|be|held|takes?|place|falls?|scheduled|set|due|on|in|at|for|during|next|this|the|of)';
 
@@ -43,9 +51,15 @@ const LEADS_TO_DAY = '(?:is|are|will|be|held|takes?|place|falls?|scheduled|set|d
 const NAMES_EXAM = new RegExp(
   [
     '\\b(?:exam(?:ination)?s?|mid-? ?terms?|finals|quiz(?:zes)?|final (?:exam|test|assessment|paper|retake)|(?:unit|class|written|term|chapter|topic|module|practice|mock|oral) ?\\d{0,2} tests?|tests? \\d+)\\b',
-    // `[ \t]`, not `\s`: across lines a run of blank ones cost quadratic time (40,000 of them, over a second).
-    '^[ \\t]*(?:[-*•|][ \\t]*)?(?:finals?|tests?)\\b[ \\t]*[:(|–—-]',
-    '\\b(?:tests?|final)\\b[\\s:(|–—-]{1,3}\\d{1,3} ?%',
+    // `[ \t]`, not `\s`: across lines a run of blank ones cost quadratic time (40,000 of them, over a second). A dash
+    // only before a space or the line's end: "Test-driven development" names no test.
+    '^[ \\t]*(?:[-*•|][ \\t]*)?(?:finals?|tests?)\\b[ \\t]*(?:[:(|–—]|-(?=[ \\t]|$))',
+    // A line of a schedule that begins with its day and then names the test: "Week 6: Test", "May 15 - Final".
+    `^[ \\t]*(?:[-*•|][ \\t]*)?${WHEN}[ \\t:,|–—-]+(?:the )?(?:tests?|finals?)\\b`,
+    // A weight beside the word, on one line: "final 60%", "30% final", "the final is worth 40%", "tests count for 25%".
+    '\\b(?:tests?|final)\\b[ \\t:(|–—-]{1,3}\\d{1,3} ?%',
+    '\\b\\d{1,3} ?%[ \\t]+(?:(?:for|on) (?:the )?)?(?:tests?|final)\\b',
+    '\\b(?:tests?|final)\\b[ \\t]+(?:(?:is|are) )?(?:worth|counts? for)[ \\t]+\\d{1,3} ?%',
     // The day follows at once or after a few joining words: any forty characters between them opened the gate on
     // "the final version of your essay is due Friday".
     `\\b(?:tests?|final)\\b(?:[ \\t]*\\([^)\\n]{0,30}\\))?(?:[ \\t:,|–—-]+${LEADS_TO_DAY}\\b)*[ \\t:,|–—-]+${WHEN}`,
@@ -57,11 +71,19 @@ const SCHEDULE_LINE = /^[ \t]*(?:[-*•|][ \t]*)?(?:week|wk|lecture|unit|chapter
 /** A material up to this size is read whole (as it always was): its schedule and its assessment part may be far apart. */
 const READ_WHOLE = 40_000;
 
-/** The start and the end of the line a place is in, when they are near (text read from a PDF can be one long line). */
-const lineStart = (text: string, at: number) => (at - text.lastIndexOf('\n', at - 1) <= 200 ? text.lastIndexOf('\n', at - 1) + 1 : at);
+/**
+ * The start and the end of the line a place is in, when they are near (text read from a PDF can be one long line).
+ * Only the 200 characters on that side are searched: in a long text without line breaks each search went to its end,
+ * 870 ms for 400,000 characters that name a test every 30.
+ */
+const lineStart = (text: string, at: number) => {
+  const from = Math.max(0, at - 200);
+  const nl = text.slice(from, at).lastIndexOf('\n');
+  return nl >= 0 ? from + nl + 1 : from === 0 ? 0 : at;
+};
 const lineEnd = (text: string, at: number) => {
-  const end = text.indexOf('\n', at) < 0 ? text.length : text.indexOf('\n', at);
-  return end - at <= 200 ? end : at;
+  const nl = text.slice(at, at + 201).indexOf('\n');
+  return nl >= 0 ? at + nl : text.length - at <= 200 ? text.length : at;
 };
 
 /**
@@ -111,21 +133,65 @@ export function examReading(material: string): string | null {
   return lines.length ? `${passages}\n[…]\nThe schedule:\n${lines.join('\n')}` : passages;
 }
 
+/**
+ * The first JSON value in an answer, from a `{` or a `[`, that reads whole and is what `wanted` asks: words around it,
+ * a bracket in them, or a second object no longer make the whole answer unreadable (the exams were then silently not
+ * added).
+ */
+function firstJson(text: string, wanted: (value: unknown) => boolean): unknown {
+  for (let start = text.search(/[[{]/); start >= 0; ) {
+    let depth = 0;
+    let inString = false;
+    for (let i = start; i < text.length; i++) {
+      const c = text[i]!;
+      if (inString) {
+        if (c === '\\') i++;
+        else if (c === '"') inString = false;
+      } else if (c === '"') inString = true;
+      else if (c === '{' || c === '[') depth++;
+      else if ((c === '}' || c === ']') && --depth === 0) {
+        try {
+          const value: unknown = JSON.parse(text.slice(start, i + 1).replace(/,\s*([}\]])/g, '$1'));
+          if (wanted(value)) return value;
+        } catch {
+          // not this one
+        }
+        break;
+      }
+    }
+    const next = text.slice(start + 1).search(/[[{]/);
+    start = next < 0 ? -1 : start + 1 + next;
+  }
+  return null;
+}
+
+/** How much an exam counts, for the cut: the final first, then a midterm or an exam, then the rest, quizzes last. */
+const weight = (title: string) => (/\bfinals?\b/i.test(title) ? 0 : /\b(?:mid-? ?terms?|exam(?:ination)?s?)\b/i.test(title) ? 1 : /\bquiz(?:zes)?\b/i.test(title) ? 3 : 2);
+
 /** `reading`: what `examReading` kept of the material. */
 export async function findExams(chat: ChatTutor, reading: string, topics: { id: string; title: string }[], signal: AbortSignal): Promise<FoundExam[]> {
   const user = `Course topics, in order:\n${topics.map((t, i) => `${i + 1}. ${t.title} (${t.id})`).join('\n')}\n\nMaterial:\n${reading}`;
   const { text } = await chat.complete({ system: EXAM_FINDER, user, tier: 'light', purpose: 'exams', signal });
-  const json = /\{[\s\S]*\}/.exec(text)?.[0];
-  if (!json) return [];
-  const parsed = Found.safeParse(JSON.parse(json));
-  if (!parsed.success) return [];
-  const exams = parsed.data.exams.flatMap((raw) => {
+  // {"exams": [...]}, or the bare list of exams (a list of one exam read as no exams).
+  const examsOf = (v: unknown): unknown[] | null => (Array.isArray(v) ? (v.some((x) => x && typeof x === 'object') ? v : null) : v && typeof v === 'object' && Array.isArray((v as { exams?: unknown }).exams) ? (v as { exams: unknown[] }).exams : null);
+  const list = examsOf(firstJson(text, (v) => examsOf(v) !== null)) ?? [];
+  const exams: Array<z.infer<typeof FoundOne>> = [];
+  for (const raw of list) {
     const one = FoundOne.safeParse(raw);
-    return one.success ? [one.data] : [];
-  });
+    if (!one.success) continue;
+    // An exam named twice (in the schedule and again under grading) is one: the same title, and the same day or one
+    // of the two undated. Quizzes that share a title on different days stay apart.
+    const e = one.data;
+    const same = exams.find((x) => x.title.toLowerCase() === e.title.toLowerCase() && (x.date === e.date || !x.date || !e.date));
+    if (!same) exams.push(e);
+    else Object.assign(same, { date: same.date ?? e.date, scope: same.scope?.trim() ? same.scope : e.scope, covers: [...same.covers, ...e.covers] });
+  }
+  // More than the most: those that count most are kept, in the order given (the first eight by date could be weekly
+  // quizzes, and the final was dropped).
+  const kept = exams.length <= MOST_EXAMS ? exams : exams.map((e, i) => ({ e, i })).sort((a, b) => weight(a.e.title) - weight(b.e.title) || a.i - b.i).slice(0, MOST_EXAMS).sort((a, b) => a.i - b.i).map((x) => x.e);
   const byTitle = new Map(topics.map((t) => [t.title.toLowerCase(), t.id]));
   const ids = new Set(topics.map((t) => t.id));
-  return exams.slice(0, MOST_EXAMS).map((e) => ({
+  return kept.map((e) => ({
     title: e.title,
     date: e.date ?? null,
     scope: (e.scope?.trim() ?? '').slice(0, 240),

@@ -186,6 +186,8 @@ describe('map editing on the demo map', () => {
     const final = (await post(server, `/api/courses/${course.id}/exams`, { title: 'Final' })).json();
     expect(final.exam.topicIds.sort()).toEqual(course.topicIds.sort());
     expect((await post(server, '/api/courses/nope/exams', { title: 'X' })).statusCode).toBe(404);
+    // A date with the shape of one that is not on the calendar is refused.
+    expect((await post(server, `/api/courses/${course.id}/exams`, { title: 'Quiz', date: '2027-02-30' })).statusCode).toBe(400);
     expect((await server.app.inject({ method: 'PATCH', url: `/api/exams/${final.exam.id}`, payload: { date: '2027-01-10' } })).json().ok).toBe(true);
     // Soonest first.
     expect((await server.app.inject({ url: '/api/courses' })).json()[0].exams.map((e: { title: string }) => e.title)).toEqual(['Final', 'Midterm']);
@@ -270,14 +272,19 @@ describe('map editing on the demo map', () => {
     expect(pieces[1]!.endsWith('The final exam is cumulative.')).toBe(true);
     expect(pieces.join('').length).toBeLessThan(1800);
     expect(examPassages(`${'Unit test 3 covers chapter 2. '.repeat(2000)}`)!.length).toBeLessThanOrEqual(12_000);
-    const named = ['Test 2 on Friday', 'Final: 12 May', '- Final — 2027-05-10', 'the written test', 'Finals week', 'Mid-term review', 'Examination rules', 'Unit 3 Test — 14 March', 'The final is on May 10.', 'First test: 3 October', 'Tests (30%): two during the term', '| Final | 30% | May 10 |', 'There will be a test in week 6.', 'Mid term: 4 March', 'Grading: homework 40%, final 60% on May 10.', 'Chapter 5 test on Friday', 'Practice test next Monday', 'Final retake (weeks 3-3)', 'Final May 10', 'Test Friday', 'Final, May 10', 'The final (cumulative) is on May 10', 'Final 2 May 2026', 'The final is on 2 May at 9:00', '| Assessment | Final | 30% |', 'The test will be held on Monday', 'Tests are on Fridays'];
+    const named = ['Test 2 on Friday', 'Final: 12 May', '- Final — 2027-05-10', 'the written test', 'Finals week', 'Mid-term review', 'Examination rules', 'Unit 3 Test — 14 March', 'The final is on May 10.', 'First test: 3 October', 'Tests (30%): two during the term', '| Final | 30% | May 10 |', 'There will be a test in week 6.', 'Mid term: 4 March', 'Grading: homework 40%, final 60% on May 10.', 'Chapter 5 test on Friday', 'Practice test next Monday', 'Final retake (weeks 3-3)', 'Final May 10', 'Test Friday', 'Final, May 10', 'The final (cumulative) is on May 10', 'Final 2 May 2026', 'The final is on 2 May at 9:00', '| Assessment | Final | 30% |', 'The test will be held on Monday', 'Tests are on Fridays', 'Week 6: Test', 'Week 12: Final', 'The final is on May 15th at 9:00', 'The test on 15/05', 'Final: 15.05.2027', 'May 15 - Final', '30% final', 'The final is worth 40%', 'Tests count for 25%', '- Test - Friday'];
     for (const names of named) expect(examPassages(names), names).not.toBeNull();
-    const none = ['the final step', 'we test the function', 'a contest of examples', 'finally, the latest result', 'The test is 99% accurate for a disease with a 1% base rate.', 'the final value on the stack', 'a t-test at the 5% level', 'Test whether the series converges.', 'The final version of your essay is due Friday', 'Use the latest tests from the repository by March 3', 'The final 2 may be skipped.', 'We test the hypothesis on Monday data', 'In the final step, week 3 material is reused', 'The final chapter, due May 10, covers waves'];
+    const none = ['the final step', 'we test the function', 'a contest of examples', 'finally, the latest result', 'The test is 99% accurate for a disease with a 1% base rate.', 'the final value on the stack', 'a t-test at the 5% level', 'Test whether the series converges.', 'The final version of your essay is due Friday', 'Use the latest tests from the repository by March 3', 'The final 2 may be skipped.', 'We test the hypothesis on Monday data', 'In the final step, week 3 material is reused', 'The final chapter, due May 10, covers waves', 'Test-driven development', 'the final\n30% of the group left'];
     // A run of blank lines costs no time (it was quadratic: 40,000 of them took over a second).
     const began = performance.now();
     expect(examPassages(`${'\n'.repeat(100_000)}nothing here`)).toBeNull();
     expect(performance.now() - began).toBeLessThan(500);
     for (const text of none) expect(examPassages(text), text).toBeNull();
+    // Text read from a PDF can have no line breaks: a mention every 30 characters of 400,000 took 870 ms.
+    const flat = 'See the unit 3 test, then go. '.repeat(13_400);
+    const start = performance.now();
+    expect(examPassages(flat)!.length).toBeLessThanOrEqual(12_000);
+    expect(performance.now() - start).toBeLessThan(500);
   });
 
   it('S-183: a syllabus reaches the exam finder with its schedule, so "weeks 1-6" can be read against the weeks', () => {
@@ -306,6 +313,25 @@ describe('map editing on the demo map', () => {
     const quizzes = Array.from({ length: 9 }, (_, i) => ({ title: `Quiz ${i + 1}`, date: `2027-02-0${i + 1}`, covers: ['limits'] }));
     const found = await findExams(answer(quizzes), 'Quiz 1 ...', topics, AbortSignal.timeout(5000));
     expect(found.map((e) => e.title)).toEqual(quizzes.slice(0, 8).map((q) => q.title));
+    // A quiz every week, a midterm and a final: those that count most are kept, in date order (the first eight by
+    // date were seven quizzes and the midterm, and the final was dropped).
+    const term = [...quizzes.slice(0, 4), { title: 'Midterm', date: '2027-02-15' }, ...quizzes.slice(4).map((q, i) => ({ ...q, date: `2027-03-0${i + 1}` })), { title: 'Final exam', date: '2027-05-10' }];
+    expect((await findExams(answer(term), 'Quiz 1 ...', topics, AbortSignal.timeout(5000))).map((e) => e.title)).toEqual(['Quiz 1', 'Quiz 2', 'Quiz 3', 'Quiz 4', 'Midterm', 'Quiz 5', 'Quiz 6', 'Final exam']);
+    // An exam named twice is one, with the topics of both; quizzes of one name on different days stay apart; a day not
+    // on the calendar is no date.
+    const twice = await findExams(answer([{ title: 'Final', date: '2027-05-10', covers: ['limits'] }, { title: 'Quiz', date: '2027-02-01' }, { title: 'Quiz', date: '2027-02-08' }, { title: 'final', scope: 'all of it', covers: ['series', 3] }, { title: 'Retake', date: '2027-02-30' }]), 'Final ...', topics, AbortSignal.timeout(5000));
+    expect(twice).toEqual([
+      { title: 'Final', date: '2027-05-10', scope: 'all of it', topicIds: ['limits', 'series'] },
+      { title: 'Quiz', date: '2027-02-01', scope: '', topicIds: [] },
+      { title: 'Quiz', date: '2027-02-08', scope: '', topicIds: [] },
+      { title: 'Retake', date: null, scope: '', topicIds: [] },
+    ]);
+    // Words after the answer, a bracket before it, a bare list of one exam: each read as no exams.
+    const said = (text: string) => findExams({ complete: async () => ({ text }) } as never, 'Final ...', topics, AbortSignal.timeout(5000));
+    expect(await said('{"exams": [{"title": "Final"}]}\nHope this helps {you}.')).toHaveLength(1);
+    expect(await said('I found [1] exam: {"exams": [{"title": "Final"}]}')).toHaveLength(1);
+    expect(await said('[{"title": "Final", "date": "2027-05-10"}]')).toEqual([{ title: 'Final', date: '2027-05-10', scope: '', topicIds: [] }]);
+    expect(await said('No exams here.')).toEqual([]);
     // One entry that cannot be read is left out, a long title is cut, a topic is found by its title too.
     const mixed = await findExams(answer([{ title: 'Midterm', covers: ['limits', 'Series', 'nothing'] }, { date: '2027-05-10' }, { title: `Final ${'x'.repeat(200)}`, scope: 'weeks 1-12', covers: 'all' }]), 'Midterm ...', topics, AbortSignal.timeout(5000));
     expect(mixed).toHaveLength(2);

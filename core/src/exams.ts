@@ -6,6 +6,12 @@
  * recall and its hours per level.
  */
 
+/** A day written YYYY-MM-DD that is on the calendar: 2027-02-30 and 2027-13-45 have the shape and are no day. */
+export const isCalendarDay = (day: string): boolean => {
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN;
+  return Number.isFinite(at) && new Date(at).toISOString().slice(0, 10) === day;
+};
+
 /** The level an exam asks of its topics when it names none: Solid. */
 export const EXAM_LEVEL = 2;
 
