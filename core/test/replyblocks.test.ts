@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanSessionPayload, parseReplyActions, parseSessionBlocks, resolveTopicRef, stripReplyBlocks, suitedKinds, visualShapes, VISUAL_PROMPT, VISUAL_PROMPT_LEAN, VISUAL_SHAPES, VISUAL_KINDS } from '../src';
+import { cleanSessionPayload, parseReplyActions, parseSessionBlocks, parseStepsBlock, resolveTopicRef, stripReplyBlocks, suitedKinds, visualShapes, VISUAL_PROMPT, VISUAL_PROMPT_LEAN, VISUAL_SHAPES, VISUAL_KINDS } from '../src';
 
 const graph = { topics: [{ id: 'orthographic-projection', title: 'Orthographic projection' }, { id: 'sketching', title: 'Sketching and constraints' }] } as never;
 
@@ -55,6 +55,88 @@ describe('reply blocks (S-73)', () => {
     expect(parseReplyActions(`Skipping that.\n\n${skip}\n\nRight.\n\n${step}`)).toEqual(both);
     // The last word wins where two blocks say the same thing; a block that does not parse is passed over.
     expect(parseReplyActions('```brain\n{"step": 1}\n```\n\n```brain\nnot json\n```\n\n```brain\n{"step": 3}\n```')!.step).toBe(3);
+  });
+});
+
+describe('reply blocks as models write them (S-334, S-337)', () => {
+  const SESSION = '```session\n{"levelAfter": 1, "summary": "Loops."}\n```';
+  const SHEET = '## Loops\n- A for loop walks a list.\n\n### Worked example\n```python\nfor x in [1, 2]:\n    print(x)\n```\n\n### Common mistakes\n- Changing the list inside the loop.';
+  const NOTE = '```note\n' + SHEET + '\n```';
+
+  it('a cheat sheet keeps its code blocks, before or after the session block, and none of it shows', () => {
+    // The note ended at its first inner fence: the code and what followed were lost, and printed under the reply.
+    for (const reply of [`Well done.\n\n${SESSION}\n\n${NOTE}`, `Well done.\n\n${NOTE}\n\n${SESSION}`]) {
+      expect(parseSessionBlocks(reply)).toEqual({ session: { levelAfter: 1, summary: 'Loops.' }, note: SHEET });
+      expect(stripReplyBlocks(reply)).toBe('Well done.');
+    }
+    // Inner blocks with no language pair up; the odd fence left over ends the note.
+    const bare = 'Done.\n\n```note\n## Output\n```\n$ ls\na.txt\n```\n- ls lists files.\n```';
+    expect(parseSessionBlocks(bare).note).toBe('## Output\n```\n$ ls\na.txt\n```\n- ls lists files.');
+    expect(stripReplyBlocks(bare)).toBe('Done.');
+    // Words after the note stay the learner's, also after a fence written at the end of the last line.
+    expect(stripReplyBlocks('Done.\n\n```note\n- a\n```\n\nSee you tomorrow.')).toBe('Done.\n\nSee you tomorrow.');
+    expect(parseSessionBlocks('Done.\n\n```note\n- a\n- b```\n\nSee you.').note).toBe('- a\n- b');
+    expect(stripReplyBlocks('Done.\n\n```note\n- a\n- b```\n\nSee you.')).toBe('Done.\n\nSee you.');
+    // While it streams, a note that is not closed yet is hidden whole, its finished code block too.
+    expect(stripReplyBlocks('Done.\n\n```note\n## S\n```python\nx = 1\n```\n- tip')).toBe('Done.');
+    // A block of the learner's that only starts with a block's name is theirs.
+    expect(stripReplyBlocks('Try:\n\n```notebook\ncell 1\n```')).toBe('Try:\n\n```notebook\ncell 1\n```');
+  });
+
+  it('reads a result with Windows line ends, a word after the language, a trailing comma or a raw line break', () => {
+    const crlf = 'Done.\r\n\r\n```session json\r\n{"levelAfter": 2,}\r\n```\r\n\r\n```note\r\n## S\r\n```js\r\nf()\r\n```\r\n- tip\r\n```';
+    expect(parseSessionBlocks(crlf)).toEqual({ session: { levelAfter: 2 }, note: '## S\n```js\nf()\n```\n- tip' });
+    expect(stripReplyBlocks(crlf)).toBe('Done.');
+    const read = (body: string) => parseSessionBlocks('```session\n' + body + '\n```').session;
+    expect(read('{"misconceptions": ["a", "b",], "levelAfter": 1}')).toEqual({ misconceptions: ['a', 'b'], levelAfter: 1 });
+    expect(read('{"summary": "First.\nSecond.\tThird.", "levelAfter": 1}')).toEqual({ summary: 'First.\nSecond.\tThird.', levelAfter: 1 });
+    // A comma inside a string is the learner's text; words around the object are passed over.
+    expect(read('Here it is: {"summary": "Lists like [1, 2,] are fine.",} as asked')).toEqual({ summary: 'Lists like [1, 2,] are fine.' });
+    // A second block cut off no longer hides a whole first one.
+    expect(parseSessionBlocks(`${SESSION}\n\n\`\`\`session\n{"levelAfter": 3, "summ`).session).toEqual({ levelAfter: 1, summary: 'Loops.' });
+    expect(parseStepsBlock('```steps text\r\n1. Arrays - read one\r\n2. Loops - write one\r\n```')).toEqual([
+      { title: 'Arrays', note: 'read one', minutes: 30 },
+      { title: 'Loops', note: 'write one', minutes: 30 },
+    ]);
+  });
+
+  it('reads LaTeX with one backslash inside inline maths, and the common commands outside it', () => {
+    const said = (text: string) => (parseSessionBlocks('```session\n{"summary": "' + text + '"}\n```').session as { summary?: string } | null)?.summary;
+    // Inside $…$ a backslash before n, r or t and a letter is LaTeX.
+    for (const maths of [String.raw`$a \ne b$`, String.raw`$\neg p$`, String.raw`$x \ni y$`, String.raw`$A^\top A$`, String.raw`$\textrm{rank}$`, String.raw`$\rvert x \rvert$`, String.raw`$a \nleq b$`, String.raw`$\therefore x$`, String.raw`$\tbinom{n}{k}$`, String.raw`$\nexists x$`, String.raw`$3 \nsim x$`]) {
+      expect(said(maths), maths).toBe(maths);
+    }
+    // A quote before the maths; an escaped backslash before a string's end; two prices around a formula.
+    expect(said(String.raw`Says \"$\ni$\" is fine`)).toBe(String.raw`Says "$\ni$" is fine`);
+    expect(parseSessionBlocks('```session\n' + String.raw`{"misconceptions": ["Path C:\\", "Reads $a \ni b$ wrong"]}` + '\n```').session).toEqual({ misconceptions: ['Path C:\\', String.raw`Reads $a \ni b$ wrong`] });
+    expect(said(String.raw`Pays $5 for $\ni$ and $6 more`)).toBe(String.raw`Pays $5 for $\ni$ and $6 more`);
+    expect(said(String.raw`Costs $5, so $\ni$`)).toBe(String.raw`Costs $5, so $\ni$`);
+    // Prices are no maths: a line break after them stays one.
+    expect(said(String.raw`Costs $5.\nThen it rises.`)).toBe('Costs $5.\nThen it rises.');
+    expect(said(String.raw`Paid $5\nthen $6`)).toBe('Paid $5\nthen $6');
+    expect(said(String.raw`From $5–$10\nthen more`)).toBe('From $5–$10\nthen more');
+    // Display maths keeps its line breaks (a \ne in it is left to the list).
+    expect(said(String.raw`$$\nx = 1\n$$`)).toBe('$$\nx = 1\n$$');
+    // Outside maths, the list: a carriage return is never before a letter; "\ne.g." is a line break; "\nu-" reads as \nu.
+    for (const tex of [String.raw`a \ne b`, String.raw`A^\top`, String.raw`\rVert x \rVert`, String.raw`\texttt{x}`, String.raw`\nabla f`, String.raw`\left( x \right)`, String.raw`\text{if } x`, String.raw`\nu-substitution`]) {
+      expect(said(tex), tex).toBe(tex);
+    }
+    expect(said(String.raw`One.\ne.g. two`)).toBe('One.\ne.g. two');
+    expect(said(String.raw`caf\u00e9 and it\'s`)).toBe("café and it's");
+  });
+
+  it('a level is a number, a digit or a level name; a blank or anything else is none', () => {
+    const level = (v: unknown) => cleanSessionPayload({ levelAfter: v }, () => null).levelAfter;
+    expect([0, 1, '1', 'Solid', 'solid', ' MASTERED ', '3 (Mastered)', 'New'].map(level)).toEqual([0, 1, 1, 2, 2, 3, 3, 0]);
+    expect(['', ' ', '2.5', 2.5, 4, '12', null, false, 'great'].map(level)).toEqual(Array(9).fill(undefined));
+    // In a brain block an entry with a level that cannot be read is dropped alone; it used to be read as New.
+    const known = '```brain\n{"known": [{"topic": "a", "level": ""}, {"topic": "b", "level": null}, {"topic": "c", "level": false}, {"topic": "d", "level": []}, {"topic": "e", "level": "Solid"}, {"topic": "f", "level": "3"}], "step": true}\n```';
+    expect(parseReplyActions(known)).toEqual({ known: [{ topic: 'e', level: 2 }, { topic: 'f', level: 3 }] });
+  });
+
+  it('of two brain blocks the furthest step counts, a topic is rated once and both preferences are kept', () => {
+    const two = '```brain\n{"step": 3, "remember": "Likes code first.", "known": [{"topic": "a", "level": 1}]}\n```\n\nAlso:\n\n```brain\n{"step": 1, "remember": "Short answers.", "known": [{"topic": "A", "level": 2}]}\n```';
+    expect(parseReplyActions(two)).toEqual({ known: [{ topic: 'A', level: 2 }], remember: 'Likes code first. Short answers.', step: 3 });
   });
 });
 

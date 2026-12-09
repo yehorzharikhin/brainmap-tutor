@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer, type BrainServer } from '../src';
+import { stripReplyBlocks } from '@brain/core';
 import { renderTopicContext } from '../src/ai/context';
 import { endMessage, tutorSystemPrompt } from '../src/ai/prompt';
 import { scriptedProvider } from '../src/ai/providers/scripted';
@@ -189,6 +190,34 @@ describe('what a session records', () => {
     expect(mastery(topic)).toMatchObject({ level: 1, evidence: 'verified' });
     expect(sessionsOf(topic)).toHaveLength(1);
     expect(server.store.db.select().from(t.misconceptions).where(eq(t.misconceptions.topicId, topic)).all().map((m) => m.text)).toEqual([String.raw`Reads $\sigma$ as the variance`]);
+  });
+
+  it('a level written as its name is saved as that level, a blank one changes nothing, and a cheat sheet keeps its code (S-334, S-337)', async () => {
+    const [blank, named] = [ids[19]!, ids[20]!];
+    const before = mastery(blank);
+    const a = await open(blank);
+    await turn(a, { mode: 'learn' });
+    await turn(a, { text: 'D is last' });
+    // A blank level used to read as New, verified.
+    replies.set('End the session', 'Noted.\n\n```session\n{"levelAfter": "", "fsrsRating": "good", "summary": "Blank level."}\n```');
+    expect(await turn(a, { end: true })).toContainEqual(SAVED);
+    expect(mastery(blank)).toMatchObject({ level: before.level, evidence: before.evidence });
+    expect(sessionsOf(blank).at(-1)).toMatchObject({ levelAfter: null, summary: 'Blank level.' });
+    const b = await open(named);
+    await turn(b, { mode: 'learn' });
+    await turn(b, { text: 'D is last' });
+    // A level by name, the usual trailing comma and Windows line ends; a note whose worked example is a code block.
+    const sheet = '## Queues\n\n### Worked example\n```python\nq = deque([1, 2])\nq.popleft()\n```\n\n### Common mistakes\n- Popping from the wrong end.';
+    replies.set('End the session', ('You showed Mastered.\n\n```session\n{"levelAfter": "Mastered", "fsrsRating": "easy", "summary": "Showed it all.",}\n```\n\n```note\n' + sheet + '\n```').replace(/\n/g, '\r\n'));
+    const end = await turn(b, { end: true });
+    replies.delete('End the session');
+    expect(end).toContainEqual(SAVED);
+    expect(mastery(named)).toMatchObject({ level: 3, evidence: 'verified' });
+    const note = (await server.app.inject({ url: `/api/topics/${named}/note` })).json() as { body?: string; text?: string; note?: string };
+    expect(JSON.stringify(note)).toContain('Popping from the wrong end.');
+    // The learner reads the three words, not the note's code.
+    const shown = (await server.app.inject({ url: `/api/threads/${b}` })).json().messages.at(-1).content as string;
+    expect(stripReplyBlocks(shown)).toBe('You showed Mastered.');
   });
 
   it('a session closed without its result can still be ended, once, and its result lands on the same session', async () => {

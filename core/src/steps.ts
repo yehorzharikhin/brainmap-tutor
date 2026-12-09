@@ -62,7 +62,8 @@ export function deriveSteps(topic: Pick<Topic, 'title' | 'levels'>, level: Level
  * are fine), or a JSON list. Null when there is no usable plan.
  */
 export function parseStepsBlock(text: string, minutesEach = STEP_MINUTES): StepDraft[] | null {
-  const blocks = [...text.matchAll(/```steps[ \t]*\n([\s\S]*?)(?:```|$)/g)];
+  // A word after the language and Windows line ends are fine, as in the other blocks (replyblocks.ts).
+  const blocks = [...text.matchAll(/```steps(?![\w-])[^\n]*\n([\s\S]*?)(?:```|$)/g)];
   const body = blocks.at(-1)?.[1]?.trim();
   if (!body) return null;
   let steps: StepDraft[] = [];
