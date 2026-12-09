@@ -120,8 +120,9 @@ export function registerTutorRoutes(app: FastifyInstance, { store, tutor, editor
     const body = z.object({ sessionId: z.string().optional(), stopped: z.boolean().optional() }).safeParse(request.body ?? {});
     if (!body.success) return bad(reply);
     const closed = tutor.closeSession(body.data.sessionId, body.data.stopped === true);
-    if (closed.length > 0) broadcast({ type: 'session', session: tutor.openSession() });
+    // The chat's stop line first: a page reads the chat again when it hears of the session.
     if (closed.length > 0 && body.data.stopped) onStopped?.(closed);
+    if (closed.length > 0) broadcast({ type: 'session', session: tutor.openSession() });
     return { ok: true, closed: closed.length };
   });
 

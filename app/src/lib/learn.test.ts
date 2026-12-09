@@ -35,6 +35,8 @@ describe('sessionIn: where a chat’s session stands', () => {
     // A result that failed to save leaves it open; one that saved closes it.
     expect(sessionIn([...answered, msg('assistant', { tools: [{ name: 'record_session', ok: false }] })], NOW).unsaved).toBe(true);
     expect(sessionIn([...answered, msg('assistant', saved)], NOW)).toMatchObject({ saved: true, unsaved: false });
+    // Talking on after it was saved leaves it saved: nothing to end.
+    expect(sessionIn([...answered, msg('assistant', saved), msg('user'), msg('assistant')], NOW)).toMatchObject({ saved: true, unsaved: false });
     // The next session of the same chat starts clean.
     expect(sessionIn([...answered, msg('assistant', saved), msg('event', { mode: 'review' }), msg('assistant')], NOW)).toMatchObject({ began: true, answered: false, saved: false, unsaved: false });
   });

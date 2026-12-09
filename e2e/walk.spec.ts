@@ -103,6 +103,12 @@ test('"I want to learn X for Y": Learn finds the topics, walks them, and offers 
   await page.getByLabel('Your message').press('Enter');
   await expect(page.locator('.msg-tutor').nth(1)).toContainText('You said');
   await expect(page.locator('.composer-actions').getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
+  // S-332: Today's walk line goes back to the session in progress; it does not start the topic over.
+  await page.goto('/');
+  await page.locator('.tdy-walk-go').click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('topic')).toBe(first);
+  await expect(page.locator('.msg-tutor').nth(1)).toContainText('You said');
+  await expect(page.locator('.msg-event')).toHaveCount(1);
   await page.getByRole('button', { name: 'Next topic', exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('topic'), { timeout: 15_000 }).not.toBe(first);
   expect((await (await request.get(`/api/topics/${first}`)).json()).mastery.evidence).toBe('verified');

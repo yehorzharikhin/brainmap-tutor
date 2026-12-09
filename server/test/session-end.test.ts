@@ -115,6 +115,8 @@ describe('what a session records', () => {
     const prereq = server.store.graph().topics.find((x) => x.id !== topic && mastery(x.id)?.evidence === 'estimated' && !ids.includes(x.id))!.id;
     const prereqBefore = mastery(prereq);
     replies.set('End the session', `You reached Mastered.\n\n\`\`\`session\n${JSON.stringify({ levelAfter: 3, fsrsRating: 'easy', minutes: 45, prereqCalibrations: [{ topicId: prereq, level: 3 }], misconceptions: ['Invented'], summary: 'Opened and closed.' })}\n\`\`\`\n\n\`\`\`note\n## Mastered\n\n- never taught\n\`\`\``);
+    // Seven minutes on the screen, as the page reports them.
+    server.store.db.update(t.sessions).set({ activeMs: 7 * 60_000 }).where(eq(t.sessions.topicId, topic)).run();
     const end = await turn(id, { end: true });
     replies.delete('End the session');
     expect(end).toContainEqual({ type: 'tool', name: 'record_session', phase: 'end', ok: true });
@@ -125,8 +127,8 @@ describe('what a session records', () => {
     expect((await server.app.inject({ url: `/api/topics/${topic}/note` })).json().note).toBeNull();
     const [row] = sessionsOf(topic);
     expect(row).toMatchObject({ type: 'learn', levelBefore: 2, levelAfter: null, result: null, summary: 'Opened and closed.' });
-    // The time is the app's own count, not the reply's.
-    expect(row!.minutes).toBeLessThan(5);
+    // The time is the app's own count, not the reply's 45.
+    expect(row!.minutes).toBe(7);
     expect(row!.endedAt).toBeTruthy();
     expect((await server.app.inject({ url: '/api/sessions/open' })).json().session).toBeNull();
 
@@ -236,7 +238,10 @@ describe('what a session records', () => {
     expect(sessionsOf(topic)).toMatchObject([{ result: 'abandoned', minutes: 12 }]);
     // The learner goes on: the session is taken up again, the same one, and its counted minutes stay (cleared, the
     // day's total and the streak dropped while the learner was studying).
+    const day = async () => (await server.app.inject({ url: '/api/today' })).json() as { time: { todayMinutes: number }; streak: number };
+    const paused = await day();
     await turn(id, { text: 'and C before it' });
+    expect(await day()).toMatchObject({ time: { todayMinutes: paused.time.todayMinutes }, streak: paused.streak });
     expect((await server.app.inject({ url: '/api/sessions/open' })).json().session).toMatchObject({ topicId: topic, id: sessionsOf(topic)[0]!.id });
     expect(sessionsOf(topic)).toMatchObject([{ result: null, endedAt: null, minutes: 12 }]);
     // Closed again and ended at once: the result still lands on it.
@@ -254,6 +259,9 @@ describe('what a session records', () => {
     // Talking on after End: the tutor is told once that the session is over, and no step note rides along.
     await turn(id, { text: 'one more thing' });
     expect(lastTurn().user).toContain('This session is over and saved');
+    // A session with its result is not taken up again, and talking begins none.
+    expect((await server.app.inject({ url: '/api/sessions/open' })).json().session).toBeNull();
+    expect(sessionsOf(topic)).toHaveLength(1);
     expect(lastTurn().user).not.toContain('Steps: ');
     await turn(id, { text: 'and another' });
     expect(lastTurn().user).not.toContain('This session is over and saved');
@@ -263,11 +271,14 @@ describe('what a session records', () => {
     const first = await open(a);
     await turn(first, { mode: 'review' });
     await turn(first, { text: 'D is last' });
+    server.store.db.update(t.sessions).set({ activeMs: 9 * 60_000 }).where(eq(t.sessions.topicId, a)).run();
     const other = await open(b);
     await turn(other, { mode: 'review' });
-    expect(sessionsOf(a)).toMatchObject([{ result: 'abandoned' }]);
+    expect(sessionsOf(a)).toMatchObject([{ result: 'abandoned', minutes: 9 }]);
     await turn(first, { end: true });
     expect(sessionsOf(a).map((s) => s.result).sort()).toEqual(['abandoned', 'good']);
+    // The time studied counts once: on the row it was measured on.
+    expect(sessionsOf(a).reduce((sum, s) => sum + (s.minutes ?? 0), 0)).toBe(9);
     expect((await server.app.inject({ url: '/api/sessions/open' })).json().session).toMatchObject({ topicId: b });
   });
 
@@ -286,16 +297,45 @@ describe('what a session records', () => {
     expect(sessionsOf(topic)).toMatchObject([{ result: 'good', minutes: 0 }]);
   });
 
-  it('a review, a quiz and practice add nothing to the note, whatever the reply holds', async () => {
-    const topic = ids[15]!;
+  it('a review, a quiz and practice add nothing to the note, whatever the reply holds; each keeps its kind of session', async () => {
+    // The scripted End reply carries a note block; a relearn teaches, so it keeps its note.
+    for (const [mode, type, noted] of [['review', 'review', false], ['quiz', 'quiz', false], ['practice', 'review', false], ['relearn', 'learn', true]] as const) {
+      const topic = mode === 'review' ? ids[15]! : another();
+      const id = await open(topic);
+      await turn(id, { mode });
+      await turn(id, { text: 'D is last' });
+      const end = await turn(id, { end: true });
+      expect(end, mode).toContainEqual({ type: 'tool', name: 'record_session', phase: 'end', ok: true });
+      expect(end.some((e) => e.type === 'tool' && e.name === 'save_note'), mode).toBe(noted);
+      expect((await server.app.inject({ url: `/api/topics/${topic}/note` })).json().note === null, mode).toBe(!noted);
+      expect(sessionsOf(topic).at(-1), mode).toMatchObject({ type });
+    }
+  });
+
+  it('a session is taken up only within its bounds, and a fresh start or a new session leaves the last one behind', async () => {
+    // A row begun before the chat's session (an hour before its opening line) is not taken up: a message begins a new one.
+    const topic = another();
     const id = await open(topic);
+    await turn(id, { mode: 'learn' });
+    await turn(id, { text: 'D is last' });
+    await server.app.inject({ method: 'POST', url: '/api/sessions/close', payload: {} });
+    const [row] = sessionsOf(topic);
+    server.store.db.update(t.sessions).set({ startedAt: new Date(Date.parse(row!.startedAt) - 3600_000).toISOString() }).where(eq(t.sessions.id, row!.id)).run();
+    await turn(id, { text: 'and C before it' });
+    expect(sessionsOf(topic).map((s) => s.result)).toEqual(['abandoned', null]);
+    // Start fresh, then End: there is no session to end.
+    await server.app.inject({ method: 'POST', url: `/api/threads/${id}/fresh` });
+    expect(await turn(id, { end: true })).toEqual([{ type: 'error', message: 'There is no session to end here.' }]);
+    // A saved session's notice is not said in the next session of the same chat.
     await turn(id, { mode: 'review' });
     await turn(id, { text: 'D is last' });
-    // The scripted End reply carries a note block.
-    const end = await turn(id, { end: true });
-    expect(end).toContainEqual({ type: 'tool', name: 'record_session', phase: 'end', ok: true });
-    expect(end.some((e) => e.type === 'tool' && e.name === 'save_note')).toBe(false);
-    expect((await server.app.inject({ url: `/api/topics/${topic}/note` })).json().note).toBeNull();
+    expect(await turn(id, { end: true })).toContainEqual(SAVED);
+    await turn(id, { text: 'one more thing' });
+    expect(lastTurn().user).toContain('This session is over and saved');
+    await turn(id, { mode: 'quiz' });
+    await turn(id, { text: 'D is last' });
+    expect(lastTurn().user).not.toContain('This session is over and saved');
+    expect(lastTurn().user).not.toContain('No session is open');
   });
 
   it('the record route keeps the level of a session marked untested, and still takes what the warm-up showed', async () => {

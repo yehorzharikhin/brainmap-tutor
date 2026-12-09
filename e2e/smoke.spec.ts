@@ -571,10 +571,11 @@ test('a whole session runs in the app: math, a drawn visual, an answer, and the 
   await expect(page.locator('.msg-user')).toContainText('two hops away');
   await expect(page.locator('.msg-tutor').nth(1)).toContainText('D is last');
 
-  // A session stopped from the bar (or ended by half an hour of silence) is not lost: End session is still offered,
-  // and saves it as the one session it was.
-  await page.getByRole('button', { name: 'Stop this session without saving' }).click();
+  // A session paused by half an hour of silence is not lost: End session is still offered, and saves it as the one
+  // session it was. (The stop button is final: the next test.)
+  await page.request.post('/api/sessions/close', { data: {} });
   await expect.poll(async () => (await (await page.request.get('/api/sessions/open')).json()).session).toBeNull();
+  await expect(page.locator('.bar-session')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Start fresh' })).toHaveCount(0);
   await page.getByRole('button', { name: 'End session' }).click();
   await expect(page.locator('.toast')).toContainText('Undo');
@@ -629,7 +630,7 @@ test('a known topic offers practice, then review and relearn behind More', async
   await expect(page).toHaveURL(/\/learn\?topic=virtual-memory/);
   await expect(page.locator('.msg-event').first()).toHaveAttribute('title', /Relearn/);
 
-  // A stopped session is taken up again, the same one, when the learner goes on in its chat.
+  // A paused session (half an hour of silence closes it) is taken up again, the same one, when the learner goes on in its chat.
   const open = async () => (await (await page.request.get('/api/sessions/open')).json()).session as { id: string; topicId: string } | null;
   await expect(page.locator('.msg-tutor').first()).toContainText('visited last');
   await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
@@ -639,15 +640,27 @@ test('a known topic offers practice, then review and relearn behind More', async
   await message.fill('A page table maps pages to frames');
   await message.press('Enter');
   await expect(page.locator('.msg-tutor').nth(1)).toContainText('You said');
-  await page.getByRole('button', { name: 'Stop this session without saving' }).click();
+  await page.request.post('/api/sessions/close', { data: {} });
   await expect.poll(open).toBeNull();
+  await expect(page.locator('.bar-session')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'End session' })).toBeVisible();
   await message.fill('and a miss raises a page fault');
   await message.press('Enter');
   await expect.poll(async () => (await open())?.id).toBe(session);
   await expect(page.getByRole('button', { name: 'Stop this session without saving' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 15_000 });
-  await page.request.post('/api/sessions/close', { data: {} });
+  // The stop button is final: the chat marks it, End is no longer offered, and going on begins no session.
+  await page.getByRole('button', { name: 'Stop this session without saving' }).click();
+  await expect.poll(open).toBeNull();
+  await expect(page.locator('.bar-session')).toHaveCount(0);
+  await expect(page.locator('.msg-event').last()).toHaveAttribute('title', 'Stopped, not saved');
+  await expect(page.getByRole('button', { name: 'End session' })).toHaveCount(0);
+  await message.fill('one more question about the TLB');
+  await message.press('Enter');
+  await expect(page.locator('.msg-user').last()).toContainText('one more question');
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0, { timeout: 15_000 });
+  expect(await open()).toBeNull();
+  await expect(page.getByRole('button', { name: 'End session' })).toHaveCount(0);
 });
 
 test('S-211: Next lights the very topics Today suggests, and search offers to add what it cannot find', { tag: '@key' }, async ({ page, request }) => {
