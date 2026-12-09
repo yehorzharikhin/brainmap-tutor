@@ -218,6 +218,8 @@ export class ChatTutor {
   private readonly idle = new Map<string, ReturnType<typeof setTimeout>>();
   /** One per reply in progress: `stop()` ends them all. */
   private readonly replies = new Set<AbortController>();
+  /** The reply in progress in each chat, for the composer's Stop (`stopReply`). */
+  private readonly stoppers = new Map<string, AbortController>();
   private readonly running = new Set<string>();
 
   constructor(
@@ -888,10 +890,13 @@ export class ChatTutor {
     this.running.add(threadId);
     this.touch(threadId);
     // The reply stops when the learner stops it, and when Brain itself stops (a restart, another learner, an update):
-    // that used to wait until the reply had run to its end.
+    // that used to wait until the reply had run to its end. An End runs on to its record when the page goes (closed,
+    // reloaded, a laptop put to sleep): the write-up used to be lost with the tab. The composer's Stop still ends it
+    // (`stopReply`).
     const ending = new AbortController();
     this.replies.add(ending);
-    const signal = AbortSignal.any([caller, ending.signal]);
+    this.stoppers.set(threadId, ending);
+    const signal = input.end ? ending.signal : AbortSignal.any([caller, ending.signal]);
     try {
       // A provider change mid-thread cannot resume the other provider's conversation; the history is replayed as text instead.
       const switched = thread.providerId !== provider.id;
@@ -1045,6 +1050,7 @@ export class ChatTutor {
     } finally {
       this.running.delete(threadId);
       this.replies.delete(ending);
+      if (this.stoppers.get(threadId) === ending) this.stoppers.delete(threadId);
     }
   }
 
@@ -1486,6 +1492,13 @@ export class ChatTutor {
       if (delta.type === 'source') sources.push(delta.url);
     }
     return { text, tokens, costUsd, sources };
+  }
+
+  /** The composer's Stop: the reply in progress in this chat ends, an End's too (it runs on when only the page goes). */
+  stopReply(threadId: string): boolean {
+    const reply = this.stoppers.get(threadId);
+    reply?.abort();
+    return Boolean(reply);
   }
 
   stop(): void {

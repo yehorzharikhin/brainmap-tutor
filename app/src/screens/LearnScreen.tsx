@@ -897,6 +897,10 @@ export function LearnScreen() {
   const navigate = useApp((s) => s.navigate);
   const { ai, threads, thread, live, error, budgetAsk } = useLearn();
   const { loadAi, loadThreads, open, turn, dismissBudget, freshStart } = useLearn.getState();
+  // A reply this page did not send is still being written: an End that ran on after the page was reloaded or
+  // closed. The chat is read again until it lands; meanwhile it is shown busy, with Stop.
+  const elsewhere = Boolean(thread?.running) && !live;
+  const busy = Boolean(live) || elsewhere;
   const scroller = useRef<HTMLDivElement>(null);
   const [noteVersion, setNoteVersion] = useState(0);
 
@@ -908,6 +912,12 @@ export function LearnScreen() {
   useEffect(() => {
     if (topicId) void open(topicId);
   }, [topicId, open]);
+
+  useEffect(() => {
+    if (!elsewhere) return;
+    const timer = setInterval(() => void useLearn.getState().refresh(), 1500);
+    return () => clearInterval(timer);
+  }, [elsewhere]);
 
   // Only time spent here, with the tab in view and the learner active, counts as session time (S-66).
   const openSession = useApp((s) => s.session);
@@ -967,7 +977,7 @@ export function LearnScreen() {
   const ended = here.saved;
   // A session that was ended elsewhere (the bar's stop, another tab) is over here too.
   const openHere = useApp((s) => s.session?.topicId === s.topicId);
-  const inSession = started && !ended && (openHere || Boolean(live));
+  const inSession = started && !ended && (openHere || busy);
   // Closed without its result (a half-hour pause, the bar's stop): End still saves it while the learner's answers
   // stand in this conversation. Only End records, so without this such a session could no longer be saved.
   const unsaved = here.unsaved;
@@ -1018,6 +1028,8 @@ export function LearnScreen() {
     usage && usage.budget > 0 && usage.today.tokens >= usage.budget * 0.8
       ? `${tokens(usage.today.tokens)} of today's ${tokens(usage.budget)} tokens used. A session takes about 30-60k.`
       : null;
+  // After a pause the starters stand beside End: a new session would leave the answers above unsaved without a word.
+  const startersWarning = [unsaved ? 'Your answers above are not saved yet. End session saves them; a new session starts without them.' : null, budgetWarning].filter(Boolean).join(' ') || null;
 
   // S-295: a chat goes at once, its messages only; Undo for a few seconds puts it back where it was.
   const deleteChat = async (chat: ThreadSummary) => {
@@ -1114,12 +1126,12 @@ export function LearnScreen() {
                 {!inSession && summary && <p className="learn-summary" title={summary}>{summary}</p>}
               </div>
               <IconButton name="map" size={15} label="Show on the map" onClick={() => useApp.getState().select(topicId, { fly: true })} />
-              {(inSession || unsaved) && !live && (
+              {(inSession || unsaved) && !busy && (
                 <button className="text-button" onClick={() => void turn({ end: true })} title="Write up the session and save your level">
                   End session
                 </button>
               )}
-              {!inSession && !unsaved && !live && visible.length > 0 && (
+              {!inSession && !unsaved && !busy && visible.length > 0 && (
                 <button className="text-button" onClick={() => void freshStart()} title="A new conversation on this topic; this one stays, folded">
                   Start fresh
                 </button>
@@ -1176,6 +1188,7 @@ export function LearnScreen() {
                     </div>
                   ),
                   live && <Message key={liveKey} message={{ text: live.text, tools: live.tools }} />,
+                  elsewhere && <Message key="elsewhere" message={{ text: '', tools: [] }} />,
                 ]}
                 {error && (
                   <p className="msg-error">
@@ -1198,7 +1211,7 @@ export function LearnScreen() {
                     </button>
                   </div>
                 )}
-                {!live && !inSession && thread && (
+                {!busy && !inSession && thread && (
                   <>
                     {!provider ? (
                       <div className="learn-empty learn-empty-inline">
@@ -1207,14 +1220,14 @@ export function LearnScreen() {
                         </button>
                       </div>
                     ) : (
-                      <Starters topicId={topicId} level={level} onStart={start} onLower={() => void edit(() => api.setLevel(topicId, level - 1))} warning={budgetWarning} />
+                      <Starters topicId={topicId} level={level} onStart={start} onLower={() => void edit(() => api.setLevel(topicId, level - 1))} warning={startersWarning} />
                     )}
                   </>
                 )}
               </div>
             </div>
             {/* After a pause the answers above still make a session End can save: the field says to go on, not to start one (S-332). */}
-            <Composer disabled={!provider || !thread} inSession={inSession || unsaved} running={Boolean(live)} />
+            <Composer disabled={!provider || !thread} inSession={inSession || unsaved} running={busy} />
           </>
         )}
       </section>

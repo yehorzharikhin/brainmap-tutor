@@ -312,6 +312,34 @@ describe('what a session records', () => {
     }
   });
 
+  it("an End runs on to its record when the page goes; the composer's Stop ends it, and nothing is saved", async () => {
+    const topic = another();
+    const id = await open(topic);
+    await turn(id, { mode: 'learn' });
+    await turn(id, { text: 'D is last' });
+    // The page went as End was sent (closed, reloaded): its request is gone before the reply is written.
+    const events: object[] = [];
+    await server.chat.turn(id, { end: true }, (e) => events.push(e), AbortSignal.abort());
+    expect(events).toContainEqual(SAVED);
+    expect(sessionsOf(topic).at(-1)).toMatchObject({ result: 'good' });
+    // Any other reply still stops with its page.
+    const said: object[] = [];
+    await server.chat.turn(id, { text: 'one more thing' }, (e) => said.push(e), AbortSignal.abort());
+    expect(said).toContainEqual({ type: 'error', message: 'Stopped.' });
+    // The composer's Stop during an End: the reply ends and nothing is saved; End is still there to press.
+    const other = another();
+    const chat = await open(other);
+    await turn(chat, { mode: 'learn' });
+    await turn(chat, { text: 'D is last' });
+    during.set('End the session', () => server.chat.stopReply(chat));
+    const stopped = await turn(chat, { end: true });
+    during.delete('End the session');
+    expect(stopped).not.toContainEqual(SAVED);
+    expect(sessionsOf(other).filter((s) => s.result && s.result !== 'abandoned')).toHaveLength(0);
+    expect((await server.app.inject({ method: 'POST', url: `/api/threads/${chat}/stop` })).json()).toEqual({ ok: true, stopped: false });
+    expect(await turn(chat, { end: true })).toContainEqual(SAVED);
+  });
+
   it('a session is taken up only within its bounds, and a fresh start or a new session leaves the last one behind', async () => {
     // A row begun before the chat's session (an hour before its opening line) is not taken up: a message begins a new one.
     const topic = another();

@@ -328,6 +328,9 @@ export const useLearn = create<LearnState>((set, get) => ({
   },
 
   stop() {
+    // The server is told as well: an End runs on there when only the page lets go of it.
+    const id = get().thread?.id;
+    if (id) void fetch(`/api/threads/${encodeURIComponent(id)}/stop`, { method: 'POST' }).catch(() => undefined);
     controller?.abort();
   },
 

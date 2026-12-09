@@ -644,6 +644,8 @@ test('a known topic offers practice, then review and relearn behind More', async
   await expect.poll(open).toBeNull();
   await expect(page.locator('.bar-session')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'End session' })).toBeVisible();
+  // The starters stand beside End now: they say what a new session would do to the answers above.
+  await expect(page.locator('.starters-warning')).toContainText('not saved yet');
   await message.fill('and a miss raises a page fault');
   await message.press('Enter');
   await expect.poll(async () => (await open())?.id).toBe(session);
@@ -655,6 +657,7 @@ test('a known topic offers practice, then review and relearn behind More', async
   await expect(page.locator('.bar-session')).toHaveCount(0);
   await expect(page.locator('.msg-event').last()).toHaveAttribute('title', 'Stopped, not saved');
   await expect(page.getByRole('button', { name: 'End session' })).toHaveCount(0);
+  await expect(page.locator('.starters-warning')).toHaveCount(0);
   await message.fill('one more question about the TLB');
   await message.press('Enter');
   await expect(page.locator('.msg-user').last()).toContainText('one more question');

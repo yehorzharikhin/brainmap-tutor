@@ -160,6 +160,9 @@ export function registerAiRoutes(app: FastifyInstance, chat: ChatTutor, autoTune
   });
 
   // S-320: start the chat afresh; the earlier conversation stays, folded, and the tutor no longer sees it.
+  // The composer's Stop. An End runs on to its record when the page goes; this ends it, and any other reply, at once.
+  app.post<{ Params: { id: string } }>('/api/threads/:id/stop', async (request) => ({ ok: true, stopped: chat.stopReply(request.params.id) }));
+
   app.post<{ Params: { id: string } }>('/api/threads/:id/fresh', async (request, reply) => {
     const result = chat.freshStart(request.params.id);
     if (result === 'missing') return reply.code(404).send({ error: 'No such thread.' });
