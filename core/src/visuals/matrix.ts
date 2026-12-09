@@ -33,8 +33,6 @@ export const MATRIX_MAX_NUMBERS = 12;
 /** A matmul steps cell by cell up to this many output cells, then row by row. */
 export const MATMUL_CELL_STEPS = 16;
 
-type MatrixSpec = MatrixViewVisual['matrices'][number];
-
 export const matrixSize = (rows: readonly (readonly unknown[])[]) => ({ rows: rows.length, cols: rows[0]?.length ?? 0 });
 
 /** Compiles every cell once; the result evaluates all matrices for an environment of slider values. */

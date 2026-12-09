@@ -94,8 +94,6 @@ export const useLearners = create<Store>((set) => ({
   },
 }));
 
-const isDev = () => useLearners.getState().state?.dev === true;
-
 /** The current learner when it is not the main one (shown in the top bar so nobody learns into someone else's map). */
 export function otherLearner(state: LearnersState | null): LearnerView | null {
   if (!state?.enabled || state.current === 'main') return null;

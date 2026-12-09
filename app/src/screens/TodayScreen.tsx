@@ -196,7 +196,6 @@ export function TodayScreen() {
   const showToast = useApp((s) => s.showToast);
   const edit = useApp((s) => s.edit);
   const launch = useApp((s) => s.launch);
-  const learnTopic = useApp((s) => s.learnTopic);
   const session = useApp((s) => s.session);
   const walk = useWalk((s) => s.walk);
   const [today, setToday] = useState<TodayView | null>(null);

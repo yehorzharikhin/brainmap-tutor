@@ -103,7 +103,6 @@ export interface Routes {
 }
 
 const TAU = Math.PI * 2;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** A soft radial sprite, drawn under frontier nodes. Rebuilt when the accent changes. */
 export function makeGlow(color: string): HTMLCanvasElement {

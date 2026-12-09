@@ -384,7 +384,7 @@ export function solveDrop(regions: GRegion[], domains: GDomain[], options: DropO
   }
   // Bodies by number: 0 the group put down, 1 + i a cluster, 1 + R + k a whole domain (`whole` only).
   const domainOf = new Map(domains.map((d, k) => [d.id, k]));
-  const own = regions.map((r, i) => (drop[i] ? 0 : 1 + i));
+  const own = regions.map((_, i) => (drop[i] ? 0 : 1 + i));
   const across = regions.map((r, i) => (drop[i] ? 0 : whole && !firm[i] ? 1 + R + (domainOf.get(r.domainId) ?? 0) : 1 + i));
   const members = new Map<number, number[]>();
   regions.forEach((_, i) => {

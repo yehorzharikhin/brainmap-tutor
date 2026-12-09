@@ -9,7 +9,7 @@ import { keyName, keyOf } from '../lib/keys';
 import { useSettings } from '../lib/settings';
 import { api } from '../lib/api';
 import { useApp, type Screen } from '../lib/store';
-import { Icon, IconButton } from './Icon';
+import { IconButton } from './Icon';
 
 const SCREENS: Array<{ id: Screen; label: string; key: string }> = [
   { id: 'today', label: 'Today', key: 'T' },

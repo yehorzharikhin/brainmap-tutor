@@ -151,10 +151,9 @@ export function SystemFlowFigure({ spec, env }: { spec: SystemFlowVisual; env: E
               </g>
             ),
         )}
-        {spec.links.map((l, i) => {
+        {spec.links.map((_, i) => {
           const s = segs[i]!;
           const st = sol.links[i]!;
-          const capped = Number.isFinite(st.capacity);
           const state = st.bottleneck && i === sol.bottleneck ? 'neck' : st.bottleneck ? 'full' : st.utilization >= 0.8 ? 'busy' : undefined;
           return (
             <g key={i} className="vz-link" data-state={state} data-picked={picked === i || undefined} onClick={() => setPicked(picked === i ? null : i)}>

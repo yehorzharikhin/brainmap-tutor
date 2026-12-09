@@ -164,8 +164,6 @@ export function TopicPanel() {
   const select = useApp((s) => s.select);
   const edit = useApp((s) => s.edit);
   const openNewTopic = useApp((s) => s.openNewTopic);
-  const launch = useApp((s) => s.launch);
-  const showToast = useApp((s) => s.showToast);
   const session = useApp((s) => s.session);
   const entry = useApp((s) => s.entry);
   const openEntry = useApp((s) => s.openEntry);

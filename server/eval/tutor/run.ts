@@ -28,7 +28,6 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseVisual, stripReplyBlocks } from '@brain/core';
 import { buildServer, type BrainServer } from '../../src';
 import { claudeCodeProvider } from '../../src/ai/providers/claude-code';
 import { scriptedProvider } from '../../src/ai/providers/scripted';
