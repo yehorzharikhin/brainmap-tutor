@@ -20,8 +20,10 @@ const server = {
   end: 'saved' as 'saved' | 'failed',
   /** Something that happens while End is being written. */
   during: null as null | (() => void),
+  /** Chat a's reply is being written by a request this page did not send (an End that ran on after a reload). */
+  running: false,
 };
-const chat = (topicId: string) => ({ id: `th-${topicId}`, topicId, title: topicId.toUpperCase(), mode: 'learn', targetLevel: 1, providerId: 'scripted', running: false, messages: topicId === 'a' ? server.a : ANSWERED });
+const chat = (topicId: string) => ({ id: `th-${topicId}`, topicId, title: topicId.toUpperCase(), mode: 'learn', targetLevel: 1, providerId: 'scripted', running: topicId === 'a' && server.running, messages: topicId === 'a' ? server.a : ANSWERED });
 const stream = (lines: object[]) =>
   new ReadableStream<Uint8Array>({
     start(controller) {
@@ -70,7 +72,7 @@ const settle = async () => {
 
 beforeEach(() => {
   asked.length = 0;
-  Object.assign(server, { a: ANSWERED, end: 'saved', during: null });
+  Object.assign(server, { a: ANSWERED, end: 'saved', during: null, running: false });
 });
 afterAll(() => vi.unstubAllGlobals());
 
@@ -153,6 +155,32 @@ describe("a walk's Next topic ends the session first, or stays and says why (S-3
     expect(turns()).toEqual([{ thread: 'th-a', end: true }]);
     expect(useApp.getState().toast).toMatchObject({ text: 'This session is not saved yet, so you are still on this topic.', failed: true });
     expect(useApp.getState().topicId).toBe('a');
+  });
+
+  it('during an End that runs on after a reload the walk stays and says so; Stop tells the server; the chat is read until it lands', async () => {
+    server.running = true;
+    const { useApp, useWalk, useLearn } = await onA();
+    await useWalk.getState().next('a');
+    await settle();
+    expect(turns()).toEqual([]);
+    expect(useApp.getState().toast?.text).toBe('The tutor is still answering. Press Next topic when it has finished.');
+    // The composer's Stop reaches the server, where the End runs.
+    useLearn.getState().stop();
+    expect(asked.some((a) => a.method === 'POST' && a.url === '/api/threads/th-a/stop')).toBe(true);
+    // The chat is read again while the reply is written, and no more once it has landed.
+    vi.useFakeTimers();
+    const reads = () => asked.filter((a) => a.method === 'GET' && a.url === '/api/threads/th-a').length;
+    const quit = useLearn.getState().followRunning();
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(reads()).toBe(1);
+    server.running = false;
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(useLearn.getState().thread?.running).toBe(false);
+    const after = reads();
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(reads()).toBe(after);
+    quit();
+    vi.useRealTimers();
   });
 
   it('a learner who went elsewhere while End was written is left there: nothing opens under them', async () => {

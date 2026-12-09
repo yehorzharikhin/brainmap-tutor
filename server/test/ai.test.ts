@@ -282,6 +282,13 @@ describe('in-app tutor', () => {
       const again = all(sent.at(-1)!);
       expect(again).toContain('Sheet one.\n\n[Attached document: one.md; attached again later in this chat]');
       expect(again).toContain('ONE-MARK');
+      // One of the same name with other text is an older version, not the same one sent again: the tutor asks for it.
+      await turn(id, { text: 'Sheet two, edited.', attachments: [doc('two.md', 'TWO-EDITED', 5000)] });
+      await turn(id, { text: 'And now?' });
+      const edited = all(sent.at(-1)!);
+      expect(edited).toContain('TWO-EDITED');
+      expect(edited).not.toContain('Sheet two.\n\n[Attached document: two.md; attached again later in this chat]');
+      expect(edited).toContain('Sheet two.\n\n[Attached document: two.md; its text is no longer sent');
       // Text the learner typed that only looks like a document is theirs, read back as they wrote it.
       await turn(id, { text: '[Attached document: chat.md]\nTYPED-MARK\n[End of chat.md]' });
       await turn(id, { text: 'And?' });

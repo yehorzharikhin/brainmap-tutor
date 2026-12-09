@@ -148,11 +148,15 @@ const REPAIR_SYSTEM = 'You fix visual specs for a tutoring app. You get a JSON s
 
 /**
  * 8C: a topic where a derivation is likely to help: its own words (title, summary, cluster), or its domain's id, where
- * "science" and "AI" count too. In a topic's words they gave the shape to "Stress and mental health" and "Sleep science".
+ * a science or AI domain counts as a whole ("science", "data-science", "ai"; not "political-science", "tax-law" or
+ * "ai-ethics"). In a topic's words they gave the shape to "Stress and mental health" and "Sleep science"; "proof" and
+ * "law" count only as maths says them ("proofs", "laws of motion", "Newton's laws"; not "Proofreading", "Criminal law").
  */
-const MATH_WORDS = '(?:math|quant|formula|equation|derivative|integral|theorem|proof|probabilit|statistic|matrix|matrices|vector|gradient|calculus|algebra|transform|regression|estimat|likelihood|entropy|energy)\\w*|(?:series|forces?|rates?|laws?)\\b';
-const MATHY = new RegExp(`\\b(?:${MATH_WORDS})`, 'i');
-const MATHY_DOMAIN = new RegExp(`\\b(?:${MATH_WORDS}|(?:sciences?|ai)\\b)`, 'i');
+const MATH_STEMS = '(?:math|quant|formula|equation|derivative|integral|theorem|probabilit|statistic|matrix|matrices|vector|gradient|calculus|algebra|transform|regression|estimat|likelihood|entropy|energy)\\w*';
+const MATHY = new RegExp(`\\b(?:${MATH_STEMS}|proofs?\\b|(?:series|forces?|rates?)\\b|laws? of\\b)|[’']s laws?\\b`, 'i');
+const MATHY_DOMAIN = new RegExp(`^(?:(?:data|natural|physical|earth|computer)-)?sciences?$|^ai$|^(?:math|statistic|physics)\\w*$|\\b${MATH_STEMS}`, 'i');
+/** Whether a derivation is a shape that suits a topic: its own words (title, summary, cluster) or its domain's id. */
+export const suitsDerivation = (words: string, domainId = ''): boolean => MATHY.test(words) || MATHY_DOMAIN.test(domainId);
 
 /**
  * A learner's message that may be a skip: "skip this", "I already know it", "I've seen this before", "I'm familiar with
@@ -165,7 +169,13 @@ const THING = '(?:lists?|connections?|grams?|links?|pointers?|counts?|counting|s
 const IT = '(?:this|that|it|these|those)';
 const SAYS_KNOWN = new RegExp(
   `\\b(?:${[
-    `${NOT_SKIP}skip(?:ping)?(?![ -]${THING}\\b)`,
+    // "Skip" as a request: before what is skipped or at the end ("skip this", "can we skip to the quiz?", "skip the
+    // warm-up", "skip"), not in an answer ("you skip the header row", "skip index 0") or a thing's name ("a skip list").
+    `${NOT_SKIP}skip(?:ping)?(?![ -]${THING}\\b)(?=[ \\t]+(?:this|that|it|ahead|on|over|past|forward|to|please|for now|the[ \\t]+(?:\\w+[ \\t]+)?(?:part|section|step|topic|warm-?up|intro\\w*|basics|lesson|review|quiz|theory|proof|rest of (?:this|the) (?:topic|lesson|session)))\\b|[ \\t]*[.!?]?[ \\t]*$)`,
+    // "I know this", "I know it, next", "I know these already": the commonest way to say it.
+    `${DENIED}I (?:already )?know ${IT}(?: one| stuff| topic| part)?(?: already| well)?(?=[ \\t]*(?:[.!,;]|$))`,
+    // "We covered this in class", "I did this last semester".
+    `${DENIED}(?:did|covered|learned|learnt|studied|took) ${IT} (?:in class|at school|last (?:week|term|semester|year))`,
     `${DENIED}I(?:[’']ve| have|[’']d| had|[’']m| am)? (?:\\w+ )?already (?:know|knew|done|did|covered|learned|learnt|seen|studied|understand|familiar)`,
     `${DENIED}already (?:know|knew|done|did|covered|learned|learnt|studied) ${IT}`,
     `${DENIED}(?:know|knew|done|did|seen|covered|studied|learned|learnt) (?:(?:all|most) of )?${IT}(?: (?:in|at) \\w+)? (?:already|before)`,
@@ -630,7 +640,7 @@ export class ChatTutor {
     const suited = suitedKinds({ title: data.topic.title, cluster: data.cluster?.name, summary: data.topic.summary }, ranked, this.learningMode().shapes);
     // S-292: Max learning asks for an explorer when a level hangs together, so its shape must be at hand (without it, stages came without their panel).
     // 8C (S-297, S-298): the big picture and the contrast carry the owner's teaching principles on any topic; a derivation where the topic is mathematical.
-    const mathy = MATHY.test(`${data.topic.title} ${data.topic.summary ?? ''} ${data.cluster?.name ?? ''}`) || MATHY_DOMAIN.test(domainId ?? '');
+    const mathy = suitsDerivation(`${data.topic.title} ${data.topic.summary ?? ''} ${data.cluster?.name ?? ''}`, domainId ?? '');
     const always: VisualKind[] = ['concept-map', 'contrast', ...(mathy ? (['derivation'] as VisualKind[]) : [])];
     const base = [...new Set([...always, ...suited.filter((k) => !always.includes(k))])];
     const kinds: VisualKind[] = this.learningModeId() === 'max' ? [...base, 'explorer'] : base;
@@ -791,7 +801,7 @@ export class ChatTutor {
    * more than that again on every turn; once one does not fit, no older one comes back (one did, and pushed a newer
    * one out).
    */
-  private carriedDocuments(threadId: string): { began: number; whole: Set<string>; names: Set<string> } {
+  private carriedDocuments(threadId: string): { began: number; whole: Set<string>; texts: Set<string> } {
     const began = this.documentsFrom(threadId);
     const rows = this.db
       .select({ id: t.threadMessages.id, content: t.threadMessages.content })
@@ -800,7 +810,8 @@ export class ChatTutor {
       .orderBy(desc(t.threadMessages.id))
       .all();
     const whole = new Set<string>();
-    const names = new Set<string>();
+    // By its text, not its name: every long typed message is "Your message", and main.py comes back edited.
+    const texts = new Set<string>();
     // The text alone counts, as it did when the message was sent: with the two lines around it counted too, two
     // documents that filled the limit together lost the older one on the next turn.
     const size = (doc: string) => doc.lastIndexOf('\n') - doc.indexOf('\n') - 1;
@@ -811,10 +822,10 @@ export class ChatTutor {
         if (size(docs[i]![0]) > room) break newest;
         room -= size(docs[i]![0]);
         whole.add(`${m.id}:${i}`);
-        names.add(docs[i]![1]!);
+        texts.add(docs[i]![0]);
       }
     }
-    return { began, whole, names };
+    return { began, whole, texts };
   }
 
   /**
@@ -836,12 +847,13 @@ export class ChatTutor {
 
   private history(threadId: string, after: number, exclude: number, carried = this.carriedDocuments(threadId)): ChatTurn[] {
     // A learner's message is read back as it was sent, but for the documents the tutor no longer carries. A document
-    // attached again later is named as such: "not sent again, ask for it" stood right above its whole text.
+    // attached again later (the same text) is named as such: "not sent again, ask for it" stood right above its whole
+    // text. One of the same name with other text is an older version: the tutor asks for it.
     const said = (m: { id: number; content: string; meta: unknown }) => {
       if (!attached(m.meta)) return m.content;
       let place = 0;
       return m.content.replace(ATTACHED_DOCUMENT, (doc, name: string) =>
-        carried.whole.has(`${m.id}:${place++}`) ? doc : carried.names.has(name) ? `[Attached document: ${name}; attached again later in this chat]` : droppedDocument(name, m.id > carried.began),
+        carried.whole.has(`${m.id}:${place++}`) ? doc : carried.texts.has(doc) ? `[Attached document: ${name}; attached again later in this chat]` : droppedDocument(name, m.id > carried.began),
       );
     };
     return this.db
@@ -1344,13 +1356,19 @@ export class ChatTutor {
     // card of a level that is already verified, and never turns a guess into a checked level.
     const unshown = given.levelAfter === undefined && (given.fsrsRating === undefined || held?.evidence !== 'verified');
     const kept = !answered || unshown ? { levelAfter: level, untested: true } : {};
+    // The note is the cheat sheet of what was learned: a session that teaches adds to it, when the learner took part.
+    // It goes with the result, as one edit: one toast, and its Undo takes back the level, the write-up and the note (a
+    // note saved after the result put its own toast on top, and Undo took back only the note).
+    const noted = note && answered && (mode === 'learn' || mode === 'relearn') ? { note } : {};
     // The topic and the type are this thread's (a quiz is a quiz whatever the block says); a missing level keeps the current one.
-    const first = await run('record_session', { levelAfter: level, ...given, ...kept, type, topicId });
+    const first = await run('record_session', { levelAfter: level, ...given, ...kept, type, topicId, ...noted });
     const recorded = first.ok
       ? first
-      : await run('record_session', { topicId, type, levelAfter: given.levelAfter ?? level, ...kept, ...(given.fsrsRating ? { fsrsRating: given.fsrsRating } : {}), ...(typeof given.summary === 'string' ? { summary: given.summary } : {}) });
-    // The note is the cheat sheet of what was learned: a session that teaches adds to it, when the learner took part.
-    if (note && answered && recorded.ok && (mode === 'learn' || mode === 'relearn')) await run('save_note', { topicId, markdown: note });
+      : await run('record_session', { topicId, type, levelAfter: given.levelAfter ?? level, ...kept, ...(given.fsrsRating ? { fsrsRating: given.fsrsRating } : {}), ...(typeof given.summary === 'string' ? { summary: given.summary } : {}), ...noted });
+    if (recorded.ok && noted.note) {
+      emit({ type: 'tool', name: 'save_note', phase: 'end', ok: true });
+      steps.push({ name: 'save_note', ok: true });
+    }
     return { next, recorded: recorded.ok };
   }
 

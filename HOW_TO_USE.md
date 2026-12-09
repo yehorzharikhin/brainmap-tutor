@@ -165,9 +165,11 @@ Open **Today** and press **Start session** on the topic it recommends. The
 tutor teaches you in the app: it starts with the big picture, asks before it
 explains, draws a picture when one helps, and checks you before you move on.
 Press **End session** when you are done: the tutor sums up, your level and
-your note update, and you can **Undo**. If you just stop, the conversation
-and your time are kept and your level stays as it was; **End session** stays
-in that conversation, so you can still save it after a break.
+your note update, and you can **Undo**. If you just walk away, the
+conversation and your time are kept and your level stays as it was; **End
+session** stays in that conversation for six hours, so you can still save it
+after a break. The stop button in the top bar ends a session for good,
+without saving it.
 
 Today also shows your minutes against your daily goal (set it in Settings),
 the last seven days and your streak. Not in the mood for the suggestion? Open

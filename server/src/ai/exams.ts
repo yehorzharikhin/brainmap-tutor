@@ -1,4 +1,4 @@
-import { isCalendarDay } from '@brain/core';
+import { isCalendarDay, keepExams } from '@brain/core';
 import { z } from 'zod';
 import type { ChatTutor } from './chat';
 
@@ -27,8 +27,6 @@ const FoundOne = z.object({
     .catch([])
     .transform((list) => list.filter((c): c is string => typeof c === 'string')),
 });
-/** The most exams one material adds (the prompt says so too): a ninth used to fail the whole list, the midterm and the final included. */
-const MOST_EXAMS = 8;
 export type FoundExam = { title: string; date: string | null; scope: string; topicIds: string[] };
 
 const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
@@ -36,9 +34,10 @@ const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|jul
 const MONTH_AFTER_DAY = `(?:${MONTH.replace('|may|', '|')}\\b|may\\b(?=[ \\t]*(?:$|[^a-z \\t\\n]|(?:at|in|from|to|on|and|or|until)\\b)))`;
 /**
  * A day as a syllabus writes it: an ISO date, a weekday, a month with a day ("May 15th" too), a day with a month, a
- * day in numbers ("15/05", "15.05.2027"), a week by its number.
+ * day in numbers ("15/05", "15.05.2027"; dotted only as a real day and a two-digit month, so "0.05" and "1.5 seconds"
+ * are no days), a week by its number.
  */
-const WHEN = `(?:\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)days?\\b|\\b${MONTH}\\.? \\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}(?:st|nd|rd|th)? (?:of )?${MONTH_AFTER_DAY}|\\b\\d{1,2}[./]\\d{1,2}(?:[./]\\d{2,4})?\\b|\\bweeks? \\d{1,2}\\b)`;
+const WHEN = `(?:\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)days?\\b|\\b${MONTH}\\.? \\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}(?:st|nd|rd|th)? (?:of )?${MONTH_AFTER_DAY}|\\b\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?\\b|\\b(?:0?[1-9]|[12]\\d|3[01])\\.(?:0[1-9]|1[0-2])(?:\\.\\d{2,4})?\\b|\\bweeks? \\d{1,2}\\b)`;
 /** The words that may stand between "test" or "final" and its day: "The final is on May 10", "Test 2: Friday", "Final (cumulative), week 14". */
 const LEADS_TO_DAY = '(?:is|are|will|be|held|takes?|place|falls?|scheduled|set|due|on|in|at|for|during|next|this|the|of)';
 
@@ -50,15 +49,23 @@ const LEADS_TO_DAY = '(?:is|are|will|be|held|takes?|place|falls?|scheduled|set|d
  */
 const NAMES_EXAM = new RegExp(
   [
-    '\\b(?:exam(?:ination)?s?|mid-? ?terms?|finals|quiz(?:zes)?|final (?:exam|test|assessment|paper|retake)|(?:unit|class|written|term|chapter|topic|module|practice|mock|oral) ?\\d{0,2} tests?|tests? \\d+)\\b',
+    // The usual words in other languages too (examen, exámenes, exame, esame, Prüfung, Klausur, tentamen, egzamin):
+    // a syllabus in Spanish or German never reached the finder. "Unit tests" and "module test" are code, not exams:
+    // those four count only with their number ("Unit 3 test").
+    '\\b(?:exam(?:ination)?s?|ex[aá]m[eé]n(?:es|s)?|exames?|esam[ei]|prüfung(?:en)?|klausur(?:en)?|tentamens?|egzamin\\w*|mid-? ?terms?|finals|quiz(?:zes)?|final (?:exam|test|assessment|paper|retake)|(?:unit|chapter|topic|module) ?\\d{1,2} tests?|(?:class|written|term|practice|mock|oral) ?\\d{0,2} tests?|tests? \\d+)\\b',
     // `[ \t]`, not `\s`: across lines a run of blank ones cost quadratic time (40,000 of them, over a second). A dash
     // only before a space or the line's end: "Test-driven development" names no test.
     '^[ \\t]*(?:[-*•|][ \\t]*)?(?:finals?|tests?)\\b[ \\t]*(?:[:(|–—]|-(?=[ \\t]|$))',
-    // A line of a schedule that begins with its day and then names the test: "Week 6: Test", "May 15 - Final".
-    `^[ \\t]*(?:[-*•|][ \\t]*)?${WHEN}[ \\t:,|–—-]+(?:the )?(?:tests?|finals?)\\b`,
+    // A line of a schedule that begins with its day and then names the test: "Week 6: Test", "May 15 - Final", with a
+    // weekday before the day or a year, a time or a short note after it ("Thu 5/14: Final", "Dec 12, 9am: Final",
+    // "Week 6 (Oct 10): Test").
+    `^[ \\t]*(?:[-*•|][ \\t]*)?(?:(?:mon|tue|wed|thu|fri|sat|sun)\\w*\\.?,?[ \\t]+)?${WHEN}(?:,?[ \\t]*\\d{4})?(?:,?[ \\t]*\\d{1,2}(?::\\d{2})?[ \\t]*(?:am|pm))?(?:[ \\t]*\\([^)\\n]{0,20}\\))?[ \\t:,|–—-]+(?:the )?(?:tests?|finals?)\\b`,
+    // The day first in a sentence: "May 10 is the final", "On Friday we have a test" (not "the final version").
+    `${WHEN}[ \\t,]+(?:is|we have|will be)[ \\t]+(?:the|our|a)[ \\t]+(?:tests?|finals?)\\b(?![ -](?:version|step|grade|draft|project))`,
     // A weight beside the word, on one line: "final 60%", "30% final", "the final is worth 40%", "tests count for 25%".
     '\\b(?:tests?|final)\\b[ \\t:(|–—-]{1,3}\\d{1,3} ?%',
-    '\\b\\d{1,3} ?%[ \\t]+(?:(?:for|on) (?:the )?)?(?:tests?|final)\\b',
+    // Not "a 5% test" (a significance level).
+    '(?<!\\ban? )\\b\\d{1,3} ?%[ \\t]+(?:(?:for|on) (?:the )?)?(?:tests?|final)\\b',
     '\\b(?:tests?|final)\\b[ \\t]+(?:(?:is|are) )?(?:worth|counts? for)[ \\t]+\\d{1,3} ?%',
     // The day follows at once or after a few joining words: any forty characters between them opened the gate on
     // "the final version of your essay is due Friday".
@@ -66,6 +73,11 @@ const NAMES_EXAM = new RegExp(
   ].join('|'),
   'gim',
 );
+/** The word for an exam in Ukrainian and Russian (екзамен, экзамен, іспит): `\b` knows only ASCII letters, so they are matched apart. */
+const NAMES_EXAM_CYRILLIC = /(?<![\p{L}\p{N}_])(?:[еэ]кзамен\p{L}*|іспит\p{L}*)/giu;
+/** Every place a material names an exam, in order. */
+const examMentions = (material: string) => [...material.matchAll(NAMES_EXAM), ...material.matchAll(NAMES_EXAM_CYRILLIC)].sort((a, b) => a.index - b.index);
+
 /** A line of a schedule: "Week 3: The z-transform", "Unit 2 - Limits", "| Chapter 5 | ...". An exam's scope is read against these. */
 const SCHEDULE_LINE = /^[ \t]*(?:[-*•|][ \t]*)?(?:week|wk|lecture|unit|chapter|module|session|class|day)[ \t]*\d{1,2}\b[^\n]{0,200}/gim;
 /** A material up to this size is read whole (as it always was): its schedule and its assessment part may be far apart. */
@@ -89,18 +101,29 @@ const lineEnd = (text: string, at: number) => {
 /**
  * The parts of a material that may name an exam: each mention with the lines around it, in order, joined where they
  * overlap. `null` when nothing names one, so no model is asked. An exam named late in a long syllabus is found too
- * (the first 40,000 characters used to be sent, whatever they held).
+ * (the first 40,000 characters used to be sent, whatever they held): when the mentions with their surroundings do not
+ * fit in `most`, each keeps less around it (down to about a line) instead of the last ones being left out (a weekly
+ * quiz in fourteen weeks filled the room, and the final named at the end was never read).
  */
 export function examPassages(material: string, around = 800, most = 12_000): string | null {
-  const spans: [number, number][] = [];
-  for (const m of material.matchAll(NAMES_EXAM)) {
-    const from = lineStart(material, Math.max(0, m.index - around));
-    const to = lineEnd(material, Math.min(material.length, m.index + m[0].length + around));
-    const last = spans.at(-1);
-    if (last && from <= last[1]) last[1] = Math.max(last[1], to);
-    else spans.push([from, to]);
+  const mentions = examMentions(material);
+  if (!mentions.length) return null;
+  const spansAround = (reach: number) => {
+    const spans: [number, number][] = [];
+    for (const m of mentions) {
+      const from = lineStart(material, Math.max(0, m.index - reach));
+      const to = lineEnd(material, Math.min(material.length, m.index + m[0].length + reach));
+      const last = spans.at(-1);
+      if (last && from <= last[1]) last[1] = Math.max(last[1], to);
+      else spans.push([from, to]);
+    }
+    return spans;
+  };
+  let spans = spansAround(around);
+  for (let reach = around; reach > 100 && spans.reduce((sum, [from, to]) => sum + to - from, 0) > most; ) {
+    reach = Math.floor(reach / 2);
+    spans = spansAround(reach);
   }
-  if (!spans.length) return null;
   const pieces: string[] = [];
   let room = most;
   for (const [from, to] of spans) {
@@ -121,16 +144,19 @@ export function examReading(material: string): string | null {
   const passages = examPassages(material);
   if (passages === null) return null;
   if (material.length <= READ_WHOLE) return material.trim();
+  // Its title and term come first: a day without a year is read against them.
+  const head = material.slice(0, lineEnd(material, 300)).trim().slice(0, 400);
+  const top = head && !passages.startsWith(head) ? `${head}\n[…]\n` : '';
   const lines: string[] = [];
   let room = 12_000;
   for (const m of material.matchAll(SCHEDULE_LINE)) {
     const line = m[0].trim();
-    if (passages.includes(line)) continue;
+    if (passages.includes(line) || top.includes(line)) continue;
     if (line.length > room) break;
     lines.push(line);
     room -= line.length + 1;
   }
-  return lines.length ? `${passages}\n[…]\nThe schedule:\n${lines.join('\n')}` : passages;
+  return `${top}${lines.length ? `${passages}\n[…]\nThe schedule:\n${lines.join('\n')}` : passages}`;
 }
 
 /**
@@ -165,12 +191,12 @@ function firstJson(text: string, wanted: (value: unknown) => boolean): unknown {
   return null;
 }
 
-/** How much an exam counts, for the cut: the final first, then a midterm or an exam, then the rest, quizzes last. */
-const weight = (title: string) => (/\bfinals?\b/i.test(title) ? 0 : /\b(?:mid-? ?terms?|exam(?:ination)?s?)\b/i.test(title) ? 1 : /\bquiz(?:zes)?\b/i.test(title) ? 3 : 2);
+/** What places a day written without a year (the finder and a course draft are told it). */
+export const yearLine = (today: string) => `Today is ${today}. A day written without a year falls in the term the material names; if it names none, take the one nearest today.`;
 
-/** `reading`: what `examReading` kept of the material. */
-export async function findExams(chat: ChatTutor, reading: string, topics: { id: string; title: string }[], signal: AbortSignal): Promise<FoundExam[]> {
-  const user = `Course topics, in order:\n${topics.map((t, i) => `${i + 1}. ${t.title} (${t.id})`).join('\n')}\n\nMaterial:\n${reading}`;
+/** `reading`: what `examReading` kept of the material. `today`: the learner's day, YYYY-MM-DD. */
+export async function findExams(chat: ChatTutor, reading: string, topics: { id: string; title: string }[], signal: AbortSignal, today = new Date().toLocaleDateString('en-CA')): Promise<FoundExam[]> {
+  const user = `${yearLine(today)}\n\nCourse topics, in order:\n${topics.map((t, i) => `${i + 1}. ${t.title} (${t.id})`).join('\n')}\n\nMaterial:\n${reading}`;
   const { text } = await chat.complete({ system: EXAM_FINDER, user, tier: 'light', purpose: 'exams', signal });
   // {"exams": [...]}, or the bare list of exams (a list of one exam read as no exams).
   const examsOf = (v: unknown): unknown[] | null => (Array.isArray(v) ? (v.some((x) => x && typeof x === 'object') ? v : null) : v && typeof v === 'object' && Array.isArray((v as { exams?: unknown }).exams) ? (v as { exams: unknown[] }).exams : null);
@@ -186,9 +212,8 @@ export async function findExams(chat: ChatTutor, reading: string, topics: { id: 
     if (!same) exams.push(e);
     else Object.assign(same, { date: same.date ?? e.date, scope: same.scope?.trim() ? same.scope : e.scope, covers: [...same.covers, ...e.covers] });
   }
-  // More than the most: those that count most are kept, in the order given (the first eight by date could be weekly
-  // quizzes, and the final was dropped).
-  const kept = exams.length <= MOST_EXAMS ? exams : exams.map((e, i) => ({ e, i })).sort((a, b) => weight(a.e.title) - weight(b.e.title) || a.i - b.i).slice(0, MOST_EXAMS).sort((a, b) => a.i - b.i).map((x) => x.e);
+  // More than the most (eight): those that count most are kept, in the order given.
+  const kept = keepExams(exams);
   const byTitle = new Map(topics.map((t) => [t.title.toLowerCase(), t.id]));
   const ids = new Set(topics.map((t) => t.id));
   return kept.map((e) => ({

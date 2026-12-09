@@ -4,13 +4,14 @@ import type { ThreadMessage } from './learn';
 // The module loads the app's store, which reads the address bar: just enough of a browser for that.
 let sessionIn: typeof import('./learn').sessionIn;
 let SESSION_KEPT_MS: number;
+let levelLeft: typeof import('./learn').levelLeft;
 beforeAll(async () => {
   vi.stubGlobal('document', { documentElement: { dataset: {}, style: { setProperty() {}, removeProperty() {} } } });
   vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} });
   vi.stubGlobal('location', { pathname: '/', search: '', protocol: 'http:', host: 'localhost' });
   vi.stubGlobal('history', { pushState() {}, replaceState() {} });
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {} }));
-  ({ sessionIn, SESSION_KEPT_MS } = await import('./learn'));
+  ({ sessionIn, SESSION_KEPT_MS, levelLeft } = await import('./learn'));
 });
 afterAll(() => vi.unstubAllGlobals());
 
@@ -56,5 +57,12 @@ describe('sessionIn: where a chat’s session stands', () => {
     // Going on in it makes it one again; a message just sent has no time yet.
     expect(sessionIn([...old, msg('user', {}, 0)], NOW).unsaved).toBe(true);
     expect(sessionIn([...old, { ...msg('user'), createdAt: '' }], NOW).unsaved).toBe(true);
+  });
+});
+
+describe('the level a session result leaves', () => {
+  it('is the level reached, or the level held when the result was too little to tell', () => {
+    expect(levelLeft({ levelAfter: 3 }, 1)).toBe(3);
+    expect(levelLeft({ untested: true, levelAfter: 3 }, 1)).toBe(1);
   });
 });

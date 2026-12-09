@@ -26,6 +26,7 @@ interface Deps {
 
 const StartBody = z.object({ topicId: z.string(), type: SessionTypeSchema.default('learn'), targetLevel: LevelSchema.optional() });
 const NoteBody = z.object({ markdown: z.string().min(1), mode: z.enum(['append', 'replace']).default('append') });
+const RecordNote = z.object({ note: z.string().trim().min(1).optional().catch(undefined) });
 const PreferenceBody = z.object({ text: z.string().min(2).max(400), source: z.enum(['session', 'feedback', 'rating', 'tune']).default('feedback') });
 const PreferencePatch = z.object({ text: z.string().min(2).max(400).optional(), active: z.boolean().optional() });
 const SettingsBody = z.object({ tutorModel: z.enum(TUTOR_MODELS).optional(), terminal: z.string().regex(/^[a-z0-9-]*$/).max(40).optional() });
@@ -151,8 +152,10 @@ export function registerTutorRoutes(app: FastifyInstance, { store, tutor, editor
   app.post('/api/sessions/record', async (request, reply) => {
     const body = SessionPayloadSchema.safeParse(request.body);
     if (!body.success) return bad(reply, `The session result is not valid: ${body.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+    // The note part the session adds, saved with the result as one edit (one toast, one Undo).
+    const note = RecordNote.safeParse(request.body).data?.note;
     try {
-      const result = tutor.record(body.data);
+      const result = tutor.record(body.data, note);
       const unlocked = result.diff.unlocked.length;
       announce(result, unlocked > 0 ? `${result.label}. ${unlocked} more ${unlocked === 1 ? 'topic is' : 'topics are'} ready.` : result.label);
       // Another topic's session may still be open (a result recorded for a session that was closed earlier).

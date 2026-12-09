@@ -85,6 +85,21 @@ describe('map changes', () => {
     expect(MapChangeSchema.parse({ course: { covers: 'x' } }).course).toBeUndefined();
   });
 
+  it("a course's exams are read one by one and cut as the exam finder cuts: a ninth or one odd entry no longer drops them all", () => {
+    const exams = (list: unknown[]) => MapChangeSchema.parse({ course: { title: 'Statistics', exams: list } }).course!.exams;
+    // Ten weekly quizzes, a midterm and a final: eight are kept, the midterm and the final among them.
+    const twelve = [...Array.from({ length: 10 }, (_, i) => ({ title: `Quiz ${i + 1}` })), { title: 'Midterm', date: '2027-03-10' }, { title: 'Final exam', date: '2027-05-12' }];
+    const kept = exams(twelve).map((e) => e.title);
+    expect(kept).toHaveLength(8);
+    expect(kept.slice(-2)).toEqual(['Midterm', 'Final exam']);
+    // An entry that cannot be read goes alone; a number among the topics covered goes alone; a long title is cut.
+    const odd = exams([{ title: '' }, null, 'Final', { title: 'Midterm', covers: ['limits', 3, null], scope: 'x'.repeat(300) }, { title: 'T'.repeat(130), date: '2027-02-30' }]);
+    expect(odd).toEqual([
+      { title: 'Midterm', covers: ['limits'], scope: 'x'.repeat(200) },
+      { title: 'T'.repeat(120), covers: [] },
+    ]);
+  });
+
   it('gives a new domain a hue away from the others', () => {
     expect(freeHue([280, 240])).toBeGreaterThan(40);
     expect(freeHue([280, 240])).toBeLessThan(200);

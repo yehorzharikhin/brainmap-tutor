@@ -159,10 +159,10 @@ export function registerAiRoutes(app: FastifyInstance, chat: ChatTutor, autoTune
     return { ok: true };
   });
 
-  // S-320: start the chat afresh; the earlier conversation stays, folded, and the tutor no longer sees it.
   // The composer's Stop. An End runs on to its record when the page goes; this ends it, and any other reply, at once.
   app.post<{ Params: { id: string } }>('/api/threads/:id/stop', async (request) => ({ ok: true, stopped: chat.stopReply(request.params.id) }));
 
+  // S-320: start the chat afresh; the earlier conversation stays, folded, and the tutor no longer sees it.
   app.post<{ Params: { id: string } }>('/api/threads/:id/fresh', async (request, reply) => {
     const result = chat.freshStart(request.params.id);
     if (result === 'missing') return reply.code(404).send({ error: 'No such thread.' });
@@ -207,7 +207,7 @@ export function registerAiRoutes(app: FastifyInstance, chat: ChatTutor, autoTune
     const res = reply.raw;
     res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-cache', 'x-accel-buffering': 'no' });
     const controller = new AbortController();
-    // The learner closed the page or pressed Stop: stop the model too.
+    // The learner closed the page: stop the model too (an End runs on to its record; only POST /stop ends it).
     res.on('close', () => {
       if (!res.writableFinished) controller.abort();
     });

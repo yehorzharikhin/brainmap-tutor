@@ -63,6 +63,17 @@ describe('reply blocks as models write them (S-334, S-337)', () => {
   const SHEET = '## Loops\n- A for loop walks a list.\n\n### Worked example\n```python\nfor x in [1, 2]:\n    print(x)\n```\n\n### Common mistakes\n- Changing the list inside the loop.';
   const NOTE = '```note\n' + SHEET + '\n```';
 
+  it('a block left open just before the next one loses neither: the session and the note are read, and none of it shows', () => {
+    // The session's closing fence forgotten, its next line the note's opener: the note was lost and shown raw.
+    const open = 'Good work.\n\n```session\n{"levelAfter": 2, "summary": "Queues."}\n```note\n## Solid\n- FIFO\n```';
+    expect(parseSessionBlocks(open)).toEqual({ session: { levelAfter: 2, summary: 'Queues.' }, note: '## Solid\n- FIFO' });
+    expect(stripReplyBlocks(open)).toBe('Good work.');
+    // A brain block left open before the session: the session was lost, so End saved nothing.
+    const brain = 'Done.\n\n```brain\n{"remember": "Short answers."}\n```session\n{"levelAfter": 1, "summary": "Stacks."}\n```';
+    expect(parseSessionBlocks(brain).session).toEqual({ levelAfter: 1, summary: 'Stacks.' });
+    expect(stripReplyBlocks(brain)).toBe('Done.');
+  });
+
   it('a cheat sheet keeps its code blocks, before or after the session block, and none of it shows', () => {
     // The note ended at its first inner fence: the code and what followed were lost, and printed under the reply.
     for (const reply of [`Well done.\n\n${SESSION}\n\n${NOTE}`, `Well done.\n\n${NOTE}\n\n${SESSION}`]) {
@@ -128,7 +139,9 @@ describe('reply blocks as models write them (S-334, S-337)', () => {
   it('a level is a number, a digit or a level name; a blank or anything else is none', () => {
     const level = (v: unknown) => cleanSessionPayload({ levelAfter: v }, () => null).levelAfter;
     expect([0, 1, '1', 'Solid', 'solid', ' MASTERED ', '3 (Mastered)', 'New'].map(level)).toEqual([0, 1, 1, 2, 2, 3, 3, 0]);
-    expect(['', ' ', '2.5', 2.5, 4, '12', null, false, 'great'].map(level)).toEqual(Array(9).fill(undefined));
+    // As the session's opening writes levels, and the other usual ways.
+    expect(['Solid (2)', 'Mastered (3)', 'basics ( 1 )', 'Level 2', 'L2', '2.0'].map(level)).toEqual([2, 3, 1, 2, 2, 2]);
+    expect(['', ' ', '2.5', 2.5, 4, '12', null, false, 'great', 'Solid (3)', 'level 12', 'Basics → Solid', '2.05', 'Great (2)'].map(level)).toEqual(Array(14).fill(undefined));
     // In a brain block an entry with a level that cannot be read is dropped alone; it used to be read as New.
     const known = '```brain\n{"known": [{"topic": "a", "level": ""}, {"topic": "b", "level": null}, {"topic": "c", "level": false}, {"topic": "d", "level": []}, {"topic": "e", "level": "Solid"}, {"topic": "f", "level": "3"}], "step": true}\n```';
     expect(parseReplyActions(known)).toEqual({ known: [{ topic: 'e', level: 2 }, { topic: 'f', level: 3 }] });

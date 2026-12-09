@@ -12,6 +12,26 @@ export const isCalendarDay = (day: string): boolean => {
   return Number.isFinite(at) && new Date(at).toISOString().slice(0, 10) === day;
 };
 
+/** The most exams one material or one course draft adds: a ninth used to fail the whole list, the midterm and the final included. */
+export const MOST_EXAMS = 8;
+
+/** How much an exam counts, for the cut: the final first, then a midterm or an exam, then the rest, quizzes last. */
+const examWeight = (title: string) => (/\bfinals?\b/i.test(title) ? 0 : /\b(?:mid-? ?terms?|exam(?:ination)?s?)\b/i.test(title) ? 1 : /\bquiz(?:zes)?\b/i.test(title) ? 3 : 2);
+
+/**
+ * At most `most` exams, in the order given: past that, those that count most are kept (the first eight by date could
+ * be weekly quizzes, and the final was dropped).
+ */
+export function keepExams<T extends { title: string }>(exams: T[], most = MOST_EXAMS): T[] {
+  if (exams.length <= most) return exams;
+  return exams
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) => examWeight(a.e.title) - examWeight(b.e.title) || a.i - b.i)
+    .slice(0, most)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.e);
+}
+
 /** The level an exam asks of its topics when it names none: Solid. */
 export const EXAM_LEVEL = 2;
 

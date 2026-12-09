@@ -655,7 +655,7 @@ test('a known topic offers practice, then review and relearn behind More', async
   await page.getByRole('button', { name: 'Stop this session without saving' }).click();
   await expect.poll(open).toBeNull();
   await expect(page.locator('.bar-session')).toHaveCount(0);
-  await expect(page.locator('.msg-event').last()).toHaveAttribute('title', 'Stopped, not saved');
+  await expect(page.locator('.msg-event').last()).toContainText('Stopped, not saved');
   await expect(page.getByRole('button', { name: 'End session' })).toHaveCount(0);
   await expect(page.locator('.starters-warning')).toHaveCount(0);
   await message.fill('one more question about the TLB');

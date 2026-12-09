@@ -62,7 +62,7 @@ Fractions that do not fit on a line are stacked with a rule:
               k! (n − k)!
 ```
 
-In notes saved with `save_note`, write formulas in LaTeX instead, each in its
+In notes (the `note` of `record_session`, or `save_note`), write formulas in LaTeX instead, each in its
 own `$$ … $$` block, so they are typeset when the note is opened.
 
 ## Before anything else
@@ -234,8 +234,10 @@ End when the target is reached, when the timebox runs out, or on `/done`.
    - `styleNotes`: what you observed about how they learn (not what they said;
      that went through `save_feedback`). `styleTags`: kinds of explanation used.
    - `summary` in two sentences, `nextSteps`.
-3. `save_note` with a compact cheat sheet in the learner's style, following
-   this template (skip a section that would be empty; append to an existing note):
+3. A compact cheat sheet in the learner's style, as `note` in that same
+   `record_session` call (one Undo then takes back the result and the note;
+   `save_note` is for a note outside a session's end), following this
+   template (skip a section that would be empty; it is appended to the note):
 
    ```markdown
    ## <Level reached> · <date>

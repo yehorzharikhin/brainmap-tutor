@@ -146,9 +146,10 @@ function Message({ message, threadId, topicId }: { message: ThreadMessage | Live
   if (!('id' in message)) return <TutorBubble text={message.text} tools={message.tools} live />;
   if (message.role === 'event') {
     return (
-      // S-210: where a session began is a quiet line with its time; what it was for is in the tooltip.
+      // S-210: where a session began is a quiet line with its time; what it was for is in the tooltip. A stop says
+      // so in the line itself, as a fresh start does: the answers above it were not saved, and End is gone.
       <div className="msg-event" role="separator" title={message.content}>
-        <span>{when(message.createdAt)}</span>
+        <span>{message.meta.stopped ? `${message.content} · ${when(message.createdAt)}` : when(message.createdAt)}</span>
       </div>
     );
   }
@@ -914,9 +915,7 @@ export function LearnScreen() {
   }, [topicId, open]);
 
   useEffect(() => {
-    if (!elsewhere) return;
-    const timer = setInterval(() => void useLearn.getState().refresh(), 1500);
-    return () => clearInterval(timer);
+    if (elsewhere) return useLearn.getState().followRunning();
   }, [elsewhere]);
 
   // Only time spent here, with the tab in view and the learner active, counts as session time (S-66).
@@ -978,8 +977,9 @@ export function LearnScreen() {
   // A session that was ended elsewhere (the bar's stop, another tab) is over here too.
   const openHere = useApp((s) => s.session?.topicId === s.topicId);
   const inSession = started && !ended && (openHere || busy);
-  // Closed without its result (a half-hour pause, the bar's stop): End still saves it while the learner's answers
-  // stand in this conversation. Only End records, so without this such a session could no longer be saved.
+  // Closed without its result by a half-hour pause or another session: End still saves it while the learner's answers
+  // stand in this conversation (a stop is final). Only End records, so without this such a session could no longer be
+  // saved.
   const unsaved = here.unsaved;
 
   const start = (mode: ModeId, target?: number) => void turn({ mode, target });

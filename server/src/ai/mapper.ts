@@ -1,6 +1,7 @@
 import { parseMapChange, standaloneTopics, type GraphData, type MapChange } from '@brain/core';
 import type { Store } from '../store';
 import type { ChatTutor } from './chat';
+import { yearLine } from './exams';
 import type { ChatImage } from './types';
 
 /**
@@ -73,7 +74,7 @@ const COURSE_BRIEF = `Turn the course into part of the learner's map:
 - Every topic the course teaches must end up in it: as a new topic (placed in the cluster and domain where it belongs on the map, a new cluster only for a group the map lacks), as an "update" of an existing topic (objectives the materials stress, at the right level), or listed in "course.covers" (an existing topic it covers without anything new to add).
 - Typically 8-30 topics, in the order the syllabus teaches them; link them with "prereqs" as the course builds them up, and to existing foundations on the map.
 - Add a "course" object to the JSON: {"title": "the course's name", "summary": "one line: what it covers", "covers": ["<existing topic id>"], "exams": [{"title": "Midterm", "date": "YYYY-MM-DD (only if the materials give it)", "scope": "the syllabus's own words, e.g. weeks 1-6", "covers": ["<topic id or exact title of this course's topics>"]}]}.
-- "exams": every exam, test or final the materials name (midterm, final, quizzes worth a grade), in date order, each with the course topics it covers (from its scope: weeks, units, chapters). Leave "exams" empty when none is named; leave out "date" when no date is given.
+- "exams": every exam, test or final the materials name (midterm, final, quizzes worth a grade), in date order, each with the course topics it covers (from its scope: weeks, units, chapters); at most 8, and when there are more, the ones that count most. Leave "exams" empty when none is named; leave out "date" when no date is given.
 - No "level" guesses unless the learner says they already know something.`;
 
 const BUILD_BRIEF = `This learner has no map yet. Build their first one from what they said and shared (or, with nothing given, a broad starter map for a curious adult: thinking and learning skills, maths basics, computing basics, money, health, and one or two fields to explore).
@@ -207,6 +208,8 @@ export function draftPrompt(input: DraftInput, store: Store, seed: GraphData | n
       user: [
         `The learner is taking a course${input.courseTitle?.trim() ? ` called "${input.courseTitle.trim()}"` : ''} and shared its materials (syllabus, worksheets). ${input.request.trim() ? `They add: ${input.request.trim()}` : ''}`.trim(),
         COURSE_BRIEF,
+        // An exam's day without a year is placed against today (in the message, not the cached instructions).
+        yearLine(new Date().toLocaleDateString('en-CA')),
         sourcesBlock(input.sources, MAX_SOURCE.build),
         previousBlock(input),
       ]

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isCalendarDay } from './exams';
+import { isCalendarDay, keepExams } from './exams';
 import { findPrereqCycle } from './graph';
 import { SLUG_RE, type GraphData, type LevelDef, type MasteryLevel, type TopicKind, type TopicTier } from './schema';
 import { MAX_HOURS } from './validate';
@@ -75,19 +75,38 @@ export const MapChangeSchema = z.object({
       title: name,
       summary: z.string().max(400).optional(),
       covers: z.array(ref).max(150).default([]),
-      /** S-183: the exams the syllabus names (midterm, final...), each with the topics it covers; a date only when given. */
+      /**
+       * S-183: the exams the syllabus names (midterm, final...), each with the topics it covers; a date only when given.
+       * Read entry by entry and cut as the exam finder cuts (`keepExams`): a ninth exam, a long title, a number in
+       * `covers` or one unreadable entry dropped every exam of the course, the midterm and the final included.
+       */
       exams: z
         .array(
-          z.object({
-            title: name,
-            date: z.string().refine(isCalendarDay).optional().catch(undefined),
-            scope: z.string().max(200).optional().catch(undefined),
-            covers: z.array(ref).max(150).default([]),
-          }),
+          z
+            .object({
+              title: z
+                .string()
+                .trim()
+                .min(1)
+                .transform((title) => title.slice(0, 120)),
+              date: z.string().refine(isCalendarDay).optional().catch(undefined),
+              scope: z
+                .string()
+                .optional()
+                .catch(undefined)
+                .transform((scope) => scope?.slice(0, 200)),
+              covers: z
+                .array(ref.nullable().catch(null))
+                .default([])
+                .catch([])
+                .transform((list) => list.filter((c): c is string => typeof c === 'string').slice(0, 150)),
+            })
+            .nullable()
+            .catch(null),
         )
-        .max(8)
         .default([])
-        .catch([]),
+        .catch([])
+        .transform((list) => keepExams(list.filter((e) => e !== null))),
     })
     .optional()
     .catch(undefined),

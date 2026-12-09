@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { effectiveLevel, examReadiness, isCalendarDay, weakestFirst, type Mastery } from '../src';
+import { effectiveLevel, examReadiness, isCalendarDay, keepExams, weakestFirst, type Mastery } from '../src';
 import { NOW } from './helpers';
 
 describe('exam readiness (S-226)', () => {
@@ -47,6 +47,16 @@ describe('exam readiness (S-226)', () => {
       { id: 'new-2', eff: 0 },
     ]);
     expect(order).toEqual(['new-1', 'new-2', 'basics', 'solid-fading', 'solid']);
+  });
+});
+
+describe('the exams a material or a course adds', () => {
+  it('keeps at most eight, those that count most, in the order given', () => {
+    const titles = ['Quiz 1', 'Quiz 2', 'Quiz 3', 'Midterm', 'Quiz 4', 'Quiz 5', 'Lab test', 'Quiz 6', 'Quiz 7', 'Unit test 2', 'Quiz 8', 'Final exam'];
+    const kept = keepExams(titles.map((title) => ({ title }))).map((e) => e.title);
+    expect(kept).toHaveLength(8);
+    expect(kept).toEqual(['Quiz 1', 'Quiz 2', 'Quiz 3', 'Midterm', 'Quiz 4', 'Lab test', 'Unit test 2', 'Final exam']);
+    expect(keepExams([{ title: 'Quiz' }, { title: 'Final' }])).toEqual([{ title: 'Quiz' }, { title: 'Final' }]);
   });
 });
 

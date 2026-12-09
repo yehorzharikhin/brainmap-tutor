@@ -6,8 +6,9 @@ export { BrainClient, BrainError } from './client';
 
 export const INSTRUCTIONS =
   "Brain is the learner's knowledge graph. Read state with get_today, get_frontier, search_topics and get_topic_context; " +
-  'never guess a topic id, look it up. Write results only through these tools: record_session at the end of a session, ' +
-  'save_note for the cheat sheet, save_feedback when the learner comments on the teaching. Levels: 0 New, 1 Basics, 2 Solid, 3 Mastered.';
+  'never guess a topic id, look it up. Write results only through these tools: record_session at the end of a session ' +
+  '(with the cheat sheet as its note), save_note for a note outside one, save_feedback when the learner comments on the teaching. ' +
+  'Levels: 0 New, 1 Basics, 2 Solid, 3 Mastered.';
 
 /**
  * `only` (from `BRAIN_TOOLS`): the in-app tutor's one lookup. That server says nothing about itself: the

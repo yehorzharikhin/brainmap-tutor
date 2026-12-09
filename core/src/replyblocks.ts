@@ -22,16 +22,21 @@ import type { GraphData } from './schema';
 const TopicRef = z.string().trim().min(1).max(120);
 
 /**
- * A level as a model writes it: 0-3, as a number or a digit ("3 (Mastered)" too), or by its name in any case. A blank,
- * "2.5", 4 or anything else is no level (undefined): a blank used to read as New, a name as no level at all.
+ * A level as a model writes it: 0-3, as a number or a digit ("3 (Mastered)", "Level 2", "L2", "2.0" too), by its name
+ * in any case, or by its name with its number as the session's opening writes levels ("Solid (2)", when the two
+ * agree). A blank, "2.5", 4, "level 12" or anything else is no level (undefined): a blank used to read as New, a name
+ * with its number as no level at all.
  */
 export const levelOf = (v: unknown): 0 | 1 | 2 | 3 | undefined => {
   if (typeof v === 'number') return v === 0 || v === 1 || v === 2 || v === 3 ? v : undefined;
   if (typeof v !== 'string') return undefined;
   const text = v.trim();
-  const named = LEVEL_NAMES.findIndex((name) => name.toLowerCase() === text.toLowerCase());
+  const index = (name: string) => LEVEL_NAMES.findIndex((n) => n.toLowerCase() === name.toLowerCase());
+  const named = index(text);
   if (named >= 0) return named as 0 | 1 | 2 | 3;
-  const digit = /^([0-3])(?![\d.])/.exec(text);
+  const both = /^([a-z]+)\s*\(\s*([0-3])\s*\)$/i.exec(text);
+  if (both) return index(both[1]!) === Number(both[2]) ? (Number(both[2]) as 0 | 1 | 2 | 3) : undefined;
+  const digit = /^(?:level\s*|l)?([0-3])(?:\.0+)?(?![\d.])/i.exec(text);
   return digit ? (Number(digit[1]) as 0 | 1 | 2 | 3) : undefined;
 };
 
@@ -118,6 +123,9 @@ function machineBlocks(text: string): Array<{ lang: string; start: number; end: 
       const close = text.indexOf('```', from);
       body = close < 0 ? text.length : close;
       end = close < 0 ? text.length : close + 3;
+      // A block left open just before the next one ends where that one opens: the next block (a note, the session) is
+      // still read, and none of its text is shown (an unclosed brain block lost the session, so End saved nothing).
+      if (close >= 0 && openerAt(text, from)?.index === close) end = close;
     }
     out.push({ lang, start: m.index, end, body: text.slice(from, body).trim() });
   }

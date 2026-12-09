@@ -3,6 +3,7 @@ import { api, EditRefused, type PastePreview } from '../lib/api';
 import { useDictation } from '../lib/dictation';
 import { DOCUMENT_ACCEPT, IMAGE_TYPES, isImage, readDocument, readImage, sizeNote, type ImageType } from '../lib/files';
 import { levelLabel } from '../lib/format';
+import { levelLeft } from '../lib/learn';
 import { useApp } from '../lib/store';
 import { LevelMark } from './LevelMark';
 import { IconButton } from './Icon';
@@ -175,8 +176,7 @@ export function PasteDialog() {
   };
 
   const p = preview?.payload;
-  // The level the result leaves: one marked too little to tell (untested) changes none.
-  const after = p && preview ? (p.untested ? preview.levelBefore : p.levelAfter) : 0;
+  const after = p && preview ? levelLeft(p, preview.levelBefore) : 0;
   const facts = p
     ? [
         p.minutes > 0 ? `${p.minutes} min` : null,

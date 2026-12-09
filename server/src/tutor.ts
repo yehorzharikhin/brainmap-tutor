@@ -295,6 +295,15 @@ export class Tutor {
     const topic = this.editor.topic(topicId);
     const path = this.notePath(topicId);
     const before = existsSync(path) ? readFileSync(path, 'utf8') : null;
+    const result = this.editor.run(`Note saved for ${topic.title}`, [], () => ({ topicIds: [topicId], extra: { notes: [{ path, before }] } }));
+    this.writeNote(topicId, markdown, mode);
+    return result;
+  }
+
+  /** Writes a topic's note file, its front matter from the topic as it is now (after an edit: the level it reached). */
+  private writeNote(topicId: string, markdown: string, mode: 'append' | 'replace'): void {
+    const topic = this.editor.topic(topicId);
+    const path = this.notePath(topicId);
     const existing = this.readNote(topicId);
     const ctx = this.store.ctx();
     const cluster = ctx.index.clusterById.get(topic.clusterId);
@@ -311,10 +320,8 @@ export class Tutor {
       public: existing?.front.public === true,
     };
     const body = mode === 'replace' || !existing?.body ? markdown.trim() : `${existing.body}\n\n${markdown.trim()}`;
-    const result = this.editor.run(`Note saved for ${topic.title}`, [], () => ({ topicIds: [topicId], extra: { notes: [{ path, before }] } }));
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, `---\n${stringify(front)}---\n\n${body}\n`);
-    return result;
   }
 
   // ----- sessions -----
@@ -447,9 +454,15 @@ export class Tutor {
     return { sessionId: id, topicId, title: topic.title, type, levelBefore: level };
   }
 
-  /** Applies a finished session in one undoable step and says what changed. */
-  record(payload: SessionPayload): EditResult & { diff: SessionDiff } {
+  /**
+   * Applies a finished session in one undoable step and says what changed. `note`: the part the session adds to the
+   * topic's note, saved in the same step, so the result's one Undo takes back both (a note saved after it put its own
+   * toast over the result's, and its Undo took back only the note).
+   */
+  record(payload: SessionPayload, note?: string): EditResult & { diff: SessionDiff } {
     const topic = this.editor.topic(payload.topicId);
+    const notePath = note?.trim() ? this.notePath(payload.topicId) : null;
+    const noteBefore = notePath && existsSync(notePath) ? readFileSync(notePath, 'utf8') : null;
     for (const c of payload.prereqCalibrations) this.editor.topic(c.topicId);
     const readyBefore = this.readyIds();
     const ctx = this.store.ctx();
@@ -494,7 +507,7 @@ export class Tutor {
     diff.inferred = plan.inferred.map((c) => ({ topicId: c.topicId, title: this.titleOf(c.topicId), level: c.level }));
 
     const result = this.editor.run(label, affected, (tx) => {
-      const extra: UndoExtra = { sessions: [], sessionsKept: [], misconceptions: [], resolved: [], inbox: [], profileBefore: this.profile() };
+      const extra: UndoExtra = { sessions: [], sessionsKept: [], misconceptions: [], resolved: [], inbox: [], profileBefore: this.profile(), ...(notePath ? { notes: [{ path: notePath, before: noteBefore }] } : {}) };
       const created: string[] = [];
       const iso = now.toISOString();
 
@@ -599,6 +612,8 @@ export class Tutor {
 
       return { created, topicIds: [...new Set([payload.topicId, ...payload.prereqCalibrations.map((c) => c.topicId), ...plan.inferred.map((c) => c.topicId)])], extra };
     });
+    // After the levels are written, so the note's front matter shows the level the session reached.
+    if (note?.trim()) this.writeNote(payload.topicId, note, 'append');
 
     const readyAfter = this.readyIds();
     diff.unlocked = [...readyAfter]

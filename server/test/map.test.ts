@@ -274,12 +274,20 @@ describe('map editing on the demo map', () => {
     expect(examPassages(`${'Unit test 3 covers chapter 2. '.repeat(2000)}`)!.length).toBeLessThanOrEqual(12_000);
     const named = ['Test 2 on Friday', 'Final: 12 May', '- Final — 2027-05-10', 'the written test', 'Finals week', 'Mid-term review', 'Examination rules', 'Unit 3 Test — 14 March', 'The final is on May 10.', 'First test: 3 October', 'Tests (30%): two during the term', '| Final | 30% | May 10 |', 'There will be a test in week 6.', 'Mid term: 4 March', 'Grading: homework 40%, final 60% on May 10.', 'Chapter 5 test on Friday', 'Practice test next Monday', 'Final retake (weeks 3-3)', 'Final May 10', 'Test Friday', 'Final, May 10', 'The final (cumulative) is on May 10', 'Final 2 May 2026', 'The final is on 2 May at 9:00', '| Assessment | Final | 30% |', 'The test will be held on Monday', 'Tests are on Fridays', 'Week 6: Test', 'Week 12: Final', 'The final is on May 15th at 9:00', 'The test on 15/05', 'Final: 15.05.2027', 'May 15 - Final', '30% final', 'The final is worth 40%', 'Tests count for 25%', '- Test - Friday'];
     for (const names of named) expect(examPassages(names), names).not.toBeNull();
+    // In other languages too (a Spanish or German syllabus never reached the finder), and a day before the word.
+    const elsewhere = ['Examen parcial: 15 de mayo', 'Exámenes finales', 'Examen final le 12 mai', 'Prüfung am 10. Mai', 'Klausur: 12.07.2027', 'Esame finale: 20 giugno', 'Exame final em junho', 'Tentamen week 8', 'Egzamin: 20 czerwca', 'Екзамен: 15 травня', 'Экзамен 20 июня', 'Іспит з математики'];
+    const dayFirst = ['On May 10 we have the final.', 'May 10 is the final.', 'Friday, May 10 is the test.', 'Thu 5/14: Final', 'Tue Oct 14 – Test', 'Mon, Mar 3 - Test', '5/14 (Thu): Final', 'Week 6 (Oct 10): Test', 'Dec 12, 9am: Final', '12 Dec 2027 – Final', 'May 10, 2027: Final', 'Thursday 5/14: Final', 'Unit test 3 covers chapter 2.'];
+    for (const names of [...elsewhere, ...dayFirst]) expect(examPassages(names), names).not.toBeNull();
     const none = ['the final step', 'we test the function', 'a contest of examples', 'finally, the latest result', 'The test is 99% accurate for a disease with a 1% base rate.', 'the final value on the stack', 'a t-test at the 5% level', 'Test whether the series converges.', 'The final version of your essay is due Friday', 'Use the latest tests from the repository by March 3', 'The final 2 may be skipped.', 'We test the hypothesis on Monday data', 'In the final step, week 3 material is reused', 'The final chapter, due May 10, covers waves', 'Test-driven development', 'the final\n30% of the group left'];
     // A run of blank lines costs no time (it was quadratic: 40,000 of them took over a second).
     const began = performance.now();
     expect(examPassages(`${'\n'.repeat(100_000)}nothing here`)).toBeNull();
     expect(performance.now() - began).toBeLessThan(500);
     for (const text of none) expect(examPassages(text), text).toBeNull();
+    // Code and statistics handouts: unit tests, decimals and a significance level are no exam (each sent a document
+    // to the model to answer "none").
+    const handouts = ['Write unit tests for every function you add.', 'Each module test runs in CI.', 'Run a two-sided t-test at the 0.05 level.', 'We test at 0.01 significance.', 'Each unit test should finish in 1.5 seconds.', 'Perform a 5% test of the hypothesis.', 'Friday is the final step of the project', 'Monday is the final draft deadline', 'May 10 is the final version', "The examiner's report and the examples", 'Reexamen des notes'];
+    for (const text of handouts) expect(examPassages(text), text).toBeNull();
     // Text read from a PDF can have no line breaks: a mention every 30 characters of 400,000 took 870 ms.
     const flat = 'See the unit 3 test, then go. '.repeat(13_400);
     const start = performance.now();
@@ -303,8 +311,25 @@ describe('map editing on the demo map', () => {
     expect(reading).toContain(assessment);
     for (let i = 0; i < weeks.length; i++) expect(reading).toContain(`Week ${i + 1}: ${weeks[i]}`);
     expect(reading.length).toBeLessThan(4000);
+    // Its title and term come first, so a day without a year is read against them.
+    expect(reading.startsWith('# Signals 2')).toBe(true);
     // Nothing names an exam: nothing is read, whatever the schedule.
     expect(examReading(`## Schedule\n${schedule}\n\n${policies(30)}`)).toBeNull();
+    // A quiz every week fills the room no more: the final named at the end of a long syllabus is read too.
+    const week = (i: number) => [`## Week ${i}`, 'There is a short quiz in class this week, on the reading of the week before.', ...Array.from({ length: 34 }, () => 'Read the chapter, work the problems at its end, and bring your questions to the lab.')].join('\n');
+    const quizzes = `# Calculus 1, Spring 2027\n\n${Array.from({ length: 14 }, (_, i) => week(i + 1)).join('\n\n')}\n\n## The final\nThe final exam is on Monday, May 10, in the main hall.\n`;
+    expect(quizzes.length).toBeGreaterThan(40_000);
+    const late = examReading(quizzes)!;
+    expect(late).toContain('The final exam is on Monday, May 10');
+    expect(late.startsWith('# Calculus 1, Spring 2027')).toBe(true);
+    expect(late.length).toBeLessThanOrEqual(12_000 + 1000);
+  });
+
+  it('S-183: the exam finder is told the day, so an exam dated without a year lands in the right one', async () => {
+    let asked = '';
+    const chat = { complete: async (input: { user: string }) => ((asked = input.user), { text: '{"exams": []}' }) } as never;
+    await findExams(chat, 'Final exam: Monday, May 10', [{ id: 'limits', title: 'Limits' }], AbortSignal.timeout(5000), '2027-01-15');
+    expect(asked.startsWith('Today is 2027-01-15. A day written without a year falls in the term the material names')).toBe(true);
   });
 
   it('S-183: a long list of exams is cut, not refused: a ninth exam, or one long title, used to lose them all', async () => {

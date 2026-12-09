@@ -92,14 +92,18 @@ export interface ThreadMessage {
   createdAt: string;
 }
 
-/** How long after its last message a session that was not saved can still be ended (the server shows a session as in progress for as long). */
+/** How long a session that was not saved can still be ended: the server takes one up for six hours from its start. */
 export const SESSION_KEPT_MS = 6 * 3600_000;
+
+/** The level a session result leaves: one marked too little to tell (untested) changes none. */
+export const levelLeft = (result: { untested?: boolean; levelAfter: number }, levelBefore: number): number => (result.untested ? levelBefore : result.levelAfter);
 
 /**
  * Where a chat's session stands, read from its messages: begun (its opening line is the last divider), answered by
  * the learner, saved by End. Only End records a session, so one with answers that is not saved can still be ended
- * (`unsaved`), whatever closed it meanwhile (a half-hour pause, the bar's stop, the next topic of a walk): for six
- * hours after its last message. Past that it is an old conversation: a result written then would be dated today.
+ * (`unsaved`), whatever closed it meanwhile (a half-hour pause, another session), but for the stop button, which is
+ * final: for six hours after its last message. Past that it is an old conversation: a result written then would be
+ * dated today.
  */
 export function sessionIn(messages: ThreadMessage[], now = Date.now()): { began: boolean; answered: boolean; saved: boolean; unsaved: boolean } {
   const from = messages.findLastIndex((m) => m.role === 'event');
@@ -170,6 +174,11 @@ interface LearnState {
   freshStart(): Promise<void>;
   /** Reads the open chat again (a session stopped or undone elsewhere changes what it offers). */
   refresh(): Promise<void>;
+  /**
+   * While the open chat's reply is written by a request this page did not send (an End that ran on after a reload),
+   * reads the chat again every 1.5 s until it lands. Returns the stop.
+   */
+  followRunning(): () => void;
   stop(): void;
   dismissBudget(): void;
 }
@@ -325,6 +334,15 @@ export const useLearn = create<LearnState>((set, get) => ({
   async restoreThread(id) {
     await json<{ ok: true }>(`/api/threads/${encodeURIComponent(id)}/restore`, { method: 'POST' });
     await get().loadThreads();
+  },
+
+  followRunning() {
+    const timer = setInterval(() => {
+      const { thread, live } = get();
+      if (!thread?.running || live) clearInterval(timer);
+      else void get().refresh();
+    }, 1500);
+    return () => clearInterval(timer);
   },
 
   stop() {

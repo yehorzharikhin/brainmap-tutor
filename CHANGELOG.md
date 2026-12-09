@@ -5,7 +5,7 @@ The newest changes come first. Brain shows the top entry once after an update.
 ## 2026-12 · A steadier tutor, safer data
 
 - The tutor opens a topic with the big picture, then checks what you already know. It asks one question at a time, and a quiz only tests until its end.
-- Your level changes only on what a session showed. A session is saved when you press End session, also after a break or a stop: the button stays until it is saved, and Next topic saves it first. Ending before you answered anything changes nothing.
+- Your level changes only on what a session showed. A session is saved when you press End session, also after a break: the button stays for six hours, Next topic saves it first, and one Undo takes back the result and the note. The stop button ends a session without saving it. Ending before you answered anything changes nothing.
 - A document you attach stays readable for its whole session (it was cut short after one reply). The tutor also reads your note and sees your new level the next time.
 - Sessions no longer end while you are answering, or because the computer slept.
 - Course topics and long chats use fewer tokens, and the tutor is handed the kinds of picture that fit the topic.

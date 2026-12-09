@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer, type BrainServer } from '../src';
 import { brainTools, stripReplyBlocks } from '@brain/core';
 import { renderTopicContext } from '../src/ai/context';
+import { suitsDerivation } from '../src/ai/chat';
 import { readSessionResult } from '../src/ai/paste';
 import { endMessage, tutorSystemPrompt } from '../src/ai/prompt';
 import { scriptedProvider } from '../src/ai/providers/scripted';
@@ -508,8 +509,8 @@ describe('what the tutor reads back', () => {
     }
     // Other ways of saying it, and answers that only use the words (the reminder cost 39 tokens each and nudged a
     // light model to record a level from an answer).
-    const reminded = ['ok skip it', "I'll skip this one", 'can we skip the warm-up?', 'I know queues and stacks already, so start with the traversal', 'we already did this in class', "I've seen this before", 'I am already familiar with this', 'I studied this at school before'];
-    const plain = ['unless the engine supports a skip scan', 'it does a skip-scan over each distinct value', "don't skip the proof", 'never skip the base case', 'cells of the column that are already covered by horizontal dominoes', "I don't know this already", "I'm not familiar with this", "I can't say I already know this", 'you know the answer already'];
+    const reminded = ['ok skip it', "I'll skip this one", 'can we skip the warm-up?', 'I know queues and stacks already, so start with the traversal', 'we already did this in class', "I've seen this before", 'I am already familiar with this', 'I studied this at school before', 'I know this, next', 'I know it', 'I know that.', 'we covered this in class', 'I did this last semester', 'I learned this last year', 'can we skip to the next part?', 'skip please'];
+    const plain = ['unless the engine supports a skip scan', 'it does a skip-scan over each distinct value', "don't skip the proof", 'never skip the base case', 'cells of the column that are already covered by horizontal dominoes', "I don't know this already", "I'm not familiar with this", "I can't say I already know this", 'you know the answer already', 'you skip the header row', 'we skip duplicates when we build the set', 'i would skip index 0 and start at 1', 'continue makes the loop skip the rest of the body', 'do I skip the first row?', 'I know that the gradient points uphill', 'Do I know this?', "we haven't covered this in class"];
     for (const text of [...reminded, ...plain]) {
       await turn(id, { text });
       expect(lastTurn().user.includes('is what records it'), text).toBe(reminded.includes(text));
@@ -565,6 +566,10 @@ describe('what the tutor reads back', () => {
     const reader = { complete: async () => ({ text: JSON.stringify({ topic: ids[0], type: 'learn', minutes: 10, summary: 'Only the warm-up.' }) }) } as never;
     const read = await readSessionResult(reader, server.store, { text: 'We only did the warm-up before I had to go.' }, AbortSignal.timeout(5000));
     expect(read.payload).toMatchObject({ topicId: ids[0], untested: true, levelAfter: read.levelBefore });
+    // Marked so in the other chat (as Brain's prompt asks), read from a picture: the mark is kept, the level stays.
+    const marked = { complete: async () => ({ text: JSON.stringify({ topic: ids[0], type: 'learn', levelAfter: 3, untested: true, summary: 'Stopped early.' }) }) } as never;
+    const kept = await readSessionResult(marked, server.store, { text: 'A screenshot of the result.' }, AbortSignal.timeout(5000));
+    expect(kept.payload).toMatchObject({ topicId: ids[0], untested: true, levelAfter: kept.levelBefore });
   });
 });
 
@@ -626,6 +631,11 @@ describe('the shapes a topic gets', () => {
   it('a derivation goes to a mathematical topic, not to one that only says "science" or sits in a science domain', async () => {
     for (const topic of ['gradient-descent', 'conditional-probability-bayes']) expect(await server.chat.buildContext(topic), topic).toContain('- derivation:');
     for (const topic of ['stress-mental-health', 'sleep-science', 'retrieval-spacing']) expect(await server.chat.buildContext(topic), topic).not.toContain('- derivation:');
+    // A science or AI domain counts as a whole; "proof" and "law" only as maths says them.
+    const yes: Array<[string, string]> = [['Gradient descent', 'ai'], ['Fourier series', ''], ["Newton's laws", ''], ['Laws of motion', ''], ['Proofs by induction', ''], ['Any topic', 'science'], ['Any topic', 'data-science'], ['Any topic', 'computer-science'], ['Any topic', 'applied-mathematics'], ['Any topic', 'physics']];
+    const no: Array<[string, string]> = [['Criminal law', 'law'], ['Proofreading and editing', 'writing'], ['Stress and mental health', 'health-sciences'], ['Elections', 'political-science'], ['Any topic', 'ai-ethics'], ['Any topic', 'tax-law'], ['Any topic', 'social-sciences'], ['Sleep science', 'health']];
+    for (const [words, domain] of yes) expect(suitsDerivation(words, domain), `${words} in ${domain}`).toBe(true);
+    for (const [words, domain] of no) expect(suitsDerivation(words, domain), `${words} in ${domain}`).toBe(false);
   });
 });
 
@@ -714,12 +724,17 @@ describe('sessions over time: a later day, a stop, an Undo, a restart', () => {
     expect(row).toMatchObject({ result: 'good', minutes: 25 });
     const today = async () => (await server.app.inject({ url: '/api/today' })).json().time.todayMinutes as number;
     const atEnd = await today();
+    // The learn session's note part was saved with the result, as one edit (its own toast and Undo hid the result's).
+    const noteOf = async () => ((await server.app.inject({ url: `/api/topics/${topic}/note` })).json().note as { body: string } | null)?.body ?? null;
+    expect(await noteOf()).toContain('## ');
     const saveLine = () => (server.chat.thread(id)!.messages.filter((m) => m.role === 'assistant').at(-1)!.meta as { tools: { name: string; undoId?: number; undone?: boolean }[] }).tools.find((x) => x.name === 'record_session')!;
     const undoId = saveLine().undoId!;
     expect(undoId).toBeGreaterThan(0);
     await server.app.inject({ method: 'POST', url: `/api/undo/${undoId}` });
-    // The level and the write-up go back; the session and its minutes stay, unsaved (they left the day and the streak).
+    // The level, the write-up and the note go back; the session and its minutes stay, unsaved (they left the day and
+    // the streak).
     expect(sessionsOf(topic)).toMatchObject([{ id: row!.id, result: 'abandoned', minutes: 25, levelAfter: null, summary: null }]);
+    expect(await noteOf()).toBeNull();
     expect(await today()).toBe(atEnd);
     expect(saveLine()).toMatchObject({ ok: true, undone: true });
     // Talking on takes it up again, with no word that it is over; End saves it, once, where the time is.

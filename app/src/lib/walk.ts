@@ -105,7 +105,8 @@ async function endFirst(current: string | null | undefined): Promise<true | 'bus
   const answering = Boolean(learn.live?.sent || learn.live?.attached?.length);
   // An opening reply in flight is no answer: the walk goes on, as before.
   if (!here.began || here.saved || !(here.unsaved || answering)) return true;
-  if (learn.live) return 'busy';
+  // A reply this page did not send is being written too (an End that ran on after a reload): a second End was refused.
+  if (learn.live || learn.thread.running) return 'busy';
   await learn.turn({ end: true });
   const after = useLearn.getState().thread;
   return after?.topicId !== current || !unsaved(after.messages) ? true : 'failed';

@@ -71,8 +71,9 @@ thinking on Opus adding 2-3k output tokens.
 - **A stopped session can still be ended** (a stop: amended below). A session closed without a result
   (a stop, half an hour of silence, another topic's session starting) is
   taken up again when the learner goes on in its chat or presses End there
-  (`Tutor.resumeSession`): the result lands on the session they were in, with
-  its measured time. End used to disappear with the open session, and the
+  (`Tutor.resumeSession`), when no other session begun in the last six hours
+  is open: the result lands on the session they were in, with its measured
+  time (with another one open, End saves a line of its own). End used to disappear with the open session, and the
   conversation's work with it.
 - **A relearn has no steps.** Steps lead to the next level; a relearn repairs
   the level already held, so its prompt, context and notes carry none and its

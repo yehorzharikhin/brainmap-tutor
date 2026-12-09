@@ -157,7 +157,13 @@ export function brainTools(): ToolDef[] {
   tool(
     'record_session',
     `Writes the result of a session and applies it at once: the level reached, calibrated prerequisites, misconceptions, inbox items, suggested topics and observations about how the learner learns. The app shows a toast with Undo. Returns what changed and which topics it unlocked. levelAfter is the level the learner actually demonstrated (${LEVELS}), never a courtesy; when the session ended before the learner showed enough to tell, pass untested: true with their current level, and nothing about the level changes. fsrsRating reflects recall quality: instant and correct is easy, correct is good, effortful or partial is hard, missed is again.`,
-    SessionPayloadSchema.shape,
+    {
+      ...SessionPayloadSchema.shape,
+      note: z
+        .string()
+        .optional()
+        .describe("The session's part of the topic's note (the cheat sheet), appended in the same step: one Undo then takes back the result and the note. Leave out when the session adds nothing to the note."),
+    },
     async (payload, brain) => {
       const result = await brain.post('/api/sessions/record', payload);
       brain.unwatch?.();
